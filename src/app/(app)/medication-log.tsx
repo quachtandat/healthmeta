@@ -5,7 +5,7 @@ import { ActivityIndicator, Alert, ImageBackground, Pressable, ScrollView, Style
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LineIcon } from '../../components/LineIcon';
 import { useAuthStore } from '../../features/auth/stores/authStore';
-import { medicationApi, type MedicationSchedule } from '../../features/medications/medicationApi';
+import { medicationApi, isMedicationMockModeActive, type MedicationSchedule } from '../../features/medications/medicationApi';
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 import type { HistoryEvent, MedicationReceipt } from '../../features/medication-log/types/medicationLogTypes';
@@ -19,10 +19,13 @@ const ink = '#29483E';
 const green = '#087B68';
 const storageKey = (id: string) => `HEALMATA_MEDICATION_RECEIPTS_${id}`;
 const dateKey = () => {
+  if (__DEV__ && isMedicationMockModeActive()) return '2026-10-28';
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
-const clockNow = () => new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
+const clockNow = () => __DEV__ && isMedicationMockModeActive()
+  ? '08:05'
+  : new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
 const displayTime = (value: string) => {
   const [hourText, minute] = value.split(':');
   const hour = Number(hourText);
