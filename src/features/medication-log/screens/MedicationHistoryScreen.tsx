@@ -17,12 +17,12 @@ export function MedicationHistoryScreen({ schedule, events, en, date, onAmend }:
     </MedicationCard>
     <MedicationCard>
       <MedicationScreenTitle>{en ? 'Change history' : 'Dấu vết cập nhật'}</MedicationScreenTitle>
-      {events.length ? <View style={styles.timeline}>{events.slice().reverse().map((event, index) => <View key={event.id} style={styles.event}>
+      {events.length ? <View style={styles.timeline}>{events.map((event, index) => <View key={event.id} style={styles.event}>
         <View style={styles.dot} />
         <View style={{ flex: 1 }}>
           <Text style={styles.eventTitle}>{event.type === 'confirmed' ? (en ? 'Confirmed' : 'Xác nhận') : (en ? 'Amendment' : 'Hiệu chỉnh')}{event.reason ? `: ${event.reason}` : ''}</Text>
           <Text style={styles.eventMeta}>{event.time}</Text>
-          <Text style={styles.eventMeta}>{event.actor} · {en ? 'version' : 'phiên bản'} {events.length - index}</Text>
+          <Text style={styles.eventMeta}>{event.actor} · {en ? 'version' : 'phiên bản'} {index + 1}</Text>
         </View>
       </View>)}</View> : <View style={styles.timeline}><Text style={styles.emptyEvent}>{en ? 'No events.' : 'Chưa có sự kiện.'}</Text></View>}
     </MedicationCard>
@@ -31,13 +31,13 @@ export function MedicationHistoryScreen({ schedule, events, en, date, onAmend }:
 }
 const styles = StyleSheet.create({
   summaryRow: { marginTop: 2 },
-  medicine: { color: '#29483E', fontFamily: 'LatoBold', fontSize: 16, marginTop: 2 },
-  summaryText: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21, marginTop: 6 },
-  empty: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 22, marginTop: 2 },
+  medicine: { color: '#29483E', fontFamily: 'LatoBold', fontSize: 13, marginTop: 2 },
+  summaryText: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 18, marginTop: 6 },
+  empty: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 18, marginTop: 2 },
   timeline: { marginLeft: 6, paddingLeft: 18, borderLeftWidth: 1, borderLeftColor: '#D7E9DF', marginTop: 8 },
   event: { flexDirection: 'row', gap: 12, paddingBottom: 18, position: 'relative' },
   dot: { width: 8, height: 8, borderRadius: 5, backgroundColor: '#86CDB3', marginTop: 5, marginLeft: -23 },
-  eventTitle: { color: '#29483E', fontFamily: 'LatoBold', fontSize: 13, lineHeight: 19 },
-  eventMeta: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 18, marginTop: 3 },
-  emptyEvent: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 13, paddingVertical: 4 },
+  eventTitle: { color: '#29483E', fontFamily: 'LatoBold', fontSize: 12, lineHeight: 18 },
+  eventMeta: { color: '#738781', fontFamily: 'LatoRegular', fontSize: 10, lineHeight: 15, marginTop: 3 },
+  emptyEvent: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 11, paddingVertical: 4 },
 });
