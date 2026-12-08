@@ -55,7 +55,19 @@ export default function FamilyScreen() {
     if (next) await SecureStore.setItemAsync(storage, JSON.stringify(next));
     else await SecureStore.deleteItemAsync(storage);
   };
-  const hasScope = (fragment: string) => Boolean(invite?.scopes.some(scope => scope.toLocaleLowerCase().includes(fragment.toLocaleLowerCase())));
+  const hasScope = (fragment: string) => {
+    const key = fragment.toLocaleLowerCase();
+    const aliases: Record<string, string[]> = {
+      'medication schedules': ['medication schedules', 'lịch thuốc'],
+      'lịch thuốc': ['medication schedules', 'lịch thuốc'],
+      'health records': ['health records', 'dữ liệu sức khỏe'],
+      'sức khỏe': ['health records', 'dữ liệu sức khỏe'],
+      'on your behalf': ['on your behalf', 'nhập hộ'],
+      'nhập hộ': ['on your behalf', 'nhập hộ'],
+    };
+    const terms = aliases[key] || [key];
+    return Boolean(invite?.scopes.some(scope => terms.some(term => scope.toLocaleLowerCase().includes(term))));
+  };
   const selectedScopes = () => [
     schedule && (en ? 'Medication schedules' : 'Lịch thuốc'),
     medicine && (en ? 'Medication records' : 'Ghi nhận thuốc'),
