@@ -214,6 +214,7 @@ export default function MedicationLogScreen() {
 
     <MedicationReviewSheet
       visible={showConfirm}
+      eyebrow={en ? 'REVIEW BEFORE CONTINUING' : 'XEM LẠI TRƯỚC KHI TIẾP TỤC'}
       title={en ? 'Review medication entry' : 'Xem lại ghi nhận'}
       rows={[
         { label: en ? 'Profile' : 'Hồ sơ', value: en ? 'My profile' : 'Của tôi' },
@@ -229,6 +230,7 @@ export default function MedicationLogScreen() {
     />
     <MedicationReviewSheet
       visible={showAmendReview}
+      eyebrow={en ? 'REVIEW BEFORE CONTINUING' : 'XEM LẠI TRƯỚC KHI TIẾP TỤC'}
       title={en ? 'Save amendment?' : 'Lưu hiệu chỉnh?'}
       rows={[
         { label: en ? 'Before' : 'Trước', value: beforeStatus },
