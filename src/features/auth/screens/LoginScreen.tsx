@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { AuthFlowLayout, AuthText, authPalette } from '../components/AuthFlowLayout';
-import { AuthField, AuthPrimaryButton } from '../components/AuthFlowControls';
+import { AuthField, AuthPrimaryButton, isValidEmail } from '../components/AuthFlowControls';
 import { authStore } from '../stores/authStore';
 import { authFlowDraft } from '../services/authFlowDraft';
+import { showAppToast } from '../../../components/AppToast';
 
 const mascot = require('../../../assets/healmata-mascot.png');
 const logo = require('../../../assets/healmata-logo.png');
@@ -15,7 +16,8 @@ export function LoginScreen() {
 
   const login = () => {
     const normalizedEmail = email.trim().toLowerCase();
-    if (!normalizedEmail || !password) return;
+    if (!normalizedEmail || !password) { showAppToast('Vui lòng nhập email và mật khẩu.'); return; }
+    if (!isValidEmail(normalizedEmail)) { showAppToast('Email chưa hợp lệ.'); return; }
     const isMinh = normalizedEmail.startsWith('minh');
     authFlowDraft.email = normalizedEmail;
     authStore.setCurrentUser({
