@@ -75,9 +75,13 @@ export default function DataPrivacyScreen() {
       const [rawHealth, rawReceipts, schedules, pending] = await Promise.all([
         SecureStore.getItemAsync(healthKey(account)),
         SecureStore.getItemAsync(receiptsKey(account)),
-        medicationApi.list(account).catch(() => ({ items: [] })),
+        medicationApi.list(account),
         listPendingOperations(account),
       ]);
+      const includeMedication = exportJob.scope !== 'Sức khỏe';
+      const includeHealth = exportJob.scope !== 'Thuốc và ghi nhận';
+      const healthRecords = rawHealth ? JSON.parse(rawHealth) as Array<{ date?: string }> : [];
+      const receiptRecords = rawReceipts ? JSON.parse(rawReceipts) as Array<{ date?: string }> : [];
       const payload = {
         owner: user?.fullName || 'HealMata',
         account: user?.email || '',
@@ -85,11 +89,11 @@ export default function DataPrivacyScreen() {
         range: { from: exportJob.from, to: exportJob.to },
         cutoff: exportJob.cutoff,
         timezone: 'Asia/Ho_Chi_Minh',
-        medicationSchedules: schedules.items,
-        medicationReceipts: rawReceipts ? JSON.parse(rawReceipts) : [],
-        healthRecords: rawHealth ? JSON.parse(rawHealth) : [],
+        medicationSchedules: includeMedication ? schedules.items.filter(item => item.recurrence.start_date <= exportJob.to && (!item.recurrence.end_date || item.recurrence.end_date >= exportJob.from)) : [],
+        medicationReceipts: includeMedication ? receiptRecords.filter(item => !item.date || (item.date >= exportJob.from && item.date <= exportJob.to)) : [],
+        healthRecords: includeHealth ? healthRecords.filter(item => !item.date || (item.date >= exportJob.from && item.date <= exportJob.to)) : [],
         localPendingOperationsExcluded: pending.length,
-        note: 'Dữ liệu mẫu Frontend. Tệp chia sẻ chỉ gồm dữ liệu đọc được trên thiết bị tại thời điểm tạo.',
+        note: 'Dữ liệu Frontend tại thời điểm tạo. Thao tác chỉ lưu trên máy và chưa được máy chủ chấp nhận không nằm trong tệp xuất.',
       };
       await Share.share({ title: 'HealMata - Dữ liệu của tôi', message: JSON.stringify(payload, null, 2) });
     } catch (cause) {
