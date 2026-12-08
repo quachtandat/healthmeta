@@ -1,28 +1,31 @@
+// The prototype uses Lato throughout the application. Only regular and bold
+// font files are included in the design assets, so intermediate weights map
+// to the closest available Lato face instead of loading a different typeface.
 export const fontFamilies = {
-  regular: 'BeVietnamPro_400Regular',
-  medium: 'BeVietnamPro_500Medium',
-  semibold: 'BeVietnamPro_600SemiBold',
-  bold: 'BeVietnamPro_700Bold',
-  extraBold: 'BeVietnamPro_800ExtraBold',
-  social: 'Inter_600SemiBold',
+  regular: 'LatoRegular',
+  medium: 'LatoBold',
+  semibold: 'LatoBold',
+  bold: 'LatoBold',
+  extraBold: 'LatoBold',
+  social: 'LatoBold',
 } as const;
 
 export const fontWeights = {
   regular: '400',
-  medium: '500',
-  semibold: '600',
+  medium: '700',
+  semibold: '700',
   bold: '700',
 } as const;
 
 export const typography = {
   fontFamily: fontFamilies.regular,
-  hero: { fontFamily: fontFamilies.bold, fontSize: 28, lineHeight: 32, fontWeight: fontWeights.bold },
-  heading: { fontFamily: fontFamilies.semibold, fontSize: 24, lineHeight: 32, fontWeight: fontWeights.semibold },
-  title: { fontFamily: fontFamilies.semibold, fontSize: 28, lineHeight: 32, fontWeight: fontWeights.semibold },
-  body: { fontFamily: fontFamilies.regular, fontSize: 16, lineHeight: 24, fontWeight: fontWeights.regular },
-  button: { fontFamily: fontFamilies.medium, fontSize: 16, lineHeight: 24, fontWeight: fontWeights.medium },
-  socialButton: { fontFamily: fontFamilies.social, fontSize: 16, lineHeight: 24, fontWeight: fontWeights.semibold },
-  lead: { fontFamily: fontFamilies.regular, fontSize: 18, lineHeight: 24, fontWeight: fontWeights.regular },
-  caption: { fontFamily: fontFamilies.medium, fontSize: 14, lineHeight: 20, fontWeight: fontWeights.medium },
-  helper: { fontFamily: fontFamilies.regular, fontSize: 12, lineHeight: 16, fontWeight: fontWeights.regular },
+  hero: { fontFamily: fontFamilies.bold, fontSize: 25, lineHeight: 33, fontWeight: fontWeights.bold },
+  heading: { fontFamily: fontFamilies.bold, fontSize: 22, lineHeight: 29, fontWeight: fontWeights.bold },
+  title: { fontFamily: fontFamilies.bold, fontSize: 21, lineHeight: 28, fontWeight: fontWeights.bold },
+  body: { fontFamily: fontFamilies.regular, fontSize: 14, lineHeight: 21, fontWeight: fontWeights.regular },
+  button: { fontFamily: fontFamilies.bold, fontSize: 13, lineHeight: 18, fontWeight: fontWeights.bold },
+  socialButton: { fontFamily: fontFamilies.social, fontSize: 13, lineHeight: 18, fontWeight: fontWeights.semibold },
+  lead: { fontFamily: fontFamilies.regular, fontSize: 16, lineHeight: 24, fontWeight: fontWeights.regular },
+  caption: { fontFamily: fontFamilies.regular, fontSize: 12, lineHeight: 17, fontWeight: fontWeights.regular },
+  helper: { fontFamily: fontFamilies.regular, fontSize: 11, lineHeight: 16, fontWeight: fontWeights.regular },
 } as const;
