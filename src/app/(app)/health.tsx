@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import * as SecureStore from 'expo-secure-store';
+import { enqueuePendingOperation } from '../../features/medications/pendingOperations';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Alert, Image, ImageBackground, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -74,13 +75,42 @@ export default function HealthScreen() {
     else if (params.mode === 'chart') setMode('chart');
     else if (params.mode === 'list') setMode('list');
   }, [params.mode]);
+  const persistHealthRecord = async (next: Entry[], entry: Entry, method: 'POST' | 'PATCH') => {
+    setEntries(next);
+    await SecureStore.setItemAsync(keyFor(account), JSON.stringify(next));
+    if (__DEV__ && user?.userId.startsWith('prototype-')) {
+      try {
+        await enqueuePendingOperation({
+          id: 'mock-health-' + entry.id + '-v' + entry.version,
+          accountId: account,
+          path: method === 'POST' ? 'mock://health-records' : 'mock://health-amendments',
+          method,
+          body: { entry },
+          createdAt: new Date().toISOString(),
+          state: 'pending',
+        });
+      } catch { /* Local health data remains saved if the demo sync queue is unavailable. */ }
+    }
+  };
   const selectMetric = (name: string, u: string) => { setMetric(name); setUnit(u); setValue(''); setMode('measure'); };
   const save = async (v = value, m = metric, u = unit, src = source) => {
-    const next = [{ id: String(Date.now()), metric: m, value: v, unit: u, time, source: src, date:healthDate(), actor:user?.fullName||user?.email||'—', version:1 }, ...entries];
-    setEntries(next); await SecureStore.setItemAsync(keyFor(account), JSON.stringify(next)); setMode('list');
+    const entry: Entry = { id: String(Date.now()), metric: m, value: v, unit: u, time, source: src, date: healthDate(), actor: user?.fullName || user?.email || '—', version: 1 };
+    await persistHealthRecord([entry, ...entries], entry, 'POST');
+    setMode('list');
   };
-  const saveAI=async()=>{const stamp=String(Date.now());const answersToSave={...answers};const entry:Entry={id:stamp,metric:en?'AI health check-in':'AI hỏi đáp sức khỏe',value:en?'Health check-in':'Lượt hỏi đáp sức khỏe',unit:'',time,source:en?'Self-reported':'Tự báo',date:healthDate(),actor:user?.fullName||user?.email||'—',version:1,answers:answersToSave};const next=[entry,...entries];setEntries(next);await SecureStore.setItemAsync(keyFor(account),JSON.stringify(next));setSelectedEntry(entry);await SecureStore.deleteItemAsync(draftKeyFor(account));setAnswers({});setAiIndex(0);setMode('detail')};
-  const saveEdit=async()=>{if(!selectedEntry)return;const amended:Entry={...selectedEntry,value:editValue,time:editTime,version:selectedEntry.version+1,previous:selectedEntry,reason:editReason,actor:user?.fullName||user?.email||'—'};const next=entries.map(x=>x.id===selectedEntry.id?amended:x);setEntries(next);await SecureStore.setItemAsync(keyFor(account),JSON.stringify(next));setSelectedEntry(amended);setMode('detail')};
+  const saveAI = async () => {
+    const stamp = String(Date.now());
+    const entry: Entry = { id: stamp, metric: en ? 'AI health check-in' : 'AI hỏi đáp sức khỏe', value: en ? 'Health check-in' : 'Lượt hỏi đáp sức khỏe', unit: '', time, source: en ? 'Self-reported' : 'Tự báo', date: healthDate(), actor: user?.fullName || user?.email || '—', version: 1, answers: { ...answers } };
+    await persistHealthRecord([entry, ...entries], entry, 'POST');
+    setSelectedEntry(entry); await SecureStore.deleteItemAsync(draftKeyFor(account)); setAnswers({}); setAiIndex(0); setMode('detail');
+  };
+  const saveEdit = async () => {
+    if (!selectedEntry) return;
+    const amended: Entry = { ...selectedEntry, value: editValue, time: editTime, version: selectedEntry.version + 1, previous: selectedEntry, reason: editReason, actor: user?.fullName || user?.email || '—' };
+    const next = entries.map(item => item.id === selectedEntry.id ? amended : item);
+    await persistHealthRecord(next, amended, 'PATCH');
+    setSelectedEntry(amended); setMode('detail');
+  };
   const answerQuestion=(answer:number|string|null)=>{const next={...answers,[questions[aiIndex].key]:answer};setAnswers(next);void SecureStore.setItemAsync(draftKeyFor(account),JSON.stringify({answers:next,index:aiIndex,time}));};
   const continueQuestion=(override?:number|string|null)=>{const q=questions[aiIndex];const answer=override===undefined?answers[q.key]:override;if(answer===undefined){Alert.alert(en?'Choose an answer':'Hãy chọn câu trả lời',en?'Select an answer or skip this question.':'Chọn câu trả lời hoặc bỏ qua câu hỏi.');return}const next={...answers,[q.key]:answer};if(q.key==='symptom'&&answer===q.options[0])delete next.severity;setAnswers(next);const limit=next.symptom&&next.symptom!==questions[5].options[0]?7:6;const nextIndex=aiIndex+1>=limit?aiIndex:aiIndex+1;void SecureStore.setItemAsync(draftKeyFor(account),JSON.stringify({answers:next,index:nextIndex,time}));if(aiIndex+1>=limit)setMode('ai-review');else setAiIndex(aiIndex+1)};
   const measurementGroups=Array.from(new Set(entries.filter(entry=>!entry.answers).map(entry=>entry.metric))).map(name=>{const values=entries.filter(entry=>entry.metric===name&&!entry.answers).map(entry=>{const numeric=name==='Blood pressure'||name==='Huyết áp'?Number(entry.value.split('/')[0].trim()):Number(entry.value.replace(',','.'));return {entry,numeric};}).filter(item=>Number.isFinite(item.numeric));return {name,values:values.slice(0,14).reverse(),max:Math.max(1,...values.map(item=>item.numeric))};}).filter(group=>group.values.length>0);
