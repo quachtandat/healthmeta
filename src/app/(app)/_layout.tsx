@@ -38,6 +38,6 @@ export default function AppLayout() {
 const styles = StyleSheet.create({
   shell: { flex: 1, backgroundColor: '#FCFEFC' },
   profileStrip: { minHeight: 23, marginBottom: 4, paddingHorizontal: 19, justifyContent: 'center' },
-  profileText: { color: '#779087', fontFamily: 'LatoRegular', fontSize: 11, lineHeight: 16 },
+  profileText: { color: '#526B61', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 18 },
   screenArea: { flex: 1, minHeight: 0 },
 });
