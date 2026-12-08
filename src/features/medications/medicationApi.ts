@@ -1,5 +1,4 @@
 import { apiClient, ApiClientError } from '../../services/apiClient';
-import { enqueuePendingOperation, hasPendingOperation, resolvePendingOperation, setOperationResolvedHandler } from './pendingOperations';
 import {
   createMockMedicationSchedule,
   getMockMedicationSchedule,
@@ -18,9 +17,6 @@ const pendingKeys = new Map<string, string>();
 let mockModeActive = false;
 export const isMedicationMockModeActive = () => mockModeActive;
 export function clearPendingWriteKeys() { pendingKeys.clear(); }
-setOperationResolvedHandler((id) => {
-  for (const [operationKey, key] of pendingKeys) if (key === id) pendingKeys.delete(operationKey);
-});
 const createIdempotencyKey = () => {
   if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (char) => {
@@ -28,30 +24,22 @@ const createIdempotencyKey = () => {
     return (char === 'x' ? random : (random & 0x3) | 0x8).toString(16);
   });
 };
-export class PendingOperationQueuedError extends Error {
-  readonly code = 'PENDING_SYNC';
-  constructor() { super('Đã lưu thao tác an toàn trên thiết bị và đang chờ đồng bộ.'); }
-}
-
 function isSafeMockFallback(error: unknown) {
   return __DEV__ && error instanceof ApiClientError && error.code === 'AUTH_REQUIRED';
 }
 
-async function write<T>(accountId: string, key: string, path: string, method: 'POST' | 'PATCH', body: unknown): Promise<T> {
-  if (await hasPendingOperation(accountId, path, method, body)) throw new PendingOperationQueuedError();
+async function write<T>(_accountId: string, key: string, path: string, method: 'POST' | 'PATCH', body: unknown): Promise<T> {
   const idempotencyKey = pendingKeys.get(key) ?? createIdempotencyKey();
   pendingKeys.set(key, idempotencyKey);
   try {
     const result = await apiClient.request<T>(path, { method, requiresAuth: true, headers: { 'Idempotency-Key': idempotencyKey }, body });
     pendingKeys.delete(key);
-    await resolvePendingOperation(idempotencyKey);
     mockModeActive = false;
     return result;
   } catch (error) {
-    if (error instanceof ApiClientError && (error.code === 'NETWORK_ERROR' || error.code === 'TIMEOUT_ERROR')) {
-      await enqueuePendingOperation({ id: idempotencyKey, accountId, path, method, body, createdAt: new Date().toISOString(), state: 'pending' });
-      throw new PendingOperationQueuedError();
-    }
+    // Schedule mutations require an online response. Retain the same idempotency key for a safe retry;
+    // offline medication confirmations and health records are queued separately by their own flows.
+    if (!(error instanceof ApiClientError && (error.code === 'NETWORK_ERROR' || error.code === 'TIMEOUT_ERROR'))) pendingKeys.delete(key);
     throw error;
   }
 }
