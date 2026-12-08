@@ -3,7 +3,7 @@ import { ActivityIndicator, Alert, ImageBackground, Modal, Pressable, ScrollView
 import { router, type Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuthStore } from '../../features/auth/stores/authStore';
-import { medicationApi, type MedicationSchedule, type Recurrence, type SaveScheduleInput } from '../../features/medications/medicationApi';
+import { medicationApi, isMedicationMockModeActive, type MedicationSchedule, type Recurrence, type SaveScheduleInput } from '../../features/medications/medicationApi';
 import { LineIcon } from '../../components/LineIcon';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 
@@ -20,10 +20,13 @@ export default function MedicationsScreen() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [usingMockData, setUsingMockData] = useState(false);
   const [editing, setEditing] = useState(false);
   const [reviewing, setReviewing] = useState(false);
   const [repeatOpen, setRepeatOpen] = useState(false);
   const [stopTarget, setStopTarget] = useState<MedicationSchedule | null>(null);
+  const [discardOpen, setDiscardOpen] = useState(false);
+  const [conflictLatest, setConflictLatest] = useState<MedicationSchedule | null>(null);
   const [startDate, setStartDate] = useState(today());
   const [endDate, setEndDate] = useState('');
   const [days, setDays] = useState<number[]>([1, 2, 3, 4, 5]);
@@ -35,7 +38,11 @@ export default function MedicationsScreen() {
   const load = useCallback(async () => {
     if (!profileId) return;
     setLoading(true); setError('');
-    try { setItems((await medicationApi.list(profileId)).items); }
+    try {
+      const result = await medicationApi.list(profileId);
+      setItems(result.items);
+      setUsingMockData(isMedicationMockModeActive());
+    }
     catch (cause) { setError((cause as Error).message || 'Không tải được lịch thuốc.'); }
     finally { setLoading(false); }
   }, [profileId]);
@@ -64,11 +71,51 @@ export default function MedicationsScreen() {
     } catch (cause) {
       const issue = cause as { code?: string; message?: string };
       if (issue.code === 'PENDING_SYNC') { setEditing(false); setSelected(null); setNotice(issue.message ?? 'Thao tác đã được lưu an toàn trên thiết bị và đang chờ đồng bộ.'); await load(); }
-      else if (issue.code === 'VERSION_CONFLICT' && selected) { await openSchedule(selected); setError('Lịch đã thay đổi ở nơi khác. Đã tải phiên bản mới nhất; hãy kiểm tra lại trước khi lưu.'); }
+      else if (issue.code === 'VERSION_CONFLICT' && selected) {
+        try {
+          const latest = await medicationApi.detail(profileId, selected.schedule_id);
+          setConflictLatest(latest);
+        } catch {
+          setError('Lịch đã thay đổi nhưng hiện không thể tải bản mới. Hãy kiểm tra kết nối và quyền truy cập trước khi tiếp tục.');
+        }
+      }
       else setError(issue.message || 'Không thể lưu lịch thuốc.');
     } finally { setSaving(false); }
   };
   const stop = (item: MedicationSchedule) => setStopTarget(item);
+  const handleBack = () => {
+    if (editing) { setDiscardOpen(true); return; }
+    if (selected) { setSelected(null); return; }
+    router.back();
+  };
+  const discardDraft = () => {
+    setDiscardOpen(false);
+    setEditing(false);
+    setReviewing(false);
+    setRepeatOpen(false);
+  };
+  const continueWithLatestVersion = () => {
+    if (!conflictLatest) return;
+    setSelected(conflictLatest);
+    setConflictLatest(null);
+    setError('');
+    // Keep the user's draft, but use the latest server version as the next expected_version.
+  };
+  const replaceDraftWithLatest = () => {
+    if (!conflictLatest) return;
+    const latest = conflictLatest;
+    setSelected(latest);
+    setName(latest.medication_name);
+    setInstructions(latest.instructions ?? '');
+    setTime(latest.recurrence.local_times[0] ?? '08:00');
+    setRepeat(latest.recurrence.type);
+    setStartDate(latest.recurrence.start_date);
+    setEndDate(latest.recurrence.end_date ?? '');
+    setDays(latest.recurrence.days_of_week ?? [1, 2, 3, 4, 5]);
+    setReviewing(false);
+    setConflictLatest(null);
+    setError('');
+  };
   const confirmStop = async () => {
     if (!stopTarget) return;
     const item = stopTarget;
@@ -89,7 +136,7 @@ export default function MedicationsScreen() {
 
   return <ImageBackground source={require('../../assets/background-mint.png')} resizeMode="stretch" style={styles.background}><SafeAreaView style={styles.safe} edges={[]}>
     <View style={[styles.header, { paddingRight: 105 }]}>
-      <Pressable accessibilityRole="button" onPress={() => selected || editing ? (setSelected(null), setEditing(false), setReviewing(false)) : router.back()} style={styles.backButton}><LineIcon name="chevron" size={20} color={green} style={{ transform: [{ rotate: "180deg" }] }} /></Pressable>
+      <Pressable accessibilityRole="button" onPress={handleBack} style={styles.backButton}><LineIcon name="chevron" size={20} color={green} style={{ transform: [{ rotate: "180deg" }] }} /></Pressable>
       <Text numberOfLines={1} style={styles.title}>{editing ? selected ? 'Sửa lịch thuốc' : 'Tạo lịch thuốc' : selected ? 'Chi tiết lịch thuốc' : 'Thuốc của tôi'}</Text>
       <View style={[styles.headerActions, { marginRight: 78 }]}><Pressable onPress={() => Alert.alert('Trợ giúp HealMata', 'Bạn có thể tạo, điều chỉnh và dừng lịch thuốc trong ứng dụng.')} style={styles.help}><Text style={styles.helpText}>?</Text></Pressable></View>
       <LanguagePicker placement="home" />
@@ -97,6 +144,7 @@ export default function MedicationsScreen() {
     {loading && !saving ? <ActivityIndicator style={{ marginTop: 18 }} color={green} /> : null}
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
+      {usingMockData ? <View style={styles.notice}><Text style={styles.noticeText}>Đang hiển thị dữ liệu mẫu Frontend trong Development.</Text></View> : null}
       {notice ? <Pressable onPress={() => router.push('/personal' as Href)} style={styles.notice}><Text style={styles.noticeText}>{notice} · Xem đồng bộ</Text></Pressable> : null}
       {editing ? reviewing ? <View style={styles.card}><Text style={styles.cardHeading}>Xem lại lịch thuốc</Text><Info label="Thuốc" value={name} /><Info label="Hướng dẫn" value={instructions || 'Theo hướng dẫn đã có'} /><Info label="Lặp" value={repeat === 'DAILY' ? 'Hằng ngày' : repeat === 'ONE_TIME' ? 'Một lần' : 'Ngày trong tuần'} /><Info label="Ngày áp dụng" value={repeat === 'WEEKDAYS' ? days.map(day => ['CN','T2','T3','T4','T5','T6','T7'][day]).join(', ') : startDate + (endDate ? ' → ' + endDate : '')} /><Info label="Giờ nhắc" value={time} /><Info label="Múi giờ" value="Việt Nam · UTC+07" /><Text style={styles.formIntro}>Lịch sử ghi nhận đã có được giữ nguyên.</Text><Action label={saving ? 'Đang lưu…' : 'Xác nhận lưu lịch'} onPress={() => void save()} disabled={saving} /><Action label="Quay lại chỉnh sửa" secondary onPress={() => setReviewing(false)} /></View> : <View style={styles.card}>
         <Text style={styles.cardHeading}>{selected ? 'Điều chỉnh lịch đã có' : 'Thông tin thuốc'}</Text>
@@ -132,6 +180,34 @@ export default function MedicationsScreen() {
         <Action label="Lịch sử ghi nhận" secondary onPress={() => items[0] ? router.push({ pathname: '/medication-log', params: { scheduleId: items[0].schedule_id } } as never) : Alert.alert('Chưa có lịch thuốc', 'Tạo lịch thuốc trước để xem lịch sử ghi nhận.')} />
       </>}
     </ScrollView>
+  <Modal transparent visible={!!conflictLatest} animationType="fade" onRequestClose={() => undefined}>
+    <View style={styles.modalLayer}>
+      <View style={styles.dialog}>
+        <View style={styles.dialogGrip} />
+        <Text style={styles.dialogTag}>HM-POP-11 · XUNG ĐỘT PHIÊN BẢN</Text>
+        <Text style={styles.dialogTitle}>Lịch đã được thay đổi</Text>
+        <Text style={styles.dialogNote}>Bản hiện tại trên hệ thống khác với bản bạn đang sửa. Không có thay đổi nào bị ghi đè.</Text>
+        <View style={styles.dialogRow}><Text style={styles.dialogLabel}>Phiên bản hiện tại</Text><Text style={styles.dialogValue}>v{conflictLatest?.version ?? '—'}</Text></View>
+        <View style={styles.dialogRow}><Text style={styles.dialogLabel}>Tên thuốc trên hệ thống</Text><Text style={styles.dialogValue}>{conflictLatest?.medication_name ?? '—'}</Text></View>
+        <View style={styles.dialogRow}><Text style={styles.dialogLabel}>Tên thuốc đang nhập</Text><Text style={styles.dialogValue}>{name || '—'}</Text></View>
+        <Pressable onPress={continueWithLatestVersion} style={styles.dialogConfirm}><Text style={styles.dialogConfirmText}>Giữ nội dung đang nhập và dùng phiên bản mới</Text></Pressable>
+        <Pressable onPress={replaceDraftWithLatest} style={styles.dialogCancel}><Text style={styles.dialogCancelText}>Tải bản hiện tại, bỏ nội dung đang nhập</Text></Pressable>
+      </View>
+    </View>
+  </Modal>
+  <Modal transparent visible={discardOpen} animationType="fade" onRequestClose={() => setDiscardOpen(false)}>
+    <View style={styles.modalLayer}>
+      <Pressable style={styles.modalBackdrop} onPress={() => setDiscardOpen(false)} />
+      <View style={styles.dialog}>
+        <View style={styles.dialogGrip} />
+        <Text style={styles.dialogTag}>HM-POP-07 · BỎ NHÁP</Text>
+        <Text style={styles.dialogTitle}>Bỏ nội dung đang nhập?</Text>
+        <Text style={styles.dialogNote}>Các thay đổi chưa được lưu sẽ không được áp dụng. Lịch hiện tại vẫn được giữ nguyên.</Text>
+        <Pressable onPress={discardDraft} style={styles.dialogConfirm}><Text style={styles.dialogConfirmText}>Bỏ nháp</Text></Pressable>
+        <Pressable onPress={() => setDiscardOpen(false)} style={styles.dialogCancel}><Text style={styles.dialogCancelText}>Tiếp tục chỉnh sửa</Text></Pressable>
+      </View>
+    </View>
+  </Modal>
   <Modal transparent visible={!!stopTarget} animationType="fade" onRequestClose={() => setStopTarget(null)}>
     <View style={styles.modalLayer}>
       <Pressable style={styles.modalBackdrop} onPress={() => setStopTarget(null)} />

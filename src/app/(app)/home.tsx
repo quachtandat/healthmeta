@@ -7,7 +7,7 @@ import { useAuthStore } from '../../features/auth/stores/authStore';
 import { authPalette, LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { LineIcon, type LineIconName } from '../../components/LineIcon';
-import { medicationApi, type MedicationSchedule } from '../../features/medications/medicationApi';
+import { medicationApi, isMedicationMockModeActive, type MedicationSchedule } from '../../features/medications/medicationApi';
 
 const background = require('../../assets/background-mint.png');
 const logo = require('../../assets/healmata-logo.png');
@@ -41,6 +41,7 @@ export default function HomeScreen() {
   const [scheduleAccountId, setScheduleAccountId] = useState('');
   const [schedulesLoading, setSchedulesLoading] = useState(false);
   const [schedulesFailed, setSchedulesFailed] = useState(false);
+  const [usingMockSchedules, setUsingMockSchedules] = useState(false);
   const [todayReceipts, setTodayReceipts] = useState<LocalDoseReceipt[]>([]);
   const [healthEntryCount, setHealthEntryCount] = useState(0);
   const profileId = currentUser?.userId ?? '';
@@ -62,6 +63,7 @@ export default function HomeScreen() {
     ]).then(([result, rawReceipts]) => {
       if (!active) return;
       setTodaySchedules(result.items);
+      setUsingMockSchedules(isMedicationMockModeActive());
       setTodayReceipts(rawReceipts ? JSON.parse(rawReceipts) as LocalDoseReceipt[] : []);
       setScheduleAccountId(profileId);
     }).catch(() => {
@@ -103,6 +105,7 @@ export default function HomeScreen() {
           </View>
 
           <View style={styles.sectionHeading}><Text style={styles.sectionTitle}>{t('todaySchedule')}</Text><Pressable onPress={() => router.push('/medications' as Href)}><Text style={styles.seeAll}>{t('seeAll')}</Text></Pressable></View>
+          {usingMockSchedules ? <Text style={styles.mockDataNote}>Dữ liệu lịch thuốc mẫu · Development</Text> : null}
           {schedulesLoading ? <View style={styles.scheduleEmpty}><Text style={styles.scheduleEmptyText}>Đang tải lịch thuốc…</Text></View> : schedulesFailed ? (
             <View style={styles.scheduleEmpty}><Text style={styles.scheduleEmptyText}>Không tải được lịch thuốc. Kéo xuống để tải lại.</Text></View>
           ) : visibleSchedules.length ? visibleSchedules.map((schedule) => {
@@ -210,4 +213,5 @@ const styles = StyleSheet.create({
   careCopy: { flex: 1, minWidth: 0 },
   careTitle: { color: authPalette.ink, fontFamily: 'LatoBold', fontSize: 16, lineHeight: 24 },
   careDescription: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21, marginTop: 5 },
+  mockDataNote: { color: '#738781', fontFamily: 'LatoRegular', fontSize: 11, lineHeight: 16, marginBottom: 8 },
 });
