@@ -27,9 +27,11 @@ export default function AppLayout() {
   return (
     <SafeAreaView style={styles.shell} edges={['top']}>
       <Image pointerEvents="none" source={require('../../assets/background-mint.png')} resizeMode="stretch" style={StyleSheet.absoluteFill} />
-      <View style={styles.profileStrip}>
-        <Text style={styles.profileText}>{profileContext}</Text>
-      </View>
+      {route !== 'home' && route !== 'help' ? (
+        <View style={styles.profileStrip}>
+          <Text style={styles.profileText}>{profileContext}</Text>
+        </View>
+      ) : null}
       <View style={styles.screenArea}>
         <Stack screenOptions={{ headerShown: false, animation: 'none' }} />
       </View>
