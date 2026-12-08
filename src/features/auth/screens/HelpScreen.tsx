@@ -61,7 +61,7 @@ const styles = StyleSheet.create({
   headerTitle: { flex: 1, color: authPalette.ink, fontFamily: 'LatoBold', fontSize: 18, lineHeight: 24 },
   helpMark: { color: authPalette.muted, fontFamily: 'LatoBold', fontSize: 19 },
   profileStrip: { minHeight: 23, marginBottom: 4, paddingHorizontal: 19, justifyContent: 'center' },
-  profileText: { color: '#779087', fontFamily: 'LatoRegular', fontSize: 11, lineHeight: 16 },
+  profileText: { color: '#526B61', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 18 },
   scroll: { flex: 1 },
   content: { flexGrow: 1, paddingHorizontal: 20, paddingTop: 7, paddingBottom: 20 },
   row: { minHeight: 72, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#E4ECE8' },
