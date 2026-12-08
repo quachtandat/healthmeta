@@ -6,6 +6,7 @@ import * as Network from 'expo-network';
 import { authStore, useAuthStore } from '../../features/auth/stores/authStore';
 import { discardPendingOperation, discardPendingOperations, listPendingOperations, syncPendingOperations, type PendingOperation } from '../../features/medications/pendingOperations';
 import { useLanguage } from '../../i18n/LanguageProvider';
+import { AppBottomNavigation } from '../../components/AppBottomNavigation';
 
 const green = '#167C70'; const ink = '#334844';
 
@@ -103,6 +104,7 @@ export default function PersonalScreen() {
       <Pressable accessibilityRole="button" disabled={busy} onPress={askLogout} style={[styles.logout, busy && styles.disabled]}><Text style={styles.logoutText}>{t('logout')}</Text></Pressable>
       <Pressable accessibilityRole="button" disabled={busy} onPress={askLogout} style={styles.switchButton}><Text style={styles.switchText}>{t('switchAccount')}</Text></Pressable>
     </ScrollView>
+    <AppBottomNavigation active="personal" />
   </SafeAreaView></ImageBackground>;
 }
 

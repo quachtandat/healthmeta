@@ -167,7 +167,7 @@ export default function HomeScreen() {
             const active = activeTab === item.key;
             return (
               <Pressable key={item.key} accessibilityRole="button" accessibilityState={{ selected: active }} style={styles.navItem} onPress={() => onTabPress(item.key)}>
-                <LineIcon name={item.icon} size={22} color={active ? authPalette.brandDark : '#657C70'} />
+                <LineIcon name={item.icon} size={22} color={active ? authPalette.brand : '#8B9992'} />
                 <Text style={[styles.navLabel, active ? styles.navActive : null]}>{translatedLabel}</Text>
               </Pressable>
             );
@@ -253,5 +253,5 @@ const styles = StyleSheet.create({
   bottomNav: { minHeight: 67, backgroundColor: '#FFFFFFF5', borderTopWidth: 1, borderTopColor: '#EDF1ED', flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', paddingHorizontal: 4 },
   navItem: { alignItems: 'center', justifyContent: 'center', minWidth: 52, gap: 2 },
   navLabel: { color: '#688078', fontFamily: 'LatoRegular', fontSize: 11 },
-  navActive: { color: authPalette.brandDark },
+  navActive: { color: authPalette.brand },
 });
