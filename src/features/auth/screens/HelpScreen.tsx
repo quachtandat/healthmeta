@@ -13,7 +13,10 @@ const helpItems = [
 ];
 
 export function HelpScreen() {
-  const profileName = authStore.getState().currentUser?.fullName || 'Ngọc Mai';
+  const user = authStore.getState().currentUser;
+  const profileContext = user?.role === 'caregiver' || user?.role === 'caregiver2'
+    ? `Đang xem: Ngọc Mai · Thao tác: ${user.fullName}`
+    : `Hồ sơ: ${user?.fullName || 'Ngọc Mai'}`;
 
   return (
     <View style={styles.background}>
@@ -28,7 +31,7 @@ export function HelpScreen() {
           <LanguagePicker placement="home" />
         </View>
         <View style={styles.profileStrip}>
-          <Text style={styles.profileText}>Hồ sơ: {profileName}</Text>
+          <Text style={styles.profileText}>{profileContext}</Text>
         </View>
         <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
           <AuthCard>
