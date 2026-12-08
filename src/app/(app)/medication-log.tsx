@@ -159,7 +159,7 @@ export default function MedicationLogScreen() {
 
   const beforeStatus = latest
     ? `${displayTime(latest.time)} · ${latest.status === 'taken' ? (en ? 'Confirmed' : 'Đã xác nhận') : (en ? 'Not confirmed' : 'Chưa xác nhận')}`
-    : (en ? '08:05 AM · Not confirmed' : '08:05 AM · Chưa xác nhận');
+    : `${displayTime(reportedAt)} · ${en ? 'Not confirmed' : 'Chưa xác nhận'}`;
 
   return <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
     <View style={styles.header}>
