@@ -8,7 +8,7 @@ import { LineIcon } from '../../components/LineIcon';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 
 const ink = '#334844'; const green = '#167C70';
-const today = () => { const date = new Date(); return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`; };
+const today = () => { if (__DEV__ && isMedicationMockModeActive()) return '2026-10-27'; const date = new Date(); return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`; };
 
 export default function MedicationsScreen() {
   const user = useAuthStore((state) => state.currentUser);
@@ -55,7 +55,7 @@ export default function MedicationsScreen() {
     finally { setLoading(false); }
   };
 
-  const startCreate = () => { setRepeatOpen(false); setSelected(null); setEditing(true); setReviewing(false); setName(''); setInstructions(''); setTime('08:00'); setRepeat('DAILY'); setStartDate(today()); setEndDate(''); setDays([1, 2, 3, 4, 5]); };
+  const startCreate = () => { setRepeatOpen(false); setSelected(null); setEditing(true); setReviewing(false); setName('Thuốc B'); setInstructions('Theo hướng dẫn đã có'); setTime('20:00'); setRepeat('DAILY'); setStartDate(today()); setEndDate(''); setDays([1, 2, 3, 4, 5]); };
   const startEdit = (item: MedicationSchedule) => { setRepeatOpen(false); setName(item.medication_name); setInstructions(item.instructions ?? ''); setTime(item.recurrence.local_times[0] ?? '08:00'); setRepeat(item.recurrence.type); setStartDate(item.recurrence.start_date); setEndDate(item.recurrence.end_date ?? ''); setDays(item.recurrence.days_of_week ?? [1, 2, 3, 4, 5]); setReviewing(false); setEditing(true); };
   const save = async () => {
     if (!name.trim() || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) { setError('Nhập tên thuốc và giờ dùng theo định dạng HH:mm.'); return; }
