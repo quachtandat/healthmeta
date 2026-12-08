@@ -99,7 +99,7 @@ export function isValidEmail(email: string) {
 
 const styles = StyleSheet.create({
   field: { gap: 7, marginBottom: 16 },
-  label: { color: '#39594B', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 18 },
+  label: { color: '#39594B', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21 },
   input: {
     height: 47,
     paddingHorizontal: 12,
@@ -109,19 +109,19 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     color: authPalette.ink,
     fontFamily: 'LatoRegular',
-    fontSize: 14,
+    fontSize: 16,
   },
   inputError: { borderColor: authPalette.error },
   error: { marginTop: 3, color: authPalette.error, fontFamily: 'LatoRegular', fontSize: 13, lineHeight: 18 },
   button: {
-    minHeight: 46,
+    minHeight: 48,
     paddingHorizontal: 14,
     borderRadius: 15,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#20BFA5',
   },
-  buttonText: { color: '#FFFFFF', fontFamily: 'LatoBold', fontSize: 13, lineHeight: 18, textAlign: 'center' },
+  buttonText: { color: '#FFFFFF', fontFamily: 'LatoBold', fontSize: 16, lineHeight: 23, textAlign: 'center' },
   secondaryButton: { borderWidth: 1, borderColor: '#DFE9E3', backgroundColor: '#EDF5EF' },
   secondaryText: { color: '#285E4C' },
   linkButton: { minHeight: 40, marginTop: 10, backgroundColor: 'transparent' },
@@ -135,5 +135,5 @@ const styles = StyleSheet.create({
   checkbox: { width: 19, height: 19, borderWidth: 1, borderColor: '#85968E', borderRadius: 3, alignItems: 'center', justifyContent: 'center' },
   checkboxChecked: { backgroundColor: authPalette.brandDark, borderColor: authPalette.brandDark },
   checkMark: { color: '#FFFFFF', fontSize: 14, lineHeight: 17 },
-  checkboxLabel: { flex: 1, color: '#39594B', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 18 },
+  checkboxLabel: { flex: 1, color: '#39594B', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21 },
 });
