@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-const ink = '#334844';
-const green = '#167C70';
+const ink = '#29483E';
+const green = '#087B68';
 
 export function MedicationInfoRow({ label, value }: { label: string; value: string }) {
   return <View style={styles.info}>
@@ -32,14 +32,14 @@ export function MedicationScreenTitle({ children }: { children: React.ReactNode 
 export const medicationScreenColors = { ink, green };
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: '#FFFFFF', borderRadius: 23, borderWidth: 1, borderColor: '#EDF1ED', padding: 18, marginBottom: 12, shadowColor: '#25483A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.05, shadowRadius: 18, elevation: 2 },
-  title: { color: ink, fontFamily: 'LatoBold', fontSize: 17, lineHeight: 24, marginBottom: 13 },
-  info: { minHeight: 42, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#EFF3EF' },
-  infoLabel: { flex: 1, color: '#738781', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 18 },
-  infoValue: { flex: 1, color: ink, fontFamily: 'LatoBold', fontSize: 12, lineHeight: 18, textAlign: 'right' },
-  action: { minHeight: 48, paddingHorizontal: 16, paddingVertical: 12, marginTop: 12, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: green },
-  actionText: { color: '#FFFFFF', fontFamily: 'LatoBold', fontSize: 14, textAlign: 'center' },
-  secondary: { backgroundColor: '#EDF5EF', borderWidth: 1, borderColor: '#DFE9E3' },
+  card: { backgroundColor: '#FFFFFF', borderRadius: 24, borderWidth: 1, borderColor: '#E5EEE8', padding: 18, marginBottom: 14, shadowColor: '#25483A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.035, shadowRadius: 18, elevation: 1 },
+  title: { color: ink, fontFamily: 'LatoBold', fontSize: 18, lineHeight: 26, marginBottom: 13 },
+  info: { minHeight: 43, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: '#EFF3EF' },
+  infoLabel: { flex: 1, color: '#526D63', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21 },
+  infoValue: { flex: 1.25, color: ink, fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21, textAlign: 'right' },
+  action: { minHeight: 49, paddingHorizontal: 16, paddingVertical: 12, marginTop: 12, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: green },
+  actionText: { color: '#FFFFFF', fontFamily: 'LatoBold', fontSize: 16, lineHeight: 22, textAlign: 'center' },
+  secondary: { backgroundColor: '#EDF5EF', borderWidth: 1, borderColor: '#DCE9E0' },
   secondaryText: { color: '#285E4C' },
   disabled: { opacity: 0.48 },
 });
