@@ -7,6 +7,7 @@ import { LineIcon } from '../../components/LineIcon';
 import { useAuthStore } from '../../features/auth/stores/authStore';
 import { medicationApi, isMedicationMockModeActive, type MedicationSchedule } from '../../features/medications/medicationApi';
 import { useLanguage } from '../../i18n/LanguageProvider';
+import { enqueuePendingOperation } from '../../features/medications/pendingOperations';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 import type { HistoryEvent, MedicationReceipt } from '../../features/medication-log/types/medicationLogTypes';
 import { MedicationDoseDetailScreen } from '../../features/medication-log/screens/MedicationDoseDetailScreen';
@@ -92,6 +93,25 @@ export default function MedicationLogScreen() {
 
   const saveReceipts = async (next: MedicationReceipt[]) => {
     await SecureStore.setItemAsync(storageKey(account), JSON.stringify(next));
+    if (__DEV__ && user?.userId.startsWith('prototype-')) {
+      const previousIds = new Set(receipts.flatMap((item) => item.events.map((event) => event.id)));
+      for (const receipt of next) {
+        for (const event of receipt.events) {
+          if (previousIds.has(event.id)) continue;
+          try {
+            await enqueuePendingOperation({
+              id: 'mock-med-' + event.id,
+              accountId: account,
+              path: 'mock://medication-receipts',
+              method: 'POST',
+              body: { scheduleId: receipt.scheduleId, date: receipt.date, event },
+              createdAt: event.createdAt,
+              state: 'pending',
+            });
+          } catch { /* The local receipt remains saved if the demo queue cannot be written. */ }
+        }
+      }
+    }
     setReceipts(next);
   };
 
