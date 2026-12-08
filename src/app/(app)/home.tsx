@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
   logDoseText: { flex: 1, color: authPalette.brandDark, fontFamily: 'LatoRegular', fontSize: 12 },
   trackingTitle: { marginTop: 20, marginBottom: 12 },
   statsRow: { flexDirection: 'row', gap: 8 },
-  statCard: { flex: 1, minHeight: 78, paddingVertical: 13, paddingHorizontal: 7, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#BDE8DB', borderRadius: 16, backgroundColor: '#F4FCF8D9' },
+  statCard: { flex: 1, minHeight: 78, paddingVertical: 13, paddingHorizontal: 7, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#CAE9DE', borderRadius: 16, backgroundColor: '#F4FCF8D9' },
   statNumber: { color: authPalette.brand, fontFamily: 'LatoRegular', fontSize: 23, lineHeight: 28, marginBottom: 6 },
   statLabel: { color: '#6C8376', fontFamily: 'LatoRegular', fontSize: 10, lineHeight: 14, textAlign: 'center' },
   careCard: { marginTop: 2, paddingHorizontal: 17, paddingVertical: 8, borderRadius: 22, borderWidth: 1, borderColor: '#EDF1ED', backgroundColor: '#FFFFFF', shadowColor: '#25483A', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.05, shadowRadius: 14, elevation: 2 },
