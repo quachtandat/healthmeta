@@ -112,6 +112,6 @@ const styles = StyleSheet.create({
   languageOptionText: { color: '#526B61', fontFamily: 'LatoRegular', fontSize: 13 },
   languageOptionTextSelected: { color: '#167C70', fontFamily: 'LatoBold' },
   languageCode: { color: '#8AA197', fontFamily: 'LatoRegular', fontSize: 10 },
-  card: { padding: 18, borderRadius: 23, borderWidth: 1, borderColor: '#EDF1ED', backgroundColor: '#FFFFFFF2', shadowColor: '#25483A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.05, shadowRadius: 18, elevation: 2 },
-  heading: { color: authPalette.ink, fontFamily: 'LatoBold', fontSize: 17, lineHeight: 24, marginBottom: 13 },
+  card: { padding: 18, marginBottom: 14, borderRadius: 23, borderWidth: 1, borderColor: '#EDF1ED', backgroundColor: '#FFFFFFF2', shadowColor: '#25483A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.05, shadowRadius: 18, elevation: 2 },
+  heading: { color: authPalette.ink, fontFamily: 'LatoBold', fontSize: 18, lineHeight: 25, marginBottom: 13 },
 });
