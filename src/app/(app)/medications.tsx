@@ -25,6 +25,7 @@ export default function MedicationsScreen() {
   const [reviewing, setReviewing] = useState(false);
   const [repeatOpen, setRepeatOpen] = useState(false);
   const [stopTarget, setStopTarget] = useState<MedicationSchedule | null>(null);
+  const [discardOpen, setDiscardOpen] = useState(false);
   const [startDate, setStartDate] = useState(today());
   const [endDate, setEndDate] = useState('');
   const [days, setDays] = useState<number[]>([1, 2, 3, 4, 5]);
@@ -74,6 +75,17 @@ export default function MedicationsScreen() {
     } finally { setSaving(false); }
   };
   const stop = (item: MedicationSchedule) => setStopTarget(item);
+  const handleBack = () => {
+    if (editing) { setDiscardOpen(true); return; }
+    if (selected) { setSelected(null); return; }
+    router.back();
+  };
+  const discardDraft = () => {
+    setDiscardOpen(false);
+    setEditing(false);
+    setReviewing(false);
+    setRepeatOpen(false);
+  };
   const confirmStop = async () => {
     if (!stopTarget) return;
     const item = stopTarget;
@@ -94,7 +106,7 @@ export default function MedicationsScreen() {
 
   return <ImageBackground source={require('../../assets/background-mint.png')} resizeMode="stretch" style={styles.background}><SafeAreaView style={styles.safe} edges={[]}>
     <View style={[styles.header, { paddingRight: 105 }]}>
-      <Pressable accessibilityRole="button" onPress={() => selected || editing ? (setSelected(null), setEditing(false), setReviewing(false)) : router.back()} style={styles.backButton}><LineIcon name="chevron" size={20} color={green} style={{ transform: [{ rotate: "180deg" }] }} /></Pressable>
+      <Pressable accessibilityRole="button" onPress={handleBack} style={styles.backButton}><LineIcon name="chevron" size={20} color={green} style={{ transform: [{ rotate: "180deg" }] }} /></Pressable>
       <Text numberOfLines={1} style={styles.title}>{editing ? selected ? 'Sửa lịch thuốc' : 'Tạo lịch thuốc' : selected ? 'Chi tiết lịch thuốc' : 'Thuốc của tôi'}</Text>
       <View style={[styles.headerActions, { marginRight: 78 }]}><Pressable onPress={() => Alert.alert('Trợ giúp HealMata', 'Bạn có thể tạo, điều chỉnh và dừng lịch thuốc trong ứng dụng.')} style={styles.help}><Text style={styles.helpText}>?</Text></Pressable></View>
       <LanguagePicker placement="home" />
@@ -138,6 +150,19 @@ export default function MedicationsScreen() {
         <Action label="Lịch sử ghi nhận" secondary onPress={() => items[0] ? router.push({ pathname: '/medication-log', params: { scheduleId: items[0].schedule_id } } as never) : Alert.alert('Chưa có lịch thuốc', 'Tạo lịch thuốc trước để xem lịch sử ghi nhận.')} />
       </>}
     </ScrollView>
+  <Modal transparent visible={discardOpen} animationType="fade" onRequestClose={() => setDiscardOpen(false)}>
+    <View style={styles.modalLayer}>
+      <Pressable style={styles.modalBackdrop} onPress={() => setDiscardOpen(false)} />
+      <View style={styles.dialog}>
+        <View style={styles.dialogGrip} />
+        <Text style={styles.dialogTag}>HM-POP-07 · BỎ NHÁP</Text>
+        <Text style={styles.dialogTitle}>Bỏ nội dung đang nhập?</Text>
+        <Text style={styles.dialogNote}>Các thay đổi chưa được lưu sẽ không được áp dụng. Lịch hiện tại vẫn được giữ nguyên.</Text>
+        <Pressable onPress={discardDraft} style={styles.dialogConfirm}><Text style={styles.dialogConfirmText}>Bỏ nháp</Text></Pressable>
+        <Pressable onPress={() => setDiscardOpen(false)} style={styles.dialogCancel}><Text style={styles.dialogCancelText}>Tiếp tục chỉnh sửa</Text></Pressable>
+      </View>
+    </View>
+  </Modal>
   <Modal transparent visible={!!stopTarget} animationType="fade" onRequestClose={() => setStopTarget(null)}>
     <View style={styles.modalLayer}>
       <Pressable style={styles.modalBackdrop} onPress={() => setStopTarget(null)} />
