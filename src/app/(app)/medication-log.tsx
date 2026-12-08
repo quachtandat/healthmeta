@@ -201,6 +201,18 @@ export default function MedicationLogScreen() {
         <Pressable accessibilityRole="button" onPress={() => router.push('/medications')} style={styles.emptyAction}><Text style={styles.emptyActionText}>{en ? 'Open medication schedules' : 'Mở lịch thuốc'}</Text></Pressable>
       </View> : null}
     </ScrollView>
+    <View style={styles.tabBar}>
+      {[
+        { label: en ? 'Today' : 'Hôm nay', icon: '⌂', route: '/home' },
+        { label: en ? 'Medicine' : 'Thuốc', icon: '◉', route: '/medications', active: true },
+        { label: en ? 'Health' : 'Sức khỏe', icon: '♡', route: '/health' },
+        { label: en ? 'Family' : 'Gia đình', icon: '♧', route: '/family' },
+        { label: en ? 'Profile' : 'Cá nhân', icon: '♙', route: '/personal' },
+      ].map((item) => <Pressable key={item.route} accessibilityRole="button" onPress={() => router.push(item.route as never)} style={styles.tabItem}>
+        <Text style={[styles.tabIcon, item.active && styles.tabActive]}>{item.icon}</Text>
+        <Text style={[styles.tabLabel, item.active && styles.tabActive]}>{item.label}</Text>
+      </Pressable>)}
+    </View>
 
     <MedicationReviewSheet
       visible={showConfirm}
@@ -253,5 +265,10 @@ const styles = StyleSheet.create({
   emptyText: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21, marginTop: 8 },
   emptyAction: { minHeight: 48, backgroundColor: green, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginTop: 16 },
   emptyActionText: { color: '#FFFFFF', fontFamily: 'LatoBold', fontSize: 14 },
+  tabBar: { height: 68, flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', borderTopWidth: 1, borderTopColor: '#E5ECE7', paddingHorizontal: 7, paddingTop: 5 },
+  tabItem: { flex: 1, minWidth: 0, height: 56, alignItems: 'center', justifyContent: 'center', gap: 3 },
+  tabIcon: { color: '#526B61', fontSize: 23, lineHeight: 26 },
+  tabLabel: { color: '#526B61', fontFamily: 'LatoRegular', fontSize: 10, lineHeight: 14 },
+  tabActive: { color: green },
   error: { color: '#9E281D', backgroundColor: '#FBECE9', padding: 12, borderRadius: 12, fontFamily: 'LatoRegular', marginBottom: 10 },
 });
