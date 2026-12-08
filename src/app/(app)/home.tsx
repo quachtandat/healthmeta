@@ -128,7 +128,7 @@ function CareRow({ icon, title, description, onPress, showDivider = true }: { ic
 }
 
 const styles = StyleSheet.create({
-  background: { flex: 1, position: 'relative', backgroundColor: '#FCFEFC' },
+  background: { flex: 1, position: 'relative', backgroundColor: 'transparent' },
   safeArea: { flex: 1 },
   header: { height: 66, position: 'relative', flexDirection: 'row', alignItems: 'center', paddingLeft: 19, paddingRight: 105, gap: 7 },
   logo: { width: 157, height: 37, flexShrink: 0, alignSelf: 'center' },
