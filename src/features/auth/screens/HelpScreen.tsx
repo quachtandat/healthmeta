@@ -5,18 +5,20 @@ import { AuthCard, AuthHeading, AuthText, LanguagePicker, authPalette } from '..
 import { LineIcon } from '../../../components/LineIcon';
 import { AppBottomNavigation } from '../../../components/AppBottomNavigation';
 import { authStore } from '../stores/authStore';
-
-const helpItems = [
-  { symbol: '?', title: 'Gửi phản ánh', subtitle: 'Chọn vấn đề và theo dõi trong app' },
-  { symbol: '▤', title: 'Yêu cầu của tôi', subtitle: 'Xem cập nhật và bổ sung thông tin' },
-  { symbol: '◇', title: 'Dữ liệu và riêng tư', subtitle: 'Xuất dữ liệu hoặc yêu cầu xóa' },
-];
+import { useLanguage } from '../../../i18n/LanguageProvider';
 
 export function HelpScreen() {
   const user = authStore.getState().currentUser;
+  const { language } = useLanguage();
+  const isEnglish = language === 'en';
   const profileContext = user?.role === 'caregiver' || user?.role === 'caregiver2'
-    ? `Đang xem: Ngọc Mai · Thao tác: ${user.fullName}`
-    : `Hồ sơ: ${user?.fullName || 'Ngọc Mai'}`;
+    ? isEnglish ? `Viewing: Ngọc Mai · Acting as: ${user.fullName}` : `Đang xem: Ngọc Mai · Thao tác: ${user.fullName}`
+    : `${isEnglish ? 'Profile: ' : 'Hồ sơ: '}${user?.fullName || 'Ngọc Mai'}`;
+  const helpItems = [
+    { symbol: '?', title: isEnglish ? 'Send feedback' : 'Gửi phản ánh', subtitle: isEnglish ? 'Choose an issue and follow it in the app' : 'Chọn vấn đề và theo dõi trong app' },
+    { symbol: '▤', title: isEnglish ? 'My requests' : 'Yêu cầu của tôi', subtitle: isEnglish ? 'View updates and add information' : 'Xem cập nhật và bổ sung thông tin' },
+    { symbol: '◇', title: isEnglish ? 'Data and privacy' : 'Dữ liệu và riêng tư', subtitle: isEnglish ? 'Export data or request deletion' : 'Xuất dữ liệu hoặc yêu cầu xóa' },
+  ];
 
   return (
     <View style={styles.background}>
@@ -26,7 +28,7 @@ export function HelpScreen() {
           <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" onPress={() => router.back()} style={styles.headerButton}>
             <LineIcon name="chevron" size={20} color={authPalette.ink} style={styles.backIcon} />
           </Pressable>
-          <Text accessibilityRole="header" style={styles.headerTitle}>Trợ giúp</Text>
+          <Text accessibilityRole="header" style={styles.headerTitle}>{isEnglish ? 'Help' : 'Trợ giúp'}</Text>
           <View style={styles.headerButton}><Text style={styles.helpMark}>?</Text></View>
           <LanguagePicker placement="home" />
         </View>
@@ -35,7 +37,7 @@ export function HelpScreen() {
         </View>
         <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
           <AuthCard>
-            <AuthHeading>Bạn cần hỗ trợ điều gì?</AuthHeading>
+            <AuthHeading>{isEnglish ? 'What do you need help with?' : 'Bạn cần hỗ trợ điều gì?'}</AuthHeading>
             {helpItems.map((item, index) => (
               <View key={item.title} style={[styles.row, index === helpItems.length - 1 && styles.lastRow]}>
                 <View style={styles.iconBox}><Text style={styles.symbol}>{item.symbol}</Text></View>
@@ -46,7 +48,7 @@ export function HelpScreen() {
                 <LineIcon name="chevron" size={16} color="#8A9B93" />
               </View>
             ))}
-            <AuthText style={styles.note}>Kênh hỗ trợ trong bản mẫu. Giờ tiếp nhận thực tế sẽ được công bố khi vận hành.</AuthText>
+            <AuthText style={styles.note}>{isEnglish ? 'Support channel in this prototype. Actual service hours will be announced when available.' : 'Kênh hỗ trợ trong bản mẫu. Giờ tiếp nhận thực tế sẽ được công bố khi vận hành.'}</AuthText>
           </AuthCard>
         </ScrollView>
         <AppBottomNavigation active={null} />
