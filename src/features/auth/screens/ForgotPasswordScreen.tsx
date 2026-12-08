@@ -2,20 +2,16 @@ import { useState } from 'react';
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { AuthCard, AuthFlowLayout, AuthHeading, AuthText, authPalette } from '../components/AuthFlowLayout';
-import { AuthField, AuthPrimaryButton, isValidEmail } from '../components/AuthFlowControls';
+import { AuthField, AuthPrimaryButton } from '../components/AuthFlowControls';
 import { authFlowDraft } from '../services/authFlowDraft';
 
 export function ForgotPasswordScreen() {
   const [email, setEmail] = useState(authFlowDraft.recoveryEmail || authFlowDraft.email || 'mai@example.com');
   const [error, setError] = useState('');
-  const [sent, setSent] = useState(false);
 
   const requestRecovery = () => {
-    const normalizedEmail = email.trim().toLowerCase();
-    if (!isValidEmail(normalizedEmail)) { setError('Vui lòng nhập địa chỉ email hợp lệ.'); return; }
-    authFlowDraft.recoveryEmail = normalizedEmail;
+    authFlowDraft.recoveryEmail = email.trim().toLowerCase();
     setError('');
-    setSent(true);
     router.push('/reset-password');
   };
 
@@ -27,7 +23,6 @@ export function ForgotPasswordScreen() {
           <AuthText style={styles.description}>Nhập email để nhận hướng dẫn. Phản hồi không cho biết email có tồn tại hay không.</AuthText>
           <AuthField label="Email" value={email} onChangeText={(value) => { setEmail(value); setError(''); }} placeholder="mai@example.com" keyboardType="email-address" autoCapitalize="none" autoComplete="email" />
           {error ? <AuthText accessibilityRole="alert" style={styles.error}>{error}</AuthText> : null}
-          {sent ? <AuthText style={styles.description}>Nếu thông tin hợp lệ, hướng dẫn đã được gửi.</AuthText> : null}
           <AuthPrimaryButton label="Gửi hướng dẫn" onPress={requestRecovery} />
         </AuthCard>
         <AuthPrimaryButton label="Quay lại đăng nhập" variant="link" onPress={() => router.replace('/login')} />
