@@ -7,6 +7,7 @@ import { authStore } from '../stores/authStore';
 import { authFlowDraft } from '../services/authFlowDraft';
 
 const mascot = require('../../../assets/healmata-mascot.png');
+const logo = require('../../../assets/healmata-logo.png');
 
 export function LoginScreen() {
   const [email, setEmail] = useState('mai@example.com');
@@ -37,6 +38,7 @@ export function LoginScreen() {
   return (
     <AuthFlowLayout>
       <View style={styles.content}>
+        <Image source={logo} resizeMode="contain" style={styles.logo} accessibilityLabel="HealMata" />
         <Image source={mascot} resizeMode="contain" style={styles.mascot} accessibilityLabel="Mascot mầm cây" />
         <AuthText accessibilityRole="header" style={styles.title}>Chào bạn trở lại</AuthText>
         <AuthText style={styles.subtitle}>Cùng chăm sóc sức khỏe mỗi ngày.</AuthText>
@@ -58,8 +60,9 @@ export function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { alignItems: 'stretch', paddingTop: 8, paddingBottom: 14 },
-  mascot: { alignSelf: 'center', width: 116, height: 124, marginBottom: 18 },
+  content: { alignItems: 'stretch', paddingTop: 0, paddingBottom: 14 },
+  logo: { alignSelf: 'center', width: 194, height: 49, marginTop: 12, marginBottom: 22 },
+  mascot: { alignSelf: 'center', width: 116, height: 124, marginTop: 8, marginBottom: 18 },
   title: { color: authPalette.ink, fontFamily: 'LatoBold', fontSize: 25, lineHeight: 33, textAlign: 'center', marginBottom: 8 },
   subtitle: { color: authPalette.muted, fontFamily: 'LatoRegular', fontSize: 13, lineHeight: 20, textAlign: 'center', marginBottom: 22 },
   divider: { height: 1, backgroundColor: authPalette.line, marginVertical: 14 },
