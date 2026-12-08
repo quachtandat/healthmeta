@@ -17,6 +17,7 @@ export function SignUpScreen() {
   const { t } = useLanguage();
 
   const register = () => {
+    if (!__DEV__) { setError('Backend hiện chưa cung cấp API đăng ký tài khoản.'); return; }
     if (!fullName.trim() || !isValidEmail(email) || password.length < 6 || password !== confirmPassword || !termsAccepted) {
       setError(
         !fullName.trim() ? t('nameRequired')
