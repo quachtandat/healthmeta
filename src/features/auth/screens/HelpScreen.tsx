@@ -7,7 +7,7 @@ import { useLanguage } from '../../../i18n/LanguageProvider';
 export function HelpScreen() {
   const { t } = useLanguage();
   return (
-    <AuthFlowLayout>
+    <AuthFlowLayout showLogo={false} showContextLine={false}>
       <View style={styles.content}>
         <AuthCard>
           <AuthHeading>{t('helpTitle')}</AuthHeading>
