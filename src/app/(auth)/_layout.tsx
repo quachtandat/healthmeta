@@ -8,7 +8,7 @@ export default function AuthLayout() {
   const pathname = usePathname();
   const route = pathname.split('/').filter(Boolean).at(-1);
 
-  if (status === 'authenticated' && route !== 'splash') {
+  if (status === 'authenticated' && route !== 'splash' && route !== 'help') {
     return <Redirect href={requiresFirstSetup ? '/first-setup' : '/home'} />;
   }
 
