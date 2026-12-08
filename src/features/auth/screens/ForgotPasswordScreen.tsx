@@ -32,7 +32,7 @@ export function ForgotPasswordScreen() {
 }
 const styles = StyleSheet.create({
   content: { paddingTop: 7 },
-  description: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 11, lineHeight: 17, marginBottom: 16 },
+  description: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 22, marginBottom: 16 },
   error: { color: authPalette.error, fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21, marginBottom: 10 },
 });
 export default ForgotPasswordScreen;
