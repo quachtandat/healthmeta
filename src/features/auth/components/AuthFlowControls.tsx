@@ -135,5 +135,5 @@ const styles = StyleSheet.create({
   checkbox: { width: 19, height: 19, borderWidth: 1, borderColor: '#85968E', borderRadius: 3, alignItems: 'center', justifyContent: 'center' },
   checkboxChecked: { backgroundColor: authPalette.brandDark, borderColor: authPalette.brandDark },
   checkMark: { color: '#FFFFFF', fontSize: 14, lineHeight: 17 },
-  checkboxLabel: { flex: 1, color: '#39594B', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21 },
+  checkboxLabel: { flex: 1, color: '#39594B', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 18 },
 });
