@@ -9,6 +9,7 @@ export function VerifyResetCodeScreen() {
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
   const verify = () => {
+    if (!__DEV__) { setError('Backend hiện chưa cung cấp API xác minh mã khôi phục.'); return; }
     if (code !== '123456') { setError('Mã khôi phục không đúng hoặc đã hết hạn.'); return; }
     router.push('/reset-password');
   };
