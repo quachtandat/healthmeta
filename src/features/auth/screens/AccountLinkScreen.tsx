@@ -46,7 +46,7 @@ export function AccountLinkScreen() {
 }
 const styles = StyleSheet.create({
   content: { paddingTop: 7 },
-  description: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 16, lineHeight: 26, marginBottom: 15 },
+  description: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 11, lineHeight: 17, marginBottom: 15 },
   error: { color: authPalette.error, fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21, marginBottom: 10 },
 });
 export default AccountLinkScreen;
