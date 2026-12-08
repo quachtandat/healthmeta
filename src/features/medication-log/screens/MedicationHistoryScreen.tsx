@@ -3,8 +3,8 @@ import type { MedicationSchedule } from '../../medications/medicationApi';
 import type { HistoryEvent } from '../types/medicationLogTypes';
 import { MedicationAction, MedicationCard, MedicationScreenTitle } from '../components/MedicationScreenUI';
 
-export function MedicationHistoryScreen({ schedule, events, en, date, onAmend }: {
-  schedule: MedicationSchedule; events: HistoryEvent[]; en: boolean; date: string; onAmend: () => void;
+export function MedicationHistoryScreen({ schedule, events, en, date, canEdit, onAmend }: {
+  schedule: MedicationSchedule; events: HistoryEvent[]; en: boolean; date: string; canEdit: boolean; onAmend: () => void;
 }) {
   const latest = events[events.length - 1];
   return <>
@@ -26,7 +26,7 @@ export function MedicationHistoryScreen({ schedule, events, en, date, onAmend }:
         </View>
       </View>)}</View> : <View style={styles.timeline}><Text style={styles.emptyEvent}>{en ? 'No events.' : 'Chưa có sự kiện.'}</Text></View>}
     </MedicationCard>
-    <MedicationAction secondary label={en ? 'Amend entry' : 'Hiệu chỉnh ghi nhận'} onPress={onAmend} />
+    {canEdit ? <MedicationAction secondary label={en ? 'Amend entry' : 'Hiệu chỉnh ghi nhận'} onPress={onAmend} /> : null}
   </>;
 }
 const styles = StyleSheet.create({
