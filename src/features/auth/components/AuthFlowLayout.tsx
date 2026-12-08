@@ -6,22 +6,25 @@ import { useLanguage } from '../../../i18n/LanguageProvider';
 import { LineIcon } from '../../../components/LineIcon';
 
 const mintBackground = require('../../../assets/background-mint.png');
+const logo = require('../../../assets/healmata-logo.png');
 
 export function AuthFlowLayout({
   children,
   scroll = true,
   showWelcomeLine = false,
+  showLogo = true,
 }: {
   children: ReactNode;
   scroll?: boolean;
   showWelcomeLine?: boolean;
+  showLogo?: boolean;
 }) {
   return (
     <View style={styles.background}>
       <Image pointerEvents="none" source={mintBackground} resizeMode="stretch" style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]} />
       <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
         <KeyboardAvoidingView style={styles.keyboard} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <FlowHeader showWelcomeLine={showWelcomeLine} />
+          <FlowHeader showWelcomeLine={showWelcomeLine} showLogo={showLogo} />
           {scroll ? (
             <ScrollView style={styles.scrollView} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scrollContent}>
               {children}
@@ -35,10 +38,11 @@ export function AuthFlowLayout({
   );
 }
 
-export function FlowHeader({ showWelcomeLine = false }: { showWelcomeLine?: boolean }) {
+export function FlowHeader({ showWelcomeLine = false, showLogo = true }: { showWelcomeLine?: boolean; showLogo?: boolean }) {
   const { t } = useLanguage();
   return (
-    <View style={[styles.flowHeader, !showWelcomeLine && styles.compactFlowHeader]}>
+    <View style={[styles.flowHeader, showWelcomeLine && styles.welcomeFlowHeader]}>
+      {showLogo ? <Image source={logo} resizeMode="contain" style={styles.logo} accessibilityLabel="HealMata" /> : null}
       {showWelcomeLine ? <Text style={styles.welcomeLine}>{t('welcome')}</Text> : null}
       <LanguagePicker />
     </View>
@@ -74,36 +78,24 @@ export function LanguagePicker({ placement = 'auth' }: { placement?: 'auth' | 'h
 export function AuthCard({ children }: { children: ReactNode }) {
   return <View style={styles.card}>{children}</View>;
 }
-
-export function AuthText(props: React.ComponentProps<typeof Text>) {
-  return <Text {...props} />;
-}
-
+export function AuthText(props: React.ComponentProps<typeof Text>) { return <Text {...props} />; }
 export function AuthHeading({ children }: { children: ReactNode }) {
   return <Text accessibilityRole="header" style={styles.heading}>{children}</Text>;
 }
 
 export const authPalette = {
-  ink: '#334844',
-  muted: '#738781',
-  brand: '#20BFA5',
-  brandDark: '#167C70',
-  mint: '#DFF4ED',
-  line: '#E4ECE8',
-  white: '#FFFFFF',
-  fieldBorder: '#DFE9E3',
-  error: '#BD5D52',
+  ink: '#334844', muted: '#738781', brand: '#20BFA5', brandDark: '#167C70',
+  mint: '#DFF4ED', line: '#E4ECE8', white: '#FFFFFF', fieldBorder: '#DFE9E3', error: '#BD5D52',
 } as const;
 
 const styles = StyleSheet.create({
   background: { flex: 1, position: 'relative', backgroundColor: '#FCFEFC' },
-  safeArea: { flex: 1 },
-  keyboard: { flex: 1 },
+  safeArea: { flex: 1 }, keyboard: { flex: 1 },
   scrollContent: { flexGrow: 1, paddingHorizontal: 20, paddingBottom: spacing.xl },
-  scrollView: { flex: 1 },
-  nonScrollContent: { flex: 1 },
-  flowHeader: { height: 68, zIndex: 20, position: 'relative', marginHorizontal: 20 },
-  compactFlowHeader: { height: 52 },
+  scrollView: { flex: 1 }, nonScrollContent: { flex: 1 },
+  flowHeader: { height: 66, zIndex: 20, position: 'relative', flexDirection: 'row', alignItems: 'center', marginHorizontal: 19 },
+  welcomeFlowHeader: { height: 68 },
+  logo: { width: 157, height: 37, alignSelf: 'center' },
   welcomeLine: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 17, marginTop: 50 },
   languagePill: { height: 44, minWidth: 72, paddingHorizontal: 12, gap: 6, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFFCC', borderWidth: 1, borderColor: '#D8E8DF', borderRadius: 13 },
   languagePicker: { position: 'absolute', top: 3, right: 0, zIndex: 30, elevation: 8 },
