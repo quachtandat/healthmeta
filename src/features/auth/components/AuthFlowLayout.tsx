@@ -44,7 +44,7 @@ export function AuthFlowLayout({
 export function FlowHeader({ showWelcomeLine = false, showLogo = true }: { showWelcomeLine?: boolean; showLogo?: boolean }) {
   const { t } = useLanguage();
   return (
-    <View style={[styles.flowHeader, showWelcomeLine && styles.welcomeFlowHeader]}>
+    <View style={[styles.flowHeader, !showLogo && !showWelcomeLine && styles.emptyFlowHeader, showWelcomeLine && styles.welcomeFlowHeader]}>
       {showLogo ? <Image source={logo} resizeMode="contain" style={styles.logo} accessibilityLabel="HealMata" /> : null}
       {showWelcomeLine ? <Text style={styles.welcomeLine}>{t('welcome')}</Text> : null}
     </View>
@@ -97,6 +97,7 @@ const styles = StyleSheet.create({
   scrollView: { flex: 1 }, nonScrollContent: { flex: 1 },
   flowHeader: { height: 66, zIndex: 20, position: 'relative', flexDirection: 'row', alignItems: 'center', marginHorizontal: 19 },
   welcomeFlowHeader: { height: 68 },
+  emptyFlowHeader: { height: 0, marginHorizontal: 0 },
   contextLine: { minHeight: 23, marginHorizontal: 19, color: '#779087', fontFamily: 'LatoRegular', fontSize: 11, lineHeight: 17, paddingTop: 2 },
   logo: { width: 157, height: 37, alignSelf: 'center' },
   welcomeLine: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 17, marginTop: 50 },
