@@ -51,6 +51,7 @@ export default function HomeScreen() {
   const [schedulesLoading, setSchedulesLoading] = useState(false);
   const [schedulesFailed, setSchedulesFailed] = useState(false);
   const [todayReceipts, setTodayReceipts] = useState<LocalDoseReceipt[]>([]);
+  const [healthEntryCount, setHealthEntryCount] = useState(0);
   const profileId = currentUser?.userId ?? '';
   const visibleSchedules = scheduleAccountId === profileId ? todaySchedules.filter((schedule) => occursToday(schedule)) : [];
   const name = currentUser?.fullName || 'HealMata';
@@ -63,13 +64,16 @@ export default function HomeScreen() {
     void Promise.all([
       medicationApi.list(profileId, 'ACTIVE'),
       SecureStore.getItemAsync(receiptStorageKey(profileId)),
-    ]).then(([result, rawReceipts]) => {
+      SecureStore.getItemAsync(`HEALMATA_HEALTH_${profileId}`),
+    ]).then(([result, rawReceipts, rawHealthEntries]) => {
       if (!active) return;
       setTodaySchedules(result.items);
       setTodayReceipts(rawReceipts ? JSON.parse(rawReceipts) as LocalDoseReceipt[] : []);
+      const healthEntries = rawHealthEntries ? JSON.parse(rawHealthEntries) : [];
+      setHealthEntryCount(Array.isArray(healthEntries) ? healthEntries.length : 0);
       setScheduleAccountId(profileId);
     }).catch(() => {
-      if (active) { setTodaySchedules([]); setTodayReceipts([]); setScheduleAccountId(profileId); setSchedulesFailed(true); }
+      if (active) { setTodaySchedules([]); setTodayReceipts([]); setHealthEntryCount(0); setScheduleAccountId(profileId); setSchedulesFailed(true); }
     }).finally(() => { if (active) setSchedulesLoading(false); });
     return () => { active = false; };
   }, [profileId]));
@@ -114,7 +118,7 @@ export default function HomeScreen() {
               <Text style={styles.heroTitle}>{t('greeting')} {name}!{'\n'}{t('howAreYou')}</Text>
               <Text style={styles.heroDescription}>{t('dailyCare')}</Text>
             </View>
-            <Pressable style={({ pressed }) => [styles.healthButton, pressed ? styles.pressed : null]} onPress={() => router.push('/health' as Href)}>
+            <Pressable style={({ pressed }) => [styles.healthButton, pressed ? styles.pressed : null]} onPress={() => router.push({ pathname: '/health', params: { mode: 'choose' } } as Href)}>
               <View style={styles.healthGradient}>
                 <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.gradientBands]}>
                   {healthGradientColors.map((color, index) => <View key={index} style={[styles.gradientBand, { backgroundColor: color }]} />)}
@@ -143,7 +147,7 @@ export default function HomeScreen() {
 
           <Text style={[styles.sectionTitle, styles.trackingTitle]}>{t('yourTracking')}</Text>
           <View style={styles.statsRow}>
-            <StatCard icon="2" label={t('healthEntries')} onPress={() => router.push('/health' as Href)} />
+            <StatCard icon={String(healthEntryCount)} label={t('healthEntries')} onPress={() => router.push('/health' as Href)} />
             <StatCard icon="chart" label={t('chartsReports')} onPress={() => router.push('/health' as Href)} />
             <StatCard icon="bell" label={t('reminderSettings')} onPress={() => router.push('/personal' as Href)} />
           </View>
@@ -172,8 +176,9 @@ export default function HomeScreen() {
   );
 }
 
-function StatCard({ icon, label, onPress }: { icon: LineIconName | '2'; label: string; onPress: () => void }) {
-  return <Pressable style={styles.statCard} onPress={onPress}>{icon === '2' ? <Text style={styles.statNumber}>{icon}</Text> : <LineIcon name={icon} size={24} color="#20BFA5" />}<Text style={styles.statLabel}>{label}</Text></Pressable>;
+function StatCard({ icon, label, onPress }: { icon: LineIconName | string; label: string; onPress: () => void }) {
+  const isNumber = /^\\d+$/.test(icon);
+  return <Pressable style={styles.statCard} onPress={onPress}>{isNumber ? <Text style={styles.statNumber}>{icon}</Text> : <LineIcon name={icon as LineIconName} size={24} color="#20BFA5" />}<Text style={styles.statLabel}>{label}</Text></Pressable>;
 }
 
 function CareRow({ icon, title, description, onPress, showDivider = true }: { icon: LineIconName; title: string; description: string; onPress: () => void; showDivider?: boolean }) {
