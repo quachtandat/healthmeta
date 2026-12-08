@@ -16,6 +16,7 @@ export function AccountLinkScreen() {
     const normalizedEmail = email.trim().toLowerCase();
     authStore.setCurrentUser({
       userId: normalizedEmail.startsWith('minh') ? 'prototype-minh' : 'prototype-mai',
+      role: normalizedEmail.startsWith('minh') ? 'caregiver' : 'owner',
       fullName: normalizedEmail.startsWith('minh') ? 'Minh' : 'Ngọc Mai',
       email: normalizedEmail,
       status: 'active',
