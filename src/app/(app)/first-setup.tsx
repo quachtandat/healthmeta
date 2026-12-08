@@ -4,17 +4,19 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { AuthCard, AuthFlowLayout, AuthHeading, authPalette } from '../../features/auth/components/AuthFlowLayout';
 import { AuthField, AuthPrimaryButton } from '../../features/auth/components/AuthFlowControls';
 import { authStore } from '../../features/auth/stores/authStore';
+import { authFlowDraft } from '../../features/auth/services/authFlowDraft';
 
 export default function FirstSetupScreen() {
   const currentUser = authStore.getState().currentUser;
   const [fullName, setFullName] = useState(currentUser?.fullName ?? 'Ngọc Mai');
-  const [timezone, setTimezone] = useState('Asia/Ho_Chi_Minh');
+  const [timezone, setTimezone] = useState(authFlowDraft.timezone || 'Asia/Ho_Chi_Minh');
   const [showTimezones, setShowTimezones] = useState(false);
   const [error, setError] = useState('');
 
   const finish = () => {
     const user = authStore.getState().currentUser;
     if (!fullName.trim() || !user) { setError('Vui lòng nhập tên hiển thị.'); return; }
+    authFlowDraft.timezone = timezone;
     authStore.setCurrentUser({ ...user, fullName: fullName.trim(), firstSetupCompleted: true });
     router.replace('/home');
   };
@@ -31,8 +33,8 @@ export default function FirstSetupScreen() {
           </Pressable>
           {showTimezones ? (
             <View style={styles.options}>
-              <Pressable onPress={() => { setTimezone('Asia/Ho_Chi_Minh'); setShowTimezones(false); }} style={styles.option}><Text style={styles.selectText}>Việt Nam · UTC+07:00</Text></Pressable>
-              <Pressable onPress={() => { setTimezone('Asia/Singapore'); setShowTimezones(false); }} style={styles.option}><Text style={styles.selectText}>Singapore · UTC+08:00</Text></Pressable>
+              <Pressable onPress={() => { setTimezone('Asia/Ho_Chi_Minh'); authFlowDraft.timezone = 'Asia/Ho_Chi_Minh'; setShowTimezones(false); }} style={styles.option}><Text style={styles.selectText}>Việt Nam · UTC+07:00</Text></Pressable>
+              <Pressable onPress={() => { setTimezone('Asia/Singapore'); authFlowDraft.timezone = 'Asia/Singapore'; setShowTimezones(false); }} style={styles.option}><Text style={styles.selectText}>Singapore · UTC+08:00</Text></Pressable>
             </View>
           ) : null}
           {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
