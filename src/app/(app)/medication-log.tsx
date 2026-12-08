@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import * as SecureStore from 'expo-secure-store';
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuthStore } from '../../features/auth/stores/authStore';
@@ -29,6 +29,8 @@ const displayTime = (value: string) => {
 };
 
 export default function MedicationLogScreen() {
+  const { scheduleId } = useLocalSearchParams<{ scheduleId?: string }>();
+  const requestedScheduleId = typeof scheduleId === 'string' ? scheduleId : '';
   const { language, setLanguage } = useLanguage();
   const en = language === 'en';
   const user = useAuthStore((x) => x.currentUser);
@@ -57,15 +59,22 @@ export default function MedicationLogScreen() {
         medicationApi.list(account, 'ACTIVE'),
         SecureStore.getItemAsync(storageKey(account)),
       ]);
-      setSelected(list.items[0] ?? null);
+      const requestedSchedule = requestedScheduleId
+        ? list.items.find((item) => item.schedule_id === requestedScheduleId) ?? null
+        : null;
+      const activeSchedule = requestedScheduleId ? requestedSchedule : (list.items[0] ?? null);
+      setSelected(activeSchedule);
       setReceipts(raw ? JSON.parse(raw) as MedicationReceipt[] : []);
-      setStage(list.items.length ? 'detail' : 'empty');
+      setStage(activeSchedule ? 'detail' : 'empty');
+      if (requestedScheduleId && !requestedSchedule) {
+        setError(en ? 'The selected medication schedule is no longer active.' : 'Lịch thuốc được chọn không còn hoạt động.');
+      }
     } catch (cause) {
       setError((cause as Error).message || (en ? 'Could not load medication schedules.' : 'Không tải được lịch thuốc.'));
     } finally {
       setLoading(false);
     }
-  }, [account, en]);
+  }, [account, en, requestedScheduleId]);
 
   useFocusEffect(useCallback(() => { void load(); }, [load]));
 
