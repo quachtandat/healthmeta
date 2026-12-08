@@ -20,7 +20,7 @@ export function MedicationHistoryScreen({ schedule, events, en, date, onAmend }:
       {events.length ? <View style={styles.timeline}>{events.slice().reverse().map((event, index) => <View key={event.id} style={styles.event}>
         <View style={styles.dot} />
         <View style={{ flex: 1 }}>
-          <Text style={styles.eventTitle}>{event.type === 'confirmed' ? (en ? 'Confirmed' : 'Xác nhận') : (en ? 'Amendment' : 'Hiệu chỉnh')}{event.reason ? ` · ${event.reason}` : ''}</Text>
+          <Text style={styles.eventTitle}>{event.type === 'confirmed' ? (en ? 'Confirmed' : 'Xác nhận') : (en ? 'Amendment' : 'Hiệu chỉnh')}{event.reason ? `: ${event.reason}` : ''}</Text>
           <Text style={styles.eventMeta}>{event.time}</Text>
           <Text style={styles.eventMeta}>{event.actor} · {en ? 'version' : 'phiên bản'} {events.length - index}</Text>
         </View>
