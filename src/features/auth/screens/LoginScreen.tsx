@@ -20,6 +20,7 @@ export function LoginScreen() {
     authFlowDraft.email = normalizedEmail;
     authStore.setCurrentUser({
       userId: isMinh ? 'prototype-minh' : 'prototype-mai',
+      role: isMinh ? 'caregiver' : 'owner',
       fullName: isMinh ? 'Minh' : 'Ngọc Mai',
       email: normalizedEmail,
       status: 'active',
