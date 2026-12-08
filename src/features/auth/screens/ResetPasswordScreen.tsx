@@ -25,7 +25,7 @@ export function ResetPasswordScreen() {
       <View style={styles.content}>
         <AuthCard>
           <AuthHeading>Tạo mật khẩu mới</AuthHeading>
-          <AuthField label="Mã khôi phục mẫu" value={code} onChangeText={(value) => { setCode(value.replace(/\\D/g, '').slice(0, 6)); setError(''); }} placeholder="123456" keyboardType="number-pad" maxLength={6} />
+          <AuthField label="Mã khôi phục mẫu" value={code} onChangeText={(value) => { setCode(value.replace(/\\D/g, '').slice(0, 6)); setError(''); }} placeholder="123456" />
           <AuthField label="Mật khẩu mới" value={password} onChangeText={(value) => { setPassword(value); setError(''); }} secureTextEntry autoCapitalize="none" placeholder="Mật khẩu mới" />
           <AuthField label="Nhập lại" value={confirmPassword} onChangeText={(value) => { setConfirmPassword(value); setError(''); }} secureTextEntry autoCapitalize="none" placeholder="Nhập lại mật khẩu" />
           {error ? <AuthText accessibilityRole="alert" style={styles.error}>{error}</AuthText> : null}
