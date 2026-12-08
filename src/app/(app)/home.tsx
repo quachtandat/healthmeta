@@ -78,7 +78,7 @@ export default function HomeScreen() {
       <SafeAreaView style={styles.safeArea} edges={[]}>
         <View style={styles.header}>
           <Image source={logo} resizeMode="contain" style={styles.logo} accessibilityLabel="HealMata" />
-          <Pressable accessibilityRole="button" accessibilityLabel={t('notifications')} style={styles.iconButton} onPress={() => Alert.alert(t('notifications'), t('noNewNotifications'))}>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('notifications')} style={styles.iconButton} onPress={() => router.push('/reminders' as Href)}>
             <LineIcon name="bell" color={authPalette.brand} />
             <View style={styles.notificationDot} />
           </Pressable>
