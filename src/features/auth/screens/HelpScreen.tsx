@@ -26,8 +26,8 @@ export function HelpScreen() {
               <LineIcon name="chevron" size={16} color="#8A9B93" />
             </View>
           ))}
+          <AuthText style={styles.note}>Kênh hỗ trợ trong bản mẫu. Giờ tiếp nhận thực tế sẽ được công bố khi vận hành.</AuthText>
         </AuthCard>
-        <AuthText style={styles.note}>Kênh hỗ trợ trong bản mẫu. Giờ tiếp nhận thực tế sẽ được công bố khi vận hành.</AuthText>
       </View>
     </AuthFlowLayout>
   );
@@ -42,7 +42,7 @@ const styles = StyleSheet.create({
   rowContent: { flex: 1, gap: 3 },
   rowTitle: { color: authPalette.ink, fontFamily: 'LatoBold', fontSize: 16, lineHeight: 22 },
   rowSubtitle: { color: authPalette.muted, fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21 },
-  note: { color: authPalette.muted, fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 22, paddingHorizontal: 4, marginTop: 1 },
+  note: { color: authPalette.muted, fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 22, marginTop: 10 },
 });
 
 export default HelpScreen;
