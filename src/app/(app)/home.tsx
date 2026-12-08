@@ -111,7 +111,7 @@ export default function HomeScreen() {
 
 function StatCard({ icon, label, onPress }: { icon: LineIconName | string; label: string; onPress: () => void }) {
   const isNumber = /^\d+$/.test(icon);
-  return <Pressable style={styles.statCard} onPress={onPress}>{isNumber ? <Text style={styles.statNumber}>{icon}</Text> : <LineIcon name={icon as LineIconName} size={24} color="#20BFA5" />}<Text style={styles.statLabel}>{label}</Text></Pressable>;
+  return <Pressable style={styles.statCard} onPress={onPress}>{isNumber ? <Text style={styles.statNumber}>{icon}</Text> : <LineIcon name={icon as LineIconName} size={24} color={authPalette.brand} />}<Text style={styles.statLabel}>{label}</Text></Pressable>;
 }
 
 function CareRow({ icon, title, description, onPress, showDivider = true }: { icon: LineIconName; title: string; description: string; onPress: () => void; showDivider?: boolean }) {
