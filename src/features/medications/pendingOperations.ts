@@ -57,6 +57,13 @@ export async function syncPendingOperations(accountId: string) {
   for (const operation of await listPendingOperations(accountId)) {
     if (operation.state === 'conflict') { conflict = true; break; }
     try {
+      if (__DEV__ && operation.path.startsWith('mock://')) {
+        const current = await readAll();
+        await writeAll(current.filter((item) => item.id !== operation.id));
+        operationResolvedHandler?.(operation.id);
+        synced += 1;
+        continue;
+      }
       await apiClient.request(operation.path, {
         method: operation.method,
         body: operation.body,
