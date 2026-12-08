@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { AuthCard, AuthFlowLayout, AuthHeading } from '../components/AuthFlowLayout';
-import { AuthCheckBox, AuthField, AuthPrimaryButton } from '../components/AuthFlowControls';
+import { AuthCheckBox, AuthField, AuthPrimaryButton, isValidEmail } from '../components/AuthFlowControls';
 import { authFlowDraft } from '../services/authFlowDraft';
 import { showAppToast } from '../../../components/AppToast';
 
@@ -14,6 +14,8 @@ export function SignUpScreen() {
   const [termsAccepted, setTermsAccepted] = useState(false);
 
   const register = () => {
+    if (!fullName.trim() || !email.trim() || !password || !confirmPassword) { showAppToast('Vui lòng điền đầy đủ thông tin.'); return; }
+    if (!isValidEmail(email)) { showAppToast('Email chưa hợp lệ.'); return; }
     if (password !== confirmPassword) { showAppToast('Hai mật khẩu chưa khớp.'); return; }
     if (!termsAccepted) { showAppToast('Hãy đọc và chọn xác nhận điều khoản.'); return; }
     authFlowDraft.fullName = fullName;
