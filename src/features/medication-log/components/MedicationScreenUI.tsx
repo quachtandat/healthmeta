@@ -32,8 +32,8 @@ export function MedicationScreenTitle({ children }: { children: React.ReactNode 
 export const medicationScreenColors = { ink, green };
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: '#FFFFFF', borderRadius: 24, borderWidth: 1, borderColor: '#E5EEE8', padding: 18, marginBottom: 14, shadowColor: '#25483A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.035, shadowRadius: 18, elevation: 1 },
-  title: { color: ink, fontFamily: 'LatoBold', fontSize: 18, lineHeight: 26, marginBottom: 13 },
+  card: { backgroundColor: '#FFFFFF', borderRadius: 23, borderWidth: 1, borderColor: '#EDF1ED', padding: 18, marginBottom: 14, shadowColor: '#25483A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.035, shadowRadius: 18, elevation: 1 },
+  title: { color: ink, fontFamily: 'LatoBold', fontSize: 18, lineHeight: 25, marginBottom: 13 },
   info: { minHeight: 43, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: '#EFF3EF' },
   infoLabel: { flex: 1, color: '#526D63', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21 },
   infoValue: { flex: 1.25, color: ink, fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21, textAlign: 'right' },
