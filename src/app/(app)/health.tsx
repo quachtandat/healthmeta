@@ -8,6 +8,7 @@ import { useLanguage } from '../../i18n/LanguageProvider';
 
 type Entry = { id: string; metric: string; value: string; unit: string; time: string; source: string; date: string; actor: string; version: number; answers?: Record<string, number | string | null>; previous?: Entry; reason?: string };
 const keyFor = (id: string) => `HEALMATA_HEALTH_${id}`;
+const draftKeyFor = (id: string) => `HEALMATA_HEALTH_DRAFT_${id}`;
 const ink = '#193D32'; const green = '#087B68';
 const mascot = require('../../assets/healmata-mascot.png');
 const clockNow=()=>new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false});
@@ -21,7 +22,22 @@ export default function HealthScreen() {
   const [aiIndex,setAiIndex]=useState(0);const [answers,setAnswers]=useState<Record<string,number|string|null>>({});const [selectedEntry,setSelectedEntry]=useState<Entry|null>(null);const [editValue,setEditValue]=useState('');const [editTime,setEditTime]=useState('');const [editReason,setEditReason]=useState('');
   const account = user?.userId ?? 'local';
   const questions=[{key:'feeling',title:en?'How do you feel today?':'Hôm nay bạn cảm thấy thế nào?',options:en?['Very energetic','Good','Okay','Tired','Exhausted']:['Rất khỏe khoắn','Tốt','Bình thường','Hơi mệt','Kiệt sức']},{key:'sleepHours',title:en?'How many hours did you sleep?':'Bạn đã ngủ bao nhiêu giờ?',options:['4','5','6','7','8','9']},{key:'sleepQuality',title:en?'How was your sleep quality?':'Chất lượng giấc ngủ thế nào?',options:en?['Very poor','Poor','Fair','Good','Very good']:['Rất kém','Kém','Tạm ổn','Tốt','Rất tốt']},{key:'activityMinutes',title:en?'How much activity did you get?':'Hôm nay bạn vận động bao lâu?',options:en?['None','15 minutes','30 minutes','45 minutes','60 minutes']:['Không','15 phút','30 phút','45 phút','60 phút']},{key:'stress',title:en?'How stressed did you feel?':'Mức độ căng thẳng của bạn?',options:en?['Very low','Low','Moderate','High','Very high']:['Rất thấp','Thấp','Vừa','Cao','Rất cao']},{key:'symptom',title:en?'Did you notice any symptoms?':'Bạn có biểu hiện nào không?',options:en?['None','Headache','Fatigue','Other']:['Không có','Đau đầu','Mệt mỏi','Khác']},{key:'severity',title:en?'How much did it bother you?':'Mức độ khó chịu thế nào?',options:en?['Very mild','Mild','Moderate','Strong','Very strong']:['Rất nhẹ','Nhẹ','Vừa','Nhiều','Rất nhiều']}];
-  const load = useCallback(async () => { try { const parsed=JSON.parse((await SecureStore.getItemAsync(keyFor(account)))||'[]') as Partial<Entry>[];setEntries(Array.isArray(parsed)?parsed.map(entry=>({...entry,id:entry.id||String(Date.now()),metric:entry.metric||'Sức khỏe',value:entry.value||'',unit:entry.unit||'',time:entry.time||'—',source:entry.source||'Tự báo',date:entry.date||new Date().toISOString().slice(0,10),actor:entry.actor||'—',version:entry.version||1})):[]); } catch { setEntries([]); } }, [account]);
+  const load = useCallback(async () => {
+    try {
+      const [rawEntries, rawDraft] = await Promise.all([
+        SecureStore.getItemAsync(keyFor(account)),
+        SecureStore.getItemAsync(draftKeyFor(account)),
+      ]);
+      const parsed = JSON.parse(rawEntries || '[]') as Partial<Entry>[];
+      setEntries(Array.isArray(parsed) ? parsed.map(entry => ({ ...entry, id: entry.id || String(Date.now()), metric: entry.metric || 'Sức khỏe', value: entry.value || '', unit: entry.unit || '', time: entry.time || '—', source: entry.source || 'Tự báo', date: entry.date || new Date().toISOString().slice(0, 10), actor: entry.actor || '—', version: entry.version || 1 })) : []);
+      if (rawDraft) {
+        const draft = JSON.parse(rawDraft) as { answers?: Record<string, number | string | null>; index?: number; time?: string };
+        setAnswers(draft.answers || {});
+        setAiIndex(Math.max(0, draft.index || 0));
+        if (draft.time) setTime(draft.time);
+      }
+    } catch { setEntries([]); }
+  }, [account]);
   useFocusEffect(useCallback(() => { void load(); }, [load]));
   useEffect(() => {
     if (params.mode === 'choose') setMode('choose');
@@ -33,12 +49,12 @@ export default function HealthScreen() {
     const next = [{ id: String(Date.now()), metric: m, value: v, unit: u, time, source: src, date:new Date().toISOString().slice(0,10), actor:user?.fullName||user?.email||'—', version:1 }, ...entries];
     setEntries(next); await SecureStore.setItemAsync(keyFor(account), JSON.stringify(next)); setMode('list');
   };
-  const saveAI=async()=>{const stamp=String(Date.now());const answersToSave={...answers};const entry:Entry={id:stamp,metric:en?'AI health check-in':'AI hỏi đáp sức khỏe',value:en?'Health check-in':'Lượt hỏi đáp sức khỏe',unit:'',time,source:en?'Self-reported':'Tự báo',date:new Date().toISOString().slice(0,10),actor:user?.fullName||user?.email||'—',version:1,answers:answersToSave};const next=[entry,...entries];setEntries(next);await SecureStore.setItemAsync(keyFor(account),JSON.stringify(next));setSelectedEntry(entry);setMode('detail')};
+  const saveAI=async()=>{const stamp=String(Date.now());const answersToSave={...answers};const entry:Entry={id:stamp,metric:en?'AI health check-in':'AI hỏi đáp sức khỏe',value:en?'Health check-in':'Lượt hỏi đáp sức khỏe',unit:'',time,source:en?'Self-reported':'Tự báo',date:new Date().toISOString().slice(0,10),actor:user?.fullName||user?.email||'—',version:1,answers:answersToSave};const next=[entry,...entries];setEntries(next);await SecureStore.setItemAsync(keyFor(account),JSON.stringify(next));setSelectedEntry(entry);await SecureStore.deleteItemAsync(draftKeyFor(account));setMode('detail')};
   const saveEdit=async()=>{if(!selectedEntry)return;const amended:Entry={...selectedEntry,value:editValue,time:editTime,version:selectedEntry.version+1,previous:selectedEntry,reason:editReason,actor:user?.fullName||user?.email||'—'};const next=entries.map(x=>x.id===selectedEntry.id?amended:x);setEntries(next);await SecureStore.setItemAsync(keyFor(account),JSON.stringify(next));setSelectedEntry(amended);setMode('detail')};
-  const answerQuestion=(answer:number|string|null)=>setAnswers({...answers,[questions[aiIndex].key]:answer});
-  const continueQuestion=(override?:number|string|null)=>{const q=questions[aiIndex];const answer=override===undefined?answers[q.key]:override;if(answer===undefined){Alert.alert(en?'Choose an answer':'Hãy chọn câu trả lời',en?'Select an answer or skip this question.':'Chọn câu trả lời hoặc bỏ qua câu hỏi.');return}const next={...answers,[q.key]:answer};if(q.key==='symptom'&&answer===q.options[0])delete next.severity;setAnswers(next);const limit=next.symptom&&next.symptom!==questions[5].options[0]?7:6;if(aiIndex+1>=limit)setMode('ai-review');else setAiIndex(aiIndex+1)};
+  const answerQuestion=(answer:number|string|null)=>{const next={...answers,[questions[aiIndex].key]:answer};setAnswers(next);void SecureStore.setItemAsync(draftKeyFor(account),JSON.stringify({answers:next,index:aiIndex,time}));};
+  const continueQuestion=(override?:number|string|null)=>{const q=questions[aiIndex];const answer=override===undefined?answers[q.key]:override;if(answer===undefined){Alert.alert(en?'Choose an answer':'Hãy chọn câu trả lời',en?'Select an answer or skip this question.':'Chọn câu trả lời hoặc bỏ qua câu hỏi.');return}const next={...answers,[q.key]:answer};if(q.key==='symptom'&&answer===q.options[0])delete next.severity;setAnswers(next);const limit=next.symptom&&next.symptom!==questions[5].options[0]?7:6;const nextIndex=aiIndex+1>=limit?aiIndex:aiIndex+1;void SecureStore.setItemAsync(draftKeyFor(account),JSON.stringify({answers:next,index:nextIndex,time}));if(aiIndex+1>=limit)setMode('ai-review');else setAiIndex(aiIndex+1)};
   const measurementGroups=Array.from(new Set(entries.filter(entry=>!entry.answers).map(entry=>entry.metric))).map(name=>{const values=entries.filter(entry=>entry.metric===name&&!entry.answers).map(entry=>{const numeric=name==='Blood pressure'||name==='Huyết áp'?Number(entry.value.split('/')[0].trim()):Number(entry.value.replace(',','.'));return {entry,numeric};}).filter(item=>Number.isFinite(item.numeric));return {name,values:values.slice(0,14).reverse(),max:Math.max(1,...values.map(item=>item.numeric))};}).filter(group=>group.values.length>0);
-  const startAI=()=>{setAnswers({});setAiIndex(0);setTime(clockNow());setMode('ai')};
+  const startAI=()=>{if(!Object.keys(answers).length){setAnswers({});setAiIndex(0);setTime(clockNow());}setMode('ai')};
   const review = () => {
     if (!value.trim()) { Alert.alert(en ? 'Enter a value' : 'Nhập giá trị', en ? 'Add a value before reviewing.' : 'Hãy nhập giá trị trước khi xem lại.'); return; }
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) { Alert.alert(en ? 'Check the time' : 'Kiểm tra thời điểm', en ? 'Use 24-hour HH:mm format.' : 'Nhập giờ theo định dạng 24 giờ HH:mm.'); return; }
