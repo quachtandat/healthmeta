@@ -14,8 +14,8 @@ export function MedicationDoseDetailScreen({ schedule, latest, en, date, actor, 
   const confirmed = latest?.status === 'taken';
   return <>
     <MedicationCard>
-      <View style={[styles.badge, !latest && styles.warning]}>
-        <Text style={[styles.badgeText, !latest && styles.warningText]}>
+      <View style={[styles.badge, !confirmed && styles.warning]}>
+        <Text style={[styles.badgeText, !confirmed && styles.warningText]}>
           {confirmed ? (en ? 'Confirmed · Self-reported' : 'Đã xác nhận · Tự báo') : (en ? 'Not confirmed' : 'Chưa xác nhận')}
         </Text>
       </View>
@@ -26,7 +26,7 @@ export function MedicationDoseDetailScreen({ schedule, latest, en, date, actor, 
       <MedicationInfoRow label={en ? 'Recorded by' : 'Người ghi'} value={actor} />
       <MedicationInfoRow label={en ? 'Data status' : 'Lưu dữ liệu'} value={confirmed ? saveState : (en ? 'No entry yet' : 'Chưa có ghi nhận')} />
       <Text style={styles.notice}>{en ? 'Not confirmed only means there is no valid self-report in the system.' : 'Chưa xác nhận chỉ có nghĩa chưa có bản tự báo hợp lệ trong hệ thống.'}</Text>
-      {!latest
+      {!confirmed
         ? <MedicationAction label={en ? 'Record this dose' : 'Ghi nhận lần dùng'} onPress={onConfirm} />
         : <MedicationAction label={en ? 'View history / amend' : 'Xem lịch sử / Hiệu chỉnh'} onPress={onHistory} />}
     </MedicationCard>
