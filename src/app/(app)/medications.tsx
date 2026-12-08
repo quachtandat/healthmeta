@@ -3,12 +3,12 @@ import { ActivityIndicator, Alert, ImageBackground, Modal, Pressable, ScrollView
 import { router, type Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuthStore } from '../../features/auth/stores/authStore';
-import { medicationApi, isMedicationMockModeActive, type MedicationSchedule, type Recurrence, type SaveScheduleInput } from '../../features/medications/medicationApi';
+import { medicationApi, type MedicationSchedule, type Recurrence, type SaveScheduleInput } from '../../features/medications/medicationApi';
 import { LineIcon } from '../../components/LineIcon';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 
 const ink = '#334844'; const green = '#167C70';
-const today = () => { if (__DEV__ && isMedicationMockModeActive()) return '2026-10-27'; const date = new Date(); return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`; };
+const today = () => '2026-10-27';
 
 export default function MedicationsScreen() {
   const user = useAuthStore((state) => state.currentUser);
@@ -20,7 +20,6 @@ export default function MedicationsScreen() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
-  const [usingMockData, setUsingMockData] = useState(false);
   const [editing, setEditing] = useState(false);
   const [reviewing, setReviewing] = useState(false);
   const [repeatOpen, setRepeatOpen] = useState(false);
@@ -41,7 +40,6 @@ export default function MedicationsScreen() {
     try {
       const result = await medicationApi.list(profileId);
       setItems(result.items);
-      setUsingMockData(isMedicationMockModeActive());
     }
     catch (cause) { setError((cause as Error).message || 'Không tải được lịch thuốc.'); }
     finally { setLoading(false); }
@@ -55,7 +53,7 @@ export default function MedicationsScreen() {
     finally { setLoading(false); }
   };
 
-  const startCreate = () => { setRepeatOpen(false); setSelected(null); setEditing(true); setReviewing(false); setName('Thuốc B'); setInstructions('Theo hướng dẫn đã có'); setTime('20:00'); setRepeat('DAILY'); setStartDate(today()); setEndDate(''); setDays([1, 2, 3, 4, 5]); };
+  const startCreate = () => { setRepeatOpen(false); setSelected(null); setEditing(true); setReviewing(false); setName('Thuốc B'); setInstructions('Theo hướng dẫn đã có'); setTime('20:00'); setRepeat('DAILY'); setStartDate(today()); setEndDate(''); setDays([]); };
   const startEdit = (item: MedicationSchedule) => { setRepeatOpen(false); setName(item.medication_name); setInstructions(item.instructions ?? ''); setTime(item.recurrence.local_times[0] ?? '08:00'); setRepeat(item.recurrence.type); setStartDate(item.recurrence.start_date); setEndDate(item.recurrence.end_date ?? ''); setDays(item.recurrence.days_of_week ?? [1, 2, 3, 4, 5]); setReviewing(false); setEditing(true); };
   const save = async () => {
     if (!name.trim() || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) { setError('Nhập tên thuốc và giờ dùng theo định dạng HH:mm.'); return; }
@@ -65,9 +63,13 @@ export default function MedicationsScreen() {
     const input: SaveScheduleInput = { medication_name: name.trim(), instructions: instructions.trim(), recurrence, timezone: 'Asia/Ho_Chi_Minh' };
     setSaving(true); setError(''); setNotice('');
     try {
-      if (selected) await medicationApi.update(profileId, selected.schedule_id, selected.version, input);
-      else await medicationApi.create(profileId, input);
-      setEditing(false); setReviewing(false); setSelected(null); await load();
+      const saved = selected
+        ? await medicationApi.update(profileId, selected.schedule_id, selected.version, input)
+        : await medicationApi.create(profileId, input);
+      const savedScheduleId = selected?.schedule_id ?? saved.schedule_id;
+      const updatedSchedule = await medicationApi.detail(profileId, savedScheduleId);
+      setSelected(updatedSchedule);
+      setEditing(false); setReviewing(false); await load();
     } catch (cause) {
       const issue = cause as { code?: string; message?: string };
       if (issue.code === 'PENDING_SYNC') { setEditing(false); setSelected(null); setNotice(issue.message ?? 'Thao tác đã được lưu an toàn trên thiết bị và đang chờ đồng bộ.'); await load(); }
@@ -144,7 +146,6 @@ export default function MedicationsScreen() {
     {loading && !saving ? <ActivityIndicator style={{ marginTop: 18 }} color={green} /> : null}
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
-      {usingMockData ? <View style={styles.notice}><Text style={styles.noticeText}>Đang hiển thị dữ liệu mẫu Frontend trong Development.</Text></View> : null}
       {notice ? <Pressable onPress={() => router.push('/personal' as Href)} style={styles.notice}><Text style={styles.noticeText}>{notice} · Xem đồng bộ</Text></Pressable> : null}
       {editing ? reviewing ? <View style={styles.card}><Text style={styles.cardHeading}>Xem lại lịch thuốc</Text><Info label="Thuốc" value={name} /><Info label="Hướng dẫn" value={instructions || 'Theo hướng dẫn đã có'} /><Info label="Lặp" value={repeat === 'DAILY' ? 'Hằng ngày' : repeat === 'ONE_TIME' ? 'Một lần' : 'Ngày trong tuần'} /><Info label="Ngày áp dụng" value={repeat === 'WEEKDAYS' ? days.map(day => ['CN','T2','T3','T4','T5','T6','T7'][day]).join(', ') : startDate + (endDate ? ' → ' + endDate : '')} /><Info label="Giờ nhắc" value={time} /><Info label="Múi giờ" value="Việt Nam · UTC+07" /><Text style={styles.formIntro}>Lịch sử ghi nhận đã có được giữ nguyên.</Text><Action label={saving ? 'Đang lưu…' : 'Xác nhận lưu lịch'} onPress={() => void save()} disabled={saving} /><Action label="Quay lại chỉnh sửa" secondary onPress={() => setReviewing(false)} /></View> : <View style={styles.card}>
         <Text style={styles.cardHeading}>{selected ? 'Điều chỉnh lịch đã có' : 'Thông tin thuốc'}</Text>
