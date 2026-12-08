@@ -11,6 +11,7 @@ export function EmailVerificationScreen() {
   const [error, setError] = useState('');
 
   const verify = () => {
+    if (!__DEV__) { setError('Backend hiện chưa cung cấp API xác minh email.'); return; }
     if (!/^\d{6}$/.test(code)) { setError('Vui lòng nhập mã xác minh gồm 6 chữ số.'); return; }
     if (code !== '123456') { setError('Mã xác minh chưa chính xác. Vui lòng thử lại.'); return; }
     if (!authFlowDraft.email || !authFlowDraft.fullName) {
