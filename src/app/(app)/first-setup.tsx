@@ -47,9 +47,9 @@ export default function FirstSetupScreen() {
 
 const styles = StyleSheet.create({
   content: { paddingTop: 7 },
-  label: { color: '#39594B', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 18, marginBottom: 7 },
+  label: { color: '#39594B', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21, marginBottom: 7 },
   select: { minHeight: 47, paddingHorizontal: 13, justifyContent: 'center', borderRadius: 13, borderWidth: 1, borderColor: '#DFE9E3', backgroundColor: '#FFFFFF', marginBottom: 16 },
-  selectText: { color: authPalette.ink, fontFamily: 'LatoRegular', fontSize: 14 },
+  selectText: { color: authPalette.ink, fontFamily: 'LatoRegular', fontSize: 16 },
   chevron: { color: authPalette.muted },
   options: { marginTop: -8, marginBottom: 12, padding: 6, backgroundColor: '#F5F8F6', borderRadius: 12 },
   option: { paddingHorizontal: 10, paddingVertical: 12 },
