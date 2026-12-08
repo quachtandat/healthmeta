@@ -3,11 +3,12 @@ import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AuthCard, AuthFlowLayout, AuthHeading, AuthText, LanguagePicker, authPalette } from '../components/AuthFlowLayout';
 import { AuthCheckBox, AuthField, AuthPrimaryButton, isValidEmail } from '../components/AuthFlowControls';
+import { authFlowDraft } from '../services/authFlowDraft';
 import { useLanguage } from '../../../i18n/LanguageProvider';
 
 export function SignUpScreen() {
-  const [fullName, setFullName] = useState('');
-  const [email, setEmail] = useState('');
+  const [fullName, setFullName] = useState(authFlowDraft.fullName);
+  const [email, setEmail] = useState(authFlowDraft.email);
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [termsAccepted, setTermsAccepted] = useState(false);
@@ -26,7 +27,13 @@ export function SignUpScreen() {
       );
       return;
     }
-    setError('Backend hiện chưa cung cấp API đăng ký tài khoản. Bạn có thể đăng nhập bằng tài khoản đã có.');
+
+    // Registration API is not present in the current FE contract.
+    // Keep this prototype journey local and deterministic without changing Backend.
+    authFlowDraft.fullName = fullName.trim();
+    authFlowDraft.email = email.trim().toLowerCase();
+    authFlowDraft.demoPassword = password;
+    router.push('/verify-email');
   };
 
   return (
@@ -34,10 +41,10 @@ export function SignUpScreen() {
       <View style={styles.content}>
         <AuthCard>
           <AuthHeading>{t('signupTitle')}</AuthHeading>
-          <AuthField label={t('displayName')} value={fullName} onChangeText={setFullName} placeholder="Ngọc Mai" autoCapitalize="words" autoComplete="name" textContentType="name" />
-          <AuthField label={t('email')} value={email} onChangeText={setEmail} placeholder="mai.moi@example.com" keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" />
-          <AuthField label={t('password')} value={password} onChangeText={setPassword} secureTextEntry placeholder={t('passwordMin')} autoCapitalize="none" autoComplete="new-password" textContentType="newPassword" />
-          <AuthField label={t('confirmPassword')} value={confirmPassword} onChangeText={setConfirmPassword} secureTextEntry placeholder={t('confirmPassword')} autoCapitalize="none" autoComplete="new-password" textContentType="newPassword" />
+          <AuthField label={t('displayName')} value={fullName} onChangeText={(value) => { setFullName(value); setError(''); }} placeholder="Ngọc Mai" autoCapitalize="words" autoComplete="name" textContentType="name" />
+          <AuthField label={t('email')} value={email} onChangeText={(value) => { setEmail(value); setError(''); }} placeholder="mai.moi@example.com" keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" />
+          <AuthField label={t('password')} value={password} onChangeText={(value) => { setPassword(value); setError(''); }} secureTextEntry placeholder={t('passwordMin')} autoCapitalize="none" autoComplete="new-password" textContentType="newPassword" />
+          <AuthField label={t('confirmPassword')} value={confirmPassword} onChangeText={(value) => { setConfirmPassword(value); setError(''); }} secureTextEntry placeholder={t('confirmPassword')} autoCapitalize="none" autoComplete="new-password" textContentType="newPassword" />
           <AuthCheckBox label={t('acceptTerms')} checked={termsAccepted} onToggle={() => setTermsAccepted((value) => !value)} />
           {error ? <AuthText accessibilityRole="alert" style={styles.error}>{error}</AuthText> : null}
           <AuthPrimaryButton label={t('create')} onPress={register} />
@@ -67,7 +74,7 @@ function LegalInfoSheet({ section, onClose }: { section: 'terms' | 'privacy' | n
       <View pointerEvents="box-none" style={styles.sheetLanguageLayer}><LanguagePicker /></View>
       <View style={styles.sheet}>
         <View style={styles.sheetGrip} />
-        <AuthText style={styles.sheetEyebrow}>PROTOTYPE · 28/10/2026</AuthText>
+        <AuthText style={styles.sheetEyebrow}>HEALMATA</AuthText>
         <AuthText accessibilityRole="header" style={styles.sheetTitle}>{title}</AuthText>
         <ScrollView style={styles.sheetBody} showsVerticalScrollIndicator={false}>
           <AuthText style={styles.sheetParagraph}>{firstParagraph}</AuthText>
@@ -85,7 +92,7 @@ const styles = StyleSheet.create({
   legalCard: { marginTop: 2, padding: 18, borderRadius: 23, borderWidth: 1, borderColor: '#EDF1ED', backgroundColor: '#FFFFFFF2', shadowColor: '#25483A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.05, shadowRadius: 18, elevation: 2 },
   legalTitle: { color: authPalette.ink, fontFamily: 'LatoBold', fontSize: 16, marginBottom: 8 },
   legalLink: { width: '100%', color: '#096957', fontFamily: 'LatoRegular', fontSize: 16, lineHeight: 24, paddingVertical: 16, textAlign: 'center' },
-  sheetOverlay: { position: 'absolute', top: 0,left: 0,right: 0,bottom: 0, justifyContent: 'flex-end', backgroundColor: 'rgba(31, 63, 55, 0.45)' },
+  sheetOverlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, justifyContent: 'flex-end', backgroundColor: 'rgba(31, 63, 55, 0.45)' },
   sheetLanguageLayer: { position: 'absolute', top: 3, left: 20, right: 20, height: 54, zIndex: 5 },
   sheet: { maxHeight: '70%', minHeight: 400, marginHorizontal: 8, marginBottom: 8, paddingHorizontal: 20, paddingTop: 13, paddingBottom: 20, borderRadius: 26, backgroundColor: '#ffffff', zIndex: 2 },
   sheetGrip: { alignSelf: 'center', width: 40, height: 4, borderRadius: 3, backgroundColor: '#DCE8E0', marginBottom: 18 },
@@ -96,5 +103,3 @@ const styles = StyleSheet.create({
 });
 
 export default SignUpScreen;
-
-
