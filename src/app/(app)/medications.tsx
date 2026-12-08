@@ -26,6 +26,7 @@ export default function MedicationsScreen() {
   const [repeatOpen, setRepeatOpen] = useState(false);
   const [stopTarget, setStopTarget] = useState<MedicationSchedule | null>(null);
   const [discardOpen, setDiscardOpen] = useState(false);
+  const [conflictLatest, setConflictLatest] = useState<MedicationSchedule | null>(null);
   const [startDate, setStartDate] = useState(today());
   const [endDate, setEndDate] = useState('');
   const [days, setDays] = useState<number[]>([1, 2, 3, 4, 5]);
@@ -70,7 +71,14 @@ export default function MedicationsScreen() {
     } catch (cause) {
       const issue = cause as { code?: string; message?: string };
       if (issue.code === 'PENDING_SYNC') { setEditing(false); setSelected(null); setNotice(issue.message ?? 'Thao tác đã được lưu an toàn trên thiết bị và đang chờ đồng bộ.'); await load(); }
-      else if (issue.code === 'VERSION_CONFLICT' && selected) { await openSchedule(selected); setError('Lịch đã thay đổi ở nơi khác. Đã tải phiên bản mới nhất; hãy kiểm tra lại trước khi lưu.'); }
+      else if (issue.code === 'VERSION_CONFLICT' && selected) {
+        try {
+          const latest = await medicationApi.detail(profileId, selected.schedule_id);
+          setConflictLatest(latest);
+        } catch {
+          setError('Lịch đã thay đổi nhưng hiện không thể tải bản mới. Hãy kiểm tra kết nối và quyền truy cập trước khi tiếp tục.');
+        }
+      }
       else setError(issue.message || 'Không thể lưu lịch thuốc.');
     } finally { setSaving(false); }
   };
@@ -85,6 +93,28 @@ export default function MedicationsScreen() {
     setEditing(false);
     setReviewing(false);
     setRepeatOpen(false);
+  };
+  const continueWithLatestVersion = () => {
+    if (!conflictLatest) return;
+    setSelected(conflictLatest);
+    setConflictLatest(null);
+    setError('');
+    // Keep the user's draft, but use the latest server version as the next expected_version.
+  };
+  const replaceDraftWithLatest = () => {
+    if (!conflictLatest) return;
+    const latest = conflictLatest;
+    setSelected(latest);
+    setName(latest.medication_name);
+    setInstructions(latest.instructions ?? '');
+    setTime(latest.recurrence.local_times[0] ?? '08:00');
+    setRepeat(latest.recurrence.type);
+    setStartDate(latest.recurrence.start_date);
+    setEndDate(latest.recurrence.end_date ?? '');
+    setDays(latest.recurrence.days_of_week ?? [1, 2, 3, 4, 5]);
+    setReviewing(false);
+    setConflictLatest(null);
+    setError('');
   };
   const confirmStop = async () => {
     if (!stopTarget) return;
@@ -150,6 +180,22 @@ export default function MedicationsScreen() {
         <Action label="Lịch sử ghi nhận" secondary onPress={() => items[0] ? router.push({ pathname: '/medication-log', params: { scheduleId: items[0].schedule_id } } as never) : Alert.alert('Chưa có lịch thuốc', 'Tạo lịch thuốc trước để xem lịch sử ghi nhận.')} />
       </>}
     </ScrollView>
+  <Modal transparent visible={!!conflictLatest} animationType="fade" onRequestClose={() => setConflictLatest(null)}>
+    <View style={styles.modalLayer}>
+      <Pressable style={styles.modalBackdrop} onPress={() => setConflictLatest(null)} />
+      <View style={styles.dialog}>
+        <View style={styles.dialogGrip} />
+        <Text style={styles.dialogTag}>HM-POP-11 · XUNG ĐỘT PHIÊN BẢN</Text>
+        <Text style={styles.dialogTitle}>Lịch đã được thay đổi</Text>
+        <Text style={styles.dialogNote}>Bản hiện tại trên hệ thống khác với bản bạn đang sửa. Không có thay đổi nào bị ghi đè.</Text>
+        <View style={styles.dialogRow}><Text style={styles.dialogLabel}>Phiên bản hiện tại</Text><Text style={styles.dialogValue}>v{conflictLatest?.version ?? '—'}</Text></View>
+        <View style={styles.dialogRow}><Text style={styles.dialogLabel}>Tên thuốc trên hệ thống</Text><Text style={styles.dialogValue}>{conflictLatest?.medication_name ?? '—'}</Text></View>
+        <View style={styles.dialogRow}><Text style={styles.dialogLabel}>Tên thuốc đang nhập</Text><Text style={styles.dialogValue}>{name || '—'}</Text></View>
+        <Pressable onPress={continueWithLatestVersion} style={styles.dialogConfirm}><Text style={styles.dialogConfirmText}>Giữ nội dung đang nhập và dùng phiên bản mới</Text></Pressable>
+        <Pressable onPress={replaceDraftWithLatest} style={styles.dialogCancel}><Text style={styles.dialogCancelText}>Tải bản hiện tại, bỏ nội dung đang nhập</Text></Pressable>
+      </View>
+    </View>
+  </Modal>
   <Modal transparent visible={discardOpen} animationType="fade" onRequestClose={() => setDiscardOpen(false)}>
     <View style={styles.modalLayer}>
       <Pressable style={styles.modalBackdrop} onPress={() => setDiscardOpen(false)} />
