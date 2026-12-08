@@ -1,8 +1,8 @@
 import { StyleSheet, Text, View } from 'react-native';
 import type { MedicationSchedule } from '../../medications/medicationApi';
+import type { HistoryEvent } from '../types/medicationLogTypes';
 import { MedicationAction, MedicationCard, MedicationScreenTitle } from '../components/MedicationScreenUI';
 
-type HistoryEvent = { id: string; type: 'confirmed' | 'amended'; time: string; status: 'taken' | 'not-taken'; reason?: string; createdAt: string; actor: string };
 export function MedicationHistoryScreen({ schedule, events, en, date, onAmend }: {
   schedule: MedicationSchedule; events: HistoryEvent[]; en: boolean; date: string; onAmend: () => void;
 }) {
@@ -10,31 +10,34 @@ export function MedicationHistoryScreen({ schedule, events, en, date, onAmend }:
   return <>
     <MedicationCard>
       <MedicationScreenTitle>{en ? 'Today' : 'Hôm nay'} · {date}</MedicationScreenTitle>
-      {latest ? <>
-        <Text style={styles.summaryTitle}>{schedule.medication_name}</Text>
-        <Text style={styles.muted}>{latest.status === 'taken' ? (en ? 'Confirmed' : 'Đã xác nhận') : (en ? 'Not confirmed' : 'Đã bỏ xác nhận')} · {latest.time} · {en ? 'Self-reported' : 'Tự báo'}</Text>
-        <Text style={styles.muted}>{en ? 'Recorded by' : 'Người ghi'}: {latest.actor}</Text>
-      </> : <Text style={styles.muted}>{en ? 'No valid entry for this dose.' : 'Chưa có ghi nhận hợp lệ cho lần dùng này.'}</Text>}
+      {latest ? <View style={styles.summaryRow}>
+        <Text style={styles.medicine}>{schedule.medication_name}</Text>
+        <Text style={styles.summaryText}>{latest.status === 'taken' ? (en ? 'Confirmed' : 'Đã xác nhận') : (en ? 'Confirmation undone' : 'Đã bỏ xác nhận')} · {latest.time} · {en ? 'Self-reported' : 'Tự báo'}</Text>
+      </View> : <Text style={styles.empty}>{en ? 'No valid entry for this dose.' : 'Chưa có ghi nhận hợp lệ cho lần dùng này.'}</Text>}
     </MedicationCard>
     <MedicationCard>
       <MedicationScreenTitle>{en ? 'Change history' : 'Dấu vết cập nhật'}</MedicationScreenTitle>
-      {events.slice().reverse().map((event, index) => <View key={event.id} style={styles.event}>
+      {events.length ? <View style={styles.timeline}>{events.slice().reverse().map((event, index) => <View key={event.id} style={styles.event}>
         <View style={styles.dot} />
         <View style={{ flex: 1 }}>
-          <Text style={styles.eventTitle}>{event.type === 'confirmed' ? (en ? 'Confirmed' : 'Xác nhận') : (en ? `Amended · ${event.reason || 'Correction'}` : `Hiệu chỉnh · ${event.reason || 'Sửa dữ liệu'}`)}</Text>
-          <Text style={styles.muted}>{event.time} · {event.status === 'taken' ? (en ? 'Confirmed' : 'Đã xác nhận') : (en ? 'Not confirmed' : 'Bỏ xác nhận')}</Text>
-          <Text style={styles.muted}>{event.actor} · {en ? 'version' : 'phiên bản'} {events.length - index}</Text>
+          <Text style={styles.eventTitle}>{event.type === 'confirmed' ? (en ? 'Confirmed' : 'Xác nhận') : (en ? 'Amendment' : 'Hiệu chỉnh')}{event.reason ? ` · ${event.reason}` : ''}</Text>
+          <Text style={styles.eventMeta}>{event.time}</Text>
+          <Text style={styles.eventMeta}>{event.actor} · {en ? 'version' : 'phiên bản'} {events.length - index}</Text>
         </View>
-      </View>)}
-      {!events.length ? <Text style={styles.muted}>{en ? 'No events yet.' : 'Chưa có sự kiện.'}</Text> : null}
+      </View>)}</View> : <View style={styles.timeline}><Text style={styles.emptyEvent}>{en ? 'No events.' : 'Chưa có sự kiện.'}</Text></View>}
     </MedicationCard>
-    {latest ? <MedicationAction label={en ? 'Amend entry' : 'Hiệu chỉnh ghi nhận'} onPress={onAmend} /> : null}
+    <MedicationAction secondary label={en ? 'Amend entry' : 'Hiệu chỉnh ghi nhận'} onPress={onAmend} />
   </>;
 }
 const styles = StyleSheet.create({
-  summaryTitle: { color: '#334844', fontFamily: 'LatoBold', fontSize: 16, marginTop: 4 },
-  muted: { color: '#738781', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 19, marginTop: 5 },
-  event: { flexDirection: 'row', gap: 12, paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: '#EFF3EF' },
-  dot: { width: 9, height: 9, borderRadius: 5, backgroundColor: '#86CDB3', marginTop: 5 },
-  eventTitle: { color: '#334844', fontFamily: 'LatoBold', fontSize: 13, lineHeight: 19 },
+  summaryRow: { marginTop: 2 },
+  medicine: { color: '#29483E', fontFamily: 'LatoBold', fontSize: 16, marginTop: 2 },
+  summaryText: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21, marginTop: 6 },
+  empty: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 22, marginTop: 2 },
+  timeline: { marginLeft: 6, paddingLeft: 18, borderLeftWidth: 1, borderLeftColor: '#D7E9DF', marginTop: 8 },
+  event: { flexDirection: 'row', gap: 12, paddingBottom: 18, position: 'relative' },
+  dot: { width: 8, height: 8, borderRadius: 5, backgroundColor: '#86CDB3', marginTop: 5, marginLeft: -23 },
+  eventTitle: { color: '#29483E', fontFamily: 'LatoBold', fontSize: 13, lineHeight: 19 },
+  eventMeta: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 18, marginTop: 3 },
+  emptyEvent: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 13, paddingVertical: 4 },
 });
