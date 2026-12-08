@@ -4,8 +4,9 @@ import { router, type Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuthStore } from '../../features/auth/stores/authStore';
 import { medicationApi, type MedicationSchedule, type Recurrence, type SaveScheduleInput } from '../../features/medications/medicationApi';
+import { LineIcon } from '../../components/LineIcon';
 
-const ink = '#193D32'; const green = '#087B68';
+const ink = '#29483E'; const green = '#087B68';
 const today = () => { const date = new Date(); return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`; };
 
 export default function MedicationsScreen() {
@@ -77,13 +78,13 @@ export default function MedicationsScreen() {
 
   return <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
     <View style={styles.header}>
-      <Pressable accessibilityRole="button" onPress={() => selected || editing ? (setSelected(null), setEditing(false), setReviewing(false)) : router.back()} style={styles.backButton}><Text style={styles.back}>‹</Text></Pressable>
+      <Pressable accessibilityRole="button" onPress={() => selected || editing ? (setSelected(null), setEditing(false), setReviewing(false)) : router.back()} style={styles.backButton}><LineIcon name="chevron" size={20} color={green} style={{ transform: [{ rotate: "180deg" }] }} /></Pressable>
       <Text numberOfLines={1} style={styles.title}>{editing ? selected ? 'Sửa lịch thuốc' : 'Tạo lịch thuốc' : selected ? 'Chi tiết lịch thuốc' : 'Thuốc của tôi'}</Text>
       <View style={styles.headerActions}><Pressable onPress={() => Alert.alert('Trợ giúp HealMata', 'Bạn có thể tạo, điều chỉnh và dừng lịch thuốc trong ứng dụng.')} style={styles.help}><Text style={styles.helpText}>?</Text></Pressable></View>
     </View>
     <View style={styles.profileStrip}>
       <View><Text style={styles.profileName}>{user?.fullName || 'Ngọc Mai'}</Text><Text style={styles.profileCaption}>Hồ sơ đang xem</Text></View>
-      <Text style={styles.profileChevron}>⌄</Text>
+      <LineIcon name="chevron" size={16} color={green} style={{ transform: [{ rotate: "90deg" }] }} />
     </View>
     {loading && !saving ? <ActivityIndicator style={{ marginTop: 18 }} color={green} /> : null}
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
@@ -117,16 +118,16 @@ export default function MedicationsScreen() {
         {items.length === 0 && !loading ? <View style={styles.card}><Text style={styles.emptyTitle}>{filter === 'ACTIVE' ? 'Chưa có lịch thuốc' : 'Chưa có lịch đã dừng'}</Text><Text style={styles.info}>Tạo lịch để theo dõi giờ dùng thuốc của bạn.</Text></View> : null}
         {items.map((item) => <Pressable key={item.schedule_id} onPress={() => void openSchedule(item)} style={styles.card}>
           <View style={styles.statusLine}><Text style={[styles.badge, item.status === 'STOPPED' && styles.badgeStopped]}>{item.status === 'ACTIVE' ? 'Đang hiệu lực' : 'Đã dừng'}</Text></View>
-          <View style={styles.scheduleRow}><View style={styles.medicineIcon}><Text style={styles.medicineIconText}>✚</Text></View><View style={{ flex: 1 }}><Text style={styles.medName}>{item.medication_name}</Text><Text style={styles.info}>{item.recurrence.local_times.join(', ')} · {item.recurrence.type === 'DAILY' ? 'Hằng ngày' : item.recurrence.type === 'ONE_TIME' ? 'Một lần' : 'Ngày trong tuần'}</Text></View><Text style={styles.chevron}>›</Text></View>
+          <View style={styles.scheduleRow}><View style={styles.medicineIcon}><LineIcon name="pill" size={22} color="#46AA93" /></View><View style={{ flex: 1 }}><Text style={styles.medName}>{item.medication_name}</Text><Text style={styles.info}>{item.recurrence.local_times.join(', ')} · {item.recurrence.type === 'DAILY' ? 'Hằng ngày' : item.recurrence.type === 'ONE_TIME' ? 'Một lần' : 'Ngày trong tuần'}</Text></View><LineIcon name="chevron" size={16} color="#A1B1A7" /></View>
           {item.instructions ? <Text style={styles.info}>{item.instructions}</Text> : null}
         </Pressable>)}
         <Action label="Lịch sử ghi nhận" secondary onPress={() => items[0] ? router.push({ pathname: '/medication-log', params: { scheduleId: items[0].schedule_id } } as never) : Alert.alert('Chưa có lịch thuốc', 'Tạo lịch thuốc trước để xem lịch sử ghi nhận.')} />
       </>}
     </ScrollView>
     <View style={styles.tabBar}>{[
-      { label: 'Hôm nay', icon: '⌂', route: '/home' }, { label: 'Thuốc', icon: '✚', route: '/medications', active: true },
-      { label: 'Sức khỏe', icon: '♡', route: '/health' }, { label: 'Gia đình', icon: '♧', route: '/family' }, { label: 'Cá nhân', icon: '♙', route: '/personal' },
-    ].map((item) => <Pressable key={item.route} onPress={() => router.push(item.route as never)} style={styles.tabItem}><Text style={[styles.tabIcon, item.active && styles.tabActive]}>{item.icon}</Text><Text style={[styles.tabLabel, item.active && styles.tabActive]}>{item.label}</Text></Pressable>)}</View>
+      { label: 'Hôm nay', icon: 'home', route: '/home' }, { label: 'Thuốc', icon: 'pill', route: '/medications', active: true },
+      { label: 'Sức khỏe', icon: 'heart', route: '/health' }, { label: 'Gia đình', icon: 'family', route: '/family' }, { label: 'Cá nhân', icon: 'user', route: '/personal' },
+    ].map((item) => <Pressable key={item.route} onPress={() => router.push(item.route as never)} style={styles.tabItem}><LineIcon name={item.icon as "home" | "pill" | "heart" | "family" | "user"} size={21} color={item.active ? green : "#526B61"} /><Text style={[styles.tabLabel, item.active && styles.tabActive]}>{item.label}</Text></Pressable>)}</View>
   </SafeAreaView>;
 }
 
