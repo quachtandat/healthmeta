@@ -5,6 +5,7 @@ import { AuthCard, AuthFlowLayout, AuthHeading, AuthText, authPalette } from '..
 import { AuthField, AuthPrimaryButton } from '../components/AuthFlowControls';
 import { authFlowDraft } from '../services/authFlowDraft';
 import { authStore } from '../stores/authStore';
+import { showAppToast } from '../../../components/AppToast';
 
 export function AccountLinkScreen() {
   const [email, setEmail] = useState('mai@example.com');
@@ -24,6 +25,7 @@ export function AccountLinkScreen() {
     authFlowDraft.email = normalizedEmail;
     authFlowDraft.provider = '';
     authFlowDraft.identityToken = undefined;
+    showAppToast('Đã xác thực và liên kết danh tính mẫu.');
     router.replace('/home');
   };
 
