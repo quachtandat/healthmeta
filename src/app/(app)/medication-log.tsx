@@ -56,18 +56,18 @@ export default function MedicationLogScreen() {
     setError('');
     try {
       const [list, raw] = await Promise.all([
-        medicationApi.list(account, 'ACTIVE'),
+        medicationApi.list(account),
         SecureStore.getItemAsync(storageKey(account)),
       ]);
       const requestedSchedule = requestedScheduleId
         ? list.items.find((item) => item.schedule_id === requestedScheduleId) ?? null
         : null;
-      const activeSchedule = requestedScheduleId ? requestedSchedule : (list.items[0] ?? null);
+      const activeSchedule = requestedScheduleId ? requestedSchedule : (list.items.find((item) => item.status === 'ACTIVE') ?? null);
       setSelected(activeSchedule);
       setReceipts(raw ? JSON.parse(raw) as MedicationReceipt[] : []);
       setStage(activeSchedule ? 'detail' : 'empty');
       if (requestedScheduleId && !requestedSchedule) {
-        setError(en ? 'The selected medication schedule is no longer active.' : 'Lịch thuốc được chọn không còn hoạt động.');
+        setError(en ? 'The selected medication schedule could not be found.' : 'Không tìm thấy lịch thuốc được chọn.');
       }
     } catch (cause) {
       setError((cause as Error).message || (en ? 'Could not load medication schedules.' : 'Không tải được lịch thuốc.'));
