@@ -8,7 +8,7 @@ export function MedicationAmendmentScreen({ latest, en, time, status, reason, on
   onReasonChange: (value: string) => void;
   onReview: () => void;
 }) {
-  const validTime = /^([01]\\d|2[0-3]):[0-5]\\d$/.test(time);
+  const validTime = /^([01]\d|2[0-3]):[0-5]\d$/.test(time);
   return <MedicationCard>
     <MedicationScreenTitle>{en ? 'Correct the self-report' : 'Sửa thông tin tự báo'}</MedicationScreenTitle>
     <Text style={styles.notice}>{en ? 'The original entry and author stay in the history. An amendment adds a new event.' : 'Bản gốc giữ nguyên tác giả và dấu vết. Hiệu chỉnh tạo một sự kiện mới.'}</Text>
