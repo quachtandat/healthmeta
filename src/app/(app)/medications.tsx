@@ -3,11 +3,22 @@ import { ActivityIndicator, Alert, ImageBackground, Modal, Pressable, ScrollView
 import { router, type Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuthStore } from '../../features/auth/stores/authStore';
+import * as SecureStore from 'expo-secure-store';
 import { medicationApi, isMedicationMockModeActive, type MedicationSchedule, type Recurrence, type SaveScheduleInput } from '../../features/medications/medicationApi';
 import { LineIcon } from '../../components/LineIcon';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 
-const ink = '#334844'; const green = '#167C70';
+const ink = '#334844'; const reminderSettingsKey = (id: string) => `HEALMATA_REMINDERS_${id}`;
+const markReminderPlanStale = async (id: string) => {
+  try {
+    const raw = await SecureStore.getItemAsync(reminderSettingsKey(id));
+    if (raw) {
+      const settings = JSON.parse(raw) as Record<string, unknown>;
+      await SecureStore.setItemAsync(reminderSettingsKey(id), JSON.stringify({ ...settings, scheduled: false, updatedAt: new Date().toISOString() }));
+    }
+  } catch { /* Keep the medication operation independent from reminder cache availability. */ }
+};
+const green = '#167C70';
 const today = () => { if (__DEV__ && isMedicationMockModeActive()) return '2026-10-27'; const date = new Date(); return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`; };
 
 export default function MedicationsScreen() {
@@ -67,10 +78,11 @@ export default function MedicationsScreen() {
     try {
       if (selected) await medicationApi.update(profileId, selected.schedule_id, selected.version, input);
       else await medicationApi.create(profileId, input);
+      await markReminderPlanStale(profileId);
       setEditing(false); setReviewing(false); setSelected(null); await load();
     } catch (cause) {
       const issue = cause as { code?: string; message?: string };
-      if (issue.code === 'PENDING_SYNC') { setEditing(false); setSelected(null); setNotice(issue.message ?? 'Thao tác đã được lưu an toàn trên thiết bị và đang chờ đồng bộ.'); await load(); }
+      if (issue.code === 'PENDING_SYNC') { await markReminderPlanStale(profileId); setEditing(false); setSelected(null); setNotice(issue.message ?? 'Thao tác đã được lưu an toàn trên thiết bị và đang chờ đồng bộ.'); await load(); }
       else if (issue.code === 'VERSION_CONFLICT' && selected) {
         try {
           const latest = await medicationApi.detail(profileId, selected.schedule_id);
@@ -122,6 +134,7 @@ export default function MedicationsScreen() {
     setSaving(true); setError('');
     try {
       await medicationApi.stop(profileId, item.schedule_id, item.version);
+      await markReminderPlanStale(profileId);
       const updated = await medicationApi.detail(profileId, item.schedule_id);
       setSelected(updated);
       setStopTarget(null);
@@ -129,7 +142,8 @@ export default function MedicationsScreen() {
     } catch (cause) {
       const issue = cause as { code?: string; message?: string };
       setStopTarget(null);
-      if (issue.code === 'VERSION_CONFLICT') { await openSchedule(item); setError('Lịch đã thay đổi ở nơi khác. Đã tải lại dữ liệu mới nhất.'); }
+      if (issue.code === 'PENDING_SYNC') { await markReminderPlanStale(profileId); setNotice(issue.message ?? 'Thao tác dừng lịch đang chờ đồng bộ.'); await load(); }
+      else if (issue.code === 'VERSION_CONFLICT') { await openSchedule(item); setError('Lịch đã thay đổi ở nơi khác. Đã tải lại dữ liệu mới nhất.'); }
       else setError(issue.message || 'Không thể dừng lịch.');
     } finally { setSaving(false); }
   };
