@@ -16,6 +16,7 @@ const mascot = require('../../assets/healmata-mascot.png');
 const PROTOTYPE_DATE = '2026-10-27';
 const healthDate = () => PROTOTYPE_DATE;
 const clockNow=()=> '20:45';
+const displayDate=(date:string)=>date.split('-').reverse().join('/');
 
 export default function HealthScreen() {
   const params = useLocalSearchParams<{ mode?: string }>();
@@ -100,7 +101,7 @@ export default function HealthScreen() {
     setMode('review');
   };
   const title = en ? 'Health' : 'Sức khỏe của tôi';
-  const modeTitle=mode==='list'?title:mode==='choose'?(en?'AI health check-in':'AI hỏi thăm sức khỏe'):mode==='ai'?(en?'Health check-in':'AI hỏi thăm sức khỏe'):mode==='ai-review'?(en?'Review answers':'Xem lại câu trả lời'):mode==='measure'?(en?'Add a measurement':'Nhập số đo'):mode==='review'?(en?'Review entry':'Xem lại ghi nhận'):mode==='detail'?(en?'Health record':'Chi tiết sức khỏe'):mode==='edit'||mode==='edit-review'?(en?'Amend record':'Hiệu chỉnh sức khỏe'):mode==='chart'?(en?'Health chart':'Biểu đồ sức khỏe'):(en?'How are you feeling?':'Bạn cảm thấy thế nào?');
+  const modeTitle=mode==='list'?title:mode==='choose'?(en?'Health entry':'Ghi nhận sức khỏe'):mode==='ai'?(en?'Health check-in':'AI hỏi thăm sức khỏe'):mode==='ai-review'?(en?'Review answers':'Xem lại câu trả lời'):mode==='measure'?(en?'Add a measurement':'Nhập số đo'):mode==='review'?(en?'Review entry':'Xem lại ghi nhận'):mode==='detail'?(en?'Health record':'Chi tiết sức khỏe'):mode==='edit'||mode==='edit-review'?(en?'Amend record':'Hiệu chỉnh sức khỏe'):mode==='chart'?(en?'Health chart':'Biểu đồ sức khỏe'):(en?'How are you feeling?':'Bạn cảm thấy thế nào?');
   const goBack=()=>{if(mode==='list')router.back();else if(mode==='ai-review')setMode('ai');else if(mode==='ai'){if(aiIndex>0)setAiIndex(aiIndex-1);else setMode('choose')}else if(mode==='measure'||mode==='feeling')setMode('choose');else if(mode==='edit')setMode('detail');else if(mode==='detail')setMode('list');else if(mode==='chart')setMode('list');else setMode(mode==='review'?'measure':'list')};
   const answerLabel=(key:string,raw:number|string|null|undefined)=>{if(raw===null||raw===undefined)return en?'Skipped':'Đã bỏ qua';const index=questions.findIndex(q=>q.key===key);if(index<0)return String(raw);if(key==='sleepHours')return String(raw)+' '+(en?'hours':'giờ');if(key==='activityMinutes')return String(raw)+' '+(en?'minutes':'phút');const optionIndex=questionValues[index].findIndex(value=>String(value)===String(raw));return optionIndex>=0?questions[index].options[optionIndex]:String(raw)};
   const answerLabels=(entry:Pick<Entry,'answers'>)=>{if(!entry.answers)return null;return questions.filter(q=>entry.answers?.[q.key]!==undefined&&(q.key!=='severity'||entry.answers?.symptom&&entry.answers.symptom!=='none')).map(q=><View key={q.key} style={s.answerRow}><Text style={s.answerQuestion}>{q.title}</Text><Text style={s.answerText}>{answerLabel(q.key,entry.answers?.[q.key])}</Text></View>)};
@@ -112,7 +113,7 @@ export default function HealthScreen() {
       <View style={s.sectionHeading}><Text style={s.section}>{en?'Recent records':'Các ghi nhận gần đây'}</Text><Text style={s.historyCount}>{entries.length}</Text></View>
       {entries.length ? <View style={s.historyCard}>{(showAllEntries?entries:entries.slice(0,8)).map((e) => <Pressable key={e.id} style={s.historyRow} onPress={()=>{setSelectedEntry(e);setMode('detail')}}>
         <View style={s.historyIcon}><LineIcon name="heart" size={21} color="#46AA93" /></View>
-        <View style={{flex:1,minWidth:0}}><Text style={s.cardTitle}>{e.metric}</Text><Text style={s.historyMeta}>{e.date} · {e.time}</Text><Text style={s.historyMeta}>{e.answers?answerLabel('feeling',e.answers.feeling):`${e.value}${e.unit?' '+e.unit:''}`}</Text></View><LineIcon name="chevron" size={16} color="#A1B1A7" />
+        <View style={{flex:1,minWidth:0}}><Text style={s.cardTitle}>{e.metric}</Text><Text style={s.historyMeta}>{displayDate(e.date)} · {e.time}</Text><Text style={s.historyMeta}>{e.answers?answerLabel('feeling',e.answers.feeling):`${e.value}${e.unit?' '+e.unit:''}`}</Text></View><LineIcon name="chevron" size={16} color="#A1B1A7" />
       </Pressable>)}</View> : <View style={s.card}><Text style={s.cardTitle}>{en?'No entries yet':'Chưa có ghi nhận'}</Text><Text style={s.muted}>{en?'Start a check-in or add a measurement you already have.':'Bắt đầu hỏi thăm hoặc nhập số đo bạn đã có.'}</Text></View>}
       {entries.length>8?<Pressable style={s.link} onPress={()=>setShowAllEntries(!showAllEntries)}><Text style={s.linkText}>{showAllEntries?(en?'Show less':'Thu gọn'):(en?`Show all ${entries.length} entries`:`Xem tất cả ${entries.length} ghi nhận`)}</Text></Pressable>:null}
       <Pressable style={s.secondary} onPress={()=>setMode('chart')}><Text style={s.secondaryText}>{en?'View basic chart':'Xem biểu đồ cơ bản'}</Text></Pressable>
@@ -145,7 +146,7 @@ export default function HealthScreen() {
       <Text style={s.cardTitle}>{en?'AI health check-in':'AI hỏi thăm sức khỏe'}</Text>
       <View style={s.recordBadge}><Text style={s.recordBadgeText}>{selectedEntry.sample?(en?'AI simulation · Sample data':'AI mô phỏng · Dữ liệu mẫu'):(en?`Answered ${Object.values(selectedEntry.answers).filter(answer=>answer!==null).length} questions`:`Đã trả lời ${Object.values(selectedEntry.answers).filter(answer=>answer!==null).length} câu`)}</Text></View>
       <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Record ID':'Mã bản ghi'}</Text><Text style={s.answerText}>{selectedEntry.id}</Text></View>
-      <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Date and time':'Ngày và giờ'}</Text><Text style={s.answerText}>{selectedEntry.date} · {selectedEntry.time}</Text></View>
+      <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Date and time':'Ngày và giờ'}</Text><Text style={s.answerText}>{displayDate(selectedEntry.date)} · {selectedEntry.time}</Text></View>
       {answerLabels(selectedEntry)}
       <Pressable style={s.secondary} onPress={()=>setMode('list')}><Text style={s.secondaryText}>{en?'Health history':'Lịch sử sức khỏe'}</Text></Pressable>
     </View> : <View style={s.card}>
@@ -173,7 +174,7 @@ export default function HealthScreen() {
         <Text style={[s.chartLabel,{left:0,top:0}]}>{'mmHg'}</Text>
       </View>
       <Text style={s.chartNote}>{en?'Missing dates remain empty and are never filled with zero.':'Các khoảng trống giữ nguyên ý nghĩa thiếu dữ liệu.'}</Text>
-      <Pressable style={s.historyAction} onPress={()=>{const record=entries.find(entry=>entry.metric==='Huyết áp');if(record){setSelectedEntry(record);setMode('detail')}}}><View style={s.historyIcon}><LineIcon name="file-text" size={18} color="#46AA93"/></View><View style={{flex:1}}><Text style={s.rowTitle}>{en?'View table and sources':'Xem bảng và nguồn'}</Text><Text style={s.rowSubtitle}>{en?'Unit mmHg · By care date':'Đơn vị mmHg · Theo ngày chăm sóc'}</Text></View><LineIcon name="chevron" size={16} color="#A1B1A7"/></Pressable>
+      <Pressable style={s.historyAction} onPress={()=>{const record=entries.find(entry=>entry.metric==='Huyết áp');if(record){setSelectedEntry(record);setMode('detail')}}}><View style={s.historyIcon}><LineIcon name="chart" size={18} color="#46AA93"/></View><View style={{flex:1}}><Text style={s.rowTitle}>{en?'View table and sources':'Xem bảng và nguồn'}</Text><Text style={s.rowSubtitle}>{en?'Unit mmHg · By care date':'Đơn vị mmHg · Theo ngày chăm sóc'}</Text></View><LineIcon name="chevron" size={16} color="#A1B1A7"/></Pressable>
       <Pressable style={s.secondary} onPress={()=>setMode('list')}><Text style={s.secondaryText}>{en?'Back to health history':'Về lịch sử sức khỏe'}</Text></Pressable>
     </View>}
   </ScrollView>
