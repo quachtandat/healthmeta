@@ -13,12 +13,12 @@ export function ResetPasswordScreen() {
 
   const reset = () => {
     if (!__DEV__) { setError('Backend hiện chưa cung cấp API xác minh mã và đặt lại mật khẩu.'); return; }
-    if (!/^\\d{6}$/.test(code)) { setError('Vui lòng nhập mã khôi phục gồm 6 chữ số.'); return; }
+    if (!/^\d{6}$/.test(code)) { setError('Vui lòng nhập mã khôi phục gồm 6 chữ số.'); return; }
     if (code !== '123456') { setError('Mã khôi phục chưa đúng. Dùng mã mẫu 123456.'); return; }
     if (password.length < 6) { setError('Mật khẩu cần có ít nhất 6 ký tự.'); return; }
     if (password !== confirmPassword) { setError('Hai mật khẩu chưa khớp.'); return; }
 
-    // The prototype reset is simulated locally; no password is persisted and no Backend success is claimed.
+    // The prototype reset is simulated locally; the password is not persisted and no Backend success is claimed.
     router.replace('/login');
   };
 
@@ -28,7 +28,7 @@ export function ResetPasswordScreen() {
         <AuthCard>
           <AuthHeading>Tạo mật khẩu mới</AuthHeading>
           <AuthText style={styles.description}>Tạo mật khẩu mới cho {authFlowDraft.recoveryEmail || authFlowDraft.email || 'tài khoản của bạn'}.</AuthText>
-          <AuthField label="Mã khôi phục mẫu" value={code} onChangeText={(value) => { setCode(value.replace(/\\D/g, '').slice(0, 6)); setError(''); }} placeholder="123456" keyboardType="number-pad" maxLength={6} />
+          <AuthField label="Mã khôi phục mẫu" value={code} onChangeText={(value) => { setCode(value.replace(/\D/g, '').slice(0, 6)); setError(''); }} placeholder="123456" keyboardType="number-pad" maxLength={6} />
           {__DEV__ ? <AuthText style={styles.hint}>Mã dùng trong prototype: 123456</AuthText> : null}
           <AuthField label="Mật khẩu mới" value={password} onChangeText={(value) => { setPassword(value); setError(''); }} secureTextEntry autoCapitalize="none" placeholder="Mật khẩu mới" />
           <AuthField label="Nhập lại" value={confirmPassword} onChangeText={(value) => { setConfirmPassword(value); setError(''); }} secureTextEntry autoCapitalize="none" placeholder="Nhập lại mật khẩu" />
