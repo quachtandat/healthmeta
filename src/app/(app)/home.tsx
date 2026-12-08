@@ -35,7 +35,6 @@ export default function HomeScreen() {
           <Image source={logo} resizeMode="contain" style={styles.logo} accessibilityLabel="HealMata" />
           <Pressable accessibilityRole="button" accessibilityLabel={t('notifications')} style={styles.iconButton} onPress={() => Alert.alert(t('notifications'), t('noNewNotifications'))}>
             <LineIcon name="bell" color={authPalette.brand} />
-            <View style={styles.notificationDot} />
           </Pressable>
           <LanguagePicker placement="home" />
         </View>
@@ -130,7 +129,6 @@ const styles = StyleSheet.create({
   header: { height: 66, position: 'relative', flexDirection: 'row', alignItems: 'center', paddingLeft: 19, paddingRight: 105, gap: 7 },
   logo: { width: 157, height: 37, flexShrink: 0, alignSelf: 'center' },
   iconButton: { width: 44, height: 44, marginLeft: 'auto', justifyContent: 'center', alignItems: 'center', backgroundColor: 'transparent' },
-  notificationDot: { position: 'absolute', width: 8, height: 8, top: 8, right: 8, borderRadius: 4, backgroundColor: authPalette.brand, borderWidth: 2, borderColor: '#FFFFFF' },
   profileContainer: { paddingHorizontal: 19, paddingTop: 2 },
   mainScroll: { flex: 1 },
   content: { paddingHorizontal: 19, paddingTop: 0, paddingBottom: 20 },
