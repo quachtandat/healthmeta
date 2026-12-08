@@ -3,7 +3,7 @@ import { ActivityIndicator, Alert, ImageBackground, Modal, Pressable, ScrollView
 import { router, type Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuthStore } from '../../features/auth/stores/authStore';
-import { medicationApi, type MedicationSchedule, type Recurrence, type SaveScheduleInput } from '../../features/medications/medicationApi';
+import { medicationApi, isMedicationMockModeActive, type MedicationSchedule, type Recurrence, type SaveScheduleInput } from '../../features/medications/medicationApi';
 import { LineIcon } from '../../components/LineIcon';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 
@@ -20,6 +20,7 @@ export default function MedicationsScreen() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [usingMockData, setUsingMockData] = useState(false);
   const [editing, setEditing] = useState(false);
   const [reviewing, setReviewing] = useState(false);
   const [repeatOpen, setRepeatOpen] = useState(false);
@@ -35,7 +36,11 @@ export default function MedicationsScreen() {
   const load = useCallback(async () => {
     if (!profileId) return;
     setLoading(true); setError('');
-    try { setItems((await medicationApi.list(profileId)).items); }
+    try {
+      const result = await medicationApi.list(profileId);
+      setItems(result.items);
+      setUsingMockData(isMedicationMockModeActive());
+    }
     catch (cause) { setError((cause as Error).message || 'Không tải được lịch thuốc.'); }
     finally { setLoading(false); }
   }, [profileId]);
@@ -97,6 +102,7 @@ export default function MedicationsScreen() {
     {loading && !saving ? <ActivityIndicator style={{ marginTop: 18 }} color={green} /> : null}
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
+      {usingMockData ? <View style={styles.notice}><Text style={styles.noticeText}>Đang hiển thị dữ liệu mẫu Frontend trong Development.</Text></View> : null}
       {notice ? <Pressable onPress={() => router.push('/personal' as Href)} style={styles.notice}><Text style={styles.noticeText}>{notice} · Xem đồng bộ</Text></Pressable> : null}
       {editing ? reviewing ? <View style={styles.card}><Text style={styles.cardHeading}>Xem lại lịch thuốc</Text><Info label="Thuốc" value={name} /><Info label="Hướng dẫn" value={instructions || 'Theo hướng dẫn đã có'} /><Info label="Lặp" value={repeat === 'DAILY' ? 'Hằng ngày' : repeat === 'ONE_TIME' ? 'Một lần' : 'Ngày trong tuần'} /><Info label="Ngày áp dụng" value={repeat === 'WEEKDAYS' ? days.map(day => ['CN','T2','T3','T4','T5','T6','T7'][day]).join(', ') : startDate + (endDate ? ' → ' + endDate : '')} /><Info label="Giờ nhắc" value={time} /><Info label="Múi giờ" value="Việt Nam · UTC+07" /><Text style={styles.formIntro}>Lịch sử ghi nhận đã có được giữ nguyên.</Text><Action label={saving ? 'Đang lưu…' : 'Xác nhận lưu lịch'} onPress={() => void save()} disabled={saving} /><Action label="Quay lại chỉnh sửa" secondary onPress={() => setReviewing(false)} /></View> : <View style={styles.card}>
         <Text style={styles.cardHeading}>{selected ? 'Điều chỉnh lịch đã có' : 'Thông tin thuốc'}</Text>
