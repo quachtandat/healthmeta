@@ -10,9 +10,9 @@ export function MedicationHistoryScreen({ schedule, events, en, date, onAmend }:
   return <>
     <MedicationCard>
       <MedicationScreenTitle>{en ? 'Today' : 'Hôm nay'} · {date}</MedicationScreenTitle>
-      {latest ? <View style={styles.summaryRow}>
+      {latest?.status === 'taken' ? <View style={styles.summaryRow}>
         <Text style={styles.medicine}>{schedule.medication_name}</Text>
-        <Text style={styles.summaryText}>{latest.status === 'taken' ? (en ? 'Confirmed' : 'Đã xác nhận') : (en ? 'Confirmation undone' : 'Đã bỏ xác nhận')} · {latest.time} · {en ? 'Self-reported' : 'Tự báo'}</Text>
+        <Text style={styles.summaryText}>{en ? 'Confirmed' : 'Đã xác nhận'} · {latest.time} · {en ? 'Self-reported' : 'Tự báo'}</Text>
       </View> : <Text style={styles.empty}>{en ? 'No valid entry for this dose.' : 'Chưa có ghi nhận hợp lệ cho lần dùng này.'}</Text>}
     </MedicationCard>
     <MedicationCard>
