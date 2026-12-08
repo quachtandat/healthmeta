@@ -13,7 +13,9 @@ const keyFor = (id: string) => `HEALMATA_HEALTH_${id}`;
 const draftKeyFor = (id: string) => `HEALMATA_HEALTH_DRAFT_${id}`;
 const ink = '#334844'; const green = '#167C70';
 const mascot = require('../../assets/healmata-mascot.png');
-const clockNow=()=>new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false});
+const PROTOTYPE_DATE = '2026-10-27';
+const healthDate = () => __DEV__ ? PROTOTYPE_DATE : new Date().toISOString().slice(0,10);
+const clockNow=()=>__DEV__?'20:45':new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false});
 
 export default function HealthScreen() {
   const params = useLocalSearchParams<{ mode?: string }>();
@@ -34,7 +36,7 @@ export default function HealthScreen() {
       const normalized = Array.isArray(parsed) ? parsed.map(entry => ({ ...entry, id: entry.id || String(Date.now()), metric: entry.metric || 'Sức khỏe', value: entry.value || '', unit: entry.unit || '', time: entry.time || '—', source: entry.source || 'Tự báo', date: entry.date || new Date().toISOString().slice(0, 10), actor: entry.actor || '—', version: entry.version || 1 })) : [];
       // Prototype fixtures: seed once only when this account has no saved health records.
       if (normalized.length === 0) {
-        const today = new Date();
+        const today = __DEV__ ? new Date(`${PROTOTYPE_DATE}T12:00:00`) : new Date();
         const dateOffset = (offset: number) => { const date = new Date(today); date.setDate(date.getDate() + offset); return date.toISOString().slice(0, 10); };
         const demoEntries: Entry[] = [];
         for (let index = 0; index < 180; index += 1) {
@@ -74,7 +76,7 @@ export default function HealthScreen() {
   }, [params.mode]);
   const selectMetric = (name: string, u: string) => { setMetric(name); setUnit(u); setValue(''); setMode('measure'); };
   const save = async (v = value, m = metric, u = unit, src = source) => {
-    const next = [{ id: String(Date.now()), metric: m, value: v, unit: u, time, source: src, date:new Date().toISOString().slice(0,10), actor:user?.fullName||user?.email||'—', version:1 }, ...entries];
+    const next = [{ id: String(Date.now()), metric: m, value: v, unit: u, time, source: src, date:healthDate(), actor:user?.fullName||user?.email||'—', version:1 }, ...entries];
     setEntries(next); await SecureStore.setItemAsync(keyFor(account), JSON.stringify(next)); setMode('list');
   };
   const saveAI=async()=>{const stamp=String(Date.now());const answersToSave={...answers};const entry:Entry={id:stamp,metric:en?'AI health check-in':'AI hỏi đáp sức khỏe',value:en?'Health check-in':'Lượt hỏi đáp sức khỏe',unit:'',time,source:en?'Self-reported':'Tự báo',date:new Date().toISOString().slice(0,10),actor:user?.fullName||user?.email||'—',version:1,answers:answersToSave};const next=[entry,...entries];setEntries(next);await SecureStore.setItemAsync(keyFor(account),JSON.stringify(next));setSelectedEntry(entry);await SecureStore.deleteItemAsync(draftKeyFor(account));setAnswers({});setAiIndex(0);setMode('detail')};
