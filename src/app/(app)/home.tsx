@@ -23,6 +23,7 @@ export default function HomeScreen() {
   const { t } = useLanguage();
   const currentUser = useAuthStore((store) => store.currentUser);
   const name = currentUser?.fullName || 'Ngọc Mai';
+  const isCaregiverOwnProfile = currentUser?.role === 'caregiver' || currentUser?.role === 'caregiver2';
   // Flow 01 uses the prototype's local fixture; the screen must not depend on a backend response.
   const healthEntryCount = 2;
 
@@ -39,6 +40,22 @@ export default function HomeScreen() {
           <LanguagePicker placement="home" />
         </View>
         <ScrollView style={styles.mainScroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+          {isCaregiverOwnProfile ? (
+            <View style={styles.emptyState}>
+              <Image source={mascot} resizeMode="contain" style={styles.emptyMascot} accessibilityLabel="HealMata sprout mascot" />
+              <Text style={styles.emptyTitle}>Hồ sơ của tôi</Text>
+              <Text style={styles.emptyDescription}>Hồ sơ cá nhân này chưa có dữ liệu trong bộ mẫu. Chọn mẹ để xem phần được chia sẻ.</Text>
+              <Pressable style={styles.healthButton} onPress={() => router.push('/family' as Href)}>
+                <View style={styles.healthGradient}>
+                  <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.gradientBands]}>
+                    {healthGradientColors.map((color, index) => <View key={index} style={[styles.gradientBand, { backgroundColor: color }]} />)}
+                  </View>
+                  <Text style={styles.healthButtonText}>Chọn hồ sơ</Text>
+                </View>
+              </Pressable>
+            </View>
+          ) : (
+            <>
           <View style={styles.heroCard}>
             <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.heroGradientLayer]}>
               {heroGradientColors.map((color, index) => <View key={index} style={[styles.gradientBand, { backgroundColor: color }]} />)}
@@ -84,6 +101,8 @@ export default function HomeScreen() {
             <CareRow icon="video" title={t('doctorConsult')} description={t('chooseDoctor')} onPress={() => router.push('/family' as Href)} showDivider={false} />
           </View>
 
+            </>
+          )}
         </ScrollView>
       </SafeAreaView>
     </View>
@@ -115,6 +134,10 @@ const styles = StyleSheet.create({
   profileContainer: { paddingHorizontal: 19, paddingTop: 2 },
   mainScroll: { flex: 1 },
   content: { paddingHorizontal: 19, paddingTop: 0, paddingBottom: 20 },
+  emptyState: { alignItems: 'center', paddingHorizontal: 10, paddingTop: 30, paddingBottom: 20 },
+  emptyMascot: { width: 95, height: 100 },
+  emptyTitle: { color: authPalette.ink, fontFamily: 'LatoBold', fontSize: 19, lineHeight: 27, marginTop: 17, marginBottom: 8, textAlign: 'center' },
+  emptyDescription: { color: authPalette.muted, fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 19, textAlign: 'center', marginBottom: 8 },
   profileRow: { minHeight: 54, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 18 },
   profileName: { color: authPalette.ink, fontFamily: 'LatoBold', fontSize: 14 },
   profileCaption: { color: '#738781', fontFamily: 'LatoRegular', fontSize: 12 },
