@@ -1,6 +1,10 @@
-import { StyleSheet, Text, View } from 'react-native';
-import { AuthCard, AuthFlowLayout, AuthHeading, AuthText, authPalette } from '../components/AuthFlowLayout';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { AuthCard, AuthHeading, AuthText, authPalette } from '../components/AuthFlowLayout';
 import { LineIcon } from '../../../components/LineIcon';
+import { AppBottomNavigation } from '../../../components/AppBottomNavigation';
+import { authStore } from '../stores/authStore';
 
 const helpItems = [
   { symbol: '?', title: 'Gửi phản ánh', subtitle: 'Chọn vấn đề và theo dõi trong app' },
@@ -9,36 +13,60 @@ const helpItems = [
 ];
 
 export function HelpScreen() {
+  const profileName = authStore.getState().currentUser?.fullName || 'Ngọc Mai';
+
   return (
-    <AuthFlowLayout>
-      <View style={styles.content}>
-        <AuthCard>
-          <AuthHeading>Bạn cần hỗ trợ điều gì?</AuthHeading>
-          {helpItems.map((item, index) => (
-            <View key={item.title} style={[styles.row, index === helpItems.length - 1 && styles.lastRow]}>
-              <View style={styles.iconBox}>
-                <Text style={styles.symbol}>{item.symbol}</Text>
+    <View style={styles.background}>
+      <Image pointerEvents="none" source={require('../../../assets/background-mint.png')} resizeMode="stretch" style={StyleSheet.absoluteFill} />
+      <SafeAreaView style={styles.safeArea} edges={['top']}>
+        <View style={styles.header}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" onPress={() => router.back()} style={styles.headerButton}>
+            <LineIcon name="chevron" size={20} color={authPalette.ink} style={styles.backIcon} />
+          </Pressable>
+          <Text accessibilityRole="header" style={styles.headerTitle}>Trợ giúp</Text>
+          <View style={styles.headerButton}><Text style={styles.helpMark}>?</Text></View>
+        </View>
+        <View style={styles.profileStrip}>
+          <Text style={styles.profileText}>Hồ sơ: {profileName}</Text>
+        </View>
+        <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
+          <AuthCard>
+            <AuthHeading>Bạn cần hỗ trợ điều gì?</AuthHeading>
+            {helpItems.map((item, index) => (
+              <View key={item.title} style={[styles.row, index === helpItems.length - 1 && styles.lastRow]}>
+                <View style={styles.iconBox}><Text style={styles.symbol}>{item.symbol}</Text></View>
+                <View style={styles.rowContent}>
+                  <Text style={styles.rowTitle}>{item.title}</Text>
+                  <Text style={styles.rowSubtitle}>{item.subtitle}</Text>
+                </View>
+                <LineIcon name="chevron" size={16} color="#8A9B93" />
               </View>
-              <View style={styles.rowContent}>
-                <Text style={styles.rowTitle}>{item.title}</Text>
-                <Text style={styles.rowSubtitle}>{item.subtitle}</Text>
-              </View>
-              <LineIcon name="chevron" size={16} color="#8A9B93" />
-            </View>
-          ))}
-          <AuthText style={styles.note}>Kênh hỗ trợ trong bản mẫu. Giờ tiếp nhận thực tế sẽ được công bố khi vận hành.</AuthText>
-        </AuthCard>
-      </View>
-    </AuthFlowLayout>
+            ))}
+            <AuthText style={styles.note}>Kênh hỗ trợ trong bản mẫu. Giờ tiếp nhận thực tế sẽ được công bố khi vận hành.</AuthText>
+          </AuthCard>
+        </ScrollView>
+        <AppBottomNavigation active={null} />
+      </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { paddingTop: 7 },
+  background: { flex: 1, backgroundColor: '#FCFEFC' },
+  safeArea: { flex: 1 },
+  header: { height: 66, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 19, gap: 7 },
+  headerButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  backIcon: { transform: [{ rotate: '180deg' }] },
+  headerTitle: { flex: 1, color: authPalette.ink, fontFamily: 'LatoBold', fontSize: 21, lineHeight: 27 },
+  helpMark: { color: authPalette.muted, fontFamily: 'LatoBold', fontSize: 19 },
+  profileStrip: { minHeight: 23, marginBottom: 4, paddingHorizontal: 19, justifyContent: 'center' },
+  profileText: { color: '#779087', fontFamily: 'LatoRegular', fontSize: 11, lineHeight: 16 },
+  scroll: { flex: 1 },
+  content: { flexGrow: 1, paddingHorizontal: 20, paddingTop: 7, paddingBottom: 20 },
   row: { minHeight: 72, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#E4ECE8' },
   lastRow: { borderBottomWidth: 0, paddingBottom: 2 },
-  iconBox: { width: 40, height: 40, borderRadius: 13, backgroundColor: '#EDF5EF', alignItems: 'center', justifyContent: 'center' },
-  symbol: { color: authPalette.brand, fontFamily: 'LatoBold', fontSize: 19, lineHeight: 24 },
+  iconBox: { width: 40, height: 40, borderRadius: 13, backgroundColor: '#E6F6EE', alignItems: 'center', justifyContent: 'center' },
+  symbol: { color: '#46AA93', fontFamily: 'LatoBold', fontSize: 19, lineHeight: 24 },
   rowContent: { flex: 1, gap: 3 },
   rowTitle: { color: authPalette.ink, fontFamily: 'LatoBold', fontSize: 16, lineHeight: 22 },
   rowSubtitle: { color: authPalette.muted, fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21 },
