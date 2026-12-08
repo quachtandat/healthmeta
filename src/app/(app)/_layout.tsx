@@ -14,7 +14,7 @@ export default function AppLayout() {
   const { language } = useLanguage();
   const activeTab: 'today' | 'medicine' | 'health' | 'family' | 'personal' = route === 'medications' || route === 'medication-log' ? 'medicine' : route === 'health' ? 'health' : route === 'family' ? 'family' : route === 'personal' ? 'personal' : 'today';
   const profileContext = user?.role === 'caregiver' || user?.role === 'caregiver2'
-    ? language === 'en' ? `Viewing: Ngọc Mai · Acting as: ${user.fullName}` : `Đang xem: Ngọc Mai · Thao tác: ${user.fullName}`
+    ? language === 'en' ? `Viewing: Ngọc Mai · Acting as: ${user?.fullName || 'Minh'}` : `Đang xem: Ngọc Mai · Thao tác: ${user.fullName}`
     : `${language === 'en' ? 'Profile: ' : 'Hồ sơ: '}${user?.fullName || (language === 'en' ? 'My profile' : 'Ngọc Mai')}`;
 
   if (status === 'loading') return null;
