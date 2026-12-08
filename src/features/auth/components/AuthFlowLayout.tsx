@@ -12,8 +12,8 @@ export function AuthFlowLayout({
   children,
   scroll = true,
   showWelcomeLine = false,
-  showLogo = true,
-  showContextLine = true,
+  showLogo = false,
+  showContextLine = false,
 }: {
   children: ReactNode;
   scroll?: boolean;
