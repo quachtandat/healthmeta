@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.8 },
   sectionHeading: { marginTop: 20, marginBottom: 12, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   sectionTitle: { color: '#385748', fontFamily: 'LatoBold', fontSize: 16, lineHeight: 22 },
-  seeAll: { color: authPalette.brandDark, fontFamily: 'LatoRegular', fontSize: 12 },
+  seeAll: { color: authPalette.brandDark, fontFamily: 'LatoRegular', fontSize: 11, lineHeight: 16 },
   scheduleCard: { padding: 18, minHeight: 142, borderRadius: 23, borderWidth: 1, borderColor: '#EDF1ED', backgroundColor: '#FFFFFF', shadowColor: '#25483A', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.05, shadowRadius: 14, elevation: 2 },
   pendingPill: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#FFF0CD', borderRadius: 20, paddingHorizontal: 9, paddingVertical: 5 },
   pendingDot: { width: 6, height: 6, borderRadius: 5, backgroundColor: '#805500' },
