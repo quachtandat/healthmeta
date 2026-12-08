@@ -65,13 +65,13 @@ const styles = StyleSheet.create({
   content: { alignItems: 'stretch', paddingTop: 0, paddingBottom: 14 },
   logo: { alignSelf: 'center', width: 194, height: 49, marginTop: 12, marginBottom: 22 },
   mascot: { alignSelf: 'center', width: 116, height: 124, marginTop: 8, marginBottom: 18 },
-  title: { color: authPalette.ink, fontFamily: 'LatoBold', fontSize: 24, lineHeight: 31, textAlign: 'center', marginBottom: 8 },
-  subtitle: { color: authPalette.muted, fontFamily: 'LatoRegular', fontSize: 16, lineHeight: 24, textAlign: 'center', marginBottom: 22 },
+  title: { color: authPalette.ink, fontFamily: 'LatoBold', fontSize: 25, lineHeight: 34, textAlign: 'center', marginBottom: 8 },
+  subtitle: { color: authPalette.muted, fontFamily: 'LatoRegular', fontSize: 13, lineHeight: 20, textAlign: 'center', marginBottom: 22 },
   divider: { height: 1, backgroundColor: authPalette.line, marginVertical: 14 },
   socialRow: { flexDirection: 'row', gap: 10 },
   socialButton: { flex: 1 },
   footerRow: { alignItems: 'center', marginTop: 18, marginBottom: 10 },
-  helpLink: { color: authPalette.brandDark, fontFamily: 'LatoRegular', fontSize: 10, lineHeight: 17 },
+  helpLink: { color: authPalette.brandDark, fontFamily: 'LatoRegular', fontSize: 13, lineHeight: 22 },
   footerText: { color: '#9AA99E', fontFamily: 'LatoRegular', fontSize: 10, lineHeight: 17, textAlign: 'center' },
 });
 export default LoginScreen;
