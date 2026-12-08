@@ -86,7 +86,11 @@ export default function MedicationsScreen() {
   };
   const stop = (item: MedicationSchedule) => setStopTarget(item);
   const handleBack = () => {
-    if (editing) { setDiscardOpen(true); return; }
+    if (editing) {
+      setReviewing(false);
+      setEditing(false);
+      return;
+    }
     if (selected) { setSelected(null); return; }
     router.back();
   };
