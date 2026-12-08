@@ -87,15 +87,12 @@ export default function MedicationsScreen() {
     } finally { setSaving(false); }
   };
 
-  return <ImageBackground source={require('../../assets/background-mint.png')} resizeMode="stretch" style={styles.background}><SafeAreaView style={styles.safe} edges={['top']}>
+  return <ImageBackground source={require('../../assets/background-mint.png')} resizeMode="stretch" style={styles.background}><SafeAreaView style={styles.safe} edges={[]}>
     <View style={[styles.header, { paddingRight: 105 }]}>
       <Pressable accessibilityRole="button" onPress={() => selected || editing ? (setSelected(null), setEditing(false), setReviewing(false)) : router.back()} style={styles.backButton}><LineIcon name="chevron" size={20} color={green} style={{ transform: [{ rotate: "180deg" }] }} /></Pressable>
       <Text numberOfLines={1} style={styles.title}>{editing ? selected ? 'Sửa lịch thuốc' : 'Tạo lịch thuốc' : selected ? 'Chi tiết lịch thuốc' : 'Thuốc của tôi'}</Text>
       <View style={[styles.headerActions, { marginRight: 78 }]}><Pressable onPress={() => Alert.alert('Trợ giúp HealMata', 'Bạn có thể tạo, điều chỉnh và dừng lịch thuốc trong ứng dụng.')} style={styles.help}><Text style={styles.helpText}>?</Text></Pressable></View>
       <LanguagePicker placement="home" />
-    </View>
-    <View style={styles.profileStrip}>
-      <Text style={styles.profileName}>Hồ sơ: {user?.fullName || 'Ngọc Mai'}</Text>
     </View>
     {loading && !saving ? <ActivityIndicator style={{ marginTop: 18 }} color={green} /> : null}
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
@@ -135,11 +132,6 @@ export default function MedicationsScreen() {
         <Action label="Lịch sử ghi nhận" secondary onPress={() => items[0] ? router.push({ pathname: '/medication-log', params: { scheduleId: items[0].schedule_id } } as never) : Alert.alert('Chưa có lịch thuốc', 'Tạo lịch thuốc trước để xem lịch sử ghi nhận.')} />
       </>}
     </ScrollView>
-    <View style={styles.tabBar}>{[
-      { label: 'Hôm nay', icon: 'home', route: '/home' }, { label: 'Thuốc', icon: 'pill', route: '/medications', active: true },
-      { label: 'Sức khỏe', icon: 'heart', route: '/health' }, { label: 'Gia đình', icon: 'family', route: '/family' }, { label: 'Cá nhân', icon: 'user', route: '/personal' },
-    ].map((item) => <Pressable key={item.route} onPress={() => router.push(item.route as never)} style={styles.tabItem}><LineIcon name={item.icon as "home" | "pill" | "heart" | "family" | "user"} size={21} color={item.active ? "#20BFA5" : "#8B9992"} /><Text style={[styles.tabLabel, item.active && styles.tabActive]}>{item.label}</Text></Pressable>)}</View>
-  <View style={styles.homeArea}><View style={styles.homeIndicator} /></View>
   <Modal transparent visible={!!stopTarget} animationType="fade" onRequestClose={() => setStopTarget(null)}>
     <View style={styles.modalLayer}>
       <Pressable style={styles.modalBackdrop} onPress={() => setStopTarget(null)} />

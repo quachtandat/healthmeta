@@ -210,7 +210,6 @@ export default function MedicationLogScreen() {
         <Pressable accessibilityRole="button" onPress={() => router.push('/medications')} style={styles.emptyAction}><Text style={styles.emptyActionText}>{en ? 'Open medication schedules' : 'Mở lịch thuốc'}</Text></Pressable>
       </View> : null}
     </ScrollView>
-    <AppBottomNavigation active="medicine" />
 
     <MedicationReviewSheet
       visible={showConfirm}

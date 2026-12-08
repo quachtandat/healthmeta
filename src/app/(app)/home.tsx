@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -34,18 +34,9 @@ const occursToday = (schedule: MedicationSchedule, date = new Date()) => {
   return true;
 };
 
-const navItems = [
-  { key: 'today', icon: 'home' },
-  { key: 'medicine', icon: 'pill' },
-  { key: 'health', icon: 'heart' },
-  { key: 'family', icon: 'family' },
-  { key: 'personal', icon: 'user' },
-] as const;
-
 export default function HomeScreen() {
   const { t } = useLanguage();
   const currentUser = useAuthStore((store) => store.currentUser);
-  const [activeTab, setActiveTab] = useState('today');
   const [todaySchedules, setTodaySchedules] = useState<MedicationSchedule[]>([]);
   const [scheduleAccountId, setScheduleAccountId] = useState('');
   const [schedulesLoading, setSchedulesLoading] = useState(false);
@@ -80,21 +71,10 @@ export default function HomeScreen() {
     return () => { active = false; };
   }, [profileId]));
 
-  const onTabPress = (key: string) => {
-    setActiveTab(key);
-    if (key === 'medicine') { router.push('/medications' as Href); return; }
-    if (key === 'personal') {
-      router.push('/personal' as Href);
-      return;
-    }
-    if (key === 'health') { router.push('/health' as Href); return; }
-    if (key === 'family') { router.push('/family' as Href); return; }
-  };
-
   return (
     <View style={styles.background}>
       <Image pointerEvents="none" source={background} resizeMode="stretch" style={[StyleSheet.absoluteFill, {width: '100%',height: '100%',}]} />
-      <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
+      <SafeAreaView style={styles.safeArea} edges={[]}>
         <View style={styles.header}>
           <Image source={logo} resizeMode="contain" style={styles.logo} accessibilityLabel="HealMata" />
           <Pressable accessibilityRole="button" accessibilityLabel={t('notifications')} style={styles.iconButton} onPress={() => Alert.alert(t('notifications'), t('noNewNotifications'))}>
@@ -103,13 +83,6 @@ export default function HomeScreen() {
           </Pressable>
           <LanguagePicker placement="home" />
         </View>
-        <View style={styles.profileContainer}>
-          <Pressable style={styles.profileRow} onPress={() => onTabPress('personal')}>
-            <View><Text style={styles.profileName}>{name}</Text><Text style={styles.profileCaption}>{t('personal')} · {name}</Text></View>
-            <LineIcon name="chevron" size={18} color="#A1B1A7" />
-          </Pressable>
-        </View>
-
         <ScrollView style={styles.mainScroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           <View style={styles.heroCard}>
             <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.heroGradientLayer]}>
@@ -161,18 +134,6 @@ export default function HomeScreen() {
           </View>
 
         </ScrollView>
-        <View style={styles.bottomNav}>
-          {navItems.map((item) => {
-            const translatedLabel = t(item.key);
-            const active = activeTab === item.key;
-            return (
-              <Pressable key={item.key} accessibilityRole="button" accessibilityState={{ selected: active }} style={styles.navItem} onPress={() => onTabPress(item.key)}>
-                <LineIcon name={item.icon} size={22} color={active ? authPalette.brand : '#8B9992'} />
-                <Text style={[styles.navLabel, active ? styles.navActive : null]}>{translatedLabel}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
       </SafeAreaView>
     </View>
   );
@@ -250,8 +211,4 @@ const styles = StyleSheet.create({
   careCopy: { flex: 1, minWidth: 0 },
   careTitle: { color: authPalette.ink, fontFamily: 'LatoBold', fontSize: 16, lineHeight: 24 },
   careDescription: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21, marginTop: 5 },
-  bottomNav: { minHeight: 67, backgroundColor: '#FFFFFFF5', borderTopWidth: 1, borderTopColor: '#EDF1ED', flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', paddingHorizontal: 4 },
-  navItem: { alignItems: 'center', justifyContent: 'center', minWidth: 52, gap: 5 },
-  navLabel: { color: '#8B9992', fontFamily: 'LatoRegular', fontSize: 9, lineHeight: 12 },
-  navActive: { color: authPalette.brand },
 });

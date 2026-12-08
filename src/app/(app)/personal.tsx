@@ -75,7 +75,7 @@ export default function PersonalScreen() {
     Alert.alert(t('logoutTitle'), `${t('logoutBody')}\n\n${pending.length} · ${t('pendingOperations')}`, actions);
   };
 
-  return <ImageBackground source={require('../../assets/background-mint.png')} resizeMode="stretch" style={styles.background}><SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+  return <ImageBackground source={require('../../assets/background-mint.png')} resizeMode="stretch" style={styles.background}><SafeAreaView style={styles.safe} edges={[]}>
     <View style={styles.header}>
       <Pressable accessibilityRole="button" accessibilityLabel={t('back')} onPress={() => router.back()}><Text style={styles.back}>‹</Text></Pressable>
       <Text style={styles.title}>{t('personalTitle')}</Text><View style={{ width: 34 }} /><LanguagePicker placement="home" />
@@ -105,7 +105,6 @@ export default function PersonalScreen() {
       <Pressable accessibilityRole="button" disabled={busy} onPress={askLogout} style={[styles.logout, busy && styles.disabled]}><Text style={styles.logoutText}>{t('logout')}</Text></Pressable>
       <Pressable accessibilityRole="button" disabled={busy} onPress={askLogout} style={styles.switchButton}><Text style={styles.switchText}>{t('switchAccount')}</Text></Pressable>
     </ScrollView>
-    <AppBottomNavigation active="personal" />
   </SafeAreaView></ImageBackground>;
 }
 
