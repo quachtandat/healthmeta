@@ -99,7 +99,7 @@ export function isValidEmail(email: string) {
 
 const styles = StyleSheet.create({
   field: { gap: 7, marginBottom: 16 },
-  label: { color: '#39594B', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21 },
+  label: { color: '#39594B', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 18 },
   input: {
     height: 47,
     paddingHorizontal: 12,
@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     color: authPalette.ink,
     fontFamily: 'LatoRegular',
-    fontSize: 16,
+    fontSize: 14,
   },
   inputError: { borderColor: authPalette.error },
   error: { marginTop: 3, color: authPalette.error, fontFamily: 'LatoRegular', fontSize: 13, lineHeight: 18 },
