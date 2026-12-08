@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { AuthCard, AuthFlowLayout, AuthHeading, AuthText } from '../components/AuthFlowLayout';
-import { AuthField, AuthPrimaryButton } from '../components/AuthFlowControls';
+import { AuthField, AuthPrimaryButton, isValidEmail } from '../components/AuthFlowControls';
 import { authFlowDraft } from '../services/authFlowDraft';
 import { authStore } from '../stores/authStore';
 import { showAppToast } from '../../../components/AppToast';
@@ -12,6 +12,8 @@ export function AccountLinkScreen() {
   const [password, setPassword] = useState('healmata-demo');
 
   const linkAccount = () => {
+    if (!email.trim() || !password) { showAppToast('Vui lòng nhập email và mật khẩu.'); return; }
+    if (!isValidEmail(email)) { showAppToast('Email chưa hợp lệ.'); return; }
     const normalizedEmail = email.trim().toLowerCase();
     authStore.setCurrentUser({
       userId: 'prototype-mai',
