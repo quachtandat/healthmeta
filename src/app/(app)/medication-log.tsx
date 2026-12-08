@@ -1,65 +1,257 @@
 import { useCallback, useMemo, useState } from 'react';
 import * as SecureStore from 'expo-secure-store';
 import { router, useFocusEffect } from 'expo-router';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuthStore } from '../../features/auth/stores/authStore';
 import { medicationApi, type MedicationSchedule } from '../../features/medications/medicationApi';
 import { useLanguage } from '../../i18n/LanguageProvider';
+import type { HistoryEvent, MedicationReceipt } from '../../features/medication-log/types/medicationLogTypes';
 import { MedicationDoseDetailScreen } from '../../features/medication-log/screens/MedicationDoseDetailScreen';
-import { MedicationConfirmationScreen } from '../../features/medication-log/screens/MedicationConfirmationScreen';
 import { MedicationHistoryScreen } from '../../features/medication-log/screens/MedicationHistoryScreen';
 import { MedicationAmendmentScreen } from '../../features/medication-log/screens/MedicationAmendmentScreen';
-import { MedicationAmendmentReviewScreen } from '../../features/medication-log/screens/MedicationAmendmentReviewScreen';
+import { MedicationReviewSheet } from '../../features/medication-log/components/MedicationReviewSheet';
 
-type Event = { id: string; type: 'confirmed'|'amended'; time: string; status: 'taken'|'not-taken'; reason?: string; createdAt: string; actor: string };
-type Receipt = { scheduleId: string; date: string; events: Event[] };
-type Stage = 'select'|'detail'|'confirm'|'history'|'amend'|'review-amend';
-const ink='#193D32', green='#087B68';
-const storageKey=(id:string)=>`HEALMATA_MEDICATION_RECEIPTS_${id}`;
-const dateKey=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
-const clockNow=()=>new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',hour12:false});
+type Stage = 'detail' | 'history' | 'amend' | 'empty';
+const ink = '#29483E';
+const green = '#087B68';
+const storageKey = (id: string) => `HEALMATA_MEDICATION_RECEIPTS_${id}`;
+const dateKey = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+const clockNow = () => new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
+const displayTime = (value: string) => {
+  const [hourText, minute] = value.split(':');
+  const hour = Number(hourText);
+  if (!Number.isFinite(hour) || !minute) return value;
+  return `${String(hour % 12 || 12).padStart(2, '0')}:${minute} ${hour >= 12 ? 'PM' : 'AM'}`;
+};
 
-export default function MedicationLogScreen(){
-  const {language}=useLanguage();const en=language==='en';const user=useAuthStore(x=>x.currentUser);const account=user?.userId??'';
-  const [schedules,setSchedules]=useState<MedicationSchedule[]>([]);const [selected,setSelected]=useState<MedicationSchedule|null>(null);const [receipts,setReceipts]=useState<Receipt[]>([]);const [stage,setStage]=useState<Stage>('select');const [loading,setLoading]=useState(true);const [error,setError]=useState('');const [busy,setBusy]=useState(false);
-  const [proposedTime,setProposedTime]=useState(clockNow());const [proposedStatus,setProposedStatus]=useState<'taken'|'not-taken'>('taken');const [reason,setReason]=useState('');
-  const load=useCallback(async()=>{if(!account)return;setLoading(true);setError('');try{const [list,raw]=await Promise.all([medicationApi.list(account,'ACTIVE'),SecureStore.getItemAsync(storageKey(account))]);setSchedules(list.items);setReceipts(raw?JSON.parse(raw):[])}catch(cause){setError((cause as Error).message||(en?'Could not load medication schedules.':'Không tải được lịch thuốc.'))}finally{setLoading(false)}},[account,en]);
-  useFocusEffect(useCallback(()=>{void load()},[load]));
-  const receipt=useMemo(()=>receipts.find(x=>x.scheduleId===selected?.schedule_id&&x.date===dateKey()),[receipts,selected]);
-  const latest=receipt?.events[receipt.events.length-1];
-  const saveReceipts=async(next:Receipt[])=>{setReceipts(next);await SecureStore.setItemAsync(storageKey(account),JSON.stringify(next))};
-  const saveConfirmation=async()=>{if(!selected)return;setBusy(true);try{const current=receipts.find(x=>x.scheduleId===selected.schedule_id&&x.date===dateKey())??{scheduleId:selected.schedule_id,date:dateKey(),events:[]};const event:Event={id:`evt-${Date.now()}`,type:'confirmed',time:clockNow(),status:'taken',createdAt:new Date().toISOString(),actor:user?.fullName||user?.email||'User'};const next=[...receipts.filter(x=>!(x.scheduleId===current.scheduleId&&x.date===current.date)),{...current,events:[...current.events,event]}];await saveReceipts(next);setStage('detail')}catch{setError(en?'Could not save this entry on the device.':'Không lưu được ghi nhận trên thiết bị.')}finally{setBusy(false)}};
-  const openAmend=()=>{if(!latest)return;setProposedTime(latest.time);setProposedStatus(latest.status);setReason('');setStage('amend')};
-  const saveAmendment=async()=>{if(!selected||!latest)return;setBusy(true);try{const current=receipts.find(x=>x.scheduleId===selected.schedule_id&&x.date===dateKey())!;const event:Event={id:`evt-${Date.now()}`,type:'amended',time:proposedTime,status:proposedStatus,reason:reason.trim(),createdAt:new Date().toISOString(),actor:user?.fullName||user?.email||'User'};const next=[...receipts.filter(x=>!(x.scheduleId===current.scheduleId&&x.date===current.date)),{...current,events:[...current.events,event]}];await saveReceipts(next);setStage('history')}catch{setError(en?'Could not save the correction.':'Không lưu được hiệu chỉnh.')}finally{setBusy(false)}};
-  const back=()=>{if(stage==='select')router.back();else if(stage==='detail')setStage('select');else if(stage==='history')setStage('detail');else if(stage==='review-amend')setStage('amend');else if(stage==='amend')setStage('history');else if(stage==='confirm')setStage('detail')};
-  const title=stage==='select'?(en?'Medication use':'Ghi nhận thuốc'):stage==='detail'?(en?'Dose details':'Chi tiết lần dùng'):stage==='confirm'?(en?'Review confirmation':'Xem lại ghi nhận'):stage==='history'?(en?'Medication history':'Lịch sử ghi nhận'):stage==='review-amend'?(en?'Review amendment':'Xem lại hiệu chỉnh'):(en?'Amend entry':'Hiệu chỉnh ghi nhận');
-  return <SafeAreaView style={s.safe} edges={['top','bottom']}><View style={s.header}><Pressable accessibilityRole="button" onPress={back}><Text style={s.back}>‹</Text></Pressable><Text style={s.title}>{title}</Text><View style={{width:32}}/></View>
-    {loading&&<ActivityIndicator color={green} style={{marginTop:18}}/>}<ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">{error?<Text accessibilityRole="alert" style={s.error}>{error}</Text>:null}
-      {stage==='select'&&<><Text style={s.intro}>{en?'Choose an active medication schedule to review today’s dose.':'Chọn lịch thuốc đang hiệu lực để xem lần dùng hôm nay.'}</Text>{schedules.map(item=><Pressable key={item.schedule_id} style={s.card} onPress={()=>{setSelected(item);setStage('detail')}}><View style={s.row}><Text style={s.cardTitle}>{item.medication_name}</Text><Text style={s.badge}>{en?'Active':'Đang dùng'}</Text></View><Text style={s.muted}>{item.recurrence.local_times.join(' · ')} · {item.recurrence.type==='DAILY'?(en?'Daily':'Hằng ngày'):item.recurrence.type==='WEEKDAYS'?(en?'Weekdays':'Ngày trong tuần'):(en?'One time':'Một lần')}</Text>{item.instructions?<Text style={s.muted}>{item.instructions}</Text>:null}</Pressable>)}{!loading&&!schedules.length&&<View style={s.card}><Text style={s.cardTitle}>{en?'No active schedule':'Chưa có lịch đang dùng'}</Text><Text style={s.muted}>{en?'Create a schedule first, then return here to record a dose.':'Hãy tạo lịch thuốc trước rồi quay lại để ghi nhận.'}</Text></View>}</>}
-      {stage==='detail'&&selected&&<MedicationDoseDetailScreen
-        schedule={selected} latest={latest} en={en}
-        onConfirm={()=>setStage('confirm')} onHistory={()=>setStage('history')}
-        onSchedule={()=>router.push('/medications')}
-      />}
-      {stage==='confirm'&&selected&&<MedicationConfirmationScreen
-        schedule={selected} actor={user?.fullName||user?.email||'—'} reportedAt={clockNow()} en={en} busy={busy}
-        onConfirm={()=>void saveConfirmation()} onBack={()=>setStage('detail')}
-      />}
-      {stage==='history'&&selected&&<MedicationHistoryScreen
-        schedule={selected} events={receipt?.events??[]} en={en} date={dateKey()} onAmend={openAmend}
-      />}
-      {stage==='amend'&&latest&&<MedicationAmendmentScreen
-        latest={latest} en={en} time={proposedTime} status={proposedStatus} reason={reason}
+export default function MedicationLogScreen() {
+  const { language, setLanguage } = useLanguage();
+  const en = language === 'en';
+  const user = useAuthStore((x) => x.currentUser);
+  const account = user?.userId ?? '';
+  const actor = user?.fullName || user?.email || (en ? 'User' : 'Người dùng');
+
+  const [schedules, setSchedules] = useState<MedicationSchedule[]>([]);
+  const [selected, setSelected] = useState<MedicationSchedule | null>(null);
+  const [receipts, setReceipts] = useState<MedicationReceipt[]>([]);
+  const [stage, setStage] = useState<Stage>('detail');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [showAmendReview, setShowAmendReview] = useState(false);
+  const [reportedAt, setReportedAt] = useState(clockNow());
+  const [proposedTime, setProposedTime] = useState(clockNow());
+  const [proposedStatus, setProposedStatus] = useState<'taken' | 'not-taken'>('taken');
+  const [reason, setReason] = useState(en ? 'Corrected an incorrectly entered time' : 'Sửa thời điểm nhập nhầm');
+
+  const load = useCallback(async () => {
+    if (!account) return;
+    setLoading(true);
+    setError('');
+    try {
+      const [list, raw] = await Promise.all([
+        medicationApi.list(account, 'ACTIVE'),
+        SecureStore.getItemAsync(storageKey(account)),
+      ]);
+      setSchedules(list.items);
+      setSelected(list.items[0] ?? null);
+      setReceipts(raw ? JSON.parse(raw) as MedicationReceipt[] : []);
+      setStage(list.items.length ? 'detail' : 'empty');
+    } catch (cause) {
+      setError((cause as Error).message || (en ? 'Could not load medication schedules.' : 'Không tải được lịch thuốc.'));
+    } finally {
+      setLoading(false);
+    }
+  }, [account, en]);
+
+  useFocusEffect(useCallback(() => { void load(); }, [load]));
+
+  const receipt = useMemo(
+    () => receipts.find((item) => item.scheduleId === selected?.schedule_id && item.date === dateKey()),
+    [receipts, selected],
+  );
+  const events = receipt?.events ?? [];
+  const latest: HistoryEvent | undefined = events[events.length - 1];
+
+  const saveReceipts = async (next: MedicationReceipt[]) => {
+    await SecureStore.setItemAsync(storageKey(account), JSON.stringify(next));
+    setReceipts(next);
+  };
+
+  const saveConfirmation = async () => {
+    if (!selected) return;
+    setBusy(true);
+    try {
+      const current = receipts.find((item) => item.scheduleId === selected.schedule_id && item.date === dateKey())
+        ?? { scheduleId: selected.schedule_id, date: dateKey(), events: [] };
+      const event: HistoryEvent = {
+        id: `evt-${Date.now()}`, type: 'confirmed', time: reportedAt, status: 'taken',
+        createdAt: new Date().toISOString(), actor,
+      };
+      const next = [
+        ...receipts.filter((item) => !(item.scheduleId === current.scheduleId && item.date === current.date)),
+        { ...current, events: [...current.events, event] },
+      ];
+      await saveReceipts(next);
+      setShowConfirm(false);
+      setStage('detail');
+    } catch {
+      setError(en ? 'Could not save this entry on the device.' : 'Không lưu được ghi nhận trên thiết bị.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const openConfirmation = () => {
+    setReportedAt(clockNow());
+    setShowConfirm(true);
+  };
+
+  const openAmendment = () => {
+    setProposedTime(latest?.time ?? reportedAt);
+    setProposedStatus(latest?.status ?? 'taken');
+    setReason(en ? 'Corrected an incorrectly entered time' : 'Sửa thời điểm nhập nhầm');
+    setStage('amend');
+  };
+
+  const saveAmendment = async () => {
+    if (!selected) return;
+    setBusy(true);
+    try {
+      const current = receipts.find((item) => item.scheduleId === selected.schedule_id && item.date === dateKey())
+        ?? { scheduleId: selected.schedule_id, date: dateKey(), events: [] };
+      const event: HistoryEvent = {
+        id: `evt-${Date.now()}`, type: 'amended', time: proposedTime, status: proposedStatus,
+        reason: reason.trim(), createdAt: new Date().toISOString(), actor,
+      };
+      const next = [
+        ...receipts.filter((item) => !(item.scheduleId === current.scheduleId && item.date === current.date)),
+        { ...current, events: [...current.events, event] },
+      ];
+      await saveReceipts(next);
+      setShowAmendReview(false);
+      setStage('history');
+    } catch {
+      setError(en ? 'Could not save the correction.' : 'Không lưu được hiệu chỉnh.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const back = () => {
+    if (showConfirm) { setShowConfirm(false); return; }
+    if (showAmendReview) { setShowAmendReview(false); return; }
+    if (stage === 'amend') setStage('history');
+    else if (stage === 'history') setStage('detail');
+    else router.back();
+  };
+
+  const title = stage === 'history'
+    ? (en ? 'Medication history' : 'Lịch sử dùng thuốc')
+    : stage === 'amend'
+      ? (en ? 'Edit dose' : 'Hiệu chỉnh lần dùng')
+      : stage === 'empty'
+        ? (en ? 'Medication use' : 'Lần dùng thuốc')
+        : (en ? 'Medication use' : 'Lần dùng thuốc');
+
+  const beforeStatus = latest
+    ? `${displayTime(latest.time)} · ${latest.status === 'taken' ? (en ? 'Confirmed' : 'Đã xác nhận') : (en ? 'Not confirmed' : 'Chưa xác nhận')}`
+    : (en ? '08:05 AM · Not confirmed' : '08:05 AM · Chưa xác nhận');
+
+  return <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+    <View style={styles.header}>
+      <Pressable accessibilityRole="button" onPress={back} style={styles.backButton}><Text style={styles.back}>‹</Text></Pressable>
+      <Text numberOfLines={1} style={styles.title}>{title}</Text>
+      <View style={styles.headerActions}>
+        <Pressable accessibilityRole="button" onPress={() => Alert.alert(en ? 'HealMata help' : 'Trợ giúp HealMata', en ? 'Medication self-reports can be reviewed and amended.' : 'Bạn có thể xem lại và hiệu chỉnh bản tự báo thuốc.')} style={styles.help}><Text style={styles.helpText}>?</Text></Pressable>
+        <Pressable accessibilityRole="button" onPress={() => setLanguage(en ? 'vi' : 'en')} style={styles.language}><Text style={styles.languageText}>◎ {en ? 'EN' : 'VI'}⌄</Text></Pressable>
+      </View>
+    </View>
+    <View style={styles.profileStrip}>
+      <View><Text style={styles.profileName}>{user?.fullName || (en ? 'My profile' : 'Ngọc Mai')}</Text><Text style={styles.profileCaption}>{en ? 'Profile · My profile' : 'Đổi hồ sơ · Của tôi'}</Text></View>
+      <Text style={styles.profileChevron}>›</Text>
+    </View>
+
+    {loading ? <ActivityIndicator color={green} style={{ marginTop: 20 }} /> : null}
+    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
+      {stage === 'detail' && selected ? <MedicationDoseDetailScreen
+        schedule={selected} latest={latest} en={en} date={dateKey()} actor={actor}
+        saveState={en ? 'On device · Pending sync' : 'Trên máy · Chờ đồng bộ'}
+        onConfirm={openConfirmation}
+        onHistory={() => setStage('history')}
+        onSchedule={() => router.push('/medications')}
+      /> : null}
+      {stage === 'history' && selected ? <MedicationHistoryScreen
+        schedule={selected} events={events} en={en} date={dateKey()} onAmend={openAmendment}
+      /> : null}
+      {stage === 'amend' ? <MedicationAmendmentScreen
+        en={en} time={proposedTime} status={proposedStatus} reason={reason}
         onTimeChange={setProposedTime} onStatusChange={setProposedStatus} onReasonChange={setReason}
-        onReview={()=>setStage('review-amend')}
-      />}
-      {stage==='review-amend'&&latest&&<MedicationAmendmentReviewScreen
-        latest={latest} time={proposedTime} status={proposedStatus} reason={reason} en={en} busy={busy}
-        onSave={()=>void saveAmendment()} onBack={()=>setStage('amend')}
-      />}
-    </ScrollView></SafeAreaView>
+        onReview={() => setShowAmendReview(true)}
+      /> : null}
+      {stage === 'empty' ? <View style={styles.emptyCard}>
+        <Text style={styles.emptyTitle}>{en ? 'No active medication schedule' : 'Chưa có lịch thuốc đang dùng'}</Text>
+        <Text style={styles.emptyText}>{en ? 'Create a medication schedule first, then return to record a dose.' : 'Hãy tạo lịch thuốc trước rồi quay lại để ghi nhận lần dùng.'}</Text>
+        <Pressable accessibilityRole="button" onPress={() => router.push('/medications')} style={styles.emptyAction}><Text style={styles.emptyActionText}>{en ? 'Open medication schedules' : 'Mở lịch thuốc'}</Text></Pressable>
+      </View> : null}
+    </ScrollView>
+
+    <MedicationReviewSheet
+      visible={showConfirm}
+      title={en ? 'Review medication entry' : 'Xem lại ghi nhận'}
+      rows={[
+        { label: en ? 'Profile' : 'Hồ sơ', value: en ? 'My profile' : 'Của tôi' },
+        { label: en ? 'Medication' : 'Thuốc', value: selected?.medication_name ?? '—' },
+        { label: en ? 'Scheduled time' : 'Giờ theo lịch', value: `${selected?.recurrence.local_times.join(', ') ?? '—'} ${en ? 'today' : 'hôm nay'}` },
+        { label: en ? 'Self-reported at' : 'Thời điểm tự báo', value: displayTime(reportedAt) },
+        { label: en ? 'Operator' : 'Người thao tác', value: actor },
+      ]}
+      note={en ? 'This is a self-report. Opening or dismissing a reminder does not create an entry.' : 'Đây là thông tin tự báo. Mở hoặc bỏ lời nhắc không tạo ghi nhận.'}
+      confirmLabel={busy ? (en ? 'Saving…' : 'Đang lưu…') : (en ? 'Confirm entry' : 'Xác nhận ghi nhận')}
+      backLabel={en ? 'Back' : 'Quay lại'} busy={busy}
+      onConfirm={() => void saveConfirmation()} onBack={() => setShowConfirm(false)}
+    />
+    <MedicationReviewSheet
+      visible={showAmendReview}
+      title={en ? 'Save amendment?' : 'Lưu hiệu chỉnh?'}
+      rows={[
+        { label: en ? 'Before' : 'Trước', value: beforeStatus },
+        { label: en ? 'After' : 'Sau', value: `${displayTime(proposedTime)} · ${proposedStatus === 'taken' ? (en ? 'Confirmed' : 'Đã xác nhận') : (en ? 'Not confirmed' : 'Chưa xác nhận')}` },
+      ]}
+      note={en ? 'Undoing a mistaken confirmation does not conclude that the dose was not taken.' : 'Bỏ xác nhận nhầm không kết luận rằng bạn chưa dùng thuốc.'}
+      confirmLabel={busy ? (en ? 'Saving…' : 'Đang lưu…') : (en ? 'Save amendment' : 'Lưu hiệu chỉnh')}
+      backLabel={en ? 'Back' : 'Quay lại'} busy={busy}
+      onConfirm={() => void saveAmendment()} onBack={() => setShowAmendReview(false)}
+    />
+  </SafeAreaView>;
 }
-function Info({label,value}:{label:string;value:string}){return <View style={s.info}><Text style={s.infoLabel}>{label}</Text><Text style={s.infoValue}>{value}</Text></View>}
-function Action({label,onPress,secondary,disabled}:{label:string;onPress:()=>void;secondary?:boolean;disabled?:boolean}){return <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} style={[s.action,secondary&&s.actionSecondary,disabled&&{opacity:.5}]}><Text style={[s.actionText,secondary&&s.actionTextSecondary]}>{label}</Text></Pressable>}
-const s=StyleSheet.create({safe:{flex:1,backgroundColor:'#F5F8F6'},header:{height:58,flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:20},back:{fontSize:34,lineHeight:38,color:green},title:{fontSize:18,fontFamily:'LatoBold',color:ink},content:{padding:19,paddingBottom:35,gap:11},intro:{color:'#738781',fontFamily:'LatoRegular',fontSize:13,lineHeight:20,marginBottom:4},card:{backgroundColor:'#fff',borderRadius:22,borderWidth:1,borderColor:'#EDF1ED',padding:18,marginBottom:12},row:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',gap:8},cardTitle:{fontSize:16,fontFamily:'LatoBold',color:ink},muted:{fontSize:12,lineHeight:18,color:'#738781',fontFamily:'LatoRegular',marginTop:6},badge:{backgroundColor:'#E6F7EF',color:green,borderRadius:20,overflow:'hidden',paddingHorizontal:9,paddingVertical:5,fontSize:10,fontFamily:'LatoBold'},badgeWarn:{backgroundColor:'#FFF3D6',color:'#9B742C'},info:{flexDirection:'row',justifyContent:'space-between',alignItems:'flex-start',gap:10,paddingVertical:9,borderBottomWidth:1,borderBottomColor:'#EFF3EF'},infoLabel:{fontSize:12,color:'#738781',flex:1},infoValue:{fontSize:12,color:ink,fontFamily:'LatoBold',textAlign:'right',flex:1},notice:{backgroundColor:'#EEF7F1',borderRadius:13,padding:12,color:'#5D7B6B',fontSize:11,lineHeight:17,marginTop:12},action:{minHeight:46,backgroundColor:green,borderRadius:15,alignItems:'center',justifyContent:'center',padding:11,marginTop:12},actionSecondary:{backgroundColor:'#fff',borderColor:'#DCE9E2',borderWidth:1},actionText:{color:'#fff',fontFamily:'LatoBold',fontSize:13,textAlign:'center'},actionTextSecondary:{color:green},event:{flexDirection:'row',gap:12,paddingVertical:12,borderBottomWidth:1,borderBottomColor:'#EFF3EF'},eventDot:{width:9,height:9,borderRadius:5,backgroundColor:'#86CDB3',marginTop:5},eventTitle:{color:ink,fontFamily:'LatoBold',fontSize:13},label:{color:'#39594B',fontFamily:'LatoRegular',fontSize:13,marginTop:15,marginBottom:6},input:{height:47,borderWidth:1,borderColor:'#DFE9E3',borderRadius:13,paddingHorizontal:12,color:ink,fontSize:15,backgroundColor:'#fff'},segment:{gap:8,marginTop:3},segmentItem:{borderWidth:1,borderColor:'#E4EAE4',backgroundColor:'#fff',borderRadius:13,padding:13},segmentOn:{backgroundColor:'#DEF4E9',borderColor:'#9ED9C3'},segmentText:{fontSize:12,color:'#526B61'},segmentTextOn:{color:'#277B65',fontFamily:'LatoBold'},error:{color:'#A63D3D',backgroundColor:'#FFF0EE',padding:12,borderRadius:12,fontFamily:'LatoRegular'}});
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: '#F4F9F6' },
+  header: { minHeight: 58, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, gap: 10 },
+  backButton: { width: 24, justifyContent: 'center' },
+  back: { color: green, fontSize: 32, lineHeight: 36 },
+  title: { color: ink, fontFamily: 'LatoBold', fontSize: 18, flex: 1 },
+  headerActions: { flexDirection: 'row', alignItems: 'center', gap: 9 },
+  help: { width: 27, height: 27, borderWidth: 1.5, borderColor: green, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  helpText: { color: green, fontFamily: 'LatoBold', fontSize: 15 },
+  language: { minWidth: 70, height: 40, paddingHorizontal: 10, borderWidth: 1, borderColor: '#DCE9E0', borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF' },
+  languageText: { color: green, fontFamily: 'LatoBold', fontSize: 12 },
+  profileStrip: { minHeight: 45, paddingHorizontal: 20, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  profileName: { color: '#34584A', fontFamily: 'LatoBold', fontSize: 14, lineHeight: 19 },
+  profileCaption: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 17 },
+  profileChevron: { color: '#34584A', fontSize: 26 },
+  content: { paddingHorizontal: 19, paddingTop: 7, paddingBottom: 35, flexGrow: 1 },
+  emptyCard: { backgroundColor: '#FFFFFF', borderRadius: 24, borderWidth: 1, borderColor: '#E5EEE8', padding: 20, marginTop: 10 },
+  emptyTitle: { color: ink, fontFamily: 'LatoBold', fontSize: 17 },
+  emptyText: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21, marginTop: 8 },
+  emptyAction: { minHeight: 48, backgroundColor: green, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginTop: 16 },
+  emptyActionText: { color: '#FFFFFF', fontFamily: 'LatoBold', fontSize: 14 },
+  error: { color: '#9E281D', backgroundColor: '#FBECE9', padding: 12, borderRadius: 12, fontFamily: 'LatoRegular', marginBottom: 10 },
+});
