@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { AuthCard, AuthFlowLayout, AuthHeading, AuthText, authPalette } from '../components/AuthFlowLayout';
-import { AuthField, AuthPrimaryButton, isValidEmail } from '../components/AuthFlowControls';
+import { AuthField, AuthPrimaryButton } from '../components/AuthFlowControls';
 import { authFlowDraft } from '../services/authFlowDraft';
 import { authStore } from '../stores/authStore';
 
@@ -12,7 +12,6 @@ export function AccountLinkScreen() {
   const [error, setError] = useState('');
 
   const linkAccount = () => {
-    if (!isValidEmail(email) || !password) { setError('Vui lòng nhập email và mật khẩu tài khoản hiện có.'); return; }
     const normalizedEmail = email.trim().toLowerCase();
     authStore.setCurrentUser({
       userId: normalizedEmail.startsWith('minh') ? 'prototype-minh' : 'prototype-mai',
