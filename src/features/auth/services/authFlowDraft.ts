@@ -5,12 +5,14 @@ export const authFlowDraft: {
   provider: string;
   identityToken?: string;
   recoveryEmail?: string;
+  timezone?: string;
 } = {
   email: '',
   fullName: '',
   provider: '',
   identityToken: undefined,
   recoveryEmail: '',
+  timezone: 'Asia/Ho_Chi_Minh',
 };
 
 export function clearAuthFlowDraft() {
@@ -19,4 +21,5 @@ export function clearAuthFlowDraft() {
   authFlowDraft.provider = '';
   authFlowDraft.identityToken = undefined;
   authFlowDraft.recoveryEmail = '';
+  authFlowDraft.timezone = 'Asia/Ho_Chi_Minh';
 }
