@@ -31,9 +31,9 @@ export function MedicationDoseDetailScreen({ schedule, latest, en, date, actor, 
   </>;
 }
 const styles = StyleSheet.create({
-  badge: { alignSelf: 'flex-start', borderRadius: 20, paddingHorizontal: 11, paddingVertical: 7, backgroundColor: '#E4F1E8' },
-  badgeText: { color: '#126747', fontFamily: 'LatoBold', fontSize: 12 },
+  badge: { alignSelf: 'flex-start', borderRadius: 20, paddingHorizontal: 9, paddingVertical: 5, backgroundColor: '#E4F1E8' },
+  badgeText: { color: '#126747', fontFamily: 'LatoBold', fontSize: 10 },
   warning: { backgroundColor: '#FFF0CD' }, warningText: { color: '#805500' },
-  medicineName: { color: '#29483E', fontFamily: 'LatoBold', fontSize: 18, lineHeight: 26, marginTop: 10, marginBottom: 5 },
-  notice: { color: '#526D63', backgroundColor: 'transparent', marginTop: 12, fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21 },
+  medicineName: { color: '#29483E', fontFamily: 'LatoBold', fontSize: 17, lineHeight: 24, marginTop: 16, marginBottom: 5 },
+  notice: { color: '#526D63', backgroundColor: 'transparent', marginTop: 12, fontFamily: 'LatoRegular', fontSize: 11, lineHeight: 17 },
 });
