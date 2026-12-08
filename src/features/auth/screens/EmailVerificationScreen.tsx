@@ -20,6 +20,7 @@ export function EmailVerificationScreen() {
     }
     authStore.setCurrentUser({
       userId: `prototype-${authFlowDraft.email}`,
+      role: 'owner',
       fullName: authFlowDraft.fullName,
       email: authFlowDraft.email,
       status: 'active',
