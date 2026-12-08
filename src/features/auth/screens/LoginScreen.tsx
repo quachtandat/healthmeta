@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { AuthFlowLayout, AuthText, authPalette } from '../components/AuthFlowLayout';
 import { AuthField, AuthPrimaryButton } from '../components/AuthFlowControls';
@@ -52,8 +52,10 @@ export function LoginScreen() {
           <View style={styles.socialButton}><AuthPrimaryButton label="Facebook" variant="secondary" onPress={() => socialLogin('Facebook')} /></View>
         </View>
         <AuthPrimaryButton label="Tạo tài khoản bằng email" variant="link" onPress={() => router.push('/signup')} />
-        <AuthPrimaryButton label="Trợ giúp" variant="link" onPress={() => router.push('/help')} />
-        <AuthText style={styles.footerText}>Bằng việc tiếp tục, bạn đã đọc các điều khoản.</AuthText>
+        <View style={styles.footerRow}>
+          <Pressable accessibilityRole="button" onPress={() => router.push('/help')}><Text style={styles.helpLink}>Trợ giúp</Text></Pressable>
+          <Text style={styles.footerText}>Bằng việc tiếp tục, bạn đã đọc các điều khoản.</Text>
+        </View>
       </View>
     </AuthFlowLayout>
   );
@@ -68,6 +70,8 @@ const styles = StyleSheet.create({
   divider: { height: 1, backgroundColor: authPalette.line, marginVertical: 14 },
   socialRow: { flexDirection: 'row', gap: 10 },
   socialButton: { flex: 1 },
-  footerText: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 10, lineHeight: 17, textAlign: 'center', marginTop: 18, marginBottom: 10 },
+  footerRow: { alignItems: 'center', marginTop: 18, marginBottom: 10 },
+  helpLink: { color: authPalette.brandDark, fontFamily: 'LatoRegular', fontSize: 10, lineHeight: 17 },
+  footerText: { color: '#9AA99E', fontFamily: 'LatoRegular', fontSize: 10, lineHeight: 17, textAlign: 'center' },
 });
 export default LoginScreen;
