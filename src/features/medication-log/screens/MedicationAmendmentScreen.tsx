@@ -1,28 +1,29 @@
-import { useState } from 'react';
 import { StyleSheet, Text, TextInput, View, Pressable } from 'react-native';
 import type { HistoryEvent } from '../types/medicationLogTypes';
 import { MedicationAction, MedicationCard, MedicationScreenTitle } from '../components/MedicationScreenUI';
 
-export function MedicationAmendmentScreen({ latest, en, onReview }: { latest: HistoryEvent; en: boolean; onReview: (time: string, status: 'taken' | 'not-taken', reason: string) => void }) {
-  const [time, setTime] = useState(latest.time);
-  const [status, setStatus] = useState<'taken' | 'not-taken'>(latest.status);
-  const [reason, setReason] = useState('');
-  const validTime = /^([01]\d|2[0-3]):[0-5]\d$/.test(time);
+export function MedicationAmendmentScreen({ latest, en, time, status, reason, onTimeChange, onStatusChange, onReasonChange, onReview }: {
+  latest: HistoryEvent; en: boolean; time: string; status: 'taken' | 'not-taken'; reason: string;
+  onTimeChange: (value: string) => void; onStatusChange: (value: 'taken' | 'not-taken') => void;
+  onReasonChange: (value: string) => void;
+  onReview: () => void;
+}) {
+  const validTime = /^([01]\\d|2[0-3]):[0-5]\\d$/.test(time);
   return <MedicationCard>
     <MedicationScreenTitle>{en ? 'Correct the self-report' : 'Sửa thông tin tự báo'}</MedicationScreenTitle>
     <Text style={styles.notice}>{en ? 'The original entry and author stay in the history. An amendment adds a new event.' : 'Bản gốc giữ nguyên tác giả và dấu vết. Hiệu chỉnh tạo một sự kiện mới.'}</Text>
     <Text style={styles.label}>{en ? 'Self-reported time' : 'Thời điểm tự báo'}</Text>
-    <TextInput value={time} onChangeText={setTime} placeholder="08:00" keyboardType="numbers-and-punctuation" style={styles.input} />
+    <TextInput value={time} onChangeText={onTimeChange} placeholder="08:00" keyboardType="numbers-and-punctuation" style={styles.input} />
     <Text style={styles.label}>{en ? 'Status' : 'Trạng thái'}</Text>
     <View style={styles.choices}>
-      {(['taken', 'not-taken'] as const).map(value => <Pressable key={value} accessibilityRole="radio" accessibilityState={{ selected: status === value }} onPress={() => setStatus(value)} style={[styles.choice, status === value && styles.choiceSelected]}>
+      {(['taken', 'not-taken'] as const).map(value => <Pressable key={value} accessibilityRole="radio" accessibilityState={{ selected: status === value }} onPress={() => onStatusChange(value)} style={[styles.choice, status === value && styles.choiceSelected]}>
         <Text style={[styles.choiceText, status === value && styles.choiceTextSelected]}>{value === 'taken' ? (en ? 'Confirmed' : 'Đã xác nhận') : (en ? 'Undo mistaken confirmation' : 'Bỏ xác nhận nhầm')}</Text>
       </Pressable>)}
     </View>
     <Text style={styles.label}>{en ? 'Reason for correction' : 'Lý do hiệu chỉnh'}</Text>
-    <TextInput value={reason} onChangeText={setReason} multiline placeholder={en ? 'For example, time entered incorrectly' : 'Ví dụ: nhập nhầm thời điểm'} style={[styles.input, styles.multiline]} />
+    <TextInput value={reason} onChangeText={onReasonChange} multiline placeholder={en ? 'For example, time entered incorrectly' : 'Ví dụ: nhập nhầm thời điểm'} style={[styles.input, styles.multiline]} />
     <Text style={styles.notice}>{en ? 'Undoing a mistaken confirmation does not conclude that the dose was not taken.' : 'Bỏ xác nhận nhầm không kết luận rằng bạn chưa dùng thuốc.'}</Text>
-    <MedicationAction label={en ? 'Review amendment' : 'Xem lại hiệu chỉnh'} disabled={!validTime || !reason.trim()} onPress={() => onReview(time, status, reason.trim())} />
+    <MedicationAction label={en ? 'Review amendment' : 'Xem lại hiệu chỉnh'} disabled={!validTime || !reason.trim()} onPress={onReview} />
   </MedicationCard>;
 }
 const styles = StyleSheet.create({
