@@ -12,7 +12,7 @@ export function AuthFlowLayout({
   children,
   scroll = true,
   showWelcomeLine = false,
-  showLogo = true,
+  showLogo = false,
   showContextLine = true,
 }: {
   children: ReactNode;
@@ -41,7 +41,7 @@ export function AuthFlowLayout({
   );
 }
 
-export function FlowHeader({ showWelcomeLine = false, showLogo = true }: { showWelcomeLine?: boolean; showLogo?: boolean }) {
+export function FlowHeader({ showWelcomeLine = false, showLogo = false }: { showWelcomeLine?: boolean; showLogo?: boolean }) {
   const { t } = useLanguage();
   return (
     <View style={[styles.flowHeader, showWelcomeLine && styles.welcomeFlowHeader]}>
