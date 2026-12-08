@@ -171,7 +171,7 @@ export default function MedicationLogScreen() {
       </View>
     </View>
     <View style={styles.profileStrip}>
-      <View><Text style={styles.profileName}>{user?.fullName || (en ? 'My profile' : 'Ngọc Mai')}</Text><Text style={styles.profileCaption}>{en ? 'Profile · My profile' : 'Đổi hồ sơ · Của tôi'}</Text></View>
+      <View><Text style={styles.profileName}>{user?.fullName || (en ? 'My profile' : 'Ngọc Mai')}</Text><Text style={styles.profileCaption}>{en ? `Switch profile · ${user?.fullName || 'My profile'}` : `Đổi hồ sơ · ${user?.fullName || 'Ngọc Mai'}`}</Text></View>
       <Text style={styles.profileChevron}>›</Text>
     </View>
 
