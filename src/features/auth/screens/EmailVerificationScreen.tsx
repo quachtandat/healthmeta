@@ -12,7 +12,6 @@ export function EmailVerificationScreen() {
   const [notice, setNotice] = useState('');
 
   const verify = () => {
-    if (!/^\\d{6}$/.test(code)) { setError('Vui lòng nhập mã xác minh gồm 6 chữ số.'); return; }
     if (code !== '123456') { setError('Mã mẫu chưa đúng. Dùng 123456.'); return; }
     if (!authFlowDraft.email || !authFlowDraft.fullName) {
       setError('Phiên đăng ký đã hết hạn. Vui lòng đăng ký lại.');
@@ -36,7 +35,7 @@ export function EmailVerificationScreen() {
           <View style={styles.mailIcon}><AuthText style={styles.mailGlyph}>✉</AuthText></View>
           <AuthHeading>Kiểm tra hộp thư của bạn</AuthHeading>
           <AuthText style={styles.description}>Mã đã gửi tới {authFlowDraft.email || 'mai.moi@example.com'}</AuthText>
-          <AuthField label="Mã xác minh mẫu" value={code} onChangeText={(value) => { setCode(value.replace(/\\D/g, '').slice(0, 6)); setError(''); }} placeholder="123456" keyboardType="number-pad" maxLength={6} />
+          <AuthField label="Mã xác minh mẫu" value={code} onChangeText={(value) => { setCode(value); setError(''); }} placeholder="123456" />
           {error ? <AuthText accessibilityRole="alert" style={styles.error}>{error}</AuthText> : null}
           {notice ? <AuthText style={styles.notice}>{notice}</AuthText> : null}
           <AuthPrimaryButton label="Xác minh email" onPress={verify} />
