@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Alert, ImageBackground, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, ImageBackground, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import { router, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -18,14 +18,12 @@ export default function FamilyPlusScreen() {
   const [state, setState] = useState<PlusState>(defaults);
   const [stage, setStage] = useState<Stage>('offer');
   const [receipt, setReceipt] = useState('STORE-DEMO-001');
-  const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
     try {
       const raw = await SecureStore.getItemAsync(keyFor(account));
       setState(raw ? { ...defaults, ...JSON.parse(raw) as Partial<PlusState> } : defaults);
     } catch { setState(defaults); }
-    finally { setLoading(false); }
   }, [account]);
   useFocusEffect(useCallback(() => { void load(); }, [load]));
 
@@ -97,7 +95,7 @@ export default function FamilyPlusScreen() {
           <Text style={styles.cardTitle}>Kiểm tra đúng tài khoản</Text>
           <Text style={styles.description}>Chỉ khôi phục giao dịch gắn với tài khoản cửa hàng và tài khoản HealMata tương ứng.</Text>
           <Text style={styles.label}>Mã giao dịch cửa hàng</Text>
-          <Text style={styles.receipt}>{receipt}</Text>
+          <TextInput value={receipt} onChangeText={setReceipt} style={styles.receipt} autoCapitalize="characters"/>
           <Action label="Tìm thấy giao dịch hợp lệ (mô phỏng)" onPress={() => void restore('found')}/>
           <Action label="Không có giao dịch" secondary onPress={() => void restore('missing')}/>
           <Action label="Đã hoàn / thu hồi" danger onPress={() => void restore('revoked')}/>
