@@ -1,22 +1,33 @@
-import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { AuthCard, AuthFlowLayout, AuthHeading, AuthText, authPalette } from '../components/AuthFlowLayout';
-import { AuthPrimaryButton } from '../components/AuthFlowControls';
-import { useLanguage } from '../../../i18n/LanguageProvider';
+import { LineIcon } from '../../../components/LineIcon';
+
+const helpItems = [
+  { symbol: '?', title: 'Gửi phản ánh', subtitle: 'Chọn vấn đề và theo dõi trong app' },
+  { symbol: '▤', title: 'Yêu cầu của tôi', subtitle: 'Xem cập nhật và bổ sung thông tin' },
+  { symbol: '◇', title: 'Dữ liệu và riêng tư', subtitle: 'Xuất dữ liệu hoặc yêu cầu xóa' },
+];
 
 export function HelpScreen() {
-  const { t } = useLanguage();
   return (
-    <AuthFlowLayout showLogo={false} showContextLine={false}>
+    <AuthFlowLayout>
       <View style={styles.content}>
         <AuthCard>
-          <AuthHeading>{t('helpTitle')}</AuthHeading>
-          <AuthText style={styles.paragraph}>{t('helpIntro')}</AuthText>
-          <AuthText style={styles.paragraph}>{t('helpLogin')}</AuthText>
-          <AuthText style={styles.paragraph}>{t('helpPassword')}</AuthText>
-          <AuthText style={styles.note}>{t('helpPending')}</AuthText>
+          <AuthHeading>Bạn cần hỗ trợ điều gì?</AuthHeading>
+          {helpItems.map((item, index) => (
+            <View key={item.title} style={[styles.row, index === helpItems.length - 1 && styles.lastRow]}>
+              <View style={styles.iconBox}>
+                <Text style={styles.symbol}>{item.symbol}</Text>
+              </View>
+              <View style={styles.rowContent}>
+                <Text style={styles.rowTitle}>{item.title}</Text>
+                <Text style={styles.rowSubtitle}>{item.subtitle}</Text>
+              </View>
+              <LineIcon name="chevron" size={16} color="#8A9B93" />
+            </View>
+          ))}
         </AuthCard>
-        <AuthPrimaryButton label={t('back')} variant="link" onPress={() => router.back()} />
+        <AuthText style={styles.note}>Kênh hỗ trợ trong bản mẫu. Giờ tiếp nhận thực tế sẽ được công bố khi vận hành.</AuthText>
       </View>
     </AuthFlowLayout>
   );
@@ -24,8 +35,14 @@ export function HelpScreen() {
 
 const styles = StyleSheet.create({
   content: { paddingTop: 7 },
-  paragraph: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 16, lineHeight: 26, marginBottom: 13 },
-  note: { color: authPalette.muted, fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 22, marginTop: 3 },
+  row: { minHeight: 72, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#E4ECE8' },
+  lastRow: { borderBottomWidth: 0, paddingBottom: 2 },
+  iconBox: { width: 40, height: 40, borderRadius: 13, backgroundColor: '#EDF5EF', alignItems: 'center', justifyContent: 'center' },
+  symbol: { color: authPalette.brand, fontFamily: 'LatoBold', fontSize: 19, lineHeight: 24 },
+  rowContent: { flex: 1, gap: 3 },
+  rowTitle: { color: authPalette.ink, fontFamily: 'LatoBold', fontSize: 16, lineHeight: 22 },
+  rowSubtitle: { color: authPalette.muted, fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21 },
+  note: { color: authPalette.muted, fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 22, paddingHorizontal: 4, marginTop: 1 },
 });
 
 export default HelpScreen;
