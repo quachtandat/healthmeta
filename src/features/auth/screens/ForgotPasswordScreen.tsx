@@ -21,7 +21,7 @@ export function ForgotPasswordScreen() {
     authFlowDraft.recoveryEmail = normalizedEmail;
     try {
       await authService.recovery(normalizedEmail);
-      router.push('/verify-reset-code');
+      router.push('/reset-password');
     } catch (cause) {
       const code = (cause as { code?: string }).code;
       if (__DEV__ && (code === 'NETWORK_ERROR' || code === 'TIMEOUT_ERROR' || code === 'UNKNOWN_ERROR')) {
@@ -44,7 +44,6 @@ export function ForgotPasswordScreen() {
           <AuthField label={t('email')} value={email} onChangeText={(value) => { setEmail(value); setError(''); }} placeholder="name@example.com" keyboardType="email-address" autoCapitalize="none" autoComplete="email" />
           {error ? <AuthText accessibilityRole="alert" style={styles.error}>{error}</AuthText> : null}
           <AuthPrimaryButton label={busy ? 'Đang gửi…' : t('sendInstructions')} disabled={busy} onPress={() => void requestRecovery()} />
-          {__DEV__ ? <AuthText style={styles.hint}>Chế độ kiểm thử Frontend: mã demo 123456.</AuthText> : null}
         </AuthCard>
         <AuthPrimaryButton label={t('backToLogin')} variant="link" onPress={() => router.replace('/login')} />
       </View>
@@ -56,6 +55,5 @@ const styles = StyleSheet.create({
   content: { paddingTop: 7 },
   description: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 16, lineHeight: 26, marginBottom: 16 },
   error: { color: authPalette.error, fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21, marginBottom: 10 },
-  hint: { color: authPalette.muted, fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 18, marginTop: 12, textAlign: 'center' },
 });
 export default ForgotPasswordScreen;
