@@ -167,7 +167,8 @@ export default function MedicationsScreen() {
         <Info label="Lặp" value={selected.recurrence.type === 'DAILY' ? 'Hằng ngày' : selected.recurrence.type === 'ONE_TIME' ? 'Một lần' : 'Ngày trong tuần'} />
         <Info label="Bắt đầu" value={selected.recurrence.start_date} />
         <Info label="Phiên bản" value={'v' + selected.version} />
-        {selected.status === 'ACTIVE' ? <><Action label="Sửa lịch" onPress={() => startEdit(selected)} /><Action label="Dừng lịch trong app" secondary onPress={() => stop(selected)} /></> : null}
+        <Action label="Sửa lịch" onPress={() => startEdit(selected)} />
+        <Action label="Dừng lịch trong app" secondary onPress={() => stop(selected)} disabled={selected.status !== 'ACTIVE'} />
         <Action label="Xem lần dùng hôm nay" onPress={() => router.push({ pathname: '/medication-log', params: { scheduleId: selected.schedule_id } } as never)} />
         <Action label="Lịch sử ghi nhận" secondary onPress={() => router.push({ pathname: '/medication-log', params: { scheduleId: selected.schedule_id } } as never)} />
       </View> : <>
