@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { AuthCard, AuthFlowLayout, AuthHeading, authPalette } from '../../features/auth/components/AuthFlowLayout';
 import { AuthField, AuthPrimaryButton } from '../../features/auth/components/AuthFlowControls';
 import { authStore } from '../../features/auth/stores/authStore';
