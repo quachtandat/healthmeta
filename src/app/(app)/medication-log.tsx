@@ -26,6 +26,7 @@ const dateKey = () => {
 const clockNow = () => __DEV__ && isMedicationMockModeActive()
   ? '08:05'
   : new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
+const displayDate = (value: string) => value.split('-').reverse().join('/');
 const displayTime = (value: string) => {
   const [hourText, minute] = value.split(':');
   const hour = Number(hourText);
@@ -190,13 +191,13 @@ export default function MedicationLogScreen() {
       {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
       {stage === 'detail' && selected ? <MedicationDoseDetailScreen
         schedule={selected} latest={latest} en={en} date={dateKey()} actor={actor}
-        saveState={en ? 'On device · Pending sync' : 'Trên máy · Chờ đồng bộ'}
+        saveState={en ? 'Received by system' : 'Đã được hệ thống nhận'}
         onConfirm={openConfirmation}
         onHistory={() => setStage('history')}
         onSchedule={() => router.push('/medications')}
       /> : null}
       {stage === 'history' && selected ? <MedicationHistoryScreen
-        schedule={selected} events={events} en={en} date={dateKey()} onAmend={openAmendment}
+        schedule={selected} events={events} en={en} date={displayDate(dateKey())} onAmend={openAmendment}
       /> : null}
       {stage === 'amend' ? <MedicationAmendmentScreen
         en={en} time={proposedTime} status={proposedStatus} reason={reason}
@@ -215,7 +216,7 @@ export default function MedicationLogScreen() {
       eyebrow={en ? 'REVIEW BEFORE CONTINUING' : 'XEM LẠI TRƯỚC KHI TIẾP TỤC'}
       title={en ? 'Review medication entry' : 'Xem lại ghi nhận'}
       rows={[
-        { label: en ? 'Profile' : 'Hồ sơ', value: en ? 'My profile' : 'Của tôi' },
+        { label: en ? 'Profile' : 'Hồ sơ', value: actor },
         { label: en ? 'Medication' : 'Thuốc', value: selected?.medication_name ?? '—' },
         { label: en ? 'Scheduled time' : 'Giờ theo lịch', value: `${selected?.recurrence.local_times.join(', ') ?? '—'} ${en ? 'today' : 'hôm nay'}` },
         { label: en ? 'Self-reported at' : 'Thời điểm tự báo', value: displayTime(reportedAt) },
@@ -239,12 +240,11 @@ export default function MedicationLogScreen() {
       backLabel={en ? 'Back' : 'Quay lại'} busy={busy}
       onConfirm={() => void saveAmendment()} onBack={() => setShowAmendReview(false)}
     />
-  <View style={styles.homeArea}><View style={styles.homeIndicator} /></View></SafeAreaView></ImageBackground>;
+  </SafeAreaView></ImageBackground>;
 }
 
 const styles = StyleSheet.create({
   background: { flex: 1 }, safe: { flex: 1, backgroundColor: 'transparent' },
-  homeArea: { height: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFFED' }, homeIndicator: { width: 126, height: 5, borderRadius: 6, backgroundColor: '#283F34' },
   header: { height: 66, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, gap: 10 },
   backButton: { width: 24, justifyContent: 'center' },
   back: { color: green, fontSize: 32, lineHeight: 36 },
