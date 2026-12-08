@@ -1,10 +1,38 @@
+import { useState } from 'react';
 import { router } from 'expo-router';
-import { AuthPlaceholderScreen } from '../components/AuthPlaceholderScreen';
+import { StyleSheet, View } from 'react-native';
+import { AuthCard, AuthFlowLayout, AuthHeading, AuthText, authPalette } from '../components/AuthFlowLayout';
+import { AuthField, AuthPrimaryButton } from '../components/AuthFlowControls';
+import { authFlowDraft } from '../services/authFlowDraft';
 
 export function VerifyResetCodeScreen() {
-  return <AuthPlaceholderScreen title="Xác minh mã" description="Màn hình nhập mã OTP mẫu để xác minh yêu cầu đặt lại mật khẩu." actions={[
-    { label: 'Xác minh mẫu', onPress: () => router.push('/reset-password') },
-    { label: 'Quay lại', onPress: () => router.back(), variant: 'secondary' },
-  ]} />;
+  const [code, setCode] = useState('');
+  const [error, setError] = useState('');
+  const verify = () => {
+    if (code !== '123456') { setError('Mã khôi phục không đúng hoặc đã hết hạn.'); return; }
+    router.push('/reset-password');
+  };
+
+  return (
+    <AuthFlowLayout>
+      <View style={styles.content}>
+        <AuthCard>
+          <AuthHeading>Nhập mã khôi phục</AuthHeading>
+          <AuthText style={styles.description}>Nhập mã được gửi tới {authFlowDraft.recoveryEmail || authFlowDraft.email || 'email của bạn'}.</AuthText>
+          <AuthField label="Mã khôi phục" value={code} onChangeText={(value) => { setCode(value.replace(/\D/g, '').slice(0, 6)); setError(''); }} placeholder="000000" keyboardType="number-pad" maxLength={6} />
+          {__DEV__ ? <AuthText style={styles.hint}>Mã demo để kiểm thử: 123456</AuthText> : null}
+          {error ? <AuthText accessibilityRole="alert" style={styles.error}>{error}</AuthText> : null}
+          <AuthPrimaryButton label="Xác minh mã" onPress={verify} />
+        </AuthCard>
+        <AuthPrimaryButton label="Quay lại" variant="link" onPress={() => router.back()} />
+      </View>
+    </AuthFlowLayout>
+  );
 }
+const styles = StyleSheet.create({
+  content: { paddingTop: 7 },
+  description: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 16, lineHeight: 25, marginBottom: 15 },
+  hint: { color: authPalette.muted, fontFamily: 'LatoRegular', fontSize: 12, marginBottom: 10 },
+  error: { color: authPalette.error, fontFamily: 'LatoRegular', fontSize: 13, marginBottom: 10 },
+});
 export default VerifyResetCodeScreen;
