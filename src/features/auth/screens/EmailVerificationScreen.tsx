@@ -13,15 +13,11 @@ export function EmailVerificationScreen() {
 
   const verify = () => {
     if (code !== '123456') { setError('Mã mẫu chưa đúng. Dùng 123456.'); return; }
-    if (!authFlowDraft.email || !authFlowDraft.fullName) {
-      setError('Phiên đăng ký đã hết hạn. Vui lòng đăng ký lại.');
-      return;
-    }
     authStore.setCurrentUser({
-      userId: `prototype-${authFlowDraft.email}`,
+      userId: `prototype-${authFlowDraft.email || 'mai.moi@example.com'}`,
       role: 'owner',
-      fullName: authFlowDraft.fullName,
-      email: authFlowDraft.email,
+      fullName: authFlowDraft.fullName || 'Ngọc Mai',
+      email: authFlowDraft.email || 'mai.moi@example.com',
       status: 'active',
       firstSetupCompleted: false,
     });
