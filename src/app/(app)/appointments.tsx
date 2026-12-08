@@ -8,7 +8,7 @@ import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 
 type Doctor = { name: string; specialty: string; experience: string; rating: string; price: number };
 type Booking = {
-  id: string; status: 'confirmed' | 'cancelled'; doctorIndex: number; patient: string; date: string; slot: string; version: number;
+  id: string; status: 'pending' | 'confirmed' | 'cancelled'; doctorIndex: number; patient: string; date: string; slot: string; version: number;
   paymentStatus: 'none' | 'pending' | 'paid' | 'unknown' | 'failed'; paymentReference: string;
   refundStatus: 'none' | 'requested' | 'processing' | 'verified'; refundReference: string;
   packet: { shared: boolean; version: number; scope: string[] };
@@ -60,7 +60,7 @@ export default function AppointmentsScreen() {
   const beginPayment = async () => {
     if (!__DEV__) { setError('Kênh thanh toán thật chưa được tích hợp.'); return; }
     const next: Booking = {
-      id: 'HM-2810-' + String(Date.now()).slice(-3), status: 'cancelled', doctorIndex, patient, date: selectedDate, slot: selectedSlot, version: 1,
+      id: 'HM-2810-' + String(Date.now()).slice(-3), status: 'pending', doctorIndex, patient, date: selectedDate, slot: selectedSlot, version: 1,
       paymentStatus: 'pending', paymentReference: 'PAY-' + Date.now(), refundStatus: 'none', refundReference: '',
       packet: { shared: false, version: 1, scope: [] },
       session: { status: 'waiting', mic: true, camera: true, serviceConfirmed: false },
@@ -71,7 +71,7 @@ export default function AppointmentsScreen() {
   };
   const verifyPayment = async (result: 'paid' | 'unknown' | 'failed') => {
     if (!booking || !__DEV__) return;
-    const next = { ...booking, status: result === 'paid' ? 'confirmed' as const : 'cancelled' as const, paymentStatus: result, paymentReference: booking.paymentReference || 'PAY-DEMO-001' };
+    const next = { ...booking, status: result === 'paid' ? 'confirmed' as const : result === 'failed' ? 'cancelled' as const : 'pending' as const, paymentStatus: result, paymentReference: booking.paymentReference || 'PAY-DEMO-001' };
     await persist(next);
     setStage('result');
   };
@@ -81,12 +81,13 @@ export default function AppointmentsScreen() {
     setStage('result');
   };
   const confirmReschedule = async () => {
-    if (!booking || !__DEV__) { setError('Backend hiện chưa cung cấp API đổi lịch.'); return; }
+    if (!booking || booking.status !== 'confirmed') { setError('Chỉ lịch đã xác nhận mới có thể đổi.'); return; }
+    if (!__DEV__) { setError('Backend hiện chưa cung cấp API đổi lịch.'); return; }
     await persist({ ...booking, date: selectedDate, slot: selectedSlot, version: booking.version + 1 });
     setStage('detail');
   };
   const cancelBooking = () => {
-    if (!booking) return;
+    if (!booking || booking.status !== 'confirmed') return;
     Alert.alert('Xác nhận hủy lịch?', 'Lịch sẽ bị hủy trong bản mô phỏng. Yêu cầu hoàn tiền được theo dõi riêng; chưa có nghĩa tiền đã về.', [
       { text: 'Giữ lịch hiện tại', style: 'cancel' },
       { text: 'Hủy lịch và gửi yêu cầu hoàn', style: 'destructive', onPress: () => {
@@ -153,9 +154,9 @@ export default function AppointmentsScreen() {
           <Text style={styles.cardTitle}>Chuyển tới kênh thanh toán</Text><Info label="Mã quote" value="QUOTE-DEMO-001"/><Info label="Tổng tiền" value={doctors[doctorIndex].price.toLocaleString('vi-VN') + ' đ'}/><Text style={styles.note}>Không nhập thông tin thẻ hoặc mật khẩu thanh toán trong HealMata. Các nút bên dưới chỉ mô phỏng phản hồi từ cửa hàng.</Text><Action label="Mô phỏng đã thanh toán" onPress={() => void beginPayment()}/><Action label="Quay lại" secondary onPress={() => setStage('quote')}/>
         </View>}
         {stage === 'result' && booking && <View style={styles.card}>
-          <Text style={styles.cardTitle}>{booking.status==='confirmed'?'Lịch tư vấn đã xác nhận':booking.paymentStatus==='pending'?'Đang xác minh thanh toán':'Chưa xác nhận lịch'}</Text><Info label="Mã lịch" value={booking.id}/><Info label="Trạng thái thanh toán" value={booking.paymentStatus}/><Info label="Tham chiếu thanh toán" value={booking.paymentReference}/><Info label="Trạng thái lịch" value={booking.status}/><Text style={styles.note}>Thanh toán thành công và lịch được xác nhận là hai điều kiện riêng. Kiểm tra trạng thái trước khi tiếp tục.</Text>{booking.paymentStatus==='pending'?<><Action label="Xác minh giao dịch hợp lệ" onPress={() => void verifyPayment('paid')}/><Action label="Kết quả chưa rõ" secondary onPress={() => void verifyPayment('unknown')}/><Action label="Thanh toán thất bại" ghost onPress={() => void cancelPayment()}/></>:null}<Action label="Xem lịch tư vấn" secondary onPress={() => setStage('detail')}/>
+          <Text style={styles.cardTitle}>{booking.status==='confirmed'?'Lịch tư vấn đã xác nhận':booking.paymentStatus==='pending'?'Đang xác minh thanh toán':booking.paymentStatus==='unknown'?'Chưa rõ kết quả thanh toán':'Chưa xác nhận lịch'}</Text><Info label="Mã lịch" value={booking.id}/><Info label="Trạng thái thanh toán" value={booking.paymentStatus}/><Info label="Tham chiếu thanh toán" value={booking.paymentReference}/><Info label="Trạng thái lịch" value={booking.status}/><Text style={styles.note}>Thanh toán thành công và lịch được xác nhận là hai điều kiện riêng. Kiểm tra trạng thái trước khi tiếp tục.</Text>{booking.paymentStatus==='pending'?<><Action label="Xác minh giao dịch hợp lệ" onPress={() => void verifyPayment('paid')}/><Action label="Kết quả chưa rõ" secondary onPress={() => void verifyPayment('unknown')}/><Action label="Thanh toán thất bại" ghost onPress={() => void cancelPayment()}/></>:null}<Action label="Xem lịch tư vấn" secondary onPress={() => setStage('detail')}/>
         </View>}
-        {stage === 'list' && <View style={styles.card}><Text style={styles.cardTitle}>Lịch của bạn</Text>{booking?<Pressable onPress={() => setStage('detail')} style={styles.listRow}><Text style={styles.cardTitle}>{doctors[booking.doctorIndex].name}</Text><Text style={styles.description}>{booking.date} · {booking.slot} · {booking.status==='confirmed'?'Đã xác nhận':'Đã hủy'}</Text><Text style={styles.link}>Xem chi tiết ›</Text></Pressable>:<Text style={styles.note}>Chưa có lịch tư vấn.</Text>}<Action label="Tìm bác sĩ" secondary onPress={() => setStage('catalog')}/></View>}
+        {stage === 'list' && <View style={styles.card}><Text style={styles.cardTitle}>Lịch của bạn</Text>{booking?<Pressable onPress={() => setStage('detail')} style={styles.listRow}><Text style={styles.cardTitle}>{doctors[booking.doctorIndex].name}</Text><Text style={styles.description}>{booking.date} · {booking.slot} · {booking.status==='confirmed'?'Đã xác nhận':booking.status==='pending'?'Đang xử lý':'Đã hủy'}</Text><Text style={styles.link}>Xem chi tiết ›</Text></Pressable>:<Text style={styles.note}>Chưa có lịch tư vấn.</Text>}<Action label="Tìm bác sĩ" secondary onPress={() => setStage('catalog')}/></View>}
         {stage === 'detail' && booking && <View style={styles.card}><Text style={styles.cardTitle}>Lịch của bạn</Text><Info label="Mã lịch" value={booking.id}/><Info label="Bác sĩ" value={doctors[booking.doctorIndex].name}/><Info label="Người được tư vấn" value={booking.patient}/><Info label="Ngày giờ" value={booking.date+' · '+booking.slot+' · Asia/Ho_Chi_Minh'}/><Info label="Thanh toán" value={booking.paymentStatus}/><Info label="Trạng thái lịch" value={booking.status}/>{booking.status==='confirmed'?<><Action label="Chuẩn bị buổi tư vấn" onPress={() => setStage('prepare')}/><Action label="Đổi hoặc hủy lịch" secondary onPress={() => setStage('change-slot')}/></>:<Action label="Theo dõi xử lý tiền" secondary onPress={() => setStage('refund')}/>}<Action label="Tài liệu sau tư vấn" ghost onPress={() => setStage('document')}/><Action label="Gửi phản ánh về lịch" secondary onPress={() => router.push('/support')}/></View>}
         {stage === 'change-review' && booking && <View style={styles.card}><Text style={styles.cardTitle}>Lịch cũ → Lịch mới</Text><Info label="Lịch cũ" value={booking.date+' · '+booking.slot}/><Info label="Lịch mới" value={selectedDate+' · '+selectedSlot}/><Info label="Chênh lệch phí" value="0 đ · mẫu"/><Info label="Trạng thái" value="Chưa thay đổi lịch hiện hành"/><Action label="Xác nhận đổi lịch" onPress={() => void confirmReschedule()}/><Action label="Giữ lịch hiện tại" secondary onPress={() => setStage('detail')}/></View>}
         {stage === 'refund' && booking && <View style={styles.card}><Text style={styles.cardTitle}>Hoàn tiền lịch tư vấn</Text><Status label={booking.refundStatus==='requested'?'Đã nhận yêu cầu':booking.refundStatus==='processing'?'Đang xử lý':booking.refundStatus==='verified'?'Đã xác minh hoàn tiền':'Chưa có yêu cầu'}/><Info label="Tham chiếu" value={booking.refundReference||'Chưa có'}/><Info label="Số tiền" value={doctors[booking.doctorIndex].price.toLocaleString('vi-VN')+' đ'}/><Info label="Nguồn tiền" value="Kênh thanh toán ban đầu"/><Text style={styles.note}>Ngân hàng có thể ghi có sau thời điểm bên thanh toán xác nhận hoàn. Bản mẫu chỉ mô phỏng các lần cập nhật trạng thái.</Text>{booking.refundStatus!=='none'?<Action label="Kiểm tra cập nhật hoàn tiền" onPress={() => void pollRefund()}/>:<Text style={styles.note}>Chưa có yêu cầu hoàn tiền.</Text>}<Action label="Cần hỗ trợ" secondary onPress={() => router.push('/support')}/></View>}
