@@ -110,6 +110,14 @@ export default function PersonalScreen() {
           <View style={styles.quickLinkCopy}><Text style={styles.quickLinkTitle}>Family Plus</Text><Text style={styles.quickLinkDescription}>Xem quyền lợi, quản lý gia hạn và khôi phục giao dịch</Text></View>
           <Text style={styles.quickLinkArrow}>›</Text>
         </Pressable>
+        <Pressable accessibilityRole="button" style={styles.quickLink} onPress={() => router.push('/appointments' as Href)}>
+          <View style={styles.quickLinkCopy}><Text style={styles.quickLinkTitle}>Tư vấn bác sĩ</Text><Text style={styles.quickLinkDescription}>Tìm bác sĩ, chọn lịch và theo dõi buổi tư vấn</Text></View>
+          <Text style={styles.quickLinkArrow}>›</Text>
+        </Pressable>
+        <Pressable accessibilityRole="button" style={styles.quickLink} onPress={() => router.push('/support' as Href)}>
+          <View style={styles.quickLinkCopy}><Text style={styles.quickLinkTitle}>Trợ giúp và phản ánh</Text><Text style={styles.quickLinkDescription}>Gửi yêu cầu hỗ trợ, phản ánh hoặc kháng nghị</Text></View>
+          <Text style={styles.quickLinkArrow}>›</Text>
+        </Pressable>
       </View>
 
       <View style={styles.card}>
