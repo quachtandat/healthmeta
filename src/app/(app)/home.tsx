@@ -61,19 +61,21 @@ export default function HomeScreen() {
     let active = true;
     setSchedulesLoading(true);
     setSchedulesFailed(false);
+    void SecureStore.getItemAsync(`HEALMATA_HEALTH_${profileId}`).then((rawHealthEntries) => {
+      if (!active) return;
+      const healthEntries = rawHealthEntries ? JSON.parse(rawHealthEntries) : [];
+      setHealthEntryCount(Array.isArray(healthEntries) ? healthEntries.length : 0);
+    }).catch(() => { if (active) setHealthEntryCount(0); });
     void Promise.all([
       medicationApi.list(profileId, 'ACTIVE'),
       SecureStore.getItemAsync(receiptStorageKey(profileId)),
-      SecureStore.getItemAsync(`HEALMATA_HEALTH_${profileId}`),
-    ]).then(([result, rawReceipts, rawHealthEntries]) => {
+    ]).then(([result, rawReceipts]) => {
       if (!active) return;
       setTodaySchedules(result.items);
       setTodayReceipts(rawReceipts ? JSON.parse(rawReceipts) as LocalDoseReceipt[] : []);
-      const healthEntries = rawHealthEntries ? JSON.parse(rawHealthEntries) : [];
-      setHealthEntryCount(Array.isArray(healthEntries) ? healthEntries.length : 0);
       setScheduleAccountId(profileId);
     }).catch(() => {
-      if (active) { setTodaySchedules([]); setTodayReceipts([]); setHealthEntryCount(0); setScheduleAccountId(profileId); setSchedulesFailed(true); }
+      if (active) { setTodaySchedules([]); setTodayReceipts([]); setScheduleAccountId(profileId); setSchedulesFailed(true); }
     }).finally(() => { if (active) setSchedulesLoading(false); });
     return () => { active = false; };
   }, [profileId]));
