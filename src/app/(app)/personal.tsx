@@ -106,6 +106,10 @@ export default function PersonalScreen() {
           <View style={styles.quickLinkCopy}><Text style={styles.quickLinkTitle}>Dữ liệu và tài khoản</Text><Text style={styles.quickLinkDescription}>Xuất dữ liệu gốc hoặc yêu cầu xóa tài khoản</Text></View>
           <Text style={styles.quickLinkArrow}>›</Text>
         </Pressable>
+        <Pressable accessibilityRole="button" style={styles.quickLink} onPress={() => router.push('/family-plus' as Href)}>
+          <View style={styles.quickLinkCopy}><Text style={styles.quickLinkTitle}>Family Plus</Text><Text style={styles.quickLinkDescription}>Xem quyền lợi, quản lý gia hạn và khôi phục giao dịch</Text></View>
+          <Text style={styles.quickLinkArrow}>›</Text>
+        </Pressable>
       </View>
 
       <View style={styles.card}>
