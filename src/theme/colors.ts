@@ -15,7 +15,7 @@ export const colors = {
   errorSurface: '#FCE9E5',
   errorBorder: '#E9B4AB',
   success: '#167C70',
-  warning: '#9B742C',
+  warning: '#B37C1C',
   warningSurface: '#FFF3D6',
   warningBorder: '#EBD49C',
 } as const;

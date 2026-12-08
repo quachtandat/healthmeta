@@ -4,6 +4,7 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, Alert, ImageBackground, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LineIcon } from '../../components/LineIcon';
+import { AppBottomNavigation } from '../../components/AppBottomNavigation';
 import { useAuthStore } from '../../features/auth/stores/authStore';
 import { medicationApi, type MedicationSchedule } from '../../features/medications/medicationApi';
 import { useLanguage } from '../../i18n/LanguageProvider';
@@ -207,18 +208,7 @@ export default function MedicationLogScreen() {
         <Pressable accessibilityRole="button" onPress={() => router.push('/medications')} style={styles.emptyAction}><Text style={styles.emptyActionText}>{en ? 'Open medication schedules' : 'Mở lịch thuốc'}</Text></Pressable>
       </View> : null}
     </ScrollView>
-    <View style={styles.tabBar}>
-      {[
-        { label: en ? 'Today' : 'Hôm nay', icon: 'home', route: '/home' },
-        { label: en ? 'Medicine' : 'Thuốc', icon: 'pill', route: '/medications', active: true },
-        { label: en ? 'Health' : 'Sức khỏe', icon: 'heart', route: '/health' },
-        { label: en ? 'Family' : 'Gia đình', icon: 'family', route: '/family' },
-        { label: en ? 'Profile' : 'Cá nhân', icon: 'user', route: '/personal' },
-      ].map((item) => <Pressable key={item.route} accessibilityRole="button" onPress={() => router.push(item.route as never)} style={styles.tabItem}>
-        <LineIcon name={item.icon as 'home' | 'pill' | 'heart' | 'family' | 'user'} size={21} color={item.active ? green : '#526B61'} />
-        <Text style={[styles.tabLabel, item.active && styles.tabActive]}>{item.label}</Text>
-      </Pressable>)}
-    </View>
+    <AppBottomNavigation active="medicine" />
 
     <MedicationReviewSheet
       visible={showConfirm}
