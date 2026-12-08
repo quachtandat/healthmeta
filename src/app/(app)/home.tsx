@@ -20,9 +20,12 @@ const healthGradientColors = makeGradientColors([190, 233, 157], [96, 208, 211])
 const heroGradientColors = makeGradientColors([239, 250, 244], [255, 255, 255]);
 
 export default function HomeScreen() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const currentUser = useAuthStore((store) => store.currentUser);
   const name = currentUser?.fullName || 'Ngọc Mai';
+  const profileContext = currentUser?.role === 'caregiver' || currentUser?.role === 'caregiver2'
+    ? language === 'en' ? `Viewing: Ngọc Mai · Acting as: ${currentUser.fullName}` : `Đang xem: Ngọc Mai · Thao tác: ${currentUser.fullName}`
+    : `${language === 'en' ? 'Profile: ' : 'Hồ sơ: '}${currentUser?.fullName || 'Ngọc Mai'}`;
   const isCaregiverOwnProfile = currentUser?.role === 'caregiver' || currentUser?.role === 'caregiver2';
   // Flow 01 uses the prototype's local fixture; the screen must not depend on a backend response.
   const healthEntryCount = 2;
@@ -37,6 +40,9 @@ export default function HomeScreen() {
             <LineIcon name="bell" color={authPalette.brand} />
           </Pressable>
           <LanguagePicker placement="home" />
+        </View>
+        <View style={styles.profileStrip}>
+          <Text style={styles.profileText}>{profileContext}</Text>
         </View>
         <ScrollView style={styles.mainScroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           {isCaregiverOwnProfile ? (
@@ -129,16 +135,14 @@ const styles = StyleSheet.create({
   header: { height: 66, position: 'relative', flexDirection: 'row', alignItems: 'center', paddingLeft: 19, paddingRight: 105, gap: 7 },
   logo: { width: 157, height: 37, flexShrink: 0, alignSelf: 'center' },
   iconButton: { width: 44, height: 44, marginLeft: 'auto', justifyContent: 'center', alignItems: 'center', backgroundColor: 'transparent' },
-  profileContainer: { paddingHorizontal: 19, paddingTop: 2 },
   mainScroll: { flex: 1 },
   content: { paddingHorizontal: 19, paddingTop: 0, paddingBottom: 20 },
   emptyState: { alignItems: 'center', paddingHorizontal: 10, paddingTop: 30, paddingBottom: 20 },
   emptyMascot: { width: 95, height: 100 },
   emptyTitle: { color: authPalette.ink, fontFamily: 'LatoBold', fontSize: 19, lineHeight: 27, marginTop: 17, marginBottom: 8, textAlign: 'center' },
   emptyDescription: { color: authPalette.muted, fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 19, textAlign: 'center', marginBottom: 8 },
-  profileRow: { minHeight: 54, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 18 },
-  profileName: { color: authPalette.ink, fontFamily: 'LatoBold', fontSize: 14 },
-  profileCaption: { color: '#738781', fontFamily: 'LatoRegular', fontSize: 12 },
+  profileStrip: { minHeight: 23, marginBottom: 4, paddingHorizontal: 19, justifyContent: 'center' },
+  profileText: { color: '#526B61', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 18 },
   heroCard: { minHeight: 178, padding: 18, borderRadius: 23, borderWidth: 1, borderColor: '#EDF1ED', backgroundColor: '#EFFAF4', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', shadowColor: '#25483A', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.06, shadowRadius: 14, elevation: 2 },
   heroGradientLayer: { flexDirection: 'row', borderRadius: 24, overflow: 'hidden' },
   heroMascot: { width: 74, height: 78, marginRight: 12 },
