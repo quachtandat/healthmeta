@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import * as SecureStore from 'expo-secure-store';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useFocusEffect, type Href } from 'expo-router';
 import { useAuthStore } from '../../features/auth/stores/authStore';
@@ -21,6 +22,18 @@ const makeGradientColors = (start: [number, number, number], end: [number, numbe
 const healthGradientColors = makeGradientColors([185, 234, 160], [96, 210, 211]);
 const heroGradientColors = makeGradientColors([239, 250, 244], [255, 255, 255]);
 
+type LocalDoseReceipt = { scheduleId: string; date: string; events: { time: string; status: 'taken' | 'not-taken'; createdAt: string }[] };
+const receiptStorageKey = (id: string) => `HEALMATA_MEDICATION_RECEIPTS_${id}`;
+const localDateKey = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+const occursToday = (schedule: MedicationSchedule, date = new Date()) => {
+  const today = localDateKey(date);
+  const recurrence = schedule.recurrence;
+  if (today < recurrence.start_date || (recurrence.end_date && today > recurrence.end_date)) return false;
+  if (recurrence.type === 'ONE_TIME') return today === recurrence.start_date;
+  if (recurrence.type === 'WEEKDAYS') return (recurrence.days_of_week ?? [1,2,3,4,5]).includes(date.getDay());
+  return true;
+};
+
 const navItems = [
   { key: 'today', icon: 'home' },
   { key: 'medicine', icon: 'pill' },
@@ -37,8 +50,9 @@ export default function HomeScreen() {
   const [scheduleAccountId, setScheduleAccountId] = useState('');
   const [schedulesLoading, setSchedulesLoading] = useState(false);
   const [schedulesFailed, setSchedulesFailed] = useState(false);
+  const [todayReceipts, setTodayReceipts] = useState<LocalDoseReceipt[]>([]);
   const profileId = currentUser?.userId ?? '';
-  const visibleSchedules = scheduleAccountId === profileId ? todaySchedules : [];
+  const visibleSchedules = scheduleAccountId === profileId ? todaySchedules.filter((schedule) => occursToday(schedule)) : [];
   const name = currentUser?.fullName || 'HealMata';
 
   useFocusEffect(useCallback(() => {
@@ -46,10 +60,16 @@ export default function HomeScreen() {
     let active = true;
     setSchedulesLoading(true);
     setSchedulesFailed(false);
-    void medicationApi.list(profileId, 'ACTIVE').then((result) => {
-      if (active) { setTodaySchedules(result.items); setScheduleAccountId(profileId); }
+    void Promise.all([
+      medicationApi.list(profileId, 'ACTIVE'),
+      SecureStore.getItemAsync(receiptStorageKey(profileId)),
+    ]).then(([result, rawReceipts]) => {
+      if (!active) return;
+      setTodaySchedules(result.items);
+      setTodayReceipts(rawReceipts ? JSON.parse(rawReceipts) as LocalDoseReceipt[] : []);
+      setScheduleAccountId(profileId);
     }).catch(() => {
-      if (active) { setTodaySchedules([]); setScheduleAccountId(profileId); setSchedulesFailed(true); }
+      if (active) { setTodaySchedules([]); setTodayReceipts([]); setScheduleAccountId(profileId); setSchedulesFailed(true); }
     }).finally(() => { if (active) setSchedulesLoading(false); });
     return () => { active = false; };
   }, [profileId]));
@@ -105,19 +125,21 @@ export default function HomeScreen() {
           </View>
 
           <View style={styles.sectionHeading}><Text style={styles.sectionTitle}>{t('todaySchedule')}</Text><Pressable onPress={() => router.push('/medications' as Href)}><Text style={styles.seeAll}>{t('seeAll')}</Text></Pressable></View>
-          <Pressable style={styles.scheduleCard} onPress={() => visibleSchedules[0] ? router.push({ pathname: '/medication-log', params: { scheduleId: visibleSchedules[0].schedule_id } } as Href) : router.push('/medications' as Href)}>
-            <View style={styles.pendingPill}><View style={styles.pendingDot} /><Text style={styles.pendingText}>{schedulesLoading ? '…' : schedulesFailed ? 'Chưa đồng bộ' : visibleSchedules.length ? 'Đang hiệu lực' : 'Chưa có lịch'}</Text></View>
-            <View style={styles.scheduleRow}>
-              <View style={styles.pillIcon}><LineIcon name="pill" size={20} color="#46AA93" /></View>
-              <View style={styles.scheduleCopy}><Text style={styles.scheduleName}>{visibleSchedules[0]?.medication_name ?? t('medicine')}</Text><Text style={styles.scheduleDetails}>{visibleSchedules[0] ? visibleSchedules[0].recurrence.local_times.join(' · ') : schedulesFailed ? 'Chạm để thử lại' : t('seeAll')}</Text></View>
-              <LineIcon name="chevron" size={17} color="#A1B1A7" />
-            </View>
-          </Pressable>
-          <Pressable style={styles.logDoseLink} onPress={() => visibleSchedules[0] ? router.push({ pathname: '/medication-log', params: { scheduleId: visibleSchedules[0].schedule_id } } as Href) : router.push('/medications' as Href)}>
-            <LineIcon name="check" size={18} color={authPalette.brandDark} />
-            <Text style={styles.logDoseText}>{t('medicine')} · Ghi nhận lần dùng / lịch sử</Text>
-            <LineIcon name="chevron" size={16} color="#A1B1A7" />
-          </Pressable>
+          {schedulesLoading ? <View style={styles.scheduleEmpty}><Text style={styles.scheduleEmptyText}>Đang tải lịch thuốc…</Text></View> : schedulesFailed ? (
+            <Pressable style={styles.scheduleEmpty} onPress={() => router.replace('/' as Href)}><Text style={styles.scheduleEmptyText}>Không tải được lịch thuốc. Chạm để thử lại.</Text></Pressable>
+          ) : visibleSchedules.length ? visibleSchedules.map((schedule) => {
+            const receipt = todayReceipts.find((item) => item.scheduleId === schedule.schedule_id && item.date === localDateKey());
+            const latestEvent = receipt?.events?.[receipt.events.length - 1];
+            const confirmed = latestEvent?.status === 'taken';
+            return <Pressable key={schedule.schedule_id} style={styles.scheduleCard} onPress={() => router.push({ pathname: '/medication-log', params: { scheduleId: schedule.schedule_id } } as Href)}>
+              <View style={[styles.pendingPill, confirmed && styles.confirmedPill]}><View style={[styles.pendingDot, confirmed && styles.confirmedDot]} /><Text style={[styles.pendingText, confirmed && styles.confirmedText]}>{confirmed ? 'Đã xác nhận' : 'Chưa xác nhận'}</Text></View>
+              <View style={styles.scheduleRow}>
+                <View style={styles.pillIcon}><LineIcon name="pill" size={20} color="#46AA93" /></View>
+                <View style={styles.scheduleCopy}><Text style={styles.scheduleName}>{schedule.medication_name}</Text><Text style={styles.scheduleDetails}>{schedule.recurrence.local_times.join(' · ')}{schedule.instructions ? ` · ${schedule.instructions}` : ''}</Text></View>
+                <LineIcon name="chevron" size={17} color="#A1B1A7" />
+              </View>
+            </Pressable>;
+          }) : <View style={styles.scheduleEmpty}><Text style={styles.scheduleEmptyText}>Không có lần dùng thuốc trong ngày này.</Text><Pressable onPress={() => router.push('/medications' as Href)}><Text style={styles.seeAll}>Xem lịch thuốc</Text></Pressable></View>}
 
           <Text style={[styles.sectionTitle, styles.trackingTitle]}>{t('yourTracking')}</Text>
           <View style={styles.statsRow}>
@@ -196,6 +218,11 @@ const styles = StyleSheet.create({
   pendingPill: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#FFF3D6', borderRadius: 20, paddingHorizontal: 9, paddingVertical: 6 },
   pendingDot: { width: 6, height: 6, borderRadius: 5, backgroundColor: '#A47723' },
   pendingText: { color: '#9B742C', fontFamily: 'LatoRegular', fontSize: 11 },
+  confirmedPill: { backgroundColor: '#E4F1E8' },
+  confirmedDot: { backgroundColor: '#21845F' },
+  confirmedText: { color: '#126747' },
+  scheduleEmpty: { padding: 18, borderRadius: 20, borderWidth: 1, borderColor: '#EDF1ED', backgroundColor: '#FFFFFF', alignItems: 'center', gap: 8 },
+  scheduleEmptyText: { color: '#738781', fontFamily: 'LatoRegular', fontSize: 13, textAlign: 'center' },
   scheduleRow: { flexDirection: 'row', alignItems: 'center', marginTop: 12, gap: 12 },
   pillIcon: { width: 40, height: 40, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: '#E6F6EE' },
   scheduleCopy: { flex: 1 },
