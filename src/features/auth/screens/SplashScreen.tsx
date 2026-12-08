@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { ActivityIndicator, Image, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { AuthFlowLayout, AuthCard, AuthText, authPalette } from '../components/AuthFlowLayout';
+import { authStore } from '../stores/authStore';
 
 const logo = require('../../../assets/healmata-logo.png');
 
