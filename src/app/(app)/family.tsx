@@ -6,7 +6,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuthStore } from '../../features/auth/stores/authStore';
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
-import { AppBottomNavigation } from '../../components/AppBottomNavigation';
 
 type Invite = { name:string; email:string; code:string; scopes:string[]; status:'pending'|'accepted'|'active'|'revoked'|'left' };
 const ink='#334844', green='#167C70';

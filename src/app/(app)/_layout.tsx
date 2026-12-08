@@ -12,12 +12,14 @@ export default function AppLayout() {
   const route = pathname.split('/').filter(Boolean).at(-1);
   const user = useAuthStore((state) => state.currentUser);
   const { language } = useLanguage();
-  const activeTab = route === 'medications' || route === 'medication-log' ? 'medicine' : route === 'health' ? 'health' : route === 'family' ? 'family' : route === 'personal' ? 'personal' : 'today';
+  const activeTab: 'today' | 'medicine' | 'health' | 'family' | 'personal' = route === 'medications' || route === 'medication-log' ? 'medicine' : route === 'health' ? 'health' : route === 'family' ? 'family' : route === 'personal' ? 'personal' : 'today';
 
   if (status === 'loading') return null;
   if (status === 'guest') return <Redirect href="/login" />;
   if (requiresFirstSetup && route !== 'first-setup') return <Redirect href="/first-setup" />;
   if (!requiresFirstSetup && route === 'first-setup') return <Redirect href="/home" />;
+
+  if (route === 'first-setup') return <Stack screenOptions={{ headerShown: false }} />;
 
   return (
     <SafeAreaView style={styles.shell} edges={['top']}>

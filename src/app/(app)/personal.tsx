@@ -7,7 +7,6 @@ import { authStore, useAuthStore } from '../../features/auth/stores/authStore';
 import { discardPendingOperation, discardPendingOperations, listPendingOperations, syncPendingOperations, type PendingOperation } from '../../features/medications/pendingOperations';
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
-import { AppBottomNavigation } from '../../components/AppBottomNavigation';
 
 const green = '#167C70'; const ink = '#334844';
 

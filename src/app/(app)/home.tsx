@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -45,7 +45,6 @@ export default function HomeScreen() {
   const [healthEntryCount, setHealthEntryCount] = useState(0);
   const profileId = currentUser?.userId ?? '';
   const visibleSchedules = scheduleAccountId === profileId ? todaySchedules.filter((schedule) => occursToday(schedule)) : [];
-  const name = currentUser?.fullName || 'HealMata';
 
   useFocusEffect(useCallback(() => {
     if (!profileId) return;

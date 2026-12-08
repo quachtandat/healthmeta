@@ -4,7 +4,6 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, Alert, ImageBackground, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LineIcon } from '../../components/LineIcon';
-import { AppBottomNavigation } from '../../components/AppBottomNavigation';
 import { useAuthStore } from '../../features/auth/stores/authStore';
 import { medicationApi, type MedicationSchedule } from '../../features/medications/medicationApi';
 import { useLanguage } from '../../i18n/LanguageProvider';
@@ -173,7 +172,7 @@ export default function MedicationLogScreen() {
     ? `${displayTime(latest.time)} · ${latest.status === 'taken' ? (en ? 'Confirmed' : 'Đã xác nhận') : (en ? 'Not confirmed' : 'Chưa xác nhận')}`
     : `${displayTime(reportedAt)} · ${en ? 'Not confirmed' : 'Chưa xác nhận'}`;
 
-  return <ImageBackground source={require('../../assets/background-mint.png')} resizeMode="stretch" style={styles.background}><SafeAreaView style={styles.safe} edges={['top']}>
+  return <ImageBackground source={require('../../assets/background-mint.png')} resizeMode="stretch" style={styles.background}><SafeAreaView style={styles.safe} edges={[]}>
     <View style={[styles.header,{paddingRight:105}]}>
       <Pressable accessibilityRole="button" onPress={back} style={styles.backButton}><LineIcon name="chevron" size={20} color={green} style={{ transform: [{ rotate: '180deg' }] }} /></Pressable>
       <Text numberOfLines={1} style={styles.title}>{title}</Text>
@@ -181,9 +180,6 @@ export default function MedicationLogScreen() {
         <Pressable accessibilityRole="button" onPress={() => Alert.alert(en ? 'HealMata help' : 'Trợ giúp HealMata', en ? 'Medication self-reports can be reviewed and amended.' : 'Bạn có thể xem lại và hiệu chỉnh bản tự báo thuốc.')} style={styles.help}><Text style={styles.helpText}>?</Text></Pressable>
       </View>
       <LanguagePicker placement="home" />
-    </View>
-    <View style={styles.profileStrip}>
-      <Text style={styles.profileName}>{en ? 'Profile: ' : 'Hồ sơ: '}{user?.fullName || (en ? 'My profile' : 'Ngọc Mai')}</Text>
     </View>
 
     {loading ? <ActivityIndicator color={green} style={{ marginTop: 20 }} /> : null}
