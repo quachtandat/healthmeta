@@ -35,7 +35,6 @@ export default function MedicationLogScreen() {
   const account = user?.userId ?? '';
   const actor = user?.fullName || user?.email || (en ? 'User' : 'Người dùng');
 
-  const [schedules, setSchedules] = useState<MedicationSchedule[]>([]);
   const [selected, setSelected] = useState<MedicationSchedule | null>(null);
   const [receipts, setReceipts] = useState<MedicationReceipt[]>([]);
   const [stage, setStage] = useState<Stage>('detail');
@@ -58,7 +57,6 @@ export default function MedicationLogScreen() {
         medicationApi.list(account, 'ACTIVE'),
         SecureStore.getItemAsync(storageKey(account)),
       ]);
-      setSchedules(list.items);
       setSelected(list.items[0] ?? null);
       setReceipts(raw ? JSON.parse(raw) as MedicationReceipt[] : []);
       setStage(list.items.length ? 'detail' : 'empty');
