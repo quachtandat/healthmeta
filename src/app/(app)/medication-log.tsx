@@ -32,7 +32,7 @@ const displayTime = (value: string) => {
 export default function MedicationLogScreen() {
   const { scheduleId } = useLocalSearchParams<{ scheduleId?: string }>();
   const requestedScheduleId = typeof scheduleId === 'string' ? scheduleId : '';
-  const { language, setLanguage } = useLanguage();
+  const { language } = useLanguage();
   const en = language === 'en';
   const user = useAuthStore((x) => x.currentUser);
   const account = user?.userId ?? '';
@@ -173,16 +173,14 @@ export default function MedicationLogScreen() {
 
   return <ImageBackground source={require('../../assets/background-mint.png')} resizeMode="stretch" style={styles.background}><SafeAreaView style={styles.safe} edges={['top']}>
     <View style={styles.header}>
-      <Pressable accessibilityRole="button" onPress={back} style={styles.backButton}><Text style={styles.back}>‹</Text></Pressable>
+      <Pressable accessibilityRole="button" onPress={back} style={styles.backButton}><LineIcon name="chevron" size={20} color={green} style={{ transform: [{ rotate: '180deg' }] }} /></Pressable>
       <Text numberOfLines={1} style={styles.title}>{title}</Text>
       <View style={styles.headerActions}>
         <Pressable accessibilityRole="button" onPress={() => Alert.alert(en ? 'HealMata help' : 'Trợ giúp HealMata', en ? 'Medication self-reports can be reviewed and amended.' : 'Bạn có thể xem lại và hiệu chỉnh bản tự báo thuốc.')} style={styles.help}><Text style={styles.helpText}>?</Text></Pressable>
-        <Pressable accessibilityRole="button" onPress={() => setLanguage(en ? 'vi' : 'en')} style={styles.language}><Text style={styles.languageText}>◎ {en ? 'EN' : 'VI'}⌄</Text></Pressable>
       </View>
     </View>
     <View style={styles.profileStrip}>
-      <View><Text style={styles.profileName}>{user?.fullName || (en ? 'My profile' : 'Ngọc Mai')}</Text><Text style={styles.profileCaption}>{en ? `Switch profile · ${user?.fullName || 'My profile'}` : `Đổi hồ sơ · ${user?.fullName || 'Ngọc Mai'}`}</Text></View>
-      <Text style={styles.profileChevron}>›</Text>
+      <Text style={styles.profileName}>{en ? 'Profile: ' : 'Hồ sơ: '}{user?.fullName || (en ? 'My profile' : 'Ngọc Mai')}</Text>
     </View>
 
     {loading ? <ActivityIndicator color={green} style={{ marginTop: 20 }} /> : null}
