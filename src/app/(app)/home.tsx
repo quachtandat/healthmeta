@@ -113,7 +113,7 @@ export default function HomeScreen() {
               <LineIcon name="chevron" size={17} color="#A1B1A7" />
             </View>
           </Pressable>
-          <Pressable style={styles.logDoseLink} onPress={() => router.push('/medication-log' as Href)}>
+          <Pressable style={styles.logDoseLink} onPress={() => visibleSchedules[0] ? router.push({ pathname: '/medication-log', params: { scheduleId: visibleSchedules[0].schedule_id } } as Href) : router.push('/medications' as Href)}>
             <LineIcon name="check" size={18} color={authPalette.brandDark} />
             <Text style={styles.logDoseText}>{t('medicine')} · Ghi nhận lần dùng / lịch sử</Text>
             <LineIcon name="chevron" size={16} color="#A1B1A7" />
