@@ -11,6 +11,7 @@ export function ResetPasswordScreen() {
   const [error, setError] = useState('');
 
   const reset = () => {
+    if (!__DEV__) { setError('Backend hiện chưa cung cấp API đặt lại mật khẩu.'); return; }
     if (password.length < 6) { setError('Mật khẩu cần có ít nhất 6 ký tự.'); return; }
     if (password !== confirmPassword) { setError('Hai mật khẩu chưa khớp.'); return; }
     // Reset is represented locally because no reset-password endpoint exists in the current FE contract.
