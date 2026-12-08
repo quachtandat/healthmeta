@@ -1,6 +1,6 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import * as SecureStore from 'expo-secure-store';
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuthStore } from '../../features/auth/stores/authStore';
@@ -13,15 +13,21 @@ const mascot = require('../../assets/healmata-mascot.png');
 const clockNow=()=>new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false});
 
 export default function HealthScreen() {
+  const params = useLocalSearchParams<{ mode?: string }>();
   const { language } = useLanguage(); const en = language === 'en';
   const user = useAuthStore((state) => state.currentUser);
-  const [entries, setEntries] = useState<Entry[]>([]); const [mode, setMode] = useState<'list'|'choose'|'feeling'|'measure'|'review'|'ai'|'ai-review'|'detail'|'edit'|'edit-review'|'chart'>('list');
+  const [entries, setEntries] = useState<Entry[]>([]); const [mode, setMode] = useState<'list'|'choose'|'feeling'|'measure'|'review'|'ai'|'ai-review'|'detail'|'edit'|'edit-review'|'chart'>(params.mode === 'choose' ? 'choose' : 'list');
   const [metric, setMetric] = useState('Blood pressure'); const [value, setValue] = useState(''); const [unit, setUnit] = useState('mmHg'); const [time, setTime] = useState('09:30'); const [source, setSource] = useState('Self reported');
   const [aiIndex,setAiIndex]=useState(0);const [answers,setAnswers]=useState<Record<string,number|string|null>>({});const [selectedEntry,setSelectedEntry]=useState<Entry|null>(null);const [editValue,setEditValue]=useState('');const [editTime,setEditTime]=useState('');const [editReason,setEditReason]=useState('');
   const account = user?.userId ?? 'local';
   const questions=[{key:'feeling',title:en?'How do you feel today?':'Hôm nay bạn cảm thấy thế nào?',options:en?['Very energetic','Good','Okay','Tired','Exhausted']:['Rất khỏe khoắn','Tốt','Bình thường','Hơi mệt','Kiệt sức']},{key:'sleepHours',title:en?'How many hours did you sleep?':'Bạn đã ngủ bao nhiêu giờ?',options:['4','5','6','7','8','9']},{key:'sleepQuality',title:en?'How was your sleep quality?':'Chất lượng giấc ngủ thế nào?',options:en?['Very poor','Poor','Fair','Good','Very good']:['Rất kém','Kém','Tạm ổn','Tốt','Rất tốt']},{key:'activityMinutes',title:en?'How much activity did you get?':'Hôm nay bạn vận động bao lâu?',options:en?['None','15 minutes','30 minutes','45 minutes','60 minutes']:['Không','15 phút','30 phút','45 phút','60 phút']},{key:'stress',title:en?'How stressed did you feel?':'Mức độ căng thẳng của bạn?',options:en?['Very low','Low','Moderate','High','Very high']:['Rất thấp','Thấp','Vừa','Cao','Rất cao']},{key:'symptom',title:en?'Did you notice any symptoms?':'Bạn có biểu hiện nào không?',options:en?['None','Headache','Fatigue','Other']:['Không có','Đau đầu','Mệt mỏi','Khác']},{key:'severity',title:en?'How much did it bother you?':'Mức độ khó chịu thế nào?',options:en?['Very mild','Mild','Moderate','Strong','Very strong']:['Rất nhẹ','Nhẹ','Vừa','Nhiều','Rất nhiều']}];
   const load = useCallback(async () => { try { const parsed=JSON.parse((await SecureStore.getItemAsync(keyFor(account)))||'[]') as Partial<Entry>[];setEntries(Array.isArray(parsed)?parsed.map(entry=>({...entry,id:entry.id||String(Date.now()),metric:entry.metric||'Sức khỏe',value:entry.value||'',unit:entry.unit||'',time:entry.time||'—',source:entry.source||'Tự báo',date:entry.date||new Date().toISOString().slice(0,10),actor:entry.actor||'—',version:entry.version||1})):[]); } catch { setEntries([]); } }, [account]);
   useFocusEffect(useCallback(() => { void load(); }, [load]));
+  useEffect(() => {
+    if (params.mode === 'choose') setMode('choose');
+    else if (params.mode === 'chart') setMode('chart');
+    else if (params.mode === 'list') setMode('list');
+  }, [params.mode]);
   const selectMetric = (name: string, u: string) => { setMetric(name); setUnit(u); setValue(''); setMode('measure'); };
   const save = async (v = value, m = metric, u = unit, src = source) => {
     const next = [{ id: String(Date.now()), metric: m, value: v, unit: u, time, source: src, date:new Date().toISOString().slice(0,10), actor:user?.fullName||user?.email||'—', version:1 }, ...entries];
