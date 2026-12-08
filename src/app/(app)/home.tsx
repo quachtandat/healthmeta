@@ -126,7 +126,7 @@ export default function HomeScreen() {
 
           <View style={styles.sectionHeading}><Text style={styles.sectionTitle}>{t('todaySchedule')}</Text><Pressable onPress={() => router.push('/medications' as Href)}><Text style={styles.seeAll}>{t('seeAll')}</Text></Pressable></View>
           {schedulesLoading ? <View style={styles.scheduleEmpty}><Text style={styles.scheduleEmptyText}>Đang tải lịch thuốc…</Text></View> : schedulesFailed ? (
-            <Pressable style={styles.scheduleEmpty} onPress={() => router.replace('/' as Href)}><Text style={styles.scheduleEmptyText}>Không tải được lịch thuốc. Chạm để thử lại.</Text></Pressable>
+            <View style={styles.scheduleEmpty}><Text style={styles.scheduleEmptyText}>Không tải được lịch thuốc. Kéo xuống để tải lại.</Text></View>
           ) : visibleSchedules.length ? visibleSchedules.map((schedule) => {
             const receipt = todayReceipts.find((item) => item.scheduleId === schedule.schedule_id && item.date === localDateKey());
             const latestEvent = receipt?.events?.[receipt.events.length - 1];
