@@ -114,7 +114,7 @@ export default function MedicationLogScreen() {
 
   const openAmendment = () => {
     setProposedTime(latest?.time ?? reportedAt);
-    setProposedStatus(latest?.status ?? 'taken');
+    setProposedStatus('taken');
     setReason(en ? 'Corrected an incorrectly entered time' : 'Sửa thời điểm nhập nhầm');
     setStage('amend');
   };
