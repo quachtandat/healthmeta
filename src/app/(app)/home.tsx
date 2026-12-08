@@ -251,7 +251,7 @@ const styles = StyleSheet.create({
   careTitle: { color: authPalette.ink, fontFamily: 'LatoBold', fontSize: 16, lineHeight: 24 },
   careDescription: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21, marginTop: 5 },
   bottomNav: { minHeight: 67, backgroundColor: '#FFFFFFF5', borderTopWidth: 1, borderTopColor: '#EDF1ED', flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', paddingHorizontal: 4 },
-  navItem: { alignItems: 'center', justifyContent: 'center', minWidth: 52, gap: 2 },
-  navLabel: { color: '#688078', fontFamily: 'LatoRegular', fontSize: 11 },
+  navItem: { alignItems: 'center', justifyContent: 'center', minWidth: 52, gap: 5 },
+  navLabel: { color: '#8B9992', fontFamily: 'LatoRegular', fontSize: 9, lineHeight: 12 },
   navActive: { color: authPalette.brand },
 });
