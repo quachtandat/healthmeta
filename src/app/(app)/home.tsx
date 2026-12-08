@@ -131,6 +131,10 @@ export default function HomeScreen() {
             <CareRow icon="check" title={t('careTasks')} description={t('handoffClearly')} onPress={() => router.push('/family' as Href)} />
             <CareRow icon="video" title={t('doctorConsult')} description={t('chooseDoctor')} onPress={() => router.push('/family' as Href)} showDivider={false} />
           </View>
+          <Pressable onPress={() => router.push('/flows' as Href)} style={{ marginTop: 14, minHeight: 62, paddingHorizontal: 17, paddingVertical: 13, borderRadius: 18, borderWidth: 1, borderColor: '#BDE8DB', backgroundColor: '#F4FCF8', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <View style={{ flex: 1 }}><Text style={{ color: authPalette.ink, fontFamily: 'LatoBold', fontSize: 14 }}>Khám phá các hành trình chăm sóc</Text><Text style={{ color: '#738781', fontFamily: 'LatoRegular', fontSize: 11, marginTop: 4 }}>Ghi nhận thuốc, gia đình, báo cáo và tư vấn</Text></View>
+            <LineIcon name="chevron" size={18} color={authPalette.brandDark} />
+          </Pressable>
         </ScrollView>
         <View style={styles.bottomNav}>
           {navItems.map((item) => {
