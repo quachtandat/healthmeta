@@ -1,0 +1,12 @@
+# Documentation
+*.md
+
+# Git
+.git/
+
+# Local environment
+.env
+.env.local
+
+# Dependencies
+node_modules/

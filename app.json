@@ -1,0 +1,44 @@
+{
+  "expo": {
+    "name": "HealMata",
+    "slug": "healmata",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./src/assets/healmata-mascot.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.quachtandat.healmata",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#EEF7F2",
+        "foregroundImage": "./src/assets/healmata-mascot.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./src/assets/healmata-mascot.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-secure-store"
+    ],
+    "scheme": "healmata",
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "c384d97c-e955-4420-8d4a-c21897849e04"
+      }
+    }
+  }
+}

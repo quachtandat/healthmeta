@@ -1,0 +1,24 @@
+{
+  "date": "2026-11-11",
+  "passed": 16,
+  "checks": [
+    "All 18 flows still have registered screens and popups",
+    "Flow 04 completes adaptive questions and saves one source record",
+    "Skipping all questions creates no fake health record",
+    "Changing symptom to none removes the follow-up",
+    "Five report periods have the correct inclusive boundaries and real gaps",
+    "New check-in affects a new report while old snapshot stays fixed",
+    "Zero activity remains a numeric answer and missing answers remain missing",
+    "Multiple check-ins on a day use latest values and retain earlier symptom reports",
+    "Offline answer submission uses the existing queue and deduplicated receipt",
+    "Revoked health scope prevents answers and reports",
+    "Account-scoped drafts survive a serialized reload and do not cross into another account",
+    "Timeout keeps the same operation and saves one completed answer set",
+    "AI report has all sections and both charts in VI and EN",
+    "Download contains the selected snapshot and has no external asset dependencies",
+    "Deletion clears new answers/drafts and never reseeds sample data",
+    "Every flow step still renders through the prototype navigation in both languages"
+  ],
+  "method": "real runtime and action/form/operation handlers in an isolated DOM stub",
+  "browserLayoutVerified": false
+}

@@ -1,0 +1,15 @@
+{
+  "rows": 1817,
+  "headers": [
+    "Key",
+    "Vietnamese",
+    "English"
+  ],
+  "keysUnique": true,
+  "translationsComplete": true,
+  "matchesRuntimeJSON": true,
+  "placeholdersMatch": true,
+  "tableFilter": true,
+  "frozenHeaderAndKeyColumn": true,
+  "sha256": "969448e2abb8ded18414bb88c8d53702f21963fd6226a4a5fafebecd9548da5b"
+}
