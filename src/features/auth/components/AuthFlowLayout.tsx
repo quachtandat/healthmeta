@@ -47,6 +47,7 @@ export function FlowHeader({ showWelcomeLine = false, showLogo = true }: { showW
     <View style={[styles.flowHeader, !showLogo && !showWelcomeLine && styles.emptyFlowHeader, showWelcomeLine && styles.welcomeFlowHeader]}>
       {showLogo ? <Image source={logo} resizeMode="contain" style={styles.logo} accessibilityLabel="HealMata" /> : null}
       {showWelcomeLine ? <Text style={styles.welcomeLine}>{t('welcome')}</Text> : null}
+      <LanguagePicker placement="auth" />
     </View>
   );
 }
