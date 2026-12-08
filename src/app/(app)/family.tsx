@@ -18,7 +18,9 @@ export default function FamilyScreen() {
   const { language } = useLanguage();
   const en = language === 'en';
   const user = useAuthStore(state => state.currentUser);
-  const storage = `HEALMATA_FAMILY_${user?.userId || 'local'}`;
+  const isCaregiver = user?.role === 'caregiver' || user?.userId === 'prototype-minh';
+  const ownerId = 'prototype-mai';
+  const storage = 'HEALMATA_FAMILY_SHARED_INVITE';
   const [invite, setInvite] = useState<Invite | null>(null);
   const [acceptConfirm, setAcceptConfirm] = useState(false);
   const [step, setStep] = useState<FamilyScreenStep>('home');
@@ -31,23 +33,38 @@ export default function FamilyScreen() {
   const [edit, setEdit] = useState(false);
   const [sharedView, setSharedView] = useState(false);
   const [sharedEntries, setSharedEntries] = useState<HealthEntry[]>([]);
-  const [proxyStage, setProxyStage] = useState<'none' | 'form' | 'review'>('none');
-  const [proxyMetric, setProxyMetric] = useState(en ? 'Blood pressure' : 'Huyết áp');
-  const [proxyValue, setProxyValue] = useState('');
-  const [proxyTime, setProxyTime] = useState('09:30');
 
   const load = useCallback(async () => {
     try {
       const raw = await SecureStore.getItemAsync(storage);
       const saved = raw ? JSON.parse(raw) as Partial<Invite> : null;
-      setInvite(saved ? {
+      const next = saved ? {
         ...saved,
         code: saved.code || 'HM-MAI-MINH-01',
         scopes: saved.scopes || [],
         status: saved.status || 'pending',
-      } as Invite : null);
-    } catch { setInvite(null); }
-  }, [storage]);
+      } as Invite : null;
+      setInvite(next);
+      if (isCaregiver) {
+        if (next?.status === 'active') {
+          setSharedView(true);
+          try {
+            const healthRaw = await SecureStore.getItemAsync(`HEALMATA_HEALTH_${ownerId}`);
+            setSharedEntries(healthRaw ? JSON.parse(healthRaw) : []);
+          } catch { setSharedEntries([]); }
+        } else {
+          setSharedView(false);
+          setStep('recipient');
+        }
+      } else {
+        setSharedView(false);
+        setStep('home');
+      }
+    } catch {
+      setInvite(null);
+      if (isCaregiver) { setSharedView(false); setStep('recipient'); }
+    }
+  }, [storage, isCaregiver]);
   useFocusEffect(useCallback(() => { void load(); }, [load]));
 
   const persistInvite = async (next: Invite | null) => {
@@ -60,6 +77,8 @@ export default function FamilyScreen() {
     const aliases: Record<string, string[]> = {
       'medication schedules': ['medication schedules', 'lịch thuốc'],
       'lịch thuốc': ['medication schedules', 'lịch thuốc'],
+      'medication records': ['medication records', 'ghi nhận thuốc'],
+      'ghi nhận thuốc': ['medication records', 'ghi nhận thuốc'],
       'health records': ['health records', 'dữ liệu sức khỏe'],
       'sức khỏe': ['health records', 'dữ liệu sức khỏe'],
       'on your behalf': ['on your behalf', 'nhập hộ'],
@@ -78,27 +97,10 @@ export default function FamilyScreen() {
 
   const openSharedProfile = async () => {
     setSharedView(true);
-    setProxyStage('none');
-    if (user?.userId) {
-      try {
-        const raw = await SecureStore.getItemAsync(`HEALMATA_HEALTH_${user.userId}`);
-        setSharedEntries(raw ? JSON.parse(raw) : []);
-      } catch { setSharedEntries([]); }
-    }
-  };
-  const saveProxyEntry = async () => {
-    if (!user?.userId) return;
-    const entry: HealthEntry = {
-      id: String(Date.now()), metric: proxyMetric, value: proxyValue,
-      unit: proxyMetric === 'Huyết áp' || proxyMetric === 'Blood pressure' ? 'mmHg' : proxyMetric === 'Nhịp tim' || proxyMetric === 'Heart rate' ? 'bpm' : proxyMetric === 'Cân nặng' || proxyMetric === 'Weight' ? 'kg' : '°C',
-      time: proxyTime, source: en ? 'Family member entry' : 'Người thân nhập hộ',
-      date: PROTOTYPE_DATE, actor: invite?.name || 'Minh',
-    };
-    const next = [entry, ...sharedEntries];
-    setSharedEntries(next);
-    await SecureStore.setItemAsync(`HEALMATA_HEALTH_${user.userId}`, JSON.stringify(next));
-    setProxyStage('none');
-    setProxyValue('');
+    try {
+      const raw = await SecureStore.getItemAsync(`HEALMATA_HEALTH_${ownerId}`);
+      setSharedEntries(raw ? JSON.parse(raw) : []);
+    } catch { setSharedEntries([]); }
   };
   const create = () => setStep('review');
   const createInvite = async () => {
@@ -125,7 +127,7 @@ export default function FamilyScreen() {
   };
 
   const headerTitle = sharedView
-    ? (en ? 'Shared profile' : 'Hồ sơ được chia sẻ')
+    ? (isCaregiver ? (en ? "Mother's today" : 'Hôm nay của mẹ') : (en ? 'Shared profile' : 'Hồ sơ được chia sẻ'))
     : step === 'home' ? (en ? 'Family & sharing' : 'Gia đình và kết nối')
     : step === 'invite' ? (en ? 'Invite family member' : 'Mời người thân')
     : step === 'review' ? (en ? 'Review invitation' : 'Xem lại lời mời')
@@ -134,11 +136,7 @@ export default function FamilyScreen() {
     : (en ? 'Confirm recipient' : 'Xác nhận người nhận');
 
   const goBack = () => {
-    if (sharedView) {
-      if (proxyStage !== 'none') setProxyStage('none');
-      else setSharedView(false);
-      return;
-    }
+    if (sharedView) { setSharedView(false); setStep(isCaregiver ? 'recipient' : 'home'); return; }
     if (step === 'review') setStep('invite');
     else if (step === 'invite' || step === 'share') setStep('home');
     else if (step === 'recipient') setStep('share');
@@ -158,51 +156,30 @@ export default function FamilyScreen() {
         <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
           {sharedView && invite?.status === 'active' ? <>
             <View style={s.hero}>
-              <Text style={s.heroTitle}>{user?.fullName || 'Ngọc Mai'}</Text>
-              <Text style={s.muted}>{en ? `You are viewing the profile shared with ${invite.name}.` : `Bạn đang xem hồ sơ được chia sẻ với ${invite.name}.`}</Text>
+              <Text style={s.heroTitle}>{en ? 'Ngoc Mai' : 'Ngọc Mai'}</Text>
+              <Text style={s.muted}>{en ? 'You are helping your mother · 27/10' : 'Bạn đang hỗ trợ mẹ · 27/10'}</Text>
+            </View>
+            <View style={s.notice}><Text style={s.muted}>{en ? 'You are viewing shared data. Operator: Minh.' : 'Đang xem dữ liệu được chia sẻ. Người thao tác: Minh.'}</Text></View>
+            <View style={s.card}>
+              <Text style={s.cardTitle}>{en ? 'Medication' : 'Thuốc'}</Text>
+              {hasScope(en ? 'Medication records' : 'Ghi nhận thuốc') ? <Pressable style={s.historyAction} onPress={() => router.push('/medication-log?profileId=prototype-mai')}>
+                <View style={{flex:1}}><Text style={s.rowTitle}>{en ? 'Medicine A' : 'Thuốc A'}</Text><Text style={s.rowSubtitle}>{en ? '08:00 · Open medication record' : '08:00 · Mở lần dùng thuốc'}</Text></View><Text style={s.chevron}>›</Text>
+              </Pressable> : <Text style={s.muted}>{en ? 'This data group is not shared.' : 'Nhóm dữ liệu này không được chia sẻ.'}</Text>}
             </View>
             <View style={s.card}>
-              <Text style={s.cardTitle}>{en ? 'Access scope' : 'Phạm vi được cấp'}</Text>
-              {invite.scopes.map(scope => <Text key={scope} style={s.scope}>✓  {scope}</Text>)}
+              <Text style={s.cardTitle}>{en ? 'Health' : 'Sức khỏe'}</Text>
+              {hasScope(en ? 'Health records' : 'sức khỏe') ? <>
+                <Pressable style={s.historyAction} onPress={() => router.push('/health?profileId=prototype-mai')}>
+                  <View style={{flex:1}}><Text style={s.rowTitle}>{en ? 'Recent entries' : 'Ghi nhận gần đây'}</Text><Text style={s.rowSubtitle}>{en ? 'View history and sources within your permission' : 'Xem lịch sử và nguồn trong quyền'}</Text></View><Text style={s.chevron}>›</Text>
+                </Pressable>
+                {hasScope(en ? 'on your behalf' : 'nhập hộ') ? <Pressable style={s.primary} onPress={() => router.push('/health?mode=measure&profileId=prototype-mai&proxy=1')}><Text style={s.primaryText}>{en ? 'Enter a measurement for her' : 'Nhập số đo hộ'}</Text></Pressable> : <Text style={s.muted}>{en ? 'You can view data but cannot add entries.' : 'Bạn có quyền xem; chưa được cấp quyền nhập hộ.'}</Text>}
+              </> : <Text style={s.muted}>{en ? 'This data group is not shared.' : 'Nhóm dữ liệu này không được chia sẻ.'}</Text>}
+              {sharedEntries.slice(0, 3).map((entry, index) => <View key={entry.id || index} style={s.sharedRow}><Text style={s.rowTitle}>{entry.metric}</Text><Text style={s.muted}>{entry.value} {entry.unit} · {entry.date} · {entry.time}</Text></View>)}
             </View>
-            {hasScope(en ? 'Medication schedules' : 'Lịch thuốc') && <Pressable style={s.card} onPress={() => router.push('/medications')}>
-              <Text style={s.cardTitle}>{en ? 'Medication schedules' : 'Lịch thuốc'}</Text>
-              <Text style={s.muted}>{en ? 'Open schedules available to this profile.' : 'Mở danh sách lịch thuốc của hồ sơ được chia sẻ.'}</Text>
-            </Pressable>}
-            {hasScope(en ? 'Health records' : 'sức khỏe') && <View style={s.card}>
-              <Text style={s.cardTitle}>{en ? 'Recent health entries' : 'Ghi nhận sức khỏe gần đây'}</Text>
-              {sharedEntries.slice(0, 5).map((entry, index) => <View key={entry.id || index} style={s.sharedRow}>
-                <Text style={s.cardTitle}>{entry.metric}</Text>
-                <Text style={s.muted}>{entry.value} {entry.unit} · {entry.date} · {entry.time}</Text>
-                <Text style={s.muted}>{entry.source} · {entry.actor}</Text>
-              </View>)}
-              {!sharedEntries.length && <Text style={s.muted}>{en ? 'No health records are available.' : 'Chưa có ghi nhận sức khỏe.'}</Text>}
-            </View>}
-            {hasScope(en ? 'on your behalf' : 'nhập hộ') && hasScope(en ? 'Health records' : 'sức khỏe') && proxyStage === 'none' && <Pressable style={s.primary} onPress={() => setProxyStage('form')}>
-              <Text style={s.primaryText}>{en ? 'Add a health measurement' : 'Nhập số đo hộ'}</Text>
-            </Pressable>}
-            {proxyStage === 'form' && <View style={s.card}>
-              <Text style={s.cardTitle}>{en ? 'Measurement for the shared profile' : 'Nhập số đo cho hồ sơ được chia sẻ'}</Text>
-              {(en ? ['Blood pressure', 'Heart rate', 'Weight', 'Temperature'] : ['Huyết áp', 'Nhịp tim', 'Cân nặng', 'Nhiệt độ']).map(metricName => <Pressable key={metricName} onPress={() => setProxyMetric(metricName)} style={[s.permission, proxyMetric === metricName && s.metricSelected]}>
-                <Text style={s.permissionText}>{metricName}</Text><Text style={s.muted}>{proxyMetric === metricName ? '✓' : ''}</Text>
-              </Pressable>)}
-              <Text style={s.label}>{en ? 'Value' : 'Giá trị'} · {proxyMetric === 'Huyết áp' || proxyMetric === 'Blood pressure' ? 'mmHg' : proxyMetric === 'Nhịp tim' || proxyMetric === 'Heart rate' ? 'bpm' : proxyMetric === 'Cân nặng' || proxyMetric === 'Weight' ? 'kg' : '°C'}</Text>
-              <TextInput value={proxyValue} onChangeText={setProxyValue} placeholder={proxyMetric === 'Huyết áp' || proxyMetric === 'Blood pressure' ? '118 / 76' : '72'} style={s.input} />
-              <Text style={s.label}>{en ? 'Measurement time' : 'Thời điểm đo'}</Text>
-              <TextInput value={proxyTime} onChangeText={setProxyTime} style={s.input} />
-              <Pressable style={s.primary} onPress={() => { if (!proxyValue.trim()) { Alert.alert(en ? 'Enter a value' : 'Nhập giá trị'); return; } setProxyStage('review'); }}>
-                <Text style={s.primaryText}>{en ? 'Review measurement' : 'Xem lại số đo'}</Text>
-              </Pressable>
-            </View>}
-            {proxyStage === 'review' && <View style={s.card}>
-              <Text style={s.cardTitle}>{en ? 'Review before saving' : 'Xem lại trước khi lưu'}</Text>
-              <Text style={s.scope}>{proxyMetric} · {proxyValue} · {proxyTime}</Text>
-              <Text style={s.muted}>{en ? `Entered by ${invite.name} for ${user?.fullName || 'the profile owner'}.` : `Người nhập: ${invite.name} · Hồ sơ: ${user?.fullName || 'chủ hồ sơ'}.`}</Text>
-              <Pressable style={s.primary} onPress={() => void saveProxyEntry()}><Text style={s.primaryText}>{en ? 'Save measurement' : 'Xác nhận lưu số đo'}</Text></Pressable>
-            </View>}
+            <AccessControls scopes={invite.scopes} en={en} recipient onSave={() => undefined} onLeave={() => { void persistInvite({ ...invite, status: 'left' }); setSharedView(false); setStep('recipient'); }} />
           </> : null}
 
-          {!sharedView && step === 'home' && <>
+          {!sharedView && !isCaregiver && step === 'home' && <>
             <View style={s.hero}>
               <Text style={s.heroTitle}>{en ? 'Care together, with clear permissions' : 'Chăm sóc cùng người thân'}</Text>
               <Text style={s.muted}>{en ? 'You choose what to share and can change it any time.' : 'Bạn chọn dữ liệu và quyền chia sẻ.'}</Text>
@@ -228,7 +205,7 @@ export default function FamilyScreen() {
                 </View><Text style={s.chevron}>›</Text>
               </Pressable>}
               {invite?.status === 'accepted' && <Pressable style={s.primary} onPress={() => setStep('confirm')}><Text style={s.primaryText}>{en ? 'Confirm the correct recipient' : 'Xác nhận đúng người nhận'}</Text></Pressable>}
-              {invite?.status === 'active' && <Pressable style={s.primary} onPress={() => void openSharedProfile()}><Text style={s.primaryText}>{en ? 'Open shared profile' : 'Mở hồ sơ được chia sẻ'}</Text></Pressable>}
+              
             </View>
             <View style={s.card}>
               <Text style={s.cardTitle}>{en ? 'Received invitations' : 'Lời mời nhận được'}</Text>
@@ -238,7 +215,7 @@ export default function FamilyScreen() {
             </View>
           </>}
 
-          {!sharedView && step === 'invite' && <View style={s.card}>
+          {!sharedView && !isCaregiver && step === 'invite' && <View style={s.card}>
             <Text style={s.cardTitle}>{en ? 'What would you like to share?' : 'Bạn muốn chia sẻ gì?'}</Text>
             <Text style={s.label}>{en ? 'Recipient' : 'Người nhận'}</Text>
             <TextInput value={name} onChangeText={setName} placeholder="Minh" style={s.input} />
@@ -254,7 +231,7 @@ export default function FamilyScreen() {
             <Pressable style={s.primary} onPress={create}><Text style={s.primaryText}>{en ? 'Review invitation' : 'Xem lại lời mời'}</Text></Pressable>
           </View>}
 
-          {!sharedView && step === 'review' && <View style={s.card}>
+          {!sharedView && !isCaregiver && step === 'review' && <View style={s.card}>
             <Text style={s.cardTitle}>{en ? 'Ngoc Mai →' : 'Ngọc Mai →'} {name || 'Minh'}</Text>
             <View style={s.answerRow}><Text style={s.answerQuestion}>{en ? 'Recipient' : 'Người nhận'}</Text><Text style={s.answerText}>{email || 'minh@example.com'}</Text></View>
             <View style={s.answerRow}><Text style={s.answerQuestion}>{en ? 'Data' : 'Dữ liệu'}</Text><Text style={s.answerText}>{selectedScopes().filter(scope => !scope.toLowerCase().includes('enter') && !scope.toLowerCase().includes('amend') && !scope.includes('nhập') && !scope.includes('hiệu chỉnh')).join(', ') || (en ? 'No data selected' : 'Chưa chọn dữ liệu')}</Text></View>
@@ -264,7 +241,7 @@ export default function FamilyScreen() {
             <Pressable style={s.link} onPress={() => setStep('invite')}><Text style={s.linkText}>{en ? 'Back to permissions' : 'Quay lại chọn quyền'}</Text></Pressable>
           </View>}
 
-          {!sharedView && step === 'share' && invite && <View style={s.card}>
+          {!sharedView && !isCaregiver && step === 'share' && invite && <View style={s.card}>
             <View style={s.largeIcon}><Text style={s.mailGlyph}>✉</Text></View>
             <Text style={s.cardTitle}>{en ? 'Invitation created' : 'Đã tạo lời mời'}</Text>
             <View style={s.badge}><Text style={s.badgeText}>{invite.status === 'accepted' ? (en ? 'Awaiting owner confirmation' : 'Chờ chủ hồ sơ xác nhận') : (en ? 'Awaiting Minh response' : 'Chờ Minh phản hồi')}</Text></View>
@@ -276,7 +253,9 @@ export default function FamilyScreen() {
             <Text style={s.muted}>{en ? 'Open the recipient step to simulate Minh responding to this invitation.' : 'Mở bước người nhận để mô phỏng Minh phản hồi lời mời.'}</Text>
           </View>}
 
-          {!sharedView && step === 'recipient' && invite && <View style={s.card}>
+          {!sharedView && isCaregiver && !invite && <View style={s.card}><Text style={s.cardTitle}>{en ? 'No invitation received' : 'Chưa có lời mời được gửi đến'}</Text><Text style={s.muted}>{en ? 'When Ngoc Mai sends an invitation, it will appear here.' : 'Khi Ngọc Mai gửi lời mời, nội dung sẽ xuất hiện tại đây.'}</Text></View>}
+          {!sharedView && isCaregiver && (invite?.status === 'revoked' || invite?.status === 'left') && <View style={s.card}><Text style={s.cardTitle}>{en ? 'Access has ended' : 'Quyền truy cập đã dừng'}</Text><Text style={s.muted}>{en ? 'Shared data is no longer available.' : 'Dữ liệu được chia sẻ không còn khả dụng.'}</Text></View>}
+          {!sharedView && isCaregiver && step === 'recipient' && invite && invite.status !== 'revoked' && invite.status !== 'left' && <View style={s.card}>
             <Text style={s.cardTitle}>{en ? 'Ngoc Mai wants to share with you' : 'Ngọc Mai muốn chia sẻ với bạn'}</Text>
             <Text style={s.muted}>{en ? 'Recipient account: minh@example.com' : 'Tài khoản nhận: minh@example.com'}</Text>
             <View style={s.answerRow}><Text style={s.answerQuestion}>{en ? 'Sharing direction' : 'Chiều chia sẻ'}</Text><Text style={s.answerText}>Ngọc Mai → Minh</Text></View>
@@ -287,10 +266,10 @@ export default function FamilyScreen() {
             {invite.status === 'pending' ? <>
               <Pressable style={s.primary} onPress={() => setAcceptConfirm(true)}><Text style={s.primaryText}>{en ? 'Accept invitation' : 'Chấp nhận lời mời'}</Text></Pressable>
               <Pressable style={s.link} onPress={() => void cancelInvite()}><Text style={s.linkText}>{en ? 'Decline' : 'Từ chối'}</Text></Pressable>
-            </> : <Pressable style={s.primary} onPress={() => setStep('confirm')}><Text style={s.primaryText}>{en ? 'Return to owner confirmation' : 'Về bước chủ hồ sơ xác nhận'}</Text></Pressable>}
+            </> : <Pressable style={s.primary} onPress={() => { if(invite.status==='active') void openSharedProfile(); else setStep('confirm'); }}><Text style={s.primaryText}>{invite.status==='active' ? (en ? 'Open shared profile' : 'Mở dữ liệu được chia sẻ') : (en ? 'Return to owner confirmation' : 'Về bước chủ hồ sơ xác nhận')}</Text></Pressable>}
           </View>}
 
-          {!sharedView && step === 'confirm' && invite && <View style={s.card}>
+          {!sharedView && !isCaregiver && step === 'confirm' && invite && <View style={s.card}>
             <Text style={s.cardTitle}>{en ? 'Is this Minh?' : 'Có đúng là Minh?'}</Text>
             <View style={s.answerRow}><Text style={s.answerQuestion}>{en ? 'Accepted account' : 'Tài khoản đã nhận'}</Text><Text style={s.answerText}>m***@example.com</Text></View>
             <View style={s.answerRow}><Text style={s.answerQuestion}>{en ? 'Display name' : 'Tên hiển thị'}</Text><Text style={s.answerText}>{invite.name}</Text></View>
@@ -301,7 +280,7 @@ export default function FamilyScreen() {
             <Pressable style={s.danger} onPress={() => void cancelInvite()}><Text style={s.dangerText}>{en ? 'Wrong recipient, cancel invitation' : 'Nhận nhầm, hủy lời mời'}</Text></Pressable>
           </View>}
 
-          {!sharedView && invite?.status === 'active' && step === 'home' && <AccessControls key={invite.scopes.join('|')} scopes={invite.scopes} en={en} recipient={false} onSave={scopes => void persistInvite({ ...invite, scopes })} onLeave={() => { void persistInvite({ ...invite, status: 'revoked' }); }} />}
+          {!sharedView && !isCaregiver && invite?.status === 'active' && step === 'home' && <AccessControls key={invite.scopes.join('|')} scopes={invite.scopes} en={en} recipient={false} onSave={scopes => void persistInvite({ ...invite, scopes })} onLeave={() => { void persistInvite({ ...invite, status: 'revoked' }); }} />}
         </ScrollView>
         {acceptConfirm && <View style={s.overlay}><View style={s.dialog}><Text style={s.dialogTitle}>{en ? 'Accept sharing from Ngoc Mai?' : 'Nhận chia sẻ từ Ngọc Mai?'}</Text><Text style={s.muted}>{en ? 'You are using the Minh account. Only the permissions shown will be received; your data will not be shared back.' : 'Bạn đang dùng tài khoản Minh. Chỉ nhận các quyền đã xem; không chia sẻ dữ liệu của bạn theo chiều ngược.'}</Text><Pressable style={s.primary} onPress={() => void acceptInvite()}><Text style={s.primaryText}>{en ? 'Accept' : 'Chấp nhận'}</Text></Pressable><Pressable style={s.secondary} onPress={() => setAcceptConfirm(false)}><Text style={s.secondaryText}>{en ? 'Go back' : 'Quay lại'}</Text></Pressable></View></View>}
       </SafeAreaView>
