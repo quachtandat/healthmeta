@@ -13,11 +13,13 @@ export function AuthFlowLayout({
   scroll = true,
   showWelcomeLine = false,
   showLogo = true,
+  showContextLine = true,
 }: {
   children: ReactNode;
   scroll?: boolean;
   showWelcomeLine?: boolean;
   showLogo?: boolean;
+  showContextLine?: boolean;
 }) {
   return (
     <View style={styles.background}>
@@ -25,6 +27,7 @@ export function AuthFlowLayout({
       <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
         <KeyboardAvoidingView style={styles.keyboard} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <FlowHeader showWelcomeLine={showWelcomeLine} showLogo={showLogo} />
+          {showContextLine ? <Text style={styles.contextLine}>Chào mừng đến với HealMata</Text> : null}
           {scroll ? (
             <ScrollView style={styles.scrollView} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scrollContent}>
               {children}
@@ -95,6 +98,7 @@ const styles = StyleSheet.create({
   scrollView: { flex: 1 }, nonScrollContent: { flex: 1 },
   flowHeader: { height: 66, zIndex: 20, position: 'relative', flexDirection: 'row', alignItems: 'center', marginHorizontal: 19 },
   welcomeFlowHeader: { height: 68 },
+  contextLine: { minHeight: 23, marginHorizontal: 19, color: '#779087', fontFamily: 'LatoRegular', fontSize: 11, lineHeight: 17, paddingTop: 2 },
   logo: { width: 157, height: 37, alignSelf: 'center' },
   welcomeLine: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 17, marginTop: 50 },
   languagePill: { height: 44, minWidth: 72, paddingHorizontal: 12, gap: 6, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFFCC', borderWidth: 1, borderColor: '#D8E8DF', borderRadius: 13 },
