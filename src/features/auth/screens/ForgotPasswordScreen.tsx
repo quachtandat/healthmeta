@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { AuthCard, AuthFlowLayout, AuthHeading, AuthText } from '../components/AuthFlowLayout';
-import { AuthField, AuthPrimaryButton } from '../components/AuthFlowControls';
+import { AuthField, AuthPrimaryButton, isValidEmail } from '../components/AuthFlowControls';
 import { authFlowDraft } from '../services/authFlowDraft';
 import { showAppToast } from '../../../components/AppToast';
 
@@ -10,6 +10,8 @@ export function ForgotPasswordScreen() {
   const [email, setEmail] = useState(authFlowDraft.recoveryEmail || authFlowDraft.email || 'mai@example.com');
 
   const requestRecovery = () => {
+    if (!email.trim()) { showAppToast('Vui lòng nhập email.'); return; }
+    if (!isValidEmail(email)) { showAppToast('Email chưa hợp lệ.'); return; }
     authFlowDraft.recoveryEmail = email.trim().toLowerCase();
     showAppToast('Nếu thông tin hợp lệ, hướng dẫn đã được gửi.');
     router.push('/reset-password');
