@@ -47,8 +47,8 @@ export default function MedicationsScreen() {
     finally { setLoading(false); }
   };
 
-  const startCreate = () => { setSelected(null); setEditing(true); setReviewing(false); setName(''); setInstructions(''); setTime('08:00'); setRepeat('DAILY'); setStartDate(today()); setEndDate(''); setDays([1, 2, 3, 4, 5]); };
-  const startEdit = (item: MedicationSchedule) => { setName(item.medication_name); setInstructions(item.instructions ?? ''); setTime(item.recurrence.local_times[0] ?? '08:00'); setRepeat(item.recurrence.type); setStartDate(item.recurrence.start_date); setEndDate(item.recurrence.end_date ?? ''); setDays(item.recurrence.days_of_week ?? [1, 2, 3, 4, 5]); setReviewing(false); setEditing(true); };
+  const startCreate = () => { setRepeatOpen(false); setSelected(null); setEditing(true); setReviewing(false); setName(''); setInstructions(''); setTime('08:00'); setRepeat('DAILY'); setStartDate(today()); setEndDate(''); setDays([1, 2, 3, 4, 5]); };
+  const startEdit = (item: MedicationSchedule) => { setRepeatOpen(false); setName(item.medication_name); setInstructions(item.instructions ?? ''); setTime(item.recurrence.local_times[0] ?? '08:00'); setRepeat(item.recurrence.type); setStartDate(item.recurrence.start_date); setEndDate(item.recurrence.end_date ?? ''); setDays(item.recurrence.days_of_week ?? [1, 2, 3, 4, 5]); setReviewing(false); setEditing(true); };
   const save = async () => {
     if (!name.trim() || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) { setError('Nhập tên thuốc và giờ dùng theo định dạng HH:mm.'); return; }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate) || (endDate && (!/^\d{4}-\d{2}-\d{2}$/.test(endDate) || endDate < startDate))) { setError('Kiểm tra ngày bắt đầu và ngày kết thúc.'); return; }
