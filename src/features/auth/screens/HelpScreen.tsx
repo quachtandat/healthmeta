@@ -12,7 +12,7 @@ export function HelpScreen() {
   const { language } = useLanguage();
   const isEnglish = language === 'en';
   const profileContext = user?.role === 'caregiver' || user?.role === 'caregiver2'
-    ? isEnglish ? `Viewing: Ngọc Mai · Acting as: ${user.fullName}` : `Đang xem: Ngọc Mai · Thao tác: ${user.fullName}`
+    ? isEnglish ? `Viewing: Ngọc Mai · Acting as: ${user?.fullName || 'Minh'}` : `Đang xem: Ngọc Mai · Thao tác: ${user.fullName}`
     : `${isEnglish ? 'Profile: ' : 'Hồ sơ: '}${user?.fullName || 'Ngọc Mai'}`;
   const helpItems = [
     { symbol: '?', title: isEnglish ? 'Send feedback' : 'Gửi phản ánh', subtitle: isEnglish ? 'Choose an issue and follow it in the app' : 'Chọn vấn đề và theo dõi trong app' },
