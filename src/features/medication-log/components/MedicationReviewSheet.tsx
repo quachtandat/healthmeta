@@ -1,8 +1,8 @@
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { MedicationInfoRow } from './MedicationScreenUI';
 
-export function MedicationReviewSheet({ visible, title, rows, note, confirmLabel, backLabel, busy, onConfirm, onBack }: {
-  visible: boolean; title: string; rows: { label: string; value: string }[]; note: string;
+export function MedicationReviewSheet({ visible, eyebrow = 'XEM LẠI TRƯỚC KHI TIẾP TỤC', title, rows, note, confirmLabel, backLabel, busy, onConfirm, onBack }: {
+  visible: boolean; eyebrow?: string; title: string; rows: { label: string; value: string }[]; note: string;
   confirmLabel: string; backLabel: string; busy?: boolean; onConfirm: () => void; onBack: () => void;
 }) {
   return <Modal visible={visible} transparent animationType="fade" onRequestClose={onBack}>
@@ -10,7 +10,7 @@ export function MedicationReviewSheet({ visible, title, rows, note, confirmLabel
       <Pressable style={StyleSheet.absoluteFill} onPress={onBack} accessibilityRole="button" accessibilityLabel={backLabel} />
       <View style={styles.sheet}>
         <View style={styles.grip} />
-        <Text style={styles.eyebrow}>XEM LẠI TRƯỚC KHI TIẾP TỤC</Text>
+        <Text style={styles.eyebrow}>{eyebrow}</Text>
         <Text style={styles.title}>{title}</Text>
         <View style={styles.rows}>{rows.map((row) => <MedicationInfoRow key={row.label} label={row.label} value={row.value} />)}</View>
         <Text style={styles.note}>{note}</Text>
