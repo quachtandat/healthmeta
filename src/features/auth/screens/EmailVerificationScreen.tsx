@@ -1,18 +1,17 @@
 import { useState } from 'react';
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
-import { AuthCard, AuthFlowLayout, AuthHeading, AuthText, authPalette } from '../components/AuthFlowLayout';
+import { AuthCard, AuthFlowLayout, AuthHeading, AuthText } from '../components/AuthFlowLayout';
 import { AuthField, AuthPrimaryButton } from '../components/AuthFlowControls';
 import { authFlowDraft } from '../services/authFlowDraft';
 import { authStore } from '../stores/authStore';
+import { showAppToast } from '../../../components/AppToast';
 
 export function EmailVerificationScreen() {
   const [code, setCode] = useState('123456');
-  const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
 
   const verify = () => {
-    if (code !== '123456') { setError('Mã mẫu chưa đúng. Dùng 123456.'); return; }
+    if (code !== '123456') { showAppToast('Mã mẫu chưa đúng. Dùng 123456.'); return; }
     authStore.setCurrentUser({
       userId: `prototype-${authFlowDraft.email || 'mai.moi@example.com'}`,
       role: 'owner',
@@ -31,11 +30,9 @@ export function EmailVerificationScreen() {
           <View style={styles.mailIcon}><AuthText style={styles.mailGlyph}>✉</AuthText></View>
           <AuthHeading>Kiểm tra hộp thư của bạn</AuthHeading>
           <AuthText style={styles.description}>Mã đã gửi tới {authFlowDraft.email || 'mai.moi@example.com'}</AuthText>
-          <AuthField label="Mã xác minh mẫu" value={code} onChangeText={(value) => { setCode(value); setError(''); }} placeholder="123456" />
-          {error ? <AuthText accessibilityRole="alert" style={styles.error}>{error}</AuthText> : null}
-          {notice ? <AuthText style={styles.notice}>{notice}</AuthText> : null}
+          <AuthField label="Mã xác minh mẫu" value={code} onChangeText={setCode} placeholder="123456" />
           <AuthPrimaryButton label="Xác minh email" onPress={verify} />
-          <AuthPrimaryButton label="Gửi lại mã" variant="link" onPress={() => setNotice('Đã gửi lại mã mẫu 123456.')} />
+          <AuthPrimaryButton label="Gửi lại mã" variant="link" onPress={() => showAppToast('Đã gửi lại mã mẫu 123456.')} />
         </AuthCard>
         <AuthPrimaryButton label="Sửa email" variant="link" onPress={() => router.replace('/signup')} />
       </View>
@@ -47,7 +44,5 @@ const styles = StyleSheet.create({
   mailIcon: { width: 65, height: 65, alignSelf: 'center', alignItems: 'center', justifyContent: 'center', borderRadius: 22, backgroundColor: '#E5F7EE', marginTop: 2, marginBottom: 18 },
   mailGlyph: { color: '#37A48B', fontSize: 28 },
   description: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 22, marginBottom: 16 },
-  notice: { color: '#167C70', fontFamily: 'LatoRegular', fontSize: 13, marginBottom: 10 },
-  error: { color: authPalette.error, fontFamily: 'LatoRegular', fontSize: 13, lineHeight: 19, marginBottom: 10 },
 });
 export default EmailVerificationScreen;
