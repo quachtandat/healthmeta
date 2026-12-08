@@ -4,14 +4,12 @@ export const authFlowDraft: {
   fullName: string;
   provider: string;
   identityToken?: string;
-  demoPassword?: string;
   recoveryEmail?: string;
 } = {
   email: '',
   fullName: '',
   provider: '',
   identityToken: undefined,
-  demoPassword: undefined,
   recoveryEmail: '',
 };
 
@@ -20,6 +18,5 @@ export function clearAuthFlowDraft() {
   authFlowDraft.fullName = '';
   authFlowDraft.provider = '';
   authFlowDraft.identityToken = undefined;
-  authFlowDraft.demoPassword = undefined;
   authFlowDraft.recoveryEmail = '';
 }
