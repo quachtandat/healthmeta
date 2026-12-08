@@ -6,6 +6,7 @@ import * as Network from 'expo-network';
 import { authStore, useAuthStore } from '../../features/auth/stores/authStore';
 import { discardPendingOperation, discardPendingOperations, listPendingOperations, syncPendingOperations, type PendingOperation } from '../../features/medications/pendingOperations';
 import { useLanguage } from '../../i18n/LanguageProvider';
+import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 import { AppBottomNavigation } from '../../components/AppBottomNavigation';
 
 const green = '#167C70'; const ink = '#334844';
@@ -77,7 +78,7 @@ export default function PersonalScreen() {
   return <ImageBackground source={require('../../assets/background-mint.png')} resizeMode="stretch" style={styles.background}><SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
     <View style={styles.header}>
       <Pressable accessibilityRole="button" accessibilityLabel={t('back')} onPress={() => router.back()}><Text style={styles.back}>‹</Text></Pressable>
-      <Text style={styles.title}>{t('personalTitle')}</Text><View style={{ width: 34 }} />
+      <Text style={styles.title}>{t('personalTitle')}</Text><View style={{ width: 34 }} /><LanguagePicker placement="home" />
     </View>
     <ScrollView contentContainerStyle={styles.content}>
       <View style={styles.card}>

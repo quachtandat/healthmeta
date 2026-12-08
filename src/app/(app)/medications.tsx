@@ -87,10 +87,11 @@ export default function MedicationsScreen() {
   };
 
   return <ImageBackground source={require('../../assets/background-mint.png')} resizeMode="stretch" style={styles.background}><SafeAreaView style={styles.safe} edges={['top']}>
-    <View style={styles.header}>
+    <View style={[styles.header, { paddingRight: 105 }]}>
       <Pressable accessibilityRole="button" onPress={() => selected || editing ? (setSelected(null), setEditing(false), setReviewing(false)) : router.back()} style={styles.backButton}><LineIcon name="chevron" size={20} color={green} style={{ transform: [{ rotate: "180deg" }] }} /></Pressable>
       <Text numberOfLines={1} style={styles.title}>{editing ? selected ? 'Sửa lịch thuốc' : 'Tạo lịch thuốc' : selected ? 'Chi tiết lịch thuốc' : 'Thuốc của tôi'}</Text>
-      <View style={styles.headerActions}><Pressable onPress={() => Alert.alert('Trợ giúp HealMata', 'Bạn có thể tạo, điều chỉnh và dừng lịch thuốc trong ứng dụng.')} style={styles.help}><Text style={styles.helpText}>?</Text></Pressable></View>
+      <View style={[styles.headerActions, { marginRight: 78 }]}><Pressable onPress={() => Alert.alert('Trợ giúp HealMata', 'Bạn có thể tạo, điều chỉnh và dừng lịch thuốc trong ứng dụng.')} style={styles.help}><Text style={styles.helpText}>?</Text></Pressable></View>
+      <LanguagePicker placement="home" />
     </View>
     <View style={styles.profileStrip}>
       <Text style={styles.profileName}>Hồ sơ: {user?.fullName || 'Ngọc Mai'}</Text>

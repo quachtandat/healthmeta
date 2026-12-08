@@ -8,6 +8,7 @@ import { AppBottomNavigation } from '../../components/AppBottomNavigation';
 import { useAuthStore } from '../../features/auth/stores/authStore';
 import { medicationApi, type MedicationSchedule } from '../../features/medications/medicationApi';
 import { useLanguage } from '../../i18n/LanguageProvider';
+import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 import type { HistoryEvent, MedicationReceipt } from '../../features/medication-log/types/medicationLogTypes';
 import { MedicationDoseDetailScreen } from '../../features/medication-log/screens/MedicationDoseDetailScreen';
 import { MedicationHistoryScreen } from '../../features/medication-log/screens/MedicationHistoryScreen';
@@ -173,12 +174,13 @@ export default function MedicationLogScreen() {
     : `${displayTime(reportedAt)} · ${en ? 'Not confirmed' : 'Chưa xác nhận'}`;
 
   return <ImageBackground source={require('../../assets/background-mint.png')} resizeMode="stretch" style={styles.background}><SafeAreaView style={styles.safe} edges={['top']}>
-    <View style={styles.header}>
+    <View style={[styles.header,{paddingRight:105}]}>
       <Pressable accessibilityRole="button" onPress={back} style={styles.backButton}><LineIcon name="chevron" size={20} color={green} style={{ transform: [{ rotate: '180deg' }] }} /></Pressable>
       <Text numberOfLines={1} style={styles.title}>{title}</Text>
-      <View style={styles.headerActions}>
+      <View style={[styles.headerActions,{marginRight:78}]}>
         <Pressable accessibilityRole="button" onPress={() => Alert.alert(en ? 'HealMata help' : 'Trợ giúp HealMata', en ? 'Medication self-reports can be reviewed and amended.' : 'Bạn có thể xem lại và hiệu chỉnh bản tự báo thuốc.')} style={styles.help}><Text style={styles.helpText}>?</Text></Pressable>
       </View>
+      <LanguagePicker placement="home" />
     </View>
     <View style={styles.profileStrip}>
       <Text style={styles.profileName}>{en ? 'Profile: ' : 'Hồ sơ: '}{user?.fullName || (en ? 'My profile' : 'Ngọc Mai')}</Text>
