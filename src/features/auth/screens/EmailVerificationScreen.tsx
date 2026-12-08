@@ -4,7 +4,6 @@ import { StyleSheet, View } from 'react-native';
 import { AuthCard, AuthFlowLayout, AuthHeading, AuthText, authPalette } from '../components/AuthFlowLayout';
 import { AuthField, AuthPrimaryButton } from '../components/AuthFlowControls';
 import { authFlowDraft } from '../services/authFlowDraft';
-import { authStore } from '../stores/authStore';
 
 export function EmailVerificationScreen() {
   const [code, setCode] = useState('');
@@ -19,15 +18,8 @@ export function EmailVerificationScreen() {
       return;
     }
 
-    // Frontend fixture: the current repository has no registration/verification API.
-    authStore.setCurrentUser({
-      userId: `demo-${authFlowDraft.email}`,
-      fullName: authFlowDraft.fullName,
-      email: authFlowDraft.email,
-      status: 'active',
-      firstSetupCompleted: false,
-    });
-    router.replace('/first-setup');
+    // Local prototype validation only. This does not create an account or an authenticated session.
+    setError('Đã kiểm tra mã mẫu. Backend chưa có API đăng ký/xác minh nên chưa thể tạo tài khoản thật.');
   };
 
   return (
