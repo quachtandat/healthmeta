@@ -3,10 +3,7 @@ import type { MedicationSchedule } from '../../medications/medicationApi';
 import { MedicationAction, MedicationCard, MedicationInfoRow } from '../components/MedicationScreenUI';
 
 type Entry = { time: string; status: 'taken' | 'not-taken'; actor: string };
-const dateLabel = (value: string) => {
-  const [year, month, day] = value.split('-');
-  return year && month && day ? `${year}-${month}-${day}` : value;
-};
+const dateLabel = (value: string, en: boolean) => value ? (en ? 'Today' : 'Hôm nay') : (en ? 'Today' : 'Hôm nay');
 export function MedicationDoseDetailScreen({ schedule, latest, en, date, actor, saveState, onConfirm, onHistory, onSchedule }: {
   schedule: MedicationSchedule; latest?: Entry; en: boolean; date: string; actor: string; saveState: string;
   onConfirm: () => void; onHistory: () => void; onSchedule: () => void;
@@ -20,7 +17,7 @@ export function MedicationDoseDetailScreen({ schedule, latest, en, date, actor, 
         </Text>
       </View>
       <Text style={styles.medicineName}>{schedule.medication_name}</Text>
-      <MedicationInfoRow label={en ? 'Scheduled time' : 'Giờ theo lịch'} value={`${schedule.recurrence.local_times.join(', ')} · ${dateLabel(date)}`} />
+      <MedicationInfoRow label={en ? 'Scheduled time' : 'Giờ theo lịch'} value={`${schedule.recurrence.local_times.join(', ')} · ${dateLabel(date, en)}`} />
       <MedicationInfoRow label={en ? 'Instructions' : 'Hướng dẫn'} value={schedule.instructions || (en ? 'No instructions entered' : 'Theo hướng dẫn bạn đã nhập')} />
       <MedicationInfoRow label={en ? 'Profile' : 'Hồ sơ'} value={en ? 'My profile' : 'Của tôi'} />
       <MedicationInfoRow label={en ? 'Recorded by' : 'Người ghi'} value={actor} />
