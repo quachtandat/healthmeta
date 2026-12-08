@@ -20,6 +20,7 @@ export default function FamilyScreen() {
   const user = useAuthStore(state => state.currentUser);
   const storage = `HEALMATA_FAMILY_${user?.userId || 'local'}`;
   const [invite, setInvite] = useState<Invite | null>(null);
+  const [acceptConfirm, setAcceptConfirm] = useState(false);
   const [step, setStep] = useState<FamilyScreenStep>('home');
   const [name, setName] = useState('Minh');
   const [email, setEmail] = useState('minh@example.com');
@@ -96,6 +97,7 @@ export default function FamilyScreen() {
   const acceptInvite = async () => {
     if (!invite) return;
     await persistInvite({ ...invite, status: 'accepted' });
+    setAcceptConfirm(false);
   };
   const activateInvite = async () => {
     if (!invite || invite.status !== 'accepted') {
@@ -218,7 +220,7 @@ export default function FamilyScreen() {
             </View>
             <View style={s.card}>
               <Text style={s.cardTitle}>{en ? 'Received invitations' : 'Lời mời nhận được'}</Text>
-              {invite ? <Pressable style={s.historyAction} onPress={() => setStep('recipient')}>
+              {invite && invite.status !== 'active' && invite.status !== 'revoked' && invite.status !== 'left' ? <Pressable style={s.historyAction} onPress={() => setStep('recipient')}>
                 <View style={{ flex: 1 }}><Text style={s.rowTitle}>{en ? 'Ngoc Mai shared with you' : 'Ngọc Mai chia sẻ cho bạn'}</Text><Text style={s.rowSubtitle}>{en ? 'Respond using the recipient view.' : 'Phản hồi bằng đúng tài khoản người nhận.'}</Text></View><Text style={s.chevron}>›</Text>
               </Pressable> : <Text style={s.muted}>{en ? 'No invitation has been received.' : 'Chưa có lời mời được gửi đến.'}</Text>}
             </View>
@@ -271,7 +273,7 @@ export default function FamilyScreen() {
             <View style={s.answerRow}><Text style={s.answerQuestion}>{en ? 'On your behalf' : 'Nhập hộ'}</Text><Text style={s.answerText}>{hasScope(en ? 'on your behalf' : 'nhập hộ') ? (en ? 'Allowed' : 'Được phép') : (en ? 'Not allowed' : 'Không được phép')}</Text></View>
             <View style={s.notice}><Text style={s.muted}>{invite.status === 'accepted' ? (en ? 'You accepted. Waiting for Ngoc Mai to confirm the correct recipient.' : 'Bạn đã nhận lời. Đang chờ Ngọc Mai xác nhận đúng người.') : (en ? 'Accepting does not open data until the owner confirms the recipient.' : 'Chấp nhận chưa tự mở dữ liệu trước bước xác nhận của chủ hồ sơ.')}</Text></View>
             {invite.status === 'pending' ? <>
-              <Pressable style={s.primary} onPress={() => void acceptInvite()}><Text style={s.primaryText}>{en ? 'Accept invitation' : 'Chấp nhận lời mời'}</Text></Pressable>
+              <Pressable style={s.primary} onPress={() => setAcceptConfirm(true)}><Text style={s.primaryText}>{en ? 'Accept invitation' : 'Chấp nhận lời mời'}</Text></Pressable>
               <Pressable style={s.link} onPress={() => void cancelInvite()}><Text style={s.linkText}>{en ? 'Decline' : 'Từ chối'}</Text></Pressable>
             </> : <Pressable style={s.primary} onPress={() => setStep('confirm')}><Text style={s.primaryText}>{en ? 'Return to owner confirmation' : 'Về bước chủ hồ sơ xác nhận'}</Text></Pressable>}
           </View>}
@@ -289,6 +291,7 @@ export default function FamilyScreen() {
 
           {!sharedView && invite?.status === 'active' && step === 'home' && <AccessControls key={invite.scopes.join('|')} scopes={invite.scopes} en={en} recipient={false} onSave={scopes => void persistInvite({ ...invite, scopes })} onLeave={() => { void persistInvite({ ...invite, status: 'revoked' }); }} />}
         </ScrollView>
+        {acceptConfirm && <View style={s.overlay}><View style={s.dialog}><Text style={s.dialogTitle}>{en ? 'Accept sharing from Ngoc Mai?' : 'Nhận chia sẻ từ Ngọc Mai?'}</Text><Text style={s.muted}>{en ? 'You are using the Minh account. Only the permissions shown will be received; your data will not be shared back.' : 'Bạn đang dùng tài khoản Minh. Chỉ nhận các quyền đã xem; không chia sẻ dữ liệu của bạn theo chiều ngược.'}</Text><Pressable style={s.primary} onPress={() => void acceptInvite()}><Text style={s.primaryText}>{en ? 'Accept' : 'Chấp nhận'}</Text></Pressable><Pressable style={s.secondary} onPress={() => setAcceptConfirm(false)}><Text style={s.secondaryText}>{en ? 'Go back' : 'Quay lại'}</Text></Pressable></View></View>}
       </SafeAreaView>
     </ImageBackground>
   );
@@ -316,11 +319,11 @@ function AccessControls({ scopes, en, recipient, onSave, onLeave }: { scopes: st
   return <View style={s.card}>
     <Text style={s.cardTitle}>{review ? (en ? 'Review reduced access' : 'Xem lại quyền đã giảm') : (en ? 'Choose reduced access' : 'Chọn giảm quyền')}</Text>
     {review ? <>{next.map(x => <Text key={x} style={s.scope}>✓  {x}</Text>)}<Text style={s.muted}>{en ? 'Removed permissions take effect after confirmation.' : 'Quyền bị bỏ chọn có hiệu lực sau khi xác nhận.'}</Text><Pressable style={s.primary} onPress={() => { onSave(next); setEditing(false); setReview(false); }}><Text style={s.primaryText}>{en ? 'Confirm changes' : 'Xác nhận thay đổi'}</Text></Pressable><Pressable style={s.link} onPress={() => setReview(false)}><Text style={s.linkText}>{en ? 'Back to permissions' : 'Quay lại chọn quyền'}</Text></Pressable></> : <>
-      <Permission label={en ? 'Medication schedules' : 'Lịch thuốc'} value={schedule} onChange={value => value && setSchedule(false)} />
-      <Permission label={en ? 'Medication records' : 'Ghi nhận thuốc'} value={medicine} onChange={value => value && setMedicine(false)} />
-      <Permission label={en ? 'Health records' : 'Dữ liệu sức khỏe'} value={health} onChange={value => value && setHealth(false)} />
-      <Permission label={en ? 'Allow entries on your behalf' : 'Cho phép nhập hộ'} value={write} onChange={value => value && setWrite(false)} />
-      <Permission label={en ? 'Allow amendments' : 'Cho phép hiệu chỉnh'} value={edit} onChange={value => value && setEdit(false)} />
+      <Permission label={en ? 'Medication schedules' : 'Lịch thuốc'} value={schedule} onChange={value => !value && setSchedule(false)} />
+      <Permission label={en ? 'Medication records' : 'Ghi nhận thuốc'} value={medicine} onChange={value => !value && setMedicine(false)} />
+      <Permission label={en ? 'Health records' : 'Dữ liệu sức khỏe'} value={health} onChange={value => !value && setHealth(false)} />
+      <Permission label={en ? 'Allow entries on your behalf' : 'Cho phép nhập hộ'} value={write} onChange={value => !value && setWrite(false)} />
+      <Permission label={en ? 'Allow amendments' : 'Cho phép hiệu chỉnh'} value={edit} onChange={value => !value && setEdit(false)} />
       <Text style={s.muted}>{en ? 'You can remove access here; adding new access requires a new invitation.' : 'Tại đây chỉ có thể giảm quyền; muốn cấp thêm cần tạo lời mời mới.'}</Text>
       <Pressable style={s.primary} onPress={() => setReview(true)}><Text style={s.primaryText}>{en ? 'Review changes' : 'Xem lại thay đổi'}</Text></Pressable>
       <Pressable style={s.link} onPress={() => setEditing(false)}><Text style={s.linkText}>{en ? 'Cancel' : 'Hủy'}</Text></Pressable>
@@ -350,6 +353,7 @@ const s = StyleSheet.create({
   permission: { minHeight: 45, borderBottomWidth: 1, borderBottomColor: '#EEF2EF', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 7 },
   permissionText: { fontSize: 13, color: '#526D63', flex: 1, paddingRight: 10 }, checkbox: { width: 20, height: 20, borderRadius: 5, borderWidth: 1.5, borderColor: '#B8CBC0', alignItems: 'center', justifyContent: 'center' }, checkboxOn: { backgroundColor: green, borderColor: green }, checkmark: { color: '#FFFFFF', fontSize: 13, fontFamily: 'LatoBold' },
   link: { alignItems: 'center', padding: 10 }, linkText: { color: green, fontFamily: 'LatoBold', fontSize: 13 },
+  overlay: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 50, backgroundColor: '#173B2F88', justifyContent: 'center', paddingHorizontal: 20 }, dialog: { backgroundColor: '#FFFFFF', borderRadius: 23, padding: 20, borderWidth: 1, borderColor: '#EDF1ED' }, dialogTitle: { fontSize: 18, lineHeight: 26, color: ink, fontFamily: 'LatoBold', marginBottom: 8 },
   historyAction: { backgroundColor: 'transparent', borderRadius: 0, borderBottomWidth: 1, borderBottomColor: '#EDF1EE', paddingVertical: 13, flexDirection: 'row', alignItems: 'center', gap: 12 }, rowTitle: { fontSize: 13, color: ink, fontFamily: 'LatoBold' }, rowSubtitle: { fontSize: 11, color: '#738781', fontFamily: 'LatoRegular', marginTop: 3 }, chevron: { fontSize: 22, color: '#A1B1A7' },
   largeIcon: { width: 58, height: 58, borderRadius: 29, alignSelf: 'center', alignItems: 'center', justifyContent: 'center', backgroundColor: '#E5F7EE', marginBottom: 14 }, mailGlyph: { fontSize: 26, color: green },
   notice: { backgroundColor: '#F4F8F5', borderRadius: 12, padding: 12, marginTop: 12 }, inviteCode: { backgroundColor: '#F4FAF6', padding: 12, borderRadius: 12, marginTop: 13 }, code: { fontSize: 16, color: green, fontFamily: 'LatoBold', letterSpacing: 1, marginTop: 4 },
