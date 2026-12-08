@@ -5,49 +5,47 @@ import { AuthCard, AuthFlowLayout, AuthHeading, AuthText, authPalette } from '..
 import { AuthField, AuthPrimaryButton, isValidEmail } from '../components/AuthFlowControls';
 import { authFlowDraft } from '../services/authFlowDraft';
 import { authStore } from '../stores/authStore';
-import { authService } from '../services/authService';
-import { tokenStorageService } from '../services/tokenStorageService';
-import { useLanguage } from '../../../i18n/LanguageProvider';
 
 export function AccountLinkScreen() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState('mai@example.com');
+  const [password, setPassword] = useState('healmata-demo');
   const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
-  const { t } = useLanguage();
 
-  const linkAccount = async () => {
-    const provider = authFlowDraft.provider;
-    const identityToken = authFlowDraft.identityToken;
-    if (!isValidEmail(email) || !password || !provider || !identityToken) { setError('Vui lòng đăng nhập và thử lại kết nối mạng xã hội.'); return; }
-    setBusy(true); setError('');
-    try {
-      const result = await authService.login({ email: email.trim().toLowerCase(), password });
-      await tokenStorageService.saveToken(result.token);
-      await authService.linkProvider(provider as 'google' | 'facebook', identityToken);
-      authStore.setAuthenticatedSession(result.token, result.user);
-      authFlowDraft.provider = ''; authFlowDraft.identityToken = undefined;
-      router.replace(result.user.firstSetupCompleted ? '/home' : '/first-setup');
-    } catch (cause) { await tokenStorageService.clearSession().catch(() => undefined); setError((cause as Error).message ?? 'Không thể liên kết tài khoản.'); }
-    finally { setBusy(false); }
+  const linkAccount = () => {
+    if (!isValidEmail(email) || !password) { setError('Vui lòng nhập email và mật khẩu tài khoản hiện có.'); return; }
+    const normalizedEmail = email.trim().toLowerCase();
+    authStore.setCurrentUser({
+      userId: normalizedEmail.startsWith('minh') ? 'prototype-minh' : 'prototype-mai',
+      fullName: normalizedEmail.startsWith('minh') ? 'Minh' : 'Ngọc Mai',
+      email: normalizedEmail,
+      status: 'active',
+      firstSetupCompleted: true,
+    });
+    authFlowDraft.email = normalizedEmail;
+    authFlowDraft.provider = '';
+    authFlowDraft.identityToken = undefined;
+    router.replace('/home');
   };
 
   return (
     <AuthFlowLayout>
       <View style={styles.content}>
         <AuthCard>
-          <AuthHeading>{t('emailExists')}</AuthHeading>
-          <AuthText style={styles.description}>{t('verifyExisting')} {authFlowDraft.provider || 'Google'}.</AuthText>
-          <AuthField label={t('existingEmail')} value={email} onChangeText={setEmail} placeholder="test@example.com" keyboardType="email-address" autoCapitalize="none" autoComplete="email" />
-          <AuthField label={t('password')} value={password} onChangeText={setPassword} secureTextEntry placeholder={t('password')} autoCapitalize="none" autoComplete="current-password" />
+          <AuthHeading>Email đã có tài khoản</AuthHeading>
+          <AuthText style={styles.description}>Xác thực tài khoản hiện có trước khi liên kết với {authFlowDraft.provider || 'Google'}.</AuthText>
+          <AuthField label="Email tài khoản hiện có" value={email} onChangeText={(value) => { setEmail(value); setError(''); }} placeholder="mai@example.com" keyboardType="email-address" autoCapitalize="none" autoComplete="email" />
+          <AuthField label="Mật khẩu" value={password} onChangeText={(value) => { setPassword(value); setError(''); }} secureTextEntry placeholder="Mật khẩu" autoCapitalize="none" autoComplete="current-password" />
           {error ? <AuthText accessibilityRole="alert" style={styles.error}>{error}</AuthText> : null}
-          <AuthPrimaryButton label={busy ? 'Đang liên kết…' : t('verifyAndLink')} disabled={busy} onPress={() => void linkAccount()} />
+          <AuthPrimaryButton label="Xác thực và liên kết" onPress={linkAccount} />
         </AuthCard>
-        <AuthPrimaryButton label={t('cancelLink')} variant="link" onPress={() => { authFlowDraft.provider = ''; authFlowDraft.identityToken = undefined; router.replace('/login'); }} />
+        <AuthPrimaryButton label="Hủy liên kết" variant="link" onPress={() => { authFlowDraft.provider = ''; authFlowDraft.identityToken = undefined; router.replace('/login'); }} />
       </View>
     </AuthFlowLayout>
   );
 }
-
-const styles = StyleSheet.create({ content: { paddingTop: 7 }, description: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 16, lineHeight: 26, marginBottom: 15 }, error: { color: authPalette.error, fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21, marginBottom: 10 } });
+const styles = StyleSheet.create({
+  content: { paddingTop: 7 },
+  description: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 16, lineHeight: 26, marginBottom: 15 },
+  error: { color: authPalette.error, fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21, marginBottom: 10 },
+});
 export default AccountLinkScreen;
