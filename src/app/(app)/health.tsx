@@ -20,19 +20,36 @@ const displayDate=(date:string)=>date.split('-').reverse().join('/');
 const dateOffset=(date:string,offset:number)=>{const value=new Date(date+'T12:00:00Z');value.setUTCDate(value.getUTCDate()+offset);return value.toISOString().slice(0,10)};
 
 export default function HealthScreen() {
-  const params = useLocalSearchParams<{ mode?: string }>();
+  const params = useLocalSearchParams<{ mode?: string; profileId?: string; proxy?: string }>();
   const { language } = useLanguage(); const en = language === 'en';
   const user = useAuthStore((state) => state.currentUser);
-  const [entries, setEntries] = useState<Entry[]>([]); const [showAllEntries, setShowAllEntries] = useState(false); const [mode, setMode] = useState<'list'|'choose'|'feeling'|'measure'|'review'|'ai'|'ai-review'|'detail'|'edit'|'edit-review'|'chart'>(params.mode === 'choose' ? 'choose' : 'list');
-  const [metric, setMetric] = useState('Blood pressure'); const [value, setValue] = useState(''); const [unit, setUnit] = useState('mmHg'); const [time, setTime] = useState('09:30'); const [source, setSource] = useState('Tự nhập');
+  const isCaregiver = user?.role === 'caregiver' || user?.userId === 'prototype-minh';
+  const proxyEntry = params.proxy === '1';
+  const account = (typeof params.profileId === 'string' && params.profileId) || (isCaregiver ? 'prototype-mai' : user?.userId ?? 'local');
+  const profileName = isCaregiver ? (en ? 'Ngoc Mai' : 'Ngọc Mai') : (user?.fullName || (en ? 'My profile' : 'Của tôi'));
+  const [canRead, setCanRead] = useState(!isCaregiver); const [canWrite, setCanWrite] = useState(!isCaregiver); const [canEdit, setCanEdit] = useState(!isCaregiver); const [accessLoading, setAccessLoading] = useState(true);
+  const [entries, setEntries] = useState<Entry[]>([]); const [showAllEntries, setShowAllEntries] = useState(false); const [mode, setMode] = useState<'list'|'choose'|'feeling'|'measure'|'review'|'ai'|'ai-review'|'detail'|'edit'|'edit-review'|'chart'>(params.mode === 'measure' ? 'measure' : params.mode === 'choose' ? 'choose' : 'list');
+  const [metric, setMetric] = useState(en ? 'Blood pressure' : 'Huyết áp'); const [value, setValue] = useState(''); const [unit, setUnit] = useState('mmHg'); const [time, setTime] = useState('09:30'); const [source, setSource] = useState(proxyEntry ? (en ? 'Family member entry' : 'Người thân nhập hộ') : (en ? 'Self-reported' : 'Tự nhập'));
   const [metricOpen, setMetricOpen] = useState(false); const [unitOpen, setUnitOpen] = useState(false); const [sourceOpen, setSourceOpen] = useState(false);
   const [chartPeriod,setChartPeriod]=useState('Tuần'); const [chartPeriodOpen,setChartPeriodOpen]=useState(false);
   const [aiIndex,setAiIndex]=useState(0);const [answers,setAnswers]=useState<Record<string,number|string|null>>({});const [selectedEntry,setSelectedEntry]=useState<Entry|null>(null);const [editValue,setEditValue]=useState('');const [editTime,setEditTime]=useState('');const [editReason,setEditReason]=useState('');
-  const account = user?.userId ?? 'local';
   const questions=[{key:'feeling',title:en?'How do you feel today?':'Hôm nay bạn cảm thấy thế nào?',options:en?['Very energetic','Quite comfortable','Okay','A little tired','Very tired']:['Rất khỏe khoắn','Khá thoải mái','Bình thường','Hơi mệt','Rất mệt']},{key:'sleepHours',title:en?'About how long did you sleep last night?':'Đêm qua bạn ngủ khoảng bao lâu?',options:['4','5','6','7','8','9']},{key:'sleepQuality',title:en?'How was your sleep last night?':'Bạn thấy giấc ngủ đêm qua thế nào?',options:en?['Very poor','Not restful','Fair','Quite good','Very good']:['Rất khó ngủ','Ngủ chưa ngon','Tạm ổn','Ngủ khá ngon','Rất ngon giấc']},{key:'activityMinutes',title:en?'About how long were you active today?':'Hôm nay bạn vận động khoảng bao lâu?',options:en?['0 minutes','15 minutes','30 minutes','45 minutes','60 minutes']:['0 phút','15 phút','30 phút','45 phút','60 phút']},{key:'stress',title:en?'How stressed did you feel today?':'Mức căng thẳng bạn cảm nhận hôm nay?',options:en?['Very relaxed','A little stressed','Moderately stressed','Quite stressed','Very stressed']:['Rất thư giãn','Ít căng thẳng','Căng thẳng vừa','Khá căng thẳng','Rất căng thẳng']},{key:'symptom',title:en?'What symptom would you like to record today?':'Bạn muốn ghi lại biểu hiện nào hôm nay?',options:en?['No symptom to record','Headache','Fatigue','Other discomfort']:['Không có biểu hiện muốn ghi','Đau đầu','Mệt mỏi','Khó chịu khác']},{key:'severity',title:en?'How uncomfortable was that symptom?':'Biểu hiện đó gây khó chịu ở mức nào?',options:en?['Very mild','Mild','Moderate','Quite a lot','Very strong']:['Rất nhẹ','Nhẹ','Vừa','Khá nhiều','Rất nhiều']}];
   const questionValues:(number|string)[][]=[[5,4,3,2,1],[4,5,6,7,8,9],[1,2,3,4,5],[0,15,30,45,60],[1,2,3,4,5],['none','headache','fatigue','other'],[1,2,3,4,5]];
   const load = useCallback(async () => {
+    setAccessLoading(true);
     try {
+      let readAllowed = true, writeAllowed = true, editAllowed = true;
+      if (isCaregiver) {
+        const rawInvite = await SecureStore.getItemAsync('HEALMATA_FAMILY_SHARED_INVITE');
+        const invite = rawInvite ? JSON.parse(rawInvite) as { status?: string; scopes?: string[] } : null;
+        const scopes = (invite?.scopes || []).map(scope => scope.toLocaleLowerCase());
+        const has = (...terms: string[]) => scopes.some(scope => terms.some(term => scope.includes(term)));
+        readAllowed = invite?.status === 'active' && has('dữ liệu sức khỏe', 'health records');
+        writeAllowed = readAllowed && has('nhập hộ', 'on your behalf');
+        editAllowed = readAllowed && has('hiệu chỉnh', 'amend');
+      }
+      setCanRead(readAllowed); setCanWrite(writeAllowed); setCanEdit(editAllowed);
+      if (!readAllowed) { setEntries([]); return; }
       const [rawEntries, rawDraft] = await Promise.all([
         SecureStore.getItemAsync(keyFor(account)),
         SecureStore.getItemAsync(draftKeyFor(account)),
@@ -75,7 +92,8 @@ export default function HealthScreen() {
         if (draft.time) setTime(draft.time);
       }
     } catch { setEntries([]); }
-  }, [account]);
+  } finally { setAccessLoading(false); }
+  }, [account, isCaregiver]);
   useFocusEffect(useCallback(() => { void load(); }, [load]));
   useEffect(() => {
     if (params.mode === 'choose') setMode('choose');
@@ -102,7 +120,7 @@ export default function HealthScreen() {
     if (!isPressure && !Number.isFinite(Number(value.replace(',', '.')))) { Alert.alert(en ? 'Check the value' : 'Kiểm tra giá trị', en ? 'Enter a valid number.' : 'Nhập một số hợp lệ.'); return; }
     setMode('review');
   };
-  const title = en ? 'Health' : 'Sức khỏe của tôi';
+  const title = en ? 'Health' : (isCaregiver ? 'Sức khỏe của mẹ' : 'Sức khỏe của tôi');
   const modeTitle=mode==='list'?title:mode==='choose'?(en?'Health entry':'Ghi nhận sức khỏe'):mode==='ai'?(en?'Health check-in':'AI hỏi thăm sức khỏe'):mode==='ai-review'?(en?'Review answers':'Xem lại câu trả lời'):mode==='measure'?(en?'Add a measurement':'Nhập số đo'):mode==='review'?(en?'Review entry':'Xem lại ghi nhận'):mode==='detail'?(en?'Health record':'Chi tiết sức khỏe'):mode==='edit'||mode==='edit-review'?(en?'Amend record':'Hiệu chỉnh sức khỏe'):mode==='chart'?(en?'Health chart':'Biểu đồ sức khỏe'):(en?'How are you feeling?':'Bạn cảm thấy thế nào?');
   const goBack=()=>{if(mode==='list')router.back();else if(mode==='ai-review')setMode('ai');else if(mode==='ai'){if(aiIndex>0)setAiIndex(aiIndex-1);else setMode('choose')}else if(mode==='measure'||mode==='feeling')setMode('choose');else if(mode==='edit')setMode('detail');else if(mode==='detail')setMode('list');else if(mode==='chart')setMode('list');else setMode(mode==='review'?'measure':'list')};
   const answerLabel=(key:string,raw:number|string|null|undefined)=>{if(raw===null||raw===undefined)return en?'Skipped':'Đã bỏ qua';const index=questions.findIndex(q=>q.key===key);if(index<0)return String(raw);if(key==='sleepHours')return String(raw)+' '+(en?'hours':'giờ');if(key==='activityMinutes')return String(raw)+' '+(en?'minutes':'phút');const optionIndex=questionValues[index].findIndex(value=>String(value)===String(raw));return optionIndex>=0?questions[index].options[optionIndex]:String(raw)};
