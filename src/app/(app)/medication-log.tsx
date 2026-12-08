@@ -1,8 +1,9 @@
 import { useCallback, useMemo, useState } from 'react';
 import * as SecureStore from 'expo-secure-store';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, ImageBackground, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { LineIcon } from '../../components/LineIcon';
 import { useAuthStore } from '../../features/auth/stores/authStore';
 import { medicationApi, type MedicationSchedule } from '../../features/medications/medicationApi';
 import { useLanguage } from '../../i18n/LanguageProvider';
@@ -170,7 +171,7 @@ export default function MedicationLogScreen() {
     ? `${displayTime(latest.time)} · ${latest.status === 'taken' ? (en ? 'Confirmed' : 'Đã xác nhận') : (en ? 'Not confirmed' : 'Chưa xác nhận')}`
     : `${displayTime(reportedAt)} · ${en ? 'Not confirmed' : 'Chưa xác nhận'}`;
 
-  return <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+  return <ImageBackground source={require('../../assets/background-mint.png')} resizeMode="stretch" style={styles.background}><SafeAreaView style={styles.safe} edges={['top']}>
     <View style={styles.header}>
       <Pressable accessibilityRole="button" onPress={back} style={styles.backButton}><Text style={styles.back}>‹</Text></Pressable>
       <Text numberOfLines={1} style={styles.title}>{title}</Text>
@@ -210,13 +211,13 @@ export default function MedicationLogScreen() {
     </ScrollView>
     <View style={styles.tabBar}>
       {[
-        { label: en ? 'Today' : 'Hôm nay', icon: '⌂', route: '/home' },
-        { label: en ? 'Medicine' : 'Thuốc', icon: '◉', route: '/medications', active: true },
-        { label: en ? 'Health' : 'Sức khỏe', icon: '♡', route: '/health' },
-        { label: en ? 'Family' : 'Gia đình', icon: '♧', route: '/family' },
-        { label: en ? 'Profile' : 'Cá nhân', icon: '♙', route: '/personal' },
+        { label: en ? 'Today' : 'Hôm nay', icon: 'home', route: '/home' },
+        { label: en ? 'Medicine' : 'Thuốc', icon: 'pill', route: '/medications', active: true },
+        { label: en ? 'Health' : 'Sức khỏe', icon: 'heart', route: '/health' },
+        { label: en ? 'Family' : 'Gia đình', icon: 'family', route: '/family' },
+        { label: en ? 'Profile' : 'Cá nhân', icon: 'user', route: '/personal' },
       ].map((item) => <Pressable key={item.route} accessibilityRole="button" onPress={() => router.push(item.route as never)} style={styles.tabItem}>
-        <Text style={[styles.tabIcon, item.active && styles.tabActive]}>{item.icon}</Text>
+        <LineIcon name={item.icon as 'home' | 'pill' | 'heart' | 'family' | 'user'} size={21} color={item.active ? green : '#526B61'} />
         <Text style={[styles.tabLabel, item.active && styles.tabActive]}>{item.label}</Text>
       </Pressable>)}
     </View>
@@ -250,25 +251,26 @@ export default function MedicationLogScreen() {
       backLabel={en ? 'Back' : 'Quay lại'} busy={busy}
       onConfirm={() => void saveAmendment()} onBack={() => setShowAmendReview(false)}
     />
-  </SafeAreaView>;
+  <View style={styles.homeArea}><View style={styles.homeIndicator} /></View></SafeAreaView></ImageBackground>;
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#F4F9F6' },
-  header: { minHeight: 58, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, gap: 10 },
+  background: { flex: 1 }, safe: { flex: 1, backgroundColor: 'transparent' },
+  homeArea: { height: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFFED' }, homeIndicator: { width: 126, height: 5, borderRadius: 6, backgroundColor: '#283F34' },
+  header: { height: 66, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, gap: 10 },
   backButton: { width: 24, justifyContent: 'center' },
   back: { color: green, fontSize: 32, lineHeight: 36 },
-  title: { color: ink, fontFamily: 'LatoBold', fontSize: 18, flex: 1 },
+  title: { color: ink, fontFamily: 'LatoBold', fontSize: 21, flex: 1 },
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: 9 },
   help: { width: 27, height: 27, borderWidth: 1.5, borderColor: green, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   helpText: { color: green, fontFamily: 'LatoBold', fontSize: 15 },
   language: { minWidth: 70, height: 40, paddingHorizontal: 10, borderWidth: 1, borderColor: '#DCE9E0', borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF' },
   languageText: { color: green, fontFamily: 'LatoBold', fontSize: 12 },
-  profileStrip: { minHeight: 45, paddingHorizontal: 20, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  profileName: { color: '#34584A', fontFamily: 'LatoBold', fontSize: 14, lineHeight: 19 },
-  profileCaption: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 17 },
+  profileStrip: { minHeight: 23, marginHorizontal: 19, marginBottom: 4, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  profileName: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 16 },
+  profileCaption: { display: 'none' },
   profileChevron: { color: '#34584A', fontSize: 26 },
-  content: { paddingHorizontal: 19, paddingTop: 7, paddingBottom: 35, flexGrow: 1 },
+  content: { paddingHorizontal: 19, paddingTop: 8, paddingBottom: 22, flexGrow: 1 },
   emptyCard: { backgroundColor: '#FFFFFF', borderRadius: 24, borderWidth: 1, borderColor: '#E5EEE8', padding: 20, marginTop: 10 },
   emptyTitle: { color: ink, fontFamily: 'LatoBold', fontSize: 17 },
   emptyText: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21, marginTop: 8 },
