@@ -180,9 +180,8 @@ export default function MedicationsScreen() {
         <Action label="Lịch sử ghi nhận" secondary onPress={() => items[0] ? router.push({ pathname: '/medication-log', params: { scheduleId: items[0].schedule_id } } as never) : Alert.alert('Chưa có lịch thuốc', 'Tạo lịch thuốc trước để xem lịch sử ghi nhận.')} />
       </>}
     </ScrollView>
-  <Modal transparent visible={!!conflictLatest} animationType="fade" onRequestClose={() => setConflictLatest(null)}>
+  <Modal transparent visible={!!conflictLatest} animationType="fade" onRequestClose={() => undefined}>
     <View style={styles.modalLayer}>
-      <Pressable style={styles.modalBackdrop} onPress={() => setConflictLatest(null)} />
       <View style={styles.dialog}>
         <View style={styles.dialogGrip} />
         <Text style={styles.dialogTag}>HM-POP-11 · XUNG ĐỘT PHIÊN BẢN</Text>
