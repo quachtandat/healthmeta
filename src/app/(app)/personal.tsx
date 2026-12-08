@@ -3,6 +3,7 @@ import { ActivityIndicator, Alert, ImageBackground, Pressable, ScrollView, Style
 import { router, useFocusEffect, type Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Network from 'expo-network';
+import * as SecureStore from 'expo-secure-store';
 import { authStore, useAuthStore } from '../../features/auth/stores/authStore';
 import { discardPendingOperation, discardPendingOperations, listPendingOperations, syncPendingOperations, type PendingOperation } from '../../features/medications/pendingOperations';
 import { useLanguage } from '../../i18n/LanguageProvider';
@@ -36,6 +37,14 @@ export default function PersonalScreen() {
   const completeLogout = async () => {
     setBusy(true); setError('');
     try {
+      if (accountId) {
+        const reminderKey = `HEALMATA_REMINDERS_${accountId}`;
+        const reminderRaw = await SecureStore.getItemAsync(reminderKey);
+        if (reminderRaw) {
+          const reminderSettings = JSON.parse(reminderRaw) as Record<string, unknown>;
+          await SecureStore.setItemAsync(reminderKey, JSON.stringify({ ...reminderSettings, scheduled: false, updatedAt: new Date().toISOString() }));
+        }
+      }
       await authStore.logout();
       router.replace('/login');
     } catch (cause) { setError((cause as Error).message || t('pendingSyncFailed')); }
