@@ -48,9 +48,9 @@ export function EmailVerificationScreen() {
 }
 const styles = StyleSheet.create({
   content: { paddingTop: 7 },
-  mailIcon: { width: 62, height: 62, alignSelf: 'center', alignItems: 'center', justifyContent: 'center', borderRadius: 31, backgroundColor: '#E5F7EE', marginBottom: 16 },
-  mailGlyph: { color: '#167C70', fontSize: 28 },
-  description: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 15, lineHeight: 24, marginBottom: 16 },
+  mailIcon: { width: 65, height: 65, alignSelf: 'center', alignItems: 'center', justifyContent: 'center', borderRadius: 22, backgroundColor: '#E5F7EE', marginTop: 2, marginBottom: 18 },
+  mailGlyph: { color: '#37A48B', fontSize: 28 },
+  description: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 11, lineHeight: 17, marginBottom: 16 },
   notice: { color: '#167C70', fontFamily: 'LatoRegular', fontSize: 13, marginBottom: 10 },
   error: { color: authPalette.error, fontFamily: 'LatoRegular', fontSize: 13, lineHeight: 19, marginBottom: 10 },
 });
