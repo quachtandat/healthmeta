@@ -105,7 +105,7 @@ export default function HomeScreen() {
           </View>
 
           <View style={styles.sectionHeading}><Text style={styles.sectionTitle}>{t('todaySchedule')}</Text><Pressable onPress={() => router.push('/medications' as Href)}><Text style={styles.seeAll}>{t('seeAll')}</Text></Pressable></View>
-          <Pressable style={styles.scheduleCard} onPress={() => router.push('/medications' as Href)}>
+          <Pressable style={styles.scheduleCard} onPress={() => visibleSchedules[0] ? router.push({ pathname: '/medication-log', params: { scheduleId: visibleSchedules[0].schedule_id } } as Href) : router.push('/medications' as Href)}>
             <View style={styles.pendingPill}><View style={styles.pendingDot} /><Text style={styles.pendingText}>{schedulesLoading ? '…' : schedulesFailed ? 'Chưa đồng bộ' : visibleSchedules.length ? 'Đang hiệu lực' : 'Chưa có lịch'}</Text></View>
             <View style={styles.scheduleRow}>
               <View style={styles.pillIcon}><LineIcon name="pill" size={20} color="#46AA93" /></View>
