@@ -1,13 +1,10 @@
-import { useCallback, useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import * as SecureStore from 'expo-secure-store';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { router, useFocusEffect, type Href } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { useAuthStore } from '../../features/auth/stores/authStore';
 import { authPalette, LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { LineIcon, type LineIconName } from '../../components/LineIcon';
-import { medicationApi, type MedicationSchedule } from '../../features/medications/medicationApi';
 
 const background = require('../../assets/background-mint.png');
 const logo = require('../../assets/healmata-logo.png');
@@ -22,55 +19,12 @@ const makeGradientColors = (start: [number, number, number], end: [number, numbe
 const healthGradientColors = makeGradientColors([185, 234, 160], [96, 210, 211]);
 const heroGradientColors = makeGradientColors([239, 250, 244], [255, 255, 255]);
 
-type LocalDoseReceipt = { scheduleId: string; date: string; events: { time: string; status: 'taken' | 'not-taken'; createdAt: string }[] };
-const receiptStorageKey = (id: string) => `HEALMATA_MEDICATION_RECEIPTS_${id}`;
-const DEMO_TODAY = '2026-10-28';
-const localDateKey = () => DEMO_TODAY;
-const occursToday = (schedule: MedicationSchedule) => {
-  const today = DEMO_TODAY;
-  const date = new Date('2026-10-28T12:00:00+07:00');
-  const recurrence = schedule.recurrence;
-  if (today < recurrence.start_date || (recurrence.end_date && today > recurrence.end_date)) return false;
-  if (recurrence.type === 'ONE_TIME') return today === recurrence.start_date;
-  if (recurrence.type === 'WEEKDAYS') return (recurrence.days_of_week ?? [1,2,3,4,5]).includes(date.getDay());
-  return true;
-};
-
 export default function HomeScreen() {
   const { t } = useLanguage();
   const currentUser = useAuthStore((store) => store.currentUser);
-  const [todaySchedules, setTodaySchedules] = useState<MedicationSchedule[]>([]);
-  const [scheduleAccountId, setScheduleAccountId] = useState('');
-  const [schedulesLoading, setSchedulesLoading] = useState(false);
-  const [schedulesFailed, setSchedulesFailed] = useState(false);
-  const [todayReceipts, setTodayReceipts] = useState<LocalDoseReceipt[]>([]);
-  const [healthEntryCount, setHealthEntryCount] = useState(0);
-  const profileId = currentUser?.userId ?? '';
-  const visibleSchedules = scheduleAccountId === profileId ? todaySchedules.filter((schedule) => occursToday(schedule)) : [];
-
-  useFocusEffect(useCallback(() => {
-    if (!profileId) return;
-    let active = true;
-    setSchedulesLoading(true);
-    setSchedulesFailed(false);
-    void SecureStore.getItemAsync(`HEALMATA_HEALTH_${profileId}`).then((rawHealthEntries) => {
-      if (!active) return;
-      const healthEntries = rawHealthEntries ? JSON.parse(rawHealthEntries) : [];
-      setHealthEntryCount(Array.isArray(healthEntries) ? healthEntries.length : 0);
-    }).catch(() => { if (active) setHealthEntryCount(0); });
-    void Promise.all([
-      medicationApi.list(profileId, 'ACTIVE'),
-      SecureStore.getItemAsync(receiptStorageKey(profileId)),
-    ]).then(([result, rawReceipts]) => {
-      if (!active) return;
-      setTodaySchedules(result.items);
-      setTodayReceipts(rawReceipts ? JSON.parse(rawReceipts) as LocalDoseReceipt[] : []);
-      setScheduleAccountId(profileId);
-    }).catch(() => {
-      if (active) { setTodaySchedules([]); setTodayReceipts([]); setScheduleAccountId(profileId); setSchedulesFailed(true); }
-    }).finally(() => { if (active) setSchedulesLoading(false); });
-    return () => { active = false; };
-  }, [profileId]));
+  const name = currentUser?.fullName || 'Ngọc Mai';
+  // Flow 01 uses the prototype's local fixture; the screen must not depend on a backend response.
+  const healthEntryCount = 2;
 
   return (
     <View style={styles.background}>
@@ -105,21 +59,17 @@ export default function HomeScreen() {
           </View>
 
           <View style={styles.sectionHeading}><Text style={styles.sectionTitle}>{t('todaySchedule')}</Text><Pressable onPress={() => router.push('/medications' as Href)}><Text style={styles.seeAll}>{t('seeAll')}</Text></Pressable></View>
-          {schedulesLoading ? <View style={styles.scheduleEmpty}><Text style={styles.scheduleEmptyText}>Đang tải lịch thuốc…</Text></View> : schedulesFailed ? (
-            <View style={styles.scheduleEmpty}><Text style={styles.scheduleEmptyText}>Không tải được lịch thuốc. Kéo xuống để tải lại.</Text></View>
-          ) : visibleSchedules.length ? visibleSchedules.map((schedule) => {
-            const receipt = todayReceipts.find((item) => item.scheduleId === schedule.schedule_id && item.date === localDateKey());
-            const latestEvent = receipt?.events?.[receipt.events.length - 1];
-            const confirmed = latestEvent?.status === 'taken';
-            return <Pressable key={schedule.schedule_id} style={styles.scheduleCard} onPress={() => router.push({ pathname: '/medication-log', params: { scheduleId: schedule.schedule_id } } as Href)}>
-              <View style={[styles.pendingPill, confirmed && styles.confirmedPill]}><View style={[styles.pendingDot, confirmed && styles.confirmedDot]} /><Text style={[styles.pendingText, confirmed && styles.confirmedText]}>{confirmed ? 'Đã xác nhận' : 'Chưa xác nhận'}</Text></View>
-              <View style={styles.scheduleRow}>
-                <View style={styles.pillIcon}><LineIcon name="pill" size={20} color="#46AA93" /></View>
-                <View style={styles.scheduleCopy}><Text style={styles.scheduleName}>{schedule.medication_name}</Text><Text style={styles.scheduleDetails}>{schedule.recurrence.local_times.join(' · ')}{schedule.instructions ? ` · ${schedule.instructions}` : ''}</Text></View>
-                <LineIcon name="chevron" size={17} color="#A1B1A7" />
+          <Pressable style={styles.scheduleCard} onPress={() => router.push({ pathname: '/medication-log', params: { scheduleId: 'MED-001' } } as Href)}>
+            <View style={styles.pendingPill}><View style={styles.pendingDot} /><Text style={styles.pendingText}>Chưa xác nhận</Text></View>
+            <View style={styles.scheduleRow}>
+              <View style={styles.pillIcon}><LineIcon name="pill" size={20} color="#46AA93" /></View>
+              <View style={styles.scheduleCopy}>
+                <Text style={styles.scheduleName}>Thuốc A</Text>
+                <Text style={styles.scheduleDetails}>08:00 · Theo hướng dẫn bạn đã nhập</Text>
               </View>
-            </Pressable>;
-          }) : <View style={styles.scheduleEmpty}><Text style={styles.scheduleEmptyText}>Không có lần dùng thuốc trong ngày này.</Text><Pressable onPress={() => router.push('/medications' as Href)}><Text style={styles.seeAll}>Xem lịch thuốc</Text></Pressable></View>}
+              <LineIcon name="chevron" size={17} color="#A1B1A7" />
+            </View>
+          </Pressable>
 
           <Text style={[styles.sectionTitle, styles.trackingTitle]}>{t('yourTracking')}</Text>
           <View style={styles.statsRow}>
