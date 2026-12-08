@@ -12,7 +12,7 @@ export function AuthFlowLayout({
   children,
   scroll = true,
   showWelcomeLine = false,
-  showLogo = false,
+  showLogo = true,
   showContextLine = true,
 }: {
   children: ReactNode;
@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
   flowHeader: { height: 66, zIndex: 20, position: 'relative', flexDirection: 'row', alignItems: 'center', marginHorizontal: 19 },
   welcomeFlowHeader: { height: 68 },
   contextLine: { minHeight: 23, marginHorizontal: 19, color: '#779087', fontFamily: 'LatoRegular', fontSize: 11, lineHeight: 17, paddingTop: 2 },
-  logo: { width: 157, height: 37, alignSelf: 'flex-start' },
+  logo: { width: 157, height: 37, alignSelf: 'center' },
   welcomeLine: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 17, marginTop: 50 },
   languagePill: { height: 44, minWidth: 72, paddingHorizontal: 12, gap: 6, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFFCC', borderWidth: 1, borderColor: '#D8E8DF', borderRadius: 13 },
   languagePicker: { position: 'absolute', top: 3, right: 0, zIndex: 30, elevation: 8 },
