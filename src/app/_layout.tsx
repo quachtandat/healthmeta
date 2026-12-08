@@ -1,4 +1,6 @@
 import { Stack } from 'expo-router';
+import { View } from 'react-native';
+import { AppToastHost } from '../components/AppToast';
 import { useFonts } from 'expo-font';
 import { AuthProvider } from '../features/auth/stores/AuthProvider';
 import { LanguageProvider } from '../i18n/LanguageProvider';
@@ -14,11 +16,14 @@ export default function RootLayout() {
   return (
     <LanguageProvider>
       <AuthProvider>
-        <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Screen name="index" />
-          <Stack.Screen name="(auth)" />
-          <Stack.Screen name="(app)" />
-        </Stack>
+        <View style={{ flex: 1 }}>
+          <Stack screenOptions={{ headerShown: false }}>
+            <Stack.Screen name="index" />
+            <Stack.Screen name="(auth)" />
+            <Stack.Screen name="(app)" />
+          </Stack>
+          <AppToastHost />
+        </View>
       </AuthProvider>
     </LanguageProvider>
   );
