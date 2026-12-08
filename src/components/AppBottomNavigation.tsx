@@ -11,13 +11,13 @@ const items: { key: 'today' | 'medicine' | 'health' | 'family' | 'personal'; ico
   { key: 'personal', icon: 'user', route: '/personal' },
 ];
 
-export function AppBottomNavigation({ active }: { active: (typeof items)[number]['key'] }) {
+export function AppBottomNavigation({ active }: { active: (typeof items)[number]['key'] | null }) {
   const { t } = useLanguage();
   return (
     <>
       <View style={styles.bar}>
         {items.map((item) => {
-          const selected = item.key === active;
+          const selected = active !== null && item.key === active;
           return (
             <Pressable key={item.key} accessibilityRole="button" accessibilityState={{ selected }} style={styles.item} onPress={() => router.replace(item.route as never)}>
               <LineIcon name={item.icon} size={21} color={selected ? '#20BFA5' : '#8B9992'} />
