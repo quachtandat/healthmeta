@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, ImageBackground, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { router, type Href } from 'expo-router';
+import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuthStore } from '../../features/auth/stores/authStore';
 import { medicationApi, type MedicationSchedule, type Recurrence, type SaveScheduleInput } from '../../features/medications/medicationApi';
@@ -11,9 +11,12 @@ const ink = '#334844'; const green = '#167C70';
 const today = () => '2026-10-27';
 
 export default function MedicationsScreen() {
+  const { profileId: requestedProfileId } = useLocalSearchParams<{ profileId?: string }>();
   const user = useAuthStore((state) => state.currentUser);
-  // In the handoff seed, the owner profile UUID is also the authenticated user UUID.
-  const profileId = user?.userId ?? '';
+  const isCaregiver = user?.role === 'caregiver' || user?.userId === 'prototype-minh';
+  const profileId = (typeof requestedProfileId === 'string' && requestedProfileId) || (isCaregiver ? 'prototype-mai' : user?.userId ?? '');
+  const [canViewSchedules, setCanViewSchedules] = useState(!isCaregiver);
+  const canManageSchedules = !isCaregiver;
   const [items, setItems] = useState<MedicationSchedule[]>([]);
   const [selected, setSelected] = useState<MedicationSchedule | null>(null);
   const [loading, setLoading] = useState(true);
@@ -38,12 +41,20 @@ export default function MedicationsScreen() {
     if (!profileId) return;
     setLoading(true); setError('');
     try {
+      if (isCaregiver) {
+        const rawInvite = await SecureStore.getItemAsync('HEALMATA_FAMILY_SHARED_INVITE');
+        const invite = rawInvite ? JSON.parse(rawInvite) as { status?: string; scopes?: string[] } : null;
+        const scopes = (invite?.scopes || []).map(scope => scope.toLocaleLowerCase());
+        const allowed = invite?.status === 'active' && scopes.some(scope => scope.includes('lịch thuốc') || scope.includes('medication schedules'));
+        setCanViewSchedules(allowed);
+        if (!allowed) { setItems([]); setSelected(null); setError('Chủ hồ sơ chưa chia sẻ lịch thuốc với tài khoản này.'); return; }
+      } else setCanViewSchedules(true);
       const result = await medicationApi.list(profileId);
       setItems(result.items);
     }
     catch (cause) { setError((cause as Error).message || 'Không tải được lịch thuốc.'); }
     finally { setLoading(false); }
-  }, [profileId]);
+  }, [profileId, isCaregiver]);
   useEffect(() => { void load(); }, [load]);
 
   const openSchedule = async (item: MedicationSchedule) => {
@@ -53,9 +64,12 @@ export default function MedicationsScreen() {
     finally { setLoading(false); }
   };
 
-  const startCreate = () => { setRepeatOpen(false); setSelected(null); setEditing(true); setReviewing(false); setName('Thuốc B'); setInstructions('Theo hướng dẫn đã có'); setTime('20:00'); setRepeat('DAILY'); setStartDate(today()); setEndDate(''); setDays([]); };
-  const startEdit = (item: MedicationSchedule) => { setRepeatOpen(false); setName(item.medication_name); setInstructions(item.instructions ?? ''); setTime(item.recurrence.local_times[0] ?? '08:00'); setRepeat(item.recurrence.type); setStartDate(item.recurrence.start_date); setEndDate(item.recurrence.end_date ?? ''); setDays(item.recurrence.days_of_week ?? [1, 2, 3, 4, 5]); setReviewing(false); setEditing(true); };
+  const startCreate = () => {
+    if (!canManageSchedules) return; setRepeatOpen(false); setSelected(null); setEditing(true); setReviewing(false); setName('Thuốc B'); setInstructions('Theo hướng dẫn đã có'); setTime('20:00'); setRepeat('DAILY'); setStartDate(today()); setEndDate(''); setDays([]); };
+  const startEdit = (item: MedicationSchedule) => {
+    if (!canManageSchedules) return; setRepeatOpen(false); setName(item.medication_name); setInstructions(item.instructions ?? ''); setTime(item.recurrence.local_times[0] ?? '08:00'); setRepeat(item.recurrence.type); setStartDate(item.recurrence.start_date); setEndDate(item.recurrence.end_date ?? ''); setDays(item.recurrence.days_of_week ?? [1, 2, 3, 4, 5]); setReviewing(false); setEditing(true); };
   const save = async () => {
+    if (!canManageSchedules) return;
     if (!name.trim() || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) { setError('Nhập tên thuốc và giờ dùng theo định dạng HH:mm.'); return; }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate) || (endDate && (!/^\d{4}-\d{2}-\d{2}$/.test(endDate) || endDate < startDate))) { setError('Kiểm tra ngày bắt đầu và ngày kết thúc.'); return; }
     if (repeat === 'WEEKDAYS' && days.length === 0) { setError('Chọn ít nhất một ngày trong tuần.'); return; }
@@ -120,6 +134,7 @@ export default function MedicationsScreen() {
     setError('');
   };
   const confirmStop = async () => {
+    if (!canManageSchedules) return;
     if (!stopTarget) return;
     const item = stopTarget;
     setSaving(true); setError('');
@@ -140,15 +155,16 @@ export default function MedicationsScreen() {
   return <ImageBackground source={require('../../assets/background-mint.png')} resizeMode="stretch" style={styles.background}><SafeAreaView style={styles.safe} edges={[]}>
     <View style={[styles.header, { paddingRight: 105 }]}>
       <Pressable accessibilityRole="button" onPress={handleBack} style={styles.backButton}><LineIcon name="chevron" size={20} color={green} style={{ transform: [{ rotate: "180deg" }] }} /></Pressable>
-      <Text numberOfLines={1} style={styles.title}>{editing ? selected ? 'Sửa lịch thuốc' : 'Tạo lịch thuốc' : selected ? 'Chi tiết lịch thuốc' : 'Thuốc của tôi'}</Text>
+      <Text numberOfLines={1} style={styles.title}>{editing ? selected ? 'Sửa lịch thuốc' : 'Tạo lịch thuốc' : selected ? 'Chi tiết lịch thuốc' : (isCaregiver ? 'Thuốc của mẹ' : 'Thuốc của tôi')}</Text>
       <View style={[styles.headerActions, { marginRight: 78 }]}><Pressable onPress={() => Alert.alert('Trợ giúp HealMata', 'Bạn có thể tạo, điều chỉnh và dừng lịch thuốc trong ứng dụng.')} style={styles.help}><Text style={styles.helpText}>?</Text></Pressable></View>
       <LanguagePicker placement="home" />
     </View>
     {loading && !saving ? <ActivityIndicator style={{ marginTop: 18 }} color={green} /> : null}
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
+      {!canViewSchedules ? <View style={styles.card}><Text style={styles.emptyTitle}>Chưa được cấp quyền xem lịch thuốc</Text><Text style={styles.info}>Chủ hồ sơ chưa chia sẻ nhóm dữ liệu lịch thuốc với tài khoản này.</Text></View> : null}
+      {error && canViewSchedules ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
       {notice ? <Pressable onPress={() => router.push('/personal' as Href)} style={styles.notice}><Text style={styles.noticeText}>{notice} · Xem đồng bộ</Text></Pressable> : null}
-      {editing ? reviewing ? <View style={styles.card}><Text style={styles.cardHeading}>Xem lại lịch thuốc</Text><Info label="Thuốc" value={name} /><Info label="Hướng dẫn" value={instructions || 'Theo hướng dẫn đã có'} /><Info label="Lặp" value={repeat === 'DAILY' ? 'Hằng ngày' : repeat === 'ONE_TIME' ? 'Một lần' : 'Ngày trong tuần'} /><Info label="Giờ" value={time} /><Info label="Múi giờ" value="Việt Nam · UTC+07" /><Info label="Áp dụng" value="Từ lần dùng tiếp theo" /><Text style={styles.formIntro}>Lịch sử ghi nhận đã có được giữ nguyên.</Text><Action label={saving ? 'Đang lưu…' : 'Xác nhận lưu lịch'} onPress={() => void save()} disabled={saving} /><Action label="Quay lại chỉnh sửa" secondary onPress={() => setReviewing(false)} /></View> : <View style={styles.card}>
+      {canViewSchedules && (editing ? reviewing ? <View style={styles.card}><Text style={styles.cardHeading}>Xem lại lịch thuốc</Text><Info label="Thuốc" value={name} /><Info label="Hướng dẫn" value={instructions || 'Theo hướng dẫn đã có'} /><Info label="Lặp" value={repeat === 'DAILY' ? 'Hằng ngày' : repeat === 'ONE_TIME' ? 'Một lần' : 'Ngày trong tuần'} /><Info label="Giờ" value={time} /><Info label="Múi giờ" value="Việt Nam · UTC+07" /><Info label="Áp dụng" value="Từ lần dùng tiếp theo" /><Text style={styles.formIntro}>Lịch sử ghi nhận đã có được giữ nguyên.</Text><Action label={saving ? 'Đang lưu…' : 'Xác nhận lưu lịch'} onPress={() => void save()} disabled={saving} /><Action label="Quay lại chỉnh sửa" secondary onPress={() => setReviewing(false)} /></View> : <View style={styles.card}>
         <Text style={styles.cardHeading}>{selected ? 'Điều chỉnh lịch đã có' : 'Thông tin thuốc'}</Text>
         <Text style={styles.formIntro}>Nhập thông tin bạn đang sử dụng. Lịch trong app giúp bạn theo dõi.</Text>
         <MedicationField label="Tên thuốc" value={name} onChangeText={setName} placeholder="Ví dụ: Thuốc A" />
@@ -167,12 +183,11 @@ export default function MedicationsScreen() {
         <Info label="Lặp" value={selected.recurrence.type === 'DAILY' ? 'Hằng ngày' : selected.recurrence.type === 'ONE_TIME' ? 'Một lần' : 'Ngày trong tuần'} />
         <Info label="Bắt đầu" value={selected.recurrence.start_date} />
         <Info label="Phiên bản" value={'v' + selected.version} />
-        <Action label="Sửa lịch" onPress={() => startEdit(selected)} />
-        <Action label="Dừng lịch trong app" secondary onPress={() => stop(selected)} disabled={selected.status !== 'ACTIVE'} />
-        <Action label="Xem lần dùng hôm nay" onPress={() => router.push({ pathname: '/medication-log', params: { scheduleId: selected.schedule_id } } as never)} />
-        <Action label="Lịch sử ghi nhận" secondary onPress={() => router.push({ pathname: '/medication-log', params: { scheduleId: selected.schedule_id } } as never)} />
+        {canManageSchedules ? <><Action label="Sửa lịch" onPress={() => startEdit(selected)} /><Action label="Dừng lịch trong app" secondary onPress={() => stop(selected)} disabled={selected.status !== 'ACTIVE'} /></> : null}
+        <Action label="Xem lần dùng hôm nay" onPress={() => router.push({ pathname: '/medication-log', params: { scheduleId: selected.schedule_id, profileId } } as never)} />
+        <Action label="Lịch sử ghi nhận" secondary onPress={() => router.push({ pathname: '/medication-log', params: { scheduleId: selected.schedule_id, profileId } } as never)} />
       </View> : <>
-        <Pressable onPress={startCreate}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={styles.gradientImage} style={styles.gradientAction}><Text style={styles.gradientActionText}>+ Tạo lịch thuốc</Text></ImageBackground></Pressable>
+        {canManageSchedules ? <Pressable onPress={startCreate}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={styles.gradientImage} style={styles.gradientAction}><Text style={styles.gradientActionText}>+ Tạo lịch thuốc</Text></ImageBackground></Pressable> : null}
         <View style={styles.sectionHeading}><Text style={styles.sectionTitle}>Lịch đang quản lý</Text></View>
         {items.length === 0 && !loading ? <View style={styles.card}><Text style={styles.emptyTitle}>Chưa có lịch thuốc</Text><Text style={styles.info}>Tạo lịch để theo dõi giờ dùng thuốc của bạn.</Text></View> : null}
         {items.map((item) => <Pressable key={item.schedule_id} onPress={() => void openSchedule(item)} style={styles.card}>
@@ -181,7 +196,7 @@ export default function MedicationsScreen() {
           {item.instructions ? <Text style={styles.info}>{item.instructions}</Text> : null}
         </Pressable>)}
         <Action label="Lịch sử ghi nhận" secondary onPress={() => items[0] ? router.push({ pathname: '/medication-log', params: { scheduleId: items[0].schedule_id } } as never) : Alert.alert('Chưa có lịch thuốc', 'Tạo lịch thuốc trước để xem lịch sử ghi nhận.')} />
-      </>}
+      </>)}
     </ScrollView>
   <Modal transparent visible={!!conflictLatest} animationType="fade" onRequestClose={() => undefined}>
     <View style={styles.modalLayer}>
