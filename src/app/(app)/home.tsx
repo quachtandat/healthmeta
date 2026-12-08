@@ -24,9 +24,11 @@ const heroGradientColors = makeGradientColors([239, 250, 244], [255, 255, 255]);
 
 type LocalDoseReceipt = { scheduleId: string; date: string; events: { time: string; status: 'taken' | 'not-taken'; createdAt: string }[] };
 const receiptStorageKey = (id: string) => `HEALMATA_MEDICATION_RECEIPTS_${id}`;
-const localDateKey = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
-const occursToday = (schedule: MedicationSchedule, date = new Date()) => {
-  const today = localDateKey(date);
+const DEMO_TODAY = '2026-10-28';
+const localDateKey = () => DEMO_TODAY;
+const occursToday = (schedule: MedicationSchedule) => {
+  const today = DEMO_TODAY;
+  const date = new Date('2026-10-28T12:00:00+07:00');
   const recurrence = schedule.recurrence;
   if (today < recurrence.start_date || (recurrence.end_date && today > recurrence.end_date)) return false;
   if (recurrence.type === 'ONE_TIME') return today === recurrence.start_date;
