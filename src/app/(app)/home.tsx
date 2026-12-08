@@ -16,7 +16,7 @@ const makeGradientColors = (start: [number, number, number], end: [number, numbe
     return `rgb(${red}, ${green}, ${blue})`;
   });
 
-const healthGradientColors = makeGradientColors([185, 234, 160], [96, 210, 211]);
+const healthGradientColors = makeGradientColors([190, 233, 157], [96, 208, 211]);
 const heroGradientColors = makeGradientColors([239, 250, 244], [255, 255, 255]);
 
 export default function HomeScreen() {
