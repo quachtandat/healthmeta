@@ -6,7 +6,6 @@ import { authPalette, LanguagePicker } from '../../features/auth/components/Auth
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { LineIcon, type LineIconName } from '../../components/LineIcon';
 
-const background = require('../../assets/background-mint.png');
 const logo = require('../../assets/healmata-logo.png');
 const mascot = require('../../assets/healmata-mascot.png');
 const makeGradientColors = (start: [number, number, number], end: [number, number, number]) =>
@@ -32,7 +31,6 @@ export default function HomeScreen() {
 
   return (
     <View style={styles.background}>
-      <Image pointerEvents="none" source={background} resizeMode="stretch" style={[StyleSheet.absoluteFill, {width: '100%',height: '100%',}]} />
       <SafeAreaView style={styles.safeArea} edges={[]}>
         <View style={styles.header}>
           <Image source={logo} resizeMode="contain" style={styles.logo} accessibilityLabel="HealMata" />
