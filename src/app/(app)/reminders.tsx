@@ -4,6 +4,7 @@ import * as SecureStore from 'expo-secure-store';
 import { router, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuthStore } from '../../features/auth/stores/authStore';
+import { medicationApi } from '../../features/medications/medicationApi';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 
 type ReminderSettings = { preference: boolean; permission: boolean; scheduled: boolean; device: string; updatedAt: string };
@@ -66,7 +67,7 @@ export default function RemindersScreen() {
     );
   };
 
-  const updateSchedule = () => {
+  const updateSchedule = async () => {
     if (!settings.preference) {
       Alert.alert('Chưa bật tùy chọn', 'Hãy bật tùy chọn nhắc trong ứng dụng trước.');
       return;
@@ -79,8 +80,17 @@ export default function RemindersScreen() {
       Alert.alert('Chưa tích hợp lịch thông báo', 'Ứng dụng hiện chưa có bộ lập lịch thông báo hệ điều hành.');
       return;
     }
-    void persist({ ...settings, scheduled: true, updatedAt: new Date().toISOString() });
-    Alert.alert('Đã cập nhật bản mẫu', 'Request nhắc được đánh dấu đã đặt trong dữ liệu mô phỏng. Điều này không chứng minh thông báo đã hiển thị trên thiết bị.');
+    try {
+      const schedules = await medicationApi.list(account, 'ACTIVE');
+      if (!schedules.items.length) {
+        Alert.alert('Chưa có lịch thuốc', 'Hãy tạo ít nhất một lịch thuốc đang hoạt động trước khi cập nhật lời nhắc.');
+        return;
+      }
+      await persist({ ...settings, scheduled: true, updatedAt: new Date().toISOString() });
+      Alert.alert('Đã cập nhật bản mẫu', 'Request nhắc được đánh dấu đã đặt cho lịch thuốc hiện tại trong dữ liệu mô phỏng. Điều này không chứng minh thông báo đã hiển thị trên thiết bị.');
+    } catch (cause) {
+      Alert.alert('Chưa cập nhật được', (cause as Error).message || 'Không đọc được lịch thuốc nguồn.');
+    }
   };
 
   return (
