@@ -1,7 +1,7 @@
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { AuthCard, AuthHeading, AuthText, authPalette } from '../components/AuthFlowLayout';
+import { AuthCard, AuthHeading, AuthText, LanguagePicker, authPalette } from '../components/AuthFlowLayout';
 import { LineIcon } from '../../../components/LineIcon';
 import { AppBottomNavigation } from '../../../components/AppBottomNavigation';
 import { authStore } from '../stores/authStore';
@@ -25,6 +25,7 @@ export function HelpScreen() {
           </Pressable>
           <Text accessibilityRole="header" style={styles.headerTitle}>Trợ giúp</Text>
           <View style={styles.headerButton}><Text style={styles.helpMark}>?</Text></View>
+          <LanguagePicker placement="home" />
         </View>
         <View style={styles.profileStrip}>
           <Text style={styles.profileText}>Hồ sơ: {profileName}</Text>
@@ -54,7 +55,7 @@ export function HelpScreen() {
 const styles = StyleSheet.create({
   background: { flex: 1, backgroundColor: '#FCFEFC' },
   safeArea: { flex: 1 },
-  header: { height: 66, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 19, gap: 7 },
+  header: { height: 66, position: 'relative', flexDirection: 'row', alignItems: 'center', paddingLeft: 19, paddingRight: 105, gap: 7 },
   headerButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   backIcon: { transform: [{ rotate: '180deg' }] },
   headerTitle: { flex: 1, color: authPalette.ink, fontFamily: 'LatoBold', fontSize: 21, lineHeight: 27 },
