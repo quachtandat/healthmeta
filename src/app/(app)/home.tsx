@@ -111,7 +111,7 @@ export default function HomeScreen() {
 
 function StatCard({ icon, label, onPress }: { icon: LineIconName | string; label: string; onPress: () => void }) {
   const isNumber = /^\d+$/.test(icon);
-  return <Pressable style={styles.statCard} onPress={onPress}>{isNumber ? <Text style={styles.statNumber}>{icon}</Text> : <LineIcon name={icon as LineIconName} size={24} color={authPalette.brand} />}<Text style={styles.statLabel}>{label}</Text></Pressable>;
+  return <Pressable style={styles.statCard} onPress={onPress}>{isNumber ? <Text style={styles.statNumber}>{icon}</Text> : <LineIcon name={icon as LineIconName} size={26} color={authPalette.brand} />}<Text style={styles.statLabel}>{label}</Text></Pressable>;
 }
 
 function CareRow({ icon, title, description, onPress, showDivider = true }: { icon: LineIconName; title: string; description: string; onPress: () => void; showDivider?: boolean }) {
@@ -175,9 +175,9 @@ const styles = StyleSheet.create({
   logDoseText: { flex: 1, color: authPalette.brandDark, fontFamily: 'LatoRegular', fontSize: 12 },
   trackingTitle: { marginTop: 20, marginBottom: 12 },
   statsRow: { flexDirection: 'row', gap: 8 },
-  statCard: { flex: 1, minHeight: 78, padding: 8, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#BDE8DB', borderRadius: 16, backgroundColor: '#F4FCF8D9' },
-  statNumber: { color: authPalette.brand, fontFamily: 'LatoRegular', fontSize: 23, lineHeight: 28 },
-  statLabel: { color: '#6C8376', fontFamily: 'LatoRegular', fontSize: 10, lineHeight: 14, textAlign: 'center', marginTop: 3 },
+  statCard: { flex: 1, minHeight: 78, paddingVertical: 13, paddingHorizontal: 7, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#BDE8DB', borderRadius: 16, backgroundColor: '#F4FCF8D9' },
+  statNumber: { color: authPalette.brand, fontFamily: 'LatoRegular', fontSize: 23, lineHeight: 28, marginBottom: 6 },
+  statLabel: { color: '#6C8376', fontFamily: 'LatoRegular', fontSize: 10, lineHeight: 14, textAlign: 'center' },
   careCard: { marginTop: 2, paddingHorizontal: 17, paddingVertical: 8, borderRadius: 22, borderWidth: 1, borderColor: '#EDF1ED', backgroundColor: '#FFFFFF', shadowColor: '#25483A', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.05, shadowRadius: 14, elevation: 2 },
   careRow: { minHeight: 76, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: '#EDF1EE' },
   careRowLast: { borderBottomWidth: 0 },
