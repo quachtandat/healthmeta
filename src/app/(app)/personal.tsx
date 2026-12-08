@@ -120,6 +120,20 @@ export default function PersonalScreen() {
         </Pressable>
       </View>
 
+      {__DEV__ ? <View style={styles.card}>
+        <Text style={styles.section}>Công cụ vai trò · Development</Text>
+        <Text style={styles.quickLinkDescription}>Chỉ dùng để kiểm thử các flow nhân sự trong prototype. Không phải chức năng dành cho tài khoản người dùng thông thường.</Text>
+        <Pressable accessibilityRole="button" style={styles.quickLink} onPress={() => router.push('/doctor-console' as Href)}>
+          <View style={styles.quickLinkCopy}><Text style={styles.quickLinkTitle}>Cổng bác sĩ</Text><Text style={styles.quickLinkDescription}>Lịch, packet, phiên và tài liệu tư vấn</Text></View><Text style={styles.quickLinkArrow}>›</Text>
+        </Pressable>
+        <Pressable accessibilityRole="button" style={styles.quickLink} onPress={() => router.push('/support-operations' as Href)}>
+          <View style={styles.quickLinkCopy}><Text style={styles.quickLinkTitle}>Hàng đợi vận hành</Text><Text style={styles.quickLinkDescription}>Phân tuyến, review và kháng nghị</Text></View><Text style={styles.quickLinkArrow}>›</Text>
+        </Pressable>
+        <Pressable accessibilityRole="button" style={styles.quickLink} onPress={() => router.push('/provider-finance' as Href)}>
+          <View style={styles.quickLinkCopy}><Text style={styles.quickLinkTitle}>Finance · Đối soát và chi trả</Text><Text style={styles.quickLinkDescription}>Sổ, khoản phải trả, phê duyệt và payout</Text></View><Text style={styles.quickLinkArrow}>›</Text>
+        </Pressable>
+      </View> : null}
+
       <View style={styles.card}>
         <Text style={styles.section}>{t('offlineSync')}</Text>
         <View style={styles.networkRow}><View style={[styles.networkDot, online ? styles.online : online === false ? styles.offline : null]} /><Text style={styles.networkText}>{online === null ? t('networkChecking') : online ? t('networkOnline') : t('networkOffline')}</Text></View>
