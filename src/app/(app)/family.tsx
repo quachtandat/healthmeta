@@ -209,7 +209,7 @@ export default function FamilyScreen() {
                   <Text style={s.badgeText}>{invite?.status === 'active' ? (en ? 'Active' : 'Quyền đang hiệu lực') : invite?.status === 'accepted' ? (en ? 'Awaiting owner' : 'Chờ chủ hồ sơ xác nhận') : invite?.status === 'pending' ? (en ? 'Pending' : 'Lời mời đang chờ') : (en ? 'Not shared' : 'Chưa chia sẻ')}</Text>
                 </View>
               </View>
-              {invite && <Pressable style={s.historyAction} onPress={() => setStep(invite.status === 'accepted' ? 'confirm' : invite.status === 'active' ? 'home' : 'share')}>
+              {invite && invite.status !== 'revoked' && invite.status !== 'left' && <Pressable style={s.historyAction} onPress={() => setStep(invite.status === 'accepted' ? 'confirm' : invite.status === 'active' ? 'home' : 'share')}>
                 <View style={{ flex: 1 }}>
                   <Text style={s.rowTitle}>{en ? 'Invitation details' : 'Chi tiết lời mời'}</Text>
                   <Text style={s.rowSubtitle}>{en ? 'Review the current invitation status.' : 'Xem trạng thái lời mời và quyền chia sẻ.'}</Text>
@@ -256,7 +256,7 @@ export default function FamilyScreen() {
             <View style={s.largeIcon}><Text style={s.mailGlyph}>✉</Text></View>
             <Text style={s.cardTitle}>{en ? 'Invitation created' : 'Đã tạo lời mời'}</Text>
             <View style={s.badge}><Text style={s.badgeText}>{invite.status === 'accepted' ? (en ? 'Awaiting owner confirmation' : 'Chờ chủ hồ sơ xác nhận') : (en ? 'Awaiting Minh response' : 'Chờ Minh phản hồi')}</Text></View>
-            <View style={s.answerRow}><Text style={s.answerQuestion}>{en ? 'Invitation code' : 'Mã lời mời'}</Text><Text selectable style={s.answerText}>{invite.code}</Text></View>
+            <View style={s.answerRow}><Text style={s.answerQuestion}>{en ? 'Invitation code (long press to copy)' : 'Mã lời mời (nhấn giữ để sao chép)'}</Text><Text selectable style={s.answerText}>{invite.code}</Text></View>
             <View style={s.answerRow}><Text style={s.answerQuestion}>{en ? 'Recipient' : 'Người nhận'}</Text><Text style={s.answerText}>{invite.email}</Text></View>
             <View style={s.answerRow}><Text style={s.answerQuestion}>{en ? 'Access' : 'Trạng thái quyền'}</Text><Text style={s.answerText}>{en ? 'No data access yet' : 'Chưa cấp quyền dữ liệu'}</Text></View>
             <Pressable style={s.primary} onPress={() => setStep('recipient')}><Text style={s.primaryText}>{en ? 'Open recipient step' : 'Mở bước người nhận'}</Text></Pressable>
