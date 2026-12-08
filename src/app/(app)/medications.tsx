@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import * as SecureStore from 'expo-secure-store';
 import { ActivityIndicator, Alert, ImageBackground, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -161,7 +162,7 @@ export default function MedicationsScreen() {
     </View>
     {loading && !saving ? <ActivityIndicator style={{ marginTop: 18 }} color={green} /> : null}
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      {!canViewSchedules ? <View style={styles.card}><Text style={styles.emptyTitle}>Chưa được cấp quyền xem lịch thuốc</Text><Text style={styles.info}>Chủ hồ sơ chưa chia sẻ nhóm dữ liệu lịch thuốc với tài khoản này.</Text></View> : null}
+      {!canViewSchedules && !loading ? <View style={styles.card}><Text style={styles.emptyTitle}>Chưa được cấp quyền xem lịch thuốc</Text><Text style={styles.info}>Chủ hồ sơ chưa chia sẻ nhóm dữ liệu lịch thuốc với tài khoản này.</Text></View> : null}
       {error && canViewSchedules ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
       {notice ? <Pressable onPress={() => router.push('/personal' as Href)} style={styles.notice}><Text style={styles.noticeText}>{notice} · Xem đồng bộ</Text></Pressable> : null}
       {canViewSchedules && (editing ? reviewing ? <View style={styles.card}><Text style={styles.cardHeading}>Xem lại lịch thuốc</Text><Info label="Thuốc" value={name} /><Info label="Hướng dẫn" value={instructions || 'Theo hướng dẫn đã có'} /><Info label="Lặp" value={repeat === 'DAILY' ? 'Hằng ngày' : repeat === 'ONE_TIME' ? 'Một lần' : 'Ngày trong tuần'} /><Info label="Giờ" value={time} /><Info label="Múi giờ" value="Việt Nam · UTC+07" /><Info label="Áp dụng" value="Từ lần dùng tiếp theo" /><Text style={styles.formIntro}>Lịch sử ghi nhận đã có được giữ nguyên.</Text><Action label={saving ? 'Đang lưu…' : 'Xác nhận lưu lịch'} onPress={() => void save()} disabled={saving} /><Action label="Quay lại chỉnh sửa" secondary onPress={() => setReviewing(false)} /></View> : <View style={styles.card}>
