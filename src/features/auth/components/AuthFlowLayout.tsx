@@ -47,7 +47,6 @@ export function FlowHeader({ showWelcomeLine = false, showLogo = false }: { show
     <View style={[styles.flowHeader, showWelcomeLine && styles.welcomeFlowHeader]}>
       {showLogo ? <Image source={logo} resizeMode="contain" style={styles.logo} accessibilityLabel="HealMata" /> : null}
       {showWelcomeLine ? <Text style={styles.welcomeLine}>{t('welcome')}</Text> : null}
-      <LanguagePicker />
     </View>
   );
 }
@@ -96,7 +95,7 @@ const styles = StyleSheet.create({
   safeArea: { flex: 1 }, keyboard: { flex: 1 },
   scrollContent: { flexGrow: 1, paddingHorizontal: 20, paddingBottom: spacing.xl },
   scrollView: { flex: 1 }, nonScrollContent: { flex: 1 },
-  flowHeader: { height: 50, zIndex: 20, position: 'relative', flexDirection: 'row', alignItems: 'center', marginHorizontal: 19 },
+  flowHeader: { height: 66, zIndex: 20, position: 'relative', flexDirection: 'row', alignItems: 'center', marginHorizontal: 19 },
   welcomeFlowHeader: { height: 68 },
   contextLine: { minHeight: 23, marginHorizontal: 19, color: '#779087', fontFamily: 'LatoRegular', fontSize: 11, lineHeight: 17, paddingTop: 2 },
   logo: { width: 157, height: 37, alignSelf: 'center' },
