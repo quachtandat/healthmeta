@@ -10,7 +10,7 @@ import { useLanguage } from '../../i18n/LanguageProvider';
 type Entry = { id: string; metric: string; value: string; unit: string; time: string; source: string; date: string; actor: string; version: number; sample?: boolean; answers?: Record<string, number | string | null>; previous?: Entry; reason?: string };
 const keyFor = (id: string) => `HEALMATA_HEALTH_${id}`;
 const draftKeyFor = (id: string) => `HEALMATA_HEALTH_DRAFT_${id}`;
-const ink = '#29483E'; const green = '#087B68';
+const ink = '#334844'; const green = '#167C70';
 const mascot = require('../../assets/healmata-mascot.png');
 const clockNow=()=>new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false});
 
