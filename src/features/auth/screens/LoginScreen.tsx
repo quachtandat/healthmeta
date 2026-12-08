@@ -140,6 +140,23 @@ export function LoginScreen() {
       const state = authStore.getState(); setBusy(false);
       if (state.isAuthenticated && state.currentUser) {
         setPassword(''); router.replace(state.currentUser.firstSetupCompleted ? '/home' : '/first-setup');
+      } else if (
+        __DEV__ &&
+        state.error &&
+        (state.error.code === 'NETWORK_ERROR' || state.error.code === 'TIMEOUT_ERROR' || state.error.code === 'UNKNOWN_ERROR') &&
+        (['mai@example.com', 'minh@example.com'].includes(email.trim().toLowerCase()) ||
+          (authFlowDraft.email === email.trim().toLowerCase() && Boolean(authFlowDraft.demoPassword))) &&
+        password.length >= 6 &&
+        (!authFlowDraft.demoPassword || authFlowDraft.email !== email.trim().toLowerCase() || authFlowDraft.demoPassword === password)
+      ) {
+        // Prototype fixture fallback is development-only and is never written to secure token storage.
+        const demoEmail = email.trim().toLowerCase();
+        authStore.setAuthenticatedSession(
+          { accessToken: 'prototype-access', refreshToken: 'prototype-refresh', expiresIn: 3600, userId: `prototype-${demoEmail}` },
+          { userId: `prototype-${demoEmail}`, fullName: demoEmail.startsWith('minh') ? 'Minh' : 'Ngọc Mai', email: demoEmail, status: 'active', firstSetupCompleted: true },
+        );
+        setPassword('');
+        router.replace('/home');
       } else if (state.error) setError(state.error.message);
     }
   };
