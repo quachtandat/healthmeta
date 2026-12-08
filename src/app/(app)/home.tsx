@@ -23,7 +23,7 @@ export default function HomeScreen() {
   const currentUser = useAuthStore((store) => store.currentUser);
   const name = currentUser?.fullName || 'Ngọc Mai';
   const profileContext = currentUser?.role === 'caregiver' || currentUser?.role === 'caregiver2'
-    ? language === 'en' ? `Viewing: Ngọc Mai · Acting as: ${currentUser.fullName}` : `Đang xem: Ngọc Mai · Thao tác: ${currentUser.fullName}`
+    ? language === 'en' ? `Viewing: Ngọc Mai · Acting as: ${currentUser?.fullName || 'Minh'}` : `Đang xem: Ngọc Mai · Thao tác: ${currentUser.fullName}`
     : `${language === 'en' ? 'Profile: ' : 'Hồ sơ: '}${currentUser?.fullName || 'Ngọc Mai'}`;
   const isCaregiverOwnProfile = currentUser?.role === 'caregiver' || currentUser?.role === 'caregiver2';
   // Flow 01 uses the prototype's local fixture; the screen must not depend on a backend response.
