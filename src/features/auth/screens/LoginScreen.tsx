@@ -70,8 +70,8 @@ const styles = StyleSheet.create({
   divider: { height: 1, backgroundColor: authPalette.line, marginVertical: 14 },
   socialRow: { flexDirection: 'row', gap: 10 },
   socialButton: { flex: 1 },
-  footerRow: { alignItems: 'center', marginTop: 18, marginBottom: 10 },
+  footerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', columnGap: 6, marginTop: 18, marginBottom: 10 },
   helpLink: { color: authPalette.brandDark, fontFamily: 'LatoRegular', fontSize: 13, lineHeight: 22 },
-  footerText: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 10, lineHeight: 17, textAlign: 'center' },
+  footerText: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 13, lineHeight: 22, textAlign: 'center' },
 });
 export default LoginScreen;
