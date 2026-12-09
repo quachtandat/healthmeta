@@ -20,7 +20,7 @@ export function AppBottomNavigation({ active }: { active: (typeof items)[number]
           const selected = active !== null && item.key === active;
           return (
             <Pressable key={item.key} accessibilityRole="button" accessibilityState={{ selected }} style={styles.item} onPress={() => router.replace(item.route as never)}>
-              <LineIcon name={item.icon} size={21} color={selected ? '#20BFA5' : '#8B9992'} />
+              <LineIcon name={item.icon} size={21} color={selected ? '#066B58' : '#526B61'} />
               <Text style={[styles.label, selected && styles.active]}>{t(item.key)}</Text>
             </Pressable>
           );
@@ -34,8 +34,8 @@ export function AppBottomNavigation({ active }: { active: (typeof items)[number]
 const styles = StyleSheet.create({
   bar: { height: 68, flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFFED', borderTopWidth: 1, borderTopColor: '#E5ECE7', paddingHorizontal: 9, paddingTop: 7, paddingBottom: 2 },
   item: { flex: 1, minWidth: 0, height: 56, alignItems: 'center', justifyContent: 'center', gap: 5 },
-  label: { color: '#8B9992', fontFamily: 'LatoRegular', fontSize: 9, lineHeight: 12 },
-  active: { color: '#20BFA5', fontFamily: 'LatoBold' },
+  label: { color: '#526B61', fontFamily: 'LatoRegular', fontSize: 11, lineHeight: 14 },
+  active: { color: '#066B58', fontFamily: 'LatoBold' },
   homeArea: { height: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFFED' },
   homeIndicator: { width: 126, height: 5, borderRadius: 6, backgroundColor: '#283F34' },
 });
