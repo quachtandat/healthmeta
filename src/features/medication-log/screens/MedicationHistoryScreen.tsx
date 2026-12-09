@@ -43,7 +43,7 @@ const styles = StyleSheet.create({
   empty: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 22, marginTop: 2 },
   timeline: { marginLeft: 6, paddingLeft: 18, borderLeftWidth: 1, borderLeftColor: '#D7E9DF', marginTop: 12 },
   event: { flexDirection: 'row', gap: 12, paddingBottom: 19, position: 'relative' },
-  dot: { width: 8, height: 8, borderRadius: 5, backgroundColor: '#86CDB3', marginTop: 5, marginLeft: -23 },
+  dot: { width: 8, height: 8, borderRadius: 5, backgroundColor: '#86CDB3', borderWidth: 2, borderColor: '#FFFFFF', marginTop: 3, marginLeft: -23 },
   eventTitle: { color: '#29483E', fontFamily: 'LatoBold', fontSize: 12, lineHeight: 17 },
   eventMeta: { color: '#738781', fontFamily: 'LatoRegular', fontSize: 10, lineHeight: 15, marginTop: 3 },
   emptyEvent: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 11, paddingVertical: 4 },
