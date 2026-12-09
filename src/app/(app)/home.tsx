@@ -23,7 +23,6 @@ export default function HomeScreen() {
   const { t, language } = useLanguage();
   const currentUser = useAuthStore((store) => store.currentUser);
   const name = currentUser?.fullName || 'Ngọc Mai';
-  const isCaregiverOwnProfile = currentUser?.role === 'caregiver' || currentUser?.role === 'caregiver2';
   // Flow 01 uses the prototype's local fixture; the screen must not depend on a backend response.
   const healthEntryCount = 2;
 
@@ -39,8 +38,7 @@ export default function HomeScreen() {
         </View>
         <AppProfileStrip />
         <ScrollView style={styles.mainScroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-          {isCaregiverOwnProfile ? (
-            <View style={styles.emptyState}>
+          
               <Image source={mascot} resizeMode="contain" style={styles.emptyMascot} accessibilityLabel="HealMata sprout mascot" />
               <Text style={styles.emptyTitle}>Hồ sơ của tôi</Text>
               <Text style={styles.emptyDescription}>Hồ sơ cá nhân này chưa có dữ liệu trong bộ mẫu. Chọn mẹ để xem phần được chia sẻ.</Text>
@@ -53,8 +51,6 @@ export default function HomeScreen() {
                 </View>
               </Pressable>
             </View>
-          ) : (
-            <>
           <View style={styles.heroCard}>
             <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.heroGradientLayer]}>
               {heroGradientColors.map((color, index) => <View key={index} style={[styles.gradientBand, { backgroundColor: color }]} />)}
@@ -100,8 +96,6 @@ export default function HomeScreen() {
             <CareRow icon="video" title={t('doctorConsult')} description={t('chooseDoctor')} onPress={() => router.push('/family' as Href)} showDivider={false} />
           </View>
 
-            </>
-          )}
         </ScrollView>
       </SafeAreaView>
     </View>
@@ -131,10 +125,6 @@ const styles = StyleSheet.create({
   iconButton: { width: 44, height: 44, marginLeft: 'auto', justifyContent: 'center', alignItems: 'center', backgroundColor: 'transparent' },
   mainScroll: { flex: 1 },
   content: { paddingHorizontal: 19, paddingTop: 0, paddingBottom: 20 },
-  emptyState: { alignItems: 'center', paddingHorizontal: 10, paddingTop: 30, paddingBottom: 20 },
-  emptyMascot: { width: 95, height: 100 },
-  emptyTitle: { color: authPalette.ink, fontFamily: 'LatoBold', fontSize: 19, lineHeight: 27, marginTop: 17, marginBottom: 8, textAlign: 'center' },
-  emptyDescription: { color: authPalette.muted, fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 19, textAlign: 'center', marginBottom: 8 },
   heroCard: { minHeight: 178, padding: 18, borderRadius: 23, borderWidth: 1, borderColor: '#EDF1ED', backgroundColor: '#EFFAF4', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', shadowColor: '#25483A', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.06, shadowRadius: 14, elevation: 2 },
   heroGradientLayer: { flexDirection: 'row', borderRadius: 24, overflow: 'hidden' },
   heroMascot: { width: 74, height: 78, marginRight: 12 },
