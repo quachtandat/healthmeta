@@ -27,7 +27,7 @@ export default function HomeScreen() {
   const name = currentUser?.fullName || 'Ngọc Mai';
   const isCaregiver = currentUser?.role === 'caregiver' || currentUser?.role === 'caregiver2' || currentUser?.userId === 'prototype-minh';
   const healthAccount = isCaregiver ? 'prototype-mai' : currentUser?.userId ?? 'local';
-  const healthEntryCount = 168;
+  const [healthEntryCount, setHealthEntryCount] = useState(168);
   const [todaySchedules, setTodaySchedules] = useState<MedicationSchedule[]>([]);
   const [confirmedDoses, setConfirmedDoses] = useState<Record<string, boolean>>({});
 
@@ -36,9 +36,10 @@ export default function HomeScreen() {
     let active = true;
     const loadTodaySchedules = async () => {
       try {
-        const [result, rawReceipts] = await Promise.all([
+        const [result, rawReceipts, rawHealth] = await Promise.all([
           medicationApi.list(healthAccount),
           SecureStore.getItemAsync(`HEALMATA_MEDICATION_RECEIPTS_${healthAccount}`),
+          SecureStore.getItemAsync(`HEALMATA_HEALTH_${healthAccount}`),
         ]);
         const targetDate = '2026-10-28';
         const weekday = new Date(`${targetDate}T12:00:00Z`).getUTCDay();
@@ -57,9 +58,14 @@ export default function HomeScreen() {
           const latest = receipt?.events?.[receipt.events.length - 1];
           status[schedule.schedule_id] = latest?.status === 'taken';
         });
-        if (active) { setTodaySchedules(due); setConfirmedDoses(status); }
+        const savedHealth = rawHealth ? JSON.parse(rawHealth) : null;
+        if (active) {
+          setTodaySchedules(due);
+          setConfirmedDoses(status);
+          setHealthEntryCount(Array.isArray(savedHealth) ? savedHealth.length : 168);
+        }
       } catch {
-        if (active) { setTodaySchedules([]); setConfirmedDoses({}); }
+        if (active) { setTodaySchedules([]); setConfirmedDoses({}); setHealthEntryCount(168); }
       }
     };
     void loadTodaySchedules();
