@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { AppProfileStrip } from '../../components/AppProfileStrip';
 import { ActivityIndicator, Alert, ImageBackground, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect, type Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -79,6 +80,7 @@ export default function PersonalScreen() {
       <Pressable accessibilityRole="button" accessibilityLabel={t('back')} onPress={() => router.back()}><Text style={styles.back}>‹</Text></Pressable>
       <Text style={styles.title}>{t('personalTitle')}</Text><View style={{ width: 34 }} /><LanguagePicker placement="home" />
     </View>
+    <AppProfileStrip />
     <ScrollView contentContainerStyle={styles.content}>
       <View style={styles.card}>
         <Text style={styles.section}>{t('accountSection')}</Text>
