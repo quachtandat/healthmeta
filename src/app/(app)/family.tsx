@@ -12,7 +12,7 @@ type Invite = { name: string; email: string; code: string; scopes: string[]; sta
 type HealthEntry = { id: string; metric: string; value: string; unit: string; date: string; time: string; source: string; actor: string };
 type FamilyScreenStep = 'home' | 'invite' | 'review' | 'share' | 'recipient' | 'confirm';
 const ink = '#334844';
-const green = '#167C70';
+const green = '#087B68';
 const PROTOTYPE_DATE = '2026-10-27';
 
 export default function FamilyScreen() {
