@@ -30,7 +30,7 @@ const displayTime = (value: string) => {
 };
 
 export default function MedicationLogScreen() {
-  const { scheduleId, profileId: requestedProfileId } = useLocalSearchParams<{ scheduleId?: string; profileId?: string }>();
+  const { scheduleId, profileId: requestedProfileId, view: requestedView } = useLocalSearchParams<{ scheduleId?: string; profileId?: string; view?: string }>();
   const requestedScheduleId = typeof scheduleId === 'string' ? scheduleId : '';
   const { language } = useLanguage();
   const en = language === 'en';
@@ -85,14 +85,14 @@ export default function MedicationLogScreen() {
       const activeSchedule = requestedScheduleId ? requestedSchedule : (list.items.find((item) => item.status === 'ACTIVE') ?? null);
       setSelected(activeSchedule);
       setReceipts(raw ? JSON.parse(raw) as MedicationReceipt[] : []);
-      setStage(activeSchedule ? 'detail' : 'empty');
+      setStage(activeSchedule ? (requestedView === 'history' ? 'history' : 'detail') : 'empty');
       if (requestedScheduleId && !requestedSchedule) setError(en ? 'The selected medication schedule could not be found.' : 'Không tìm thấy lịch thuốc được chọn.');
     } catch (cause) {
       setError((cause as Error).message || (en ? 'Could not load medication schedules.' : 'Không tải được lịch thuốc.'));
     } finally {
       setLoading(false);
     }
-  }, [account, en, isCaregiver, requestedScheduleId]);
+  }, [account, en, isCaregiver, requestedScheduleId, requestedView]);
 
   useFocusEffect(useCallback(() => { void load(); }, [load]));
 
