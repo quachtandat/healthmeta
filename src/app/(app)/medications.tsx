@@ -42,7 +42,7 @@ export default function MedicationsScreen() {
   const [conflictFromStop, setConflictFromStop] = useState(false);
   const [startDate, setStartDate] = useState(today());
   const [endDate, setEndDate] = useState('');
-  const [days, setDays] = useState<number[]>([1, 2, 3, 4, 5]);
+  const [days, setDays] = useState<number[]>([]);
   const [name, setName] = useState('');
   const [instructions, setInstructions] = useState('');
   const [time, setTime] = useState('08:00');
