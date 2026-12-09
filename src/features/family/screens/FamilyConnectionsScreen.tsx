@@ -39,7 +39,11 @@ export function FamilyConnectionsScreen({ invite, isCaregiver, en, onInvite, onO
     : <Pressable style={styles.listRow} onPress={onOpenSent}>
         <View style={styles.iconBox}><LineIcon name="family" size={21} color="#46AA93" /></View>
         <View style={styles.rowCopy}>
-          <Text style={styles.rowTitle}>{invite?.email ? \`\${invite.name} · \${invite.email}\` : \`\${invite?.name || 'Minh'} · \${en ? 'Son' : 'Con trai'}\`}</Text>
+          <Text style={styles.rowTitle}>
+            {invite?.email
+              ? `${invite.name} · ${invite.email}`
+              : `${invite?.name || 'Minh'} · ${en ? 'Son' : 'Con trai'}`}
+          </Text>
           <Text style={styles.rowSubtitle}>{active ? (en ? 'View data within granted permissions' : 'Xem dữ liệu trong phạm vi đã cấp') : (en ? 'No health data access yet' : 'Chưa có quyền truy cập sức khỏe')}</Text>
         </View>
         <LineIcon name="chevron" size={15} color="#A1B1A7" />
