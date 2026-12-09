@@ -21,7 +21,7 @@ export default function AppLayout() {
     <SafeAreaView style={styles.shell} edges={['top']}>
       <Image pointerEvents="none" source={require('../../assets/background-mint.png')} resizeMode="stretch" style={StyleSheet.absoluteFill} />
       <View style={styles.screenArea}>
-        <Stack screenOptions={{ headerShown: false, animation: 'none' }} />
+        <Stack screenOptions={{ headerShown: false, animation: 'none', contentStyle: { backgroundColor: 'transparent' } }} />
       </View>
       <AppBottomNavigation active={activeTab} />
     </SafeAreaView>
