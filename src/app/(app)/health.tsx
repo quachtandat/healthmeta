@@ -20,6 +20,17 @@ const clockNow=()=> '20:45';
 const displayDate=(date:string)=>date.split('-').reverse().join('/');
 const dateOffset=(date:string,offset:number)=>{const value=new Date(date+'T12:00:00Z');value.setUTCDate(value.getUTCDate()+offset);return value.toISOString().slice(0,10)};
 
+const createPrototypeAIRecords=(actor:string):Entry[]=>{
+  const rows:Entry[]=[];
+  for(let index=0;index<180;index++){
+    if(index%13===0&&index<177)continue;
+    const stress=1+((index*3+Math.floor(index/8))%5);
+    const sleepHours=5+((index+Math.floor(index/7))%5);
+    const symptom=index%5===0?'headache':index%9===0?'fatigue':'none';
+    rows.push({id:'AI-DEMO-MAI-'+index,metric:'AI hỏi đáp',value:'Lượt hỏi đáp sức khỏe',unit:'',date:dateOffset(PROTOTYPE_DATE,index-179),time:'20:30',source:'Dữ liệu mẫu',actor,version:1,sample:true,answers:{feeling:2+index%4,sleepHours,sleepQuality:2+index%4,activityMinutes:[0,15,30,45,60][index%5],stress,symptom,severity:symptom==='none'?null:1+index%3}});
+  }
+  return rows;
+};
 export default function HealthScreen() {
   const params = useLocalSearchParams<{ mode?: string; profileId?: string; proxy?: string }>();
   const { language } = useLanguage(); const en = language === 'en';
@@ -57,22 +68,16 @@ export default function HealthScreen() {
       ]);
       const parsed = JSON.parse(rawEntries || '[]') as Partial<Entry>[];
       const normalized = Array.isArray(parsed) ? parsed.map(entry => ({ ...entry, id: entry.id || String(Date.now()), metric: entry.metric || 'Sức khỏe', value: entry.value || '', unit: entry.unit || '', time: entry.time || '—', source: entry.source || 'Tự báo', date: entry.date || new Date().toISOString().slice(0, 10), actor: entry.actor || '—', version: entry.version || 1 })) : [];
-      // Keep the two records defined by the prototype; remove only generated demo rows
-      // from older builds, while preserving any real records entered by the user.
-      const realEntries = normalized.filter(entry => !entry.sample && !entry.id.startsWith('AI-DEMO-MAI-'));
-      if (realEntries.length === 0) {
-        const demoEntries: Entry[] = [
-          { id: 'h1', metric: 'Huyết áp', value: '118 / 76', unit: 'mmHg', date: PROTOTYPE_DATE, time: '07:30', source: 'Tự nhập', actor: user?.fullName || 'Ngọc Mai', version: 1 },
-          { id: 'h2', metric: 'Cảm nhận', value: 'Bình thường', unit: '', date: PROTOTYPE_DATE, time: '08:15', source: 'Tự báo', actor: user?.fullName || 'Ngọc Mai', version: 1 },
-        ];
-        await SecureStore.setItemAsync(keyFor(account), JSON.stringify(demoEntries));
-        setEntries(demoEntries);
-      } else {
-        if (realEntries.length !== normalized.length) {
-          await SecureStore.setItemAsync(keyFor(account), JSON.stringify(realEntries));
-        }
-        setEntries(realEntries.slice().sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time)));
-      }
+      // Restore the complete AI sample history from the mentor prototype (180-day range, 166 rows).
+      const userEntries = normalized.filter(entry => !entry.id.startsWith('AI-DEMO-MAI-'));
+      const baseEntries:Entry[] = userEntries.length ? userEntries : [
+        { id:'h1',metric:'Huyết áp',value:'118 / 76',unit:'mmHg',date:PROTOTYPE_DATE,time:'07:30',source:'Tự nhập',actor:user?.fullName||'Ngọc Mai',version:1 },
+        { id:'h2',metric:'Cảm nhận',value:'Bình thường',unit:'',date:PROTOTYPE_DATE,time:'08:15',source:'Tự báo',actor:user?.fullName||'Ngọc Mai',version:1 }
+      ];
+      const aiSamples=normalized.some(entry=>entry.id.startsWith('AI-DEMO-MAI-'))?normalized.filter(entry=>entry.id.startsWith('AI-DEMO-MAI-')):createPrototypeAIRecords(user?.fullName||'Ngọc Mai');
+      const completeEntries=[...baseEntries,...aiSamples].sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+      if(completeEntries.length!==normalized.length||completeEntries.some((entry,index)=>entry.id!==normalized[index]?.id))await SecureStore.setItemAsync(keyFor(account),JSON.stringify(completeEntries));
+      setEntries(completeEntries);
       if (rawDraft) {
         const draft = JSON.parse(rawDraft) as { answers?: Record<string, number | string | null>; index?: number; time?: string };
         setAnswers(draft.answers || {});
@@ -125,12 +130,14 @@ export default function HealthScreen() {
   <AppProfileStrip />
   <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
     {mode === 'list' && <>
-      <Pressable onPress={()=>setMode('choose')}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={s.gradientImage} style={s.gradientAction}><Text style={s.gradientActionText}>{en?'+ New health entry':'+ Ghi nhận mới'}</Text></ImageBackground></Pressable>
-      <View style={s.sectionHeading}><Text style={s.section}>{en?'Today':'Hôm nay'}</Text></View>
-      {entries.length ? <View style={s.historyCard}>{entries.map((e,index) => <Pressable key={e.id} style={[s.historyRow,index===entries.length-1&&{borderBottomWidth:0}]} onPress={()=>{setSelectedEntry(e);setMode('detail')}}>
+      <Pressable onPress={startAI}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={s.gradientImage} style={s.gradientAction}><Text style={s.gradientActionText}>{en?'Start AI check-in':'Bắt đầu hỏi đáp'}</Text></ImageBackground></Pressable>
+      <Pressable style={s.secondary} onPress={()=>selectMetric(en?'Blood pressure':'Huyết áp','mmHg')}><Text style={s.secondaryText}>{en?'Enter an existing measurement':'Nhập số đo đã có'}</Text></Pressable>
+      <View style={s.sectionHeading}><Text style={s.section}>{en?'Health history':'Lịch sử sức khỏe'}</Text><Text style={s.historyMeta}>{entries.length} {en?'records':'ghi nhận'}</Text></View>
+      {entries.length ? <View style={s.historyCard}>{(showAllEntries?entries:entries.slice(0,8)).map((e,index,visible) => <Pressable key={e.id} style={[s.historyRow,index===visible.length-1&&{borderBottomWidth:0}]} onPress={()=>{setSelectedEntry(e);setMode('detail')}}>
         <View style={s.historyIcon}><LineIcon name="heart" size={21} color="#46AA93" /></View>
-        <View style={{flex:1,minWidth:0}}><Text style={s.historyTitle}>{e.metric}</Text><Text style={s.historyMeta}>{e.value}{e.unit?' '+e.unit:''} · {e.time}</Text></View><LineIcon name="chevron" size={16} color="#A1B1A7" />
+        <View style={{flex:1,minWidth:0}}><Text style={s.historyTitle}>{e.metric}</Text><Text style={s.historyMeta}>{displayDate(e.date)} · {e.time}</Text><Text style={s.historyMeta}>{e.answers?(e.sample?(en?'Sample AI check-in':'AI hỏi đáp · Dữ liệu mẫu'):(en?'AI check-in':'AI hỏi đáp')):e.value+(e.unit?' '+e.unit:'')}</Text></View><LineIcon name="chevron" size={16} color="#A1B1A7" />
       </Pressable>)}</View> : <View style={s.card}><Text style={s.cardTitle}>{en?'No entries in this period':'Chưa có ghi nhận trong kỳ này'}</Text></View>}
+      {entries.length>8&&<Pressable style={s.link} onPress={()=>setShowAllEntries(!showAllEntries)}><Text style={s.linkText}>{showAllEntries?(en?'Show less':'Thu gọn'):(en?'Show all ('+entries.length+')':'Xem tất cả ('+entries.length+')')}</Text></Pressable>}
       <Pressable style={s.secondary} onPress={()=>setMode('chart')}><Text style={s.secondaryText}>{en?'View basic chart':'Xem biểu đồ cơ bản'}</Text></Pressable>
     </>}
     {mode === 'choose' && <>
@@ -177,7 +184,7 @@ export default function HealthScreen() {
       <Pressable style={s.primary} onPress={review}><Text style={s.primaryText}>{en?'Review entry':'Xem lại dữ liệu'}</Text></Pressable>
     </View>}
     {mode === 'review' && <View style={s.card}><Text style={s.cardTitle}>{en?'Data for':'Dữ liệu của'} {user?.fullName || 'Ngọc Mai'}</Text><View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Type':'Loại'}</Text><Text style={s.answerText}>{metric}</Text></View><View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Value':'Giá trị'}</Text><Text style={s.answerText}>{value} {unit}</Text></View><View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Time':'Thời điểm'}</Text><Text style={s.answerText}>{time}</Text></View><View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Source':'Nguồn'}</Text><Text style={s.answerText}>{source}</Text></View><View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Operator':'Người thao tác'}</Text><Text style={s.answerText}>{user?.fullName || user?.email || '—'}</Text></View><Pressable style={s.primary} onPress={() => void save()}><Text style={s.primaryText}>{en?'Confirm save':'Xác nhận lưu'}</Text></Pressable><Pressable style={s.secondary} onPress={()=>setMode('measure')}><Text style={s.secondaryText}>{en?'Back':'Quay lại'}</Text></Pressable></View>}
-    {mode === 'ai-review' && <View style={s.card}><Text style={s.cardTitle}>{en?'Review your answers':'Xem lại câu trả lời'}</Text>{answerLabels({answers})}<Text style={s.fieldLabel}>{en?'Check-in time':'Thời điểm ghi nhận'}</Text><TextInput value={time} onChangeText={setTime} style={s.input}/><Pressable style={s.primary} onPress={()=>void saveAI()}><Text style={s.primaryText}>{en?'Confirm and save answers':'Xác nhận lưu câu trả lời'}</Text></Pressable><Pressable style={s.secondary} onPress={()=>{setAiIndex(0);setMode('ai')}}><Text style={s.secondaryText}>{en?'Edit answers':'Chỉnh lại câu trả lời'}</Text></Pressable></View>}
+    {mode === 'ai-review' && <View style={s.card}><Text style={s.cardTitle}>{en?'Review your answers':'Xem lại câu trả lời'}</Text><Text style={s.muted}>{en?'Check the information before saving this check-in.':'Kiểm tra lại thông tin trước khi lưu lượt hỏi đáp.'}</Text>{answerLabels({answers})}<Text style={s.fieldLabel}>{en?'Check-in time':'Thời điểm ghi nhận'}</Text><TextInput value={time} onChangeText={setTime} style={s.input} placeholder="20:45"/><Pressable style={s.primary} onPress={()=>void saveAI()}><Text style={s.primaryText}>{en?'Save check-in':'Xác nhận lưu câu trả lời'}</Text></Pressable><Pressable style={s.secondary} onPress={()=>{setAiIndex(0);setMode('ai')}}><Text style={s.secondaryText}>{en?'Edit answers':'Chỉnh lại câu trả lời'}</Text></Pressable></View>}
     {mode === 'detail'&&selectedEntry&&(selectedEntry.answers ? <View style={s.card}>
       <Text style={s.cardTitle}>{en?'AI health check-in':'AI hỏi thăm sức khỏe'}</Text>
       <View style={s.recordBadge}><Text style={s.recordBadgeText}>{selectedEntry.sample?(en?'AI simulation · Sample data':'AI mô phỏng · Dữ liệu mẫu'):(en?`Answered ${Object.values(selectedEntry.answers).filter(answer=>answer!==null).length} questions`:`Đã trả lời ${Object.values(selectedEntry.answers).filter(answer=>answer!==null).length} câu`)}</Text></View>
@@ -215,7 +222,7 @@ export default function HealthScreen() {
         </View>
       </View>
       <Text style={s.chartNote}>{en?'Gaps retain their meaning as missing data.':'Các khoảng trống giữ nguyên ý nghĩa thiếu dữ liệu.'}</Text>
-      <Pressable style={s.historyAction} onPress={()=>{const entry=entries[0]||null;if(entry){setSelectedEntry(entry);setMode('detail')}else setMode('list')}}>
+      <Pressable style={s.historyAction} onPress={()=>{const entry=entries.find(item=>item.metric==='Huyết áp'||item.metric==='Blood pressure')||null;if(entry){setSelectedEntry(entry);setMode('detail')}else setMode('list')}}>
         <View style={s.historyIcon}><View style={{width:14,height:18,borderWidth:1.4,borderColor:"#46AA93",borderRadius:2,paddingHorizontal:2,paddingTop:5,gap:2}}><View style={{height:1,backgroundColor:"#46AA93"}}/><View style={{height:1,backgroundColor:"#46AA93"}}/><View style={{height:1,backgroundColor:"#46AA93",width:6}}/></View></View>
         <View style={{flex:1}}><Text style={s.rowTitle}>{en?'View table and source':'Xem bảng và nguồn'}</Text><Text style={s.rowSubtitle}>{en?'mmHg · By care date':'Đơn vị mmHg · Theo ngày chăm sóc'}</Text></View>
         <LineIcon name="chevron" size={16} color="#A1B1A7" />
