@@ -44,6 +44,9 @@ export default function MedicationLogScreen() {
   const [receipts, setReceipts] = useState<MedicationReceipt[]>([]);
   const [stage, setStage] = useState<Stage>('detail');
   const [doseDetailReturnToHistory, setDoseDetailReturnToHistory] = useState(false);
+  const [historyReturnTo, setHistoryReturnTo] = useState<'source' | 'detail'>(
+    requestedFrom === 'medications' || requestedFrom === 'medication-detail' ? 'source' : 'detail',
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -177,7 +180,7 @@ export default function MedicationLogScreen() {
     if (showAmendReview) { setShowAmendReview(false); return; }
     if (stage === 'amend') setStage('history');
     else if (stage === 'history') {
-      if (requestedFrom === 'medications' || requestedFrom === 'medication-detail') router.back();
+      if (historyReturnTo === 'source') router.back();
       else setStage('detail');
     } else if (stage === 'detail' && doseDetailReturnToHistory) {
       setDoseDetailReturnToHistory(false);
@@ -216,7 +219,7 @@ export default function MedicationLogScreen() {
         canWrite={canWrite} canEdit={canEdit} canViewSchedule={canViewSchedule}
         saveState={en ? 'Received by system' : 'Đã được hệ thống nhận'}
         onConfirm={openConfirmation}
-        onHistory={() => setStage('history')}
+        onHistory={() => { setHistoryReturnTo('detail'); setDoseDetailReturnToHistory(false); setStage('history'); }}
         onSchedule={() => router.push(`/medications?profileId=${account}`)}
       /> : null}
       {stage === 'history' && selected ? <MedicationHistoryScreen
