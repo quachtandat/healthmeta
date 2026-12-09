@@ -49,16 +49,27 @@ export function FamilyConnectionsScreen({ invite, isCaregiver, en, onInvite, onO
         <LineIcon name="chevron" size={15} color="#A1B1A7" />
       </Pressable>;
 
-  const receivedRow = invite && ['pending', 'accepted', 'active'].includes(invite.status)
-    ? <Pressable style={styles.listRow} onPress={active && isCaregiver ? onOpenActive : onOpenReceived}>
-        <View style={styles.iconBox}><Text style={styles.mailIcon}>✉</Text></View>
-        <View style={styles.rowCopy}>
-          <Text style={styles.rowTitle}>{en ? 'Ngoc Mai shared with you' : 'Ngọc Mai chia sẻ cho bạn'}</Text>
-          <Text style={styles.rowSubtitle}>{active ? (en ? 'View data within granted permissions' : 'Xem dữ liệu trong phạm vi đã cấp') : (en ? 'Respond using the recipient account' : 'Phản hồi bằng đúng tài khoản người nhận')}</Text>
-        </View>
-        <LineIcon name="chevron" size={15} color="#A1B1A7" />
-      </Pressable>
-    : <Text style={styles.empty}>{en ? 'No invitation has been received.' : 'Chưa có lời mời được gửi đến.'}</Text>;
+  const hasReceivedInvite = Boolean(invite && ['pending', 'accepted', 'active'].includes(invite.status));
+  const receivedRow = <Pressable
+    style={styles.listRow}
+    onPress={hasReceivedInvite ? (active && isCaregiver ? onOpenActive : onOpenReceived) : onOpenReceived}
+    accessibilityRole="button"
+  >
+    <View style={styles.iconBox}><Text style={styles.mailIcon}>✉</Text></View>
+    <View style={styles.rowCopy}>
+      <Text style={styles.rowTitle}>{en ? 'Ngoc Mai shared with you' : 'Ngọc Mai chia sẻ cho bạn'}</Text>
+      <Text style={styles.rowSubtitle}>
+        {hasReceivedInvite
+          ? active
+            ? (en ? 'View data within granted permissions' : 'Xem dữ liệu trong phạm vi đã cấp')
+            : invite?.status === 'accepted'
+              ? (en ? 'Waiting for owner confirmation' : 'Đang chờ chủ hồ sơ xác nhận')
+              : (en ? 'Respond using the recipient account' : 'Phản hồi bằng đúng tài khoản người nhận')
+          : (en ? 'No new invitation' : 'Chưa có lời mời mới')}
+      </Text>
+    </View>
+    <LineIcon name="chevron" size={15} color="#A1B1A7" />
+  </Pressable>;
 
   return <>
     <FamilyCard style={styles.heroCard}>
