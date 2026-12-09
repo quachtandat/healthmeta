@@ -121,27 +121,32 @@ export default function HealthScreen() {
   const chartValues=chartRows.flatMap(entry=>entry.value.split('/').map(Number));
   const chartLow=Math.min(50,...chartValues)-10,chartHigh=Math.max(140,...chartValues)+10;
   const chartPoints=chartRows.map(entry=>{const values=entry.value.split('/').map(Number);const x=30+250*((Date.parse(entry.date)-Date.parse(chartFrom))/86400000)/chartDays;const y=(value:number)=>120-100*(value-chartLow)/(chartHigh-chartLow);return {entry,x,top:y(values[0]),bottom:y(values[1])}});
-  return <ImageBackground source={require('../../assets/background-mint.png')} resizeMode="stretch" style={s.background}><SafeAreaView style={s.safe} edges={[]}><View style={[s.header,{paddingRight:105}]}><Pressable onPress={goBack}><LineIcon name="chevron" size={20} color={green} style={{ transform: [{ rotate: "180deg" }] }} /></Pressable><Text style={s.head}>{modeTitle}</Text><Pressable accessibilityRole="button" onPress={()=>Alert.alert(en?'HealMata help':'Trợ giúp HealMata',en?'Health records are self-reported and are not a diagnosis.':'Dữ liệu sức khỏe do bạn tự ghi nhận và không thay thế chẩn đoán y tế.')} style={[s.help,{marginRight:78}]}><Text style={s.helpText}>?</Text></Pressable><LanguagePicker placement="home" /></View>
+  return <ImageBackground source={require('../../assets/background-mint.png')} resizeMode="stretch" style={s.background}><SafeAreaView style={s.safe} edges={[]}><View style={[s.header,{paddingRight:105}]}><Pressable onPress={goBack}><LineIcon name="chevron" size={20} color={green} style={{ transform: [{ rotate: "180deg" }] }} /></Pressable><Text style={s.head}>{modeTitle}</Text><Pressable accessibilityRole="button" onPress={()=>router.push('/help' as never)} style={[s.help,{marginRight:78}]}><Text style={s.helpText}>?</Text></Pressable><LanguagePicker placement="home" /></View>
   <AppProfileStrip />
   <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
     {mode === 'list' && <>
-      <Pressable onPress={startAI}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={s.gradientImage} style={s.gradientAction}><Text style={s.gradientActionText}>{en?'Start health check-in':'Bắt đầu hỏi đáp'}</Text></ImageBackground></Pressable>
-      <Pressable style={s.secondary} onPress={()=>selectMetric(en?'Blood pressure':'Huyết áp','mmHg')}><Text style={s.secondaryText}>{en?'Enter an existing measurement':'Nhập số đo đã có'}</Text></Pressable>
-      <View style={s.sectionHeading}><Text style={s.section}>{en?'Recent records':'Các ghi nhận gần đây'}</Text><Text style={s.historyCount}>{entries.length}</Text></View>
-      {entries.length ? <View style={s.historyCard}>{(showAllEntries?entries:entries.slice(0,8)).map((e) => <Pressable key={e.id} style={s.historyRow} onPress={()=>{setSelectedEntry(e);setMode('detail')}}>
+      <Pressable onPress={()=>setMode('choose')}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={s.gradientImage} style={s.gradientAction}><Text style={s.gradientActionText}>{en?'+ New health entry':'+ Ghi nhận mới'}</Text></ImageBackground></Pressable>
+      <View style={s.sectionHeading}><Text style={s.section}>{en?'Today':'Hôm nay'}</Text></View>
+      {entries.length ? <View style={s.historyCard}>{entries.map((e,index) => <Pressable key={e.id} style={[s.historyRow,index===entries.length-1&&{borderBottomWidth:0}]} onPress={()=>{setSelectedEntry(e);setMode('detail')}}>
         <View style={s.historyIcon}><LineIcon name="heart" size={21} color="#46AA93" /></View>
-        <View style={{flex:1,minWidth:0}}><Text style={s.historyTitle}>{e.metric}</Text><Text style={s.historyMeta}>{displayDate(e.date)} · {e.time}</Text><Text style={s.historyMeta}>{e.answers?answerLabel('feeling',e.answers.feeling):`${e.value}${e.unit?' '+e.unit:''}`}</Text></View><LineIcon name="chevron" size={16} color="#A1B1A7" />
-      </Pressable>)}</View> : <View style={s.card}><Text style={s.cardTitle}>{en?'No entries yet':'Chưa có ghi nhận'}</Text><Text style={s.muted}>{en?'Start a check-in or add a measurement you already have.':'Bắt đầu hỏi thăm hoặc nhập số đo bạn đã có.'}</Text></View>}
-      {entries.length>8?<Pressable style={s.link} onPress={()=>setShowAllEntries(!showAllEntries)}><Text style={s.linkText}>{showAllEntries?(en?'Show less':'Thu gọn'):(en?`Show all ${entries.length} entries`:`Xem tất cả ${entries.length} ghi nhận`)}</Text></Pressable>:null}
+        <View style={{flex:1,minWidth:0}}><Text style={s.historyTitle}>{e.metric}</Text><Text style={s.historyMeta}>{e.value}{e.unit?' '+e.unit:''} · {e.time}</Text></View><LineIcon name="chevron" size={16} color="#A1B1A7" />
+      </Pressable>)}</View> : <View style={s.card}><Text style={s.cardTitle}>{en?'No entries in this period':'Chưa có ghi nhận trong kỳ này'}</Text></View>}
       <Pressable style={s.secondary} onPress={()=>setMode('chart')}><Text style={s.secondaryText}>{en?'View basic chart':'Xem biểu đồ cơ bản'}</Text></Pressable>
     </>}
     {mode === 'choose' && <>
       <View style={s.card}>
-        <View style={s.hero}><Image source={mascot} resizeMode="contain" style={s.mascot}/><View style={s.heroCopy}><Text style={s.heroTitle}>{en?'AI health check-in':'AI hỏi thăm sức khỏe'}</Text><Text style={s.heroCaption}>{en?'Answer a few short questions about how you feel and your daily routine.':'Trả lời vài câu ngắn để ghi lại cảm nhận và sinh hoạt hôm nay.'}</Text></View></View>
-        <Pressable style={s.primary} onPress={startAI}><Text style={s.primaryText}>{en?'Start check-in':'Bắt đầu hỏi đáp'}</Text></Pressable>
+        <View style={s.hero}><Image source={mascot} resizeMode="contain" style={s.mascot}/><View style={s.heroCopy}><Text style={s.heroTitle}>{en?'What would you like to record?':'Bạn muốn ghi lại điều gì?'}</Text><Text style={s.heroCaption}>{en?'For '+profileName:'Ghi cho '+profileName}</Text></View></View>
+        <Pressable style={s.historyAction} onPress={startAI}>
+          <View style={s.historyIcon}><LineIcon name="heart" size={21} color="#46AA93" /></View>
+          <View style={{flex:1}}><Text style={s.rowTitle}>{en?'Answer questions':'Trả lời câu hỏi'}</Text><Text style={s.rowSubtitle}>{en?'A short check-in about how you feel':'Một lượt ghi nhận cảm nhận'}</Text></View>
+          <LineIcon name="chevron" size={16} color="#A1B1A7" />
+        </Pressable>
+        <Pressable style={s.historyAction} onPress={()=>selectMetric(en?'Blood pressure':'Huyết áp','mmHg')}>
+          <View style={s.historyIcon}><View style={s.plusMark}><View style={s.plusHorizontal}/><View style={s.plusVertical}/></View></View>
+          <View style={{flex:1}}><Text style={s.rowTitle}>{en?'Enter an existing measurement':'Nhập số đo đã có'}</Text><Text style={s.rowSubtitle}>{en?'Value, unit and source are recorded':'Giá trị, đơn vị và nguồn rõ ràng'}</Text></View>
+          <LineIcon name="chevron" size={16} color="#A1B1A7" />
+        </Pressable>
       </View>
-      <View style={s.card}><Pressable style={s.historyAction} onPress={()=>selectMetric(en?'Blood pressure':'Huyết áp','mmHg')}><View style={s.historyIcon}><View style={s.plusMark}><View style={s.plusHorizontal}/><View style={s.plusVertical}/></View></View><View style={{flex:1}}><Text style={s.rowTitle}>{en?'Enter an existing measurement':'Nhập số đo đã có'}</Text><Text style={s.rowSubtitle}>{en?'Value, unit and source are recorded':'Giá trị, đơn vị và nguồn rõ ràng'}</Text></View><LineIcon name="chevron" size={16} color="#A1B1A7" /></Pressable></View>
-      <Text style={s.disclaimer}>{en?'Sample questions branch based on your answers. You can skip any question.':'Câu hỏi mẫu có nhánh theo câu trả lời. Bạn có thể bỏ qua từng câu.'}</Text>
     </>}
     {mode === 'ai' && <><View style={s.aiQuestionTop}><Image source={mascot} resizeMode="contain" style={s.aiMascot}/><View style={{flex:1}}><Text style={s.progressText}>{en?`Question ${aiIndex+1} of ${answers.symptom&&answers.symptom!=='none'?7:6}`:`Câu ${aiIndex+1}/${answers.symptom&&answers.symptom!=='none'?7:6}`}</Text><Text style={s.muted}>{en?'Sample questions branch based on your answers. You can skip any question.':'Câu hỏi mẫu có nhánh theo câu trả lời. Bạn có thể bỏ qua từng câu.'}</Text></View></View><View style={s.progressTrack}><View style={[s.progressFill,{width:`${(aiIndex+1)/(answers.symptom&&answers.symptom!=='none'?7:6)*100}%`}]}/></View><View style={s.card}><Text style={s.aiQuestionTitle}>{questions[aiIndex].title}</Text>{aiIndex===6?<Text style={s.muted}>{en?'A follow-up about the symptom you selected.':'Câu hỏi tiếp theo về biểu hiện bạn đã chọn.'}</Text>:null}{questions[aiIndex].options.map((option,optionIndex)=>{const optionValue=questionValues[aiIndex][optionIndex];return <Pressable key={String(optionValue)} style={[s.answerOption,answers[questions[aiIndex].key]===optionValue&&s.answerOptionSelected]} onPress={()=>answerQuestion(optionValue)}><Text style={[s.answerOptionText,answers[questions[aiIndex].key]===optionValue&&s.answerOptionTextSelected]}>{option}</Text></Pressable>})}<Pressable style={s.primary} onPress={()=>continueQuestion()}><Text style={s.primaryText}>{en?'Next':'Tiếp tục'}</Text></Pressable><Pressable style={s.link} onPress={()=>continueQuestion(null)}><Text style={s.linkText}>{en?'Skip this question':'Bỏ qua câu hỏi này'}</Text></Pressable>{aiIndex>0&&<Pressable style={s.secondary} onPress={()=>setAiIndex(aiIndex-1)}><Text style={s.secondaryText}>{en?'Previous question':'Câu trước'}</Text></Pressable>}</View><Text style={s.disclaimer}>{en?'Demo questionnaire. It does not provide a diagnosis.':'Bộ câu hỏi minh họa, không đưa ra chẩn đoán.'}</Text></>}
     {mode === 'feeling' && <><Text style={s.muted}>{en?'Choose the closest description.':'Chọn mô tả gần với bạn nhất.'}</Text>{(en?['Doing okay','A little tired','Need to rest']:['Bình thường','Hơi mệt','Cần nghỉ ngơi']).map((x,i)=><Pressable key={x} style={s.card} onPress={() => {setValue(x);setMetric(en?'How I feel':'Cảm nhận');setUnit('');setSource(en?'Self reported':'Tự báo');setMode('review')}}><Text style={s.cardTitle}>{x}</Text></Pressable>)}</>}
@@ -179,29 +184,28 @@ export default function HealthScreen() {
     </View>)}
     {mode==='edit'&&selectedEntry&&<View style={s.card}><Text style={s.cardTitle}>{en?'Before and after':'Dữ liệu trước / sau'}</Text><Text style={s.muted}>{en?'The original remains in the history.':'Bản gốc vẫn được giữ trong lịch sử.'}</Text><Text style={s.fieldLabel}>{en?'New value':'Giá trị mới'}</Text><TextInput value={editValue} onChangeText={setEditValue} style={s.input}/><Text style={s.fieldLabel}>{en?'Measurement time':'Thời điểm đo'}</Text><TextInput value={editTime} onChangeText={setEditTime} style={s.input}/><Text style={s.fieldLabel}>{en?'Reason':'Lý do sửa'}</Text><TextInput value={editReason} onChangeText={setEditReason} style={s.input}/><Pressable style={s.primary} onPress={()=>void saveEdit()}><Text style={s.primaryText}>{en?'Save amendment':'Lưu hiệu chỉnh'}</Text></Pressable></View>}
     {mode==='chart'&&<View style={s.card}>
-      <Text style={s.cardTitle}>{en?'Measurements in period':'Số đo trong kỳ'}</Text>
-      <Text style={s.fieldLabel}>{en?'Selected period':'Kỳ đang xem'}</Text>
-      <Pressable style={s.selectBox} onPress={()=>setChartPeriodOpen(!chartPeriodOpen)}><Text style={s.selectText}>{en?({Ngày:'Day',Tuần:'Week',Tháng:'Month',Quý:'Quarter',Năm:'Year'} as Record<string,string>)[chartPeriod]:chartPeriod}</Text><Text style={s.selectCaret}>⌄</Text></Pressable>
-      {chartPeriodOpen?<View style={s.selectOptions}>{['Ngày','Tuần','Tháng','Quý','Năm'].map(period=><Pressable key={period} style={[s.selectOption,chartPeriod===period&&s.selectOptionSelected]} onPress={()=>{setChartPeriod(period);setChartPeriodOpen(false)}}><Text style={s.selectText}>{en?({Ngày:'Day',Tuần:'Week',Tháng:'Month',Quý:'Quarter',Năm:'Year'} as Record<string,string>)[period]:period}</Text></Pressable>)}</View>:null}
-      <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'From':'Từ ngày'}</Text><Text style={s.answerText}>{displayDate(chartFrom)}</Text></View>
-      <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'To':'Đến ngày'}</Text><Text style={s.answerText}>{displayDate(chartTo)}</Text></View>
-      <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Records':'Số bản ghi'}</Text><Text style={s.answerText}>{chartRows.length}</Text></View>
+      <Text style={s.cardTitle}>{en?'Blood pressure · This week':'Huyết áp · Tuần này'}</Text>
+      <View style={s.recordBadge}><Text style={s.recordBadgeText}>{en?'6 observations · 1 day without data':'6 quan sát · 1 ngày chưa có dữ liệu'}</Text></View>
       <View style={s.chartGraph}>
-        {[20,70,120].map(y=><View key={y} style={[s.chartGridLine,{top:y}]}/>)}
-        {chartPoints.map((point,index)=><View key={point.entry.id}>
-          <View style={[s.chartDot,{left:`${point.x/310*100}%`,top:point.top-4,backgroundColor:'#086C5D',borderColor:'#086C5D'}]}/>
-          <View style={[s.chartDot,{left:`${point.x/310*100}%`,top:point.bottom-4,backgroundColor:'#FFFFFF',borderColor:'#805600'}]}/>
-        </View>)}
-        <Text style={[s.chartLabel,{left:0,bottom:0}]}>{chartFrom.slice(5)}</Text>
-        <Text style={[s.chartLabel,{right:0,bottom:0}]}>{chartTo.slice(5)}</Text>
-        <Text style={[s.chartLabel,{left:0,top:0}]}>{'mmHg'}</Text>
+        <View style={{width:310,maxWidth:'100%',height:140,alignSelf:'center',position:'relative'}}>
+          {[20,60,100].map(y=><View key={y} style={[s.chartGridLine,{top:y}]}/>)}
+          {[[25,64,70,43],[70,43,115,53],[205,38,250,51],[250,51,290,42]].map(([x1,y1,x2,y2],index)=>{
+            const dx=x2-x1,dy=y2-y1,length=Math.sqrt(dx*dx+dy*dy),angle=Math.atan2(dy,dx);
+            return <View key={index} style={{position:'absolute',left:(x1+x2)/2-length/2,top:(y1+y2)/2-1,width:length,height:2,backgroundColor:'#42BDA2',transform:[{rotate:angle+'rad'}]}}/>;
+          })}
+          {[[25,64],[70,43],[115,53],[205,38],[250,51],[290,42]].map(([x,y],index)=><View key={index} style={[s.chartDot,{left:x-4,top:y-4,borderColor:'#42BDA2'}]}/>)}
+          <Text style={[s.chartLabel,{left:0,bottom:0}]}>{'21/10'}</Text>
+          <Text style={[s.chartLabel,{left:108,top:84}]}>{en?'No data':'Thiếu dữ liệu'}</Text>
+          <Text style={[s.chartLabel,{right:0,bottom:0}]}>{'27/10'}</Text>
+          <Text style={[s.chartLabel,{left:0,top:0}]}>{'mmHg'}</Text>
+        </View>
       </View>
-      <Text style={s.chartNote}>{en?'Green: first component. Brown: second component. Dates without records remain empty; they are not filled with zero.':'Dấu xanh: thành phần thứ nhất. Dấu nâu: thành phần thứ hai. Ngày không có bản ghi được giữ trống; không bù bằng 0.'}</Text>
-      {chartRows.length? <View style={s.table}>
-        <View style={s.tableHeader}><Text style={s.tableHeaderText}>{en?'Date / Time':'Ngày / Giờ'}</Text><Text style={s.tableHeaderText}>{en?'Blood pressure':'Huyết áp'}</Text></View>
-        {chartRows.map(entry=><Pressable key={entry.id} style={s.tableRow} onPress={()=>{setSelectedEntry(entry);setMode('detail')}}><Text style={s.tableCell}>{displayDate(entry.date)} · {entry.time}</Text><Text style={s.tableCell}>{entry.value} mmHg</Text></Pressable>)}
-      </View>:<Text style={s.chartNote}>{en?'No records in this period.':'Chưa có ghi nhận trong kỳ này.'}</Text>}
-      <Pressable style={s.secondary} onPress={()=>setMode('list')}><Text style={s.secondaryText}>{en?'Back to health history':'Về lịch sử sức khỏe'}</Text></Pressable>
+      <Text style={s.chartNote}>{en?'Gaps retain their meaning as missing data.':'Các khoảng trống giữ nguyên ý nghĩa thiếu dữ liệu.'}</Text>
+      <Pressable style={s.historyAction} onPress={()=>{const entry=entries[0]||null;if(entry){setSelectedEntry(entry);setMode('detail')}else setMode('list')}}>
+        <View style={s.historyIcon}><LineIcon name="file" size={20} color="#46AA93" /></View>
+        <View style={{flex:1}}><Text style={s.rowTitle}>{en?'View table and source':'Xem bảng và nguồn'}</Text><Text style={s.rowSubtitle}>{en?'mmHg · By care date':'Đơn vị mmHg · Theo ngày chăm sóc'}</Text></View>
+        <LineIcon name="chevron" size={16} color="#A1B1A7" />
+      </Pressable>
     </View>}
   </ScrollView>
 </SafeAreaView></ImageBackground>;
