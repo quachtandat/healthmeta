@@ -13,6 +13,7 @@ export function MedicationDoseDetailScreen({ schedule, latest, en, date, actor, 
   return <>
     <MedicationCard>
       <View style={[styles.badge, !confirmed && styles.warning]}>
+        <View style={[styles.badgeDot, !confirmed && styles.warningDot]} />
         <Text style={[styles.badgeText, !confirmed && styles.warningText]}>
           {confirmed ? (en ? 'Confirmed · Self-reported' : 'Đã xác nhận · Tự báo') : (en ? 'Not confirmed' : 'Chưa xác nhận')}
         </Text>
@@ -32,9 +33,10 @@ export function MedicationDoseDetailScreen({ schedule, latest, en, date, actor, 
   </>;
 }
 const styles = StyleSheet.create({
-  badge: { alignSelf: 'flex-start', borderRadius: 20, paddingHorizontal: 9, paddingVertical: 5, backgroundColor: '#E4F1E8' },
+  badge: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 20, paddingHorizontal: 9, paddingVertical: 5, backgroundColor: '#E4F1E8' },
+  badgeDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#126747' },
   badgeText: { color: '#126747', fontFamily: 'LatoBold', fontSize: 12 },
-  warning: { backgroundColor: '#FFF0CD' }, warningText: { color: '#805500' },
+  warning: { backgroundColor: '#FFF0CD' }, warningDot: { backgroundColor: '#805500' }, warningText: { color: '#805500' },
   medicineName: { color: '#29483E', fontFamily: 'LatoBold', fontSize: 18, lineHeight: 25, marginTop: 16, marginBottom: 5 },
   notice: { color: '#526D63', backgroundColor: 'transparent', marginTop: 12, fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 22 },
 });
