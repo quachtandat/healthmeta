@@ -93,7 +93,7 @@ export default function HealthScreen() {
         if (draft.time) setTime(draft.time);
       }
     } catch { setEntries([]); }
-  } finally { setAccessLoading(false); }
+    finally { setAccessLoading(false); }
   }, [account, isCaregiver]);
   useFocusEffect(useCallback(() => { void load(); }, [load]));
   useEffect(() => {
