@@ -1,4 +1,4 @@
-import { Image, StyleSheet, View } from 'react-native';
+import { ImageBackground, StyleSheet, View } from 'react-native';
 import { Redirect, Stack, usePathname } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppBottomNavigation } from '../../components/AppBottomNavigation';
@@ -29,6 +29,7 @@ export default function AppLayout() {
 }
 
 const styles = StyleSheet.create({
-  shell: { flex: 1, backgroundColor: '#FCFEFC' },
+  shell: { flex: 1 },
+  safeArea: { flex: 1, backgroundColor: 'transparent' },
   screenArea: { flex: 1, minHeight: 0 },
 });
