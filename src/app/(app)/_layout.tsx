@@ -23,7 +23,7 @@ export default function AppLayout() {
       resizeMode="stretch"
       style={styles.shell}
     >
-      <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
         <View style={styles.screenArea}>
           <Stack screenOptions={{ headerShown: false, animation: 'none', contentStyle: { backgroundColor: 'transparent' } }} />
         </View>
