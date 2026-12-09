@@ -19,7 +19,6 @@ const makeGradientColors = (start: [number, number, number], end: [number, numbe
   });
 
 const statGradientColors = makeGradientColors([232, 249, 242], [255, 255, 255]);
-const heroGradientColors = makeGradientColors([239, 250, 244], [255, 255, 255]);
 
 export default function HomeScreen() {
   const { t } = useLanguage();
@@ -62,9 +61,6 @@ export default function HomeScreen() {
         <ScrollView style={styles.mainScroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           
           <View style={styles.heroCard}>
-            <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.heroGradientLayer]}>
-              {heroGradientColors.map((color, index) => <View key={index} style={[styles.gradientBand, { backgroundColor: color }]} />)}
-            </View>
             <Image source={mascot} resizeMode="contain" style={styles.heroMascot} accessibilityLabel="HealMata sprout mascot" />
             <View style={styles.heroCopy}>
               <Text style={styles.heroTitle}>{t('greeting')} {name}!{'\n'}{t('howAreYou')}</Text>
@@ -132,8 +128,7 @@ const styles = StyleSheet.create({
   iconButton: { width: 44, height: 44, marginLeft: 'auto', justifyContent: 'center', alignItems: 'center', backgroundColor: 'transparent' },
   mainScroll: { flex: 1 },
   content: { paddingHorizontal: 19, paddingTop: 0, paddingBottom: 20 },
-  heroCard: { minHeight: 178, padding: 18, borderRadius: 23, borderWidth: 1, borderColor: '#EDF1ED', backgroundColor: '#EFFAF4', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', shadowColor: '#25483A', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.06, shadowRadius: 14, elevation: 2 },
-  heroGradientLayer: { flexDirection: 'row', borderRadius: 24, overflow: 'hidden' },
+  heroCard: { minHeight: 178, padding: 18, borderRadius: 23, borderWidth: 1, borderColor: '#EDF1ED', backgroundColor: '#FFFFFF', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', shadowColor: '#25483A', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.06, shadowRadius: 14, elevation: 2 },
   heroMascot: { width: 74, height: 78, marginRight: 12 },
   heroCopy: { flex: 1, minWidth: 190 },
   heroTitle: { color: authPalette.ink, fontFamily: 'LatoBold', fontSize: 16, lineHeight: 22 },
