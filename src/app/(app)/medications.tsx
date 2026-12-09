@@ -38,6 +38,7 @@ export default function MedicationsScreen() {
   const [stopTarget, setStopTarget] = useState<MedicationSchedule | null>(null);
   const [discardOpen, setDiscardOpen] = useState(false);
   const [conflictLatest, setConflictLatest] = useState<MedicationSchedule | null>(null);
+  const [conflictFromStop, setConflictFromStop] = useState(false);
   const [startDate, setStartDate] = useState(today());
   const [endDate, setEndDate] = useState('');
   const [days, setDays] = useState<number[]>([1, 2, 3, 4, 5]);
@@ -73,6 +74,7 @@ export default function MedicationsScreen() {
     setReviewing(false);
     setStopTarget(null);
     setConflictLatest(null);
+    setConflictFromStop(false);
     void load();
   }, [load]);
 
@@ -110,6 +112,7 @@ export default function MedicationsScreen() {
         try {
           const latest = await medicationApi.detail(profileId, selected.schedule_id);
           setConflictLatest(latest);
+          setConflictFromStop(false);
         } catch {
           setError('Lịch đã thay đổi nhưng hiện không thể tải bản mới. Hãy kiểm tra kết nối và quyền truy cập trước khi tiếp tục.');
         }
@@ -137,6 +140,15 @@ export default function MedicationsScreen() {
     setError('');
     // Keep the user's draft, but use the latest server version as the next expected_version.
   };
+  const resolveStopConflict = () => {
+    if (!conflictLatest) return;
+    setSelected(conflictLatest);
+    setConflictLatest(null);
+    setConflictFromStop(false);
+    setEditing(false);
+    setReviewing(false);
+    setError('');
+  };
   const replaceDraftWithLatest = () => {
     if (!conflictLatest) return;
     const latest = conflictLatest;
@@ -150,6 +162,7 @@ export default function MedicationsScreen() {
     setDays(latest.recurrence.days_of_week ?? [1, 2, 3, 4, 5]);
     setReviewing(false);
     setConflictLatest(null);
+    setConflictFromStop(false);
     setError('');
   };
   const confirmStop = async () => {
@@ -166,8 +179,15 @@ export default function MedicationsScreen() {
     } catch (cause) {
       const issue = cause as { code?: string; message?: string };
       setStopTarget(null);
-      if (issue.code === 'VERSION_CONFLICT') { await openSchedule(item); setError('Lịch đã thay đổi ở nơi khác. Đã tải lại dữ liệu mới nhất.'); }
-      else setError(issue.message || 'Không thể dừng lịch.');
+      if (issue.code === 'VERSION_CONFLICT') {
+        try {
+          const latest = await medicationApi.detail(profileId, item.schedule_id);
+          setConflictLatest(latest);
+          setConflictFromStop(true);
+        } catch {
+          setError('Lịch đã thay đổi nhưng hiện không thể tải trạng thái mới. Hãy kiểm tra quyền truy cập trước khi tiếp tục.');
+        }
+      } else setError(issue.message || 'Không thể dừng lịch.');
     } finally { setSaving(false); }
   };
 
@@ -223,13 +243,11 @@ export default function MedicationsScreen() {
       <View style={styles.dialog}>
         <View style={styles.dialogGrip} />
         <Text style={styles.dialogTag}>HM-POP-11 · XUNG ĐỘT PHIÊN BẢN</Text>
-        <Text style={styles.dialogTitle}>Lịch đã được thay đổi</Text>
-        <Text style={styles.dialogNote}>Bản hiện tại trên hệ thống khác với bản bạn đang sửa. Không có thay đổi nào bị ghi đè.</Text>
+        <Text style={styles.dialogTitle}>{conflictFromStop ? 'Lịch đã thay đổi trước khi dừng' : 'Lịch đã được thay đổi'}</Text>
+        <Text style={styles.dialogNote}>{conflictFromStop ? 'Không có lệnh dừng nào được áp dụng. Hãy kiểm tra trạng thái mới nhất trước khi tiếp tục.' : 'Bản hiện tại trên hệ thống khác với bản bạn đang sửa. Không có thay đổi nào bị ghi đè.'}</Text>
         <View style={styles.dialogRow}><Text style={styles.dialogLabel}>Phiên bản hiện tại</Text><Text style={styles.dialogValue}>v{conflictLatest?.version ?? '—'}</Text></View>
-        <View style={styles.dialogRow}><Text style={styles.dialogLabel}>Tên thuốc trên hệ thống</Text><Text style={styles.dialogValue}>{conflictLatest?.medication_name ?? '—'}</Text></View>
-        <View style={styles.dialogRow}><Text style={styles.dialogLabel}>Tên thuốc đang nhập</Text><Text style={styles.dialogValue}>{name || '—'}</Text></View>
-        <Pressable onPress={continueWithLatestVersion} style={styles.dialogConfirm}><Text style={styles.dialogConfirmText}>Giữ nội dung đang nhập và dùng phiên bản mới</Text></Pressable>
-        <Pressable onPress={replaceDraftWithLatest} style={styles.dialogCancel}><Text style={styles.dialogCancelText}>Tải bản hiện tại, bỏ nội dung đang nhập</Text></Pressable>
+        <View style={styles.dialogRow}><Text style={styles.dialogLabel}>Trạng thái</Text><Text style={styles.dialogValue}>{conflictLatest?.status === 'ACTIVE' ? 'Đang hiệu lực' : 'Đã dừng'}</Text></View>
+        {conflictFromStop ? <Pressable onPress={resolveStopConflict} style={styles.dialogConfirm}><Text style={styles.dialogConfirmText}>Tải trạng thái hiện tại</Text></Pressable> : <><View style={styles.dialogRow}><Text style={styles.dialogLabel}>Tên thuốc trên hệ thống</Text><Text style={styles.dialogValue}>{conflictLatest?.medication_name ?? '—'}</Text></View><View style={styles.dialogRow}><Text style={styles.dialogLabel}>Tên thuốc đang nhập</Text><Text style={styles.dialogValue}>{name || '—'}</Text></View><Pressable onPress={continueWithLatestVersion} style={styles.dialogConfirm}><Text style={styles.dialogConfirmText}>Giữ nội dung đang nhập và dùng phiên bản mới</Text></Pressable><Pressable onPress={replaceDraftWithLatest} style={styles.dialogCancel}><Text style={styles.dialogCancelText}>Tải bản hiện tại, bỏ nội dung đang nhập</Text></Pressable></>}
       </View>
     </View>
   </Modal>
