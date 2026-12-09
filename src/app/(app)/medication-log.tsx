@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
+import { AppProfileStrip } from '../../components/AppProfileStrip';
 import * as SecureStore from 'expo-secure-store';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, Alert, ImageBackground, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -199,6 +200,7 @@ export default function MedicationLogScreen() {
       </View>
       <LanguagePicker placement="home" />
     </View>
+    <AppProfileStrip />
 
     {loading ? <ActivityIndicator color={green} style={{ marginTop: 20 }} /> : null}
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
