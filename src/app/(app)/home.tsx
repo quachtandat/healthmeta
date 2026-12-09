@@ -20,7 +20,7 @@ const healthGradientColors = makeGradientColors([190, 233, 157], [96, 208, 211])
 const heroGradientColors = makeGradientColors([239, 250, 244], [255, 255, 255]);
 
 export default function HomeScreen() {
-  const { t, language } = useLanguage();
+  const { t } = useLanguage();
   const currentUser = useAuthStore((store) => store.currentUser);
   const name = currentUser?.fullName || 'Ngọc Mai';
   // Flow 01 uses the prototype's local fixture; the screen must not depend on a backend response.
