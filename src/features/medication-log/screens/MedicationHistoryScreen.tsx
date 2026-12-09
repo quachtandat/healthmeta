@@ -25,8 +25,9 @@ export function MedicationHistoryScreen({ schedule, events, en, date, canEdit, o
       {events.length ? <View style={styles.timeline}>{events.map((event, index) => <View key={event.id} style={styles.event}>
         <View style={styles.dot} />
         <View style={{ flex: 1 }}>
-          <Text style={styles.eventTitle}>{event.type === 'confirmed' ? (en ? 'Confirmed' : 'Xác nhận') : (en ? 'Amendment' : 'Hiệu chỉnh')}{event.reason ? `: ${event.reason}` : ''}</Text>
-          <Text style={styles.eventMeta}>{event.time}</Text>
+          <Text style={styles.eventTitle}>{event.type === 'confirmed'
+            ? (en ? 'Confirmed' : 'Xác nhận')
+            : `${en ? 'Amendment' : 'Hiệu chỉnh'}: ${event.reason || (en ? 'Entry corrected' : 'Đã hiệu chỉnh')}`} · {event.time}</Text>
           <Text style={styles.eventMeta}>{event.actor} · {en ? 'version' : 'phiên bản'} {index + 1}</Text>
         </View>
       </View>)}</View> : <View style={styles.timeline}><Text style={styles.emptyEvent}>{en ? 'No events.' : 'Chưa có sự kiện.'}</Text></View>}
