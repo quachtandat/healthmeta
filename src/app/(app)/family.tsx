@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { AppProfileStrip } from '../../components/AppProfileStrip';
 import * as SecureStore from 'expo-secure-store';
 import { router, useFocusEffect } from 'expo-router';
-import { Alert, ImageBackground, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Image, ImageBackground, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuthStore } from '../../features/auth/stores/authStore';
 import { useLanguage } from '../../i18n/LanguageProvider';
@@ -27,9 +27,9 @@ export default function FamilyScreen() {
   const [step, setStep] = useState<FamilyScreenStep>('home');
   const [name, setName] = useState('Minh');
   const [email, setEmail] = useState('minh@example.com');
-  const [schedule, setSchedule] = useState(false);
-  const [medicine, setMedicine] = useState(false);
-  const [health, setHealth] = useState(false);
+  const [schedule, setSchedule] = useState(true);
+  const [medicine, setMedicine] = useState(true);
+  const [health, setHealth] = useState(true);
   const [write, setWrite] = useState(false);
   const [edit, setEdit] = useState(false);
   const [sharedView, setSharedView] = useState(false);
@@ -183,8 +183,8 @@ export default function FamilyScreen() {
         <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
           {sharedView && invite?.status === 'active' ? <>
             <View style={s.hero}>
-              <Text style={s.heroTitle}>{en ? 'Ngoc Mai' : 'Ngọc Mai'}</Text>
-              <Text style={s.muted}>{en ? 'You are helping your mother · 27/10' : 'Bạn đang hỗ trợ mẹ · 27/10'}</Text>
+              <Image source={require('../../assets/healmata-mascot.png')} style={s.mascot} resizeMode="contain" />
+              <View style={{ flex: 1 }}><Text style={s.heroTitle}>{en ? 'Ngoc Mai' : 'Ngọc Mai'}</Text><Text style={s.muted}>{en ? 'You are helping your mother · 27/10' : 'Bạn đang hỗ trợ mẹ · 27/10'}</Text></View>
             </View>
             <View style={s.notice}><Text style={s.muted}>{en ? 'You are viewing shared data. Operator: Minh.' : 'Đang xem dữ liệu được chia sẻ. Người thao tác: Minh.'}</Text></View>
             <View style={s.card}>
@@ -208,11 +208,16 @@ export default function FamilyScreen() {
 
           {!sharedView && !isCaregiver && step === 'home' && <>
             <View style={s.hero}>
-              <Text style={s.heroTitle}>{en ? 'Care together, with clear permissions' : 'Chăm sóc cùng người thân'}</Text>
-              <Text style={s.muted}>{en ? 'You choose what to share and can change it any time.' : 'Bạn chọn dữ liệu và quyền chia sẻ.'}</Text>
+              <Image source={require('../../assets/healmata-mascot.png')} style={s.mascot} resizeMode="contain" />
+              <View style={{ flex: 1 }}>
+                <Text style={s.heroTitle}>{en ? 'Care together, with clear permissions' : 'Chăm sóc cùng người thân'}</Text>
+                <Text style={s.muted}>{en ? 'You choose what to share and can change it any time.' : 'Bạn chọn dữ liệu và quyền chia sẻ.'}</Text>
+              </View>
             </View>
-            <Pressable style={s.primary} onPress={() => { setName('Minh'); setEmail('minh@example.com'); setSchedule(false); setMedicine(false); setHealth(false); setWrite(false); setEdit(false); setStep('invite'); }}>
-              <Text style={s.primaryText}>{en ? '+ Invite a family member' : '+ Mời người thân'}</Text>
+            <Pressable onPress={() => { setName('Minh'); setEmail('minh@example.com'); setSchedule(true); setMedicine(true); setHealth(true); setWrite(false); setEdit(false); setStep('invite'); }}>
+              <ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" style={s.gradientButton}>
+                <Text style={s.gradientButtonText}>{en ? '+ Invite a family member' : '+ Mời người thân'}</Text>
+              </ImageBackground>
             </Pressable>
             <Text style={s.section}>{en ? 'Sharing' : 'Đang chia sẻ'}</Text>
             <View style={s.card}>
@@ -276,7 +281,8 @@ export default function FamilyScreen() {
             <View style={s.answerRow}><Text style={s.answerQuestion}>{en ? 'Recipient' : 'Người nhận'}</Text><Text style={s.answerText}>{invite.email}</Text></View>
             <View style={s.answerRow}><Text style={s.answerQuestion}>{en ? 'Access' : 'Trạng thái quyền'}</Text><Text style={s.answerText}>{en ? 'No data access yet' : 'Chưa cấp quyền dữ liệu'}</Text></View>
             <Pressable style={s.primary} onPress={() => setStep('recipient')}><Text style={s.primaryText}>{en ? 'Open recipient step' : 'Mở bước người nhận'}</Text></Pressable>
-            <Pressable style={s.secondary} onPress={() => Alert.alert(en ? 'Cancel invitation?' : 'Hủy lời mời?', en ? 'The pending invitation will be canceled.' : 'Lời mời đang chờ sẽ bị hủy.', [{ text: en ? 'Keep' : 'Giữ lại', style: 'cancel' }, { text: en ? 'Cancel invitation' : 'Hủy lời mời', style: 'destructive', onPress: () => void cancelInvite() }])}><Text style={s.secondaryText}>{en ? 'Cancel pending invitation' : 'Hủy lời mời đang chờ'}</Text></Pressable>
+            <Pressable style={s.secondary} onPress={() => void Share.share({ message: `${en ? 'HealMata invitation reference' : 'Mã lời mời HealMata'}: ${invite.code}` })}><Text style={s.secondaryText}>{en ? 'Share invitation reference' : 'Sao chép / chia sẻ mã lời mời'}</Text></Pressable>
+            <Pressable style={s.link} onPress={() => Alert.alert(en ? 'Cancel invitation?' : 'Hủy lời mời?', en ? 'The pending invitation will be canceled.' : 'Lời mời đang chờ sẽ bị hủy.', [{ text: en ? 'Keep' : 'Giữ lại', style: 'cancel' }, { text: en ? 'Cancel invitation' : 'Hủy lời mời đang chờ', style: 'destructive', onPress: () => void cancelInvite() }])}><Text style={s.linkText}>{en ? 'Cancel pending invitation' : 'Hủy lời mời đang chờ'}</Text></Pressable>
             <Text style={s.muted}>{en ? 'This is a local prototype flow; no invitation is sent to a real account.' : 'Đây là luồng mô phỏng trên thiết bị; chưa gửi lời mời đến tài khoản thật.'}</Text>
           </View>}
 
@@ -354,10 +360,13 @@ const s = StyleSheet.create({
   header: { height: 66, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 19 },
   back: { fontSize: 34, color: green, lineHeight: 38 }, head: { flex: 1, fontSize: 21, fontFamily: 'LatoBold', color: ink },
   content: { paddingHorizontal: 19, paddingTop: 8, paddingBottom: 22 },
-  hero: { backgroundColor: '#E7F6EE', padding: 18, borderRadius: 22, marginBottom: 14 },
-  heroTitle: { fontSize: 18, fontFamily: 'LatoBold', color: ink, marginBottom: 7 },
+  hero: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14, paddingHorizontal: 2, minHeight: 82 },
+  mascot: { width: 74, height: 78, flexShrink: 0 },
+  heroTitle: { fontSize: 16, lineHeight: 23, fontFamily: 'LatoBold', color: ink, marginBottom: 6 },
   muted: { fontSize: 13, lineHeight: 20, color: '#738781', fontFamily: 'LatoRegular', marginTop: 5 },
   primary: { minHeight: 46, backgroundColor: '#20BFA5', borderRadius: 15, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 12, marginTop: 10 },
+  gradientButton: { minHeight: 46, borderRadius: 15, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 12, marginTop: 2 },
+  gradientButtonText: { color: '#24675E', fontSize: 13, fontFamily: 'LatoBold', textAlign: 'center' },
   primaryText: { color: '#FFFFFF', fontSize: 13, fontFamily: 'LatoBold', textAlign: 'center' },
   section: { fontSize: 17, color: '#385748', fontFamily: 'LatoBold', marginTop: 20, marginBottom: 12 },
   sectionSmall: { fontSize: 13, color: ink, fontFamily: 'LatoBold', marginTop: 16, marginBottom: 7 },
@@ -371,7 +380,7 @@ const s = StyleSheet.create({
   permission: { minHeight: 45, borderBottomWidth: 1, borderBottomColor: '#EEF2EF', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 7 },
   permissionText: { fontSize: 13, color: '#526D63', flex: 1, paddingRight: 10 }, checkbox: { width: 20, height: 20, borderRadius: 5, borderWidth: 1.5, borderColor: '#B8CBC0', alignItems: 'center', justifyContent: 'center' }, checkboxOn: { backgroundColor: green, borderColor: green }, checkmark: { color: '#FFFFFF', fontSize: 13, fontFamily: 'LatoBold' },
   link: { alignItems: 'center', padding: 10 }, linkText: { color: green, fontFamily: 'LatoBold', fontSize: 13 },
-  overlay: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 50, backgroundColor: '#173B2F88', justifyContent: 'center', paddingHorizontal: 20 }, dialog: { backgroundColor: '#FFFFFF', borderRadius: 23, padding: 20, borderWidth: 1, borderColor: '#EDF1ED' }, dialogTitle: { fontSize: 18, lineHeight: 26, color: ink, fontFamily: 'LatoBold', marginBottom: 8 },
+  overlay: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 50, backgroundColor: '#183C355C', justifyContent: 'flex-end', paddingHorizontal: 10, paddingBottom: 26 }, dialog: { backgroundColor: '#FFFFFF', borderRadius: 26, padding: 22, borderWidth: 1, borderColor: '#EDF1ED' }, dialogTitle: { fontSize: 18, lineHeight: 26, color: ink, fontFamily: 'LatoBold', marginBottom: 8 },
   historyAction: { backgroundColor: 'transparent', borderRadius: 0, borderBottomWidth: 1, borderBottomColor: '#EDF1EE', paddingVertical: 13, flexDirection: 'row', alignItems: 'center', gap: 12 }, rowTitle: { fontSize: 13, color: ink, fontFamily: 'LatoBold' }, rowSubtitle: { fontSize: 11, color: '#738781', fontFamily: 'LatoRegular', marginTop: 3 }, chevron: { fontSize: 22, color: '#A1B1A7' },
   largeIcon: { width: 58, height: 58, borderRadius: 29, alignSelf: 'center', alignItems: 'center', justifyContent: 'center', backgroundColor: '#E5F7EE', marginBottom: 14 }, mailGlyph: { fontSize: 26, color: green },
   notice: { backgroundColor: '#F4F8F5', borderRadius: 12, padding: 12, marginTop: 12 }, inviteCode: { backgroundColor: '#F4FAF6', padding: 12, borderRadius: 12, marginTop: 13 }, code: { fontSize: 16, color: green, fontFamily: 'LatoBold', letterSpacing: 1, marginTop: 4 },
