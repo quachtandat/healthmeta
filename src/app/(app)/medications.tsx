@@ -25,7 +25,7 @@ export default function MedicationsScreen() {
   const profileId = (typeof requestedProfileId === 'string' && requestedProfileId) || (isCaregiver ? 'prototype-mai' : user?.userId ?? '');
   const subjectName = isCaregiver ? 'Ngọc Mai' : (user?.fullName || 'Ngọc Mai');
   const [canViewSchedules, setCanViewSchedules] = useState(!isCaregiver);
-  const canManageSchedules = !isCaregiver;
+  const [canManageSchedules, setCanManageSchedules] = useState(!isCaregiver);
   const [items, setItems] = useState<MedicationSchedule[]>([]);
   const [selected, setSelected] = useState<MedicationSchedule | null>(null);
   const [loading, setLoading] = useState(true);
@@ -55,10 +55,13 @@ export default function MedicationsScreen() {
         const rawInvite = await SecureStore.getItemAsync('HEALMATA_FAMILY_SHARED_INVITE');
         const invite = rawInvite ? JSON.parse(rawInvite) as { status?: string; scopes?: string[] } : null;
         const scopes = (invite?.scopes || []).map(scope => scope.toLocaleLowerCase());
-        const allowed = invite?.status === 'active' && scopes.some(scope => scope.includes('lịch thuốc') || scope.includes('medication schedules'));
+        const hasScheduleScope = scopes.some(scope => scope.includes('lịch thuốc') || scope.includes('medication schedules'));
+        const allowed = invite?.status === 'active' && hasScheduleScope;
+        const canWriteSchedules = allowed && scopes.some(scope => scope.includes('nhập hộ') || scope.includes('on your behalf'));
         setCanViewSchedules(allowed);
+        setCanManageSchedules(canWriteSchedules);
         if (!allowed) { setItems([]); setSelected(null); setError('Chủ hồ sơ chưa chia sẻ lịch thuốc với tài khoản này.'); return; }
-      } else setCanViewSchedules(true);
+      } else { setCanViewSchedules(true); setCanManageSchedules(true); }
       const result = await medicationApi.list(profileId);
       setItems(result.items);
     }
