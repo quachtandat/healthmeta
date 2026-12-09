@@ -254,28 +254,19 @@ export default function FamilyScreen() {
           {!sharedView && !isCaregiver && step === 'share' && invite && <CreatedFamilyInviteScreen
             invite={invite} en={en}
             onCopy={() => void Share.share({ message: `${en ? 'HealMata invitation code' : 'Mã lời mời HealMata'}: ${invite.code}` })}
-            onCancel={() => Alert.alert(en ? 'Cancel invitation?' : 'Hủy lời mời?', en ? 'The pending invitation will be canceled.' : 'Lời mời đang chờ sẽ bị hủy.', [
-              { text: en ? 'Keep' : 'Giữ lại', style: 'cancel' },
-              { text: en ? 'Cancel invitation' : 'Hủy lời mời', style: 'destructive', onPress: () => void cancelInvite() },
-            ])}
+            onCancel={() => void cancelInvite()}
           />}
 
           {!sharedView && isInvitedRecipient && step === 'recipient' && invite && ['pending', 'accepted'].includes(invite.status) && <ReceivedFamilyInviteScreen
             invite={invite} en={en}
             onAccept={() => setAcceptConfirm(true)}
-            onDecline={() => Alert.alert(en ? 'Decline invitation?' : 'Từ chối lời mời?', en ? 'This invitation will be declined.' : 'Bạn sẽ từ chối lời mời này.', [
-              { text: en ? 'Go back' : 'Quay lại', style: 'cancel' },
-              { text: en ? 'Decline' : 'Từ chối', style: 'destructive', onPress: () => void declineInvite() },
-            ])}
+            onDecline={() => void declineInvite()}
           />}
 
           {!sharedView && !isCaregiver && step === 'confirm' && invite?.status === 'accepted' && <ConfirmFamilyRecipientScreen
             invite={invite} ownerName={user?.fullName || 'Ngọc Mai'} en={en}
             onConfirm={() => void activateInvite()}
-            onCancel={() => Alert.alert(en ? 'Wrong recipient?' : 'Nhận nhầm người?', en ? 'Cancel this pending invitation?' : 'Hủy lời mời đang chờ này?', [
-              { text: en ? 'Go back' : 'Quay lại', style: 'cancel' },
-              { text: en ? 'Cancel invitation' : 'Hủy lời mời', style: 'destructive', onPress: () => void cancelInvite() },
-            ])}
+            onCancel={() => void cancelInvite()}
           />}
 
           {!sharedView && !isCaregiver && invite?.status === 'active' && step === 'home' && <AccessControls key={invite.scopes.join('|')} scopes={invite.scopes} en={en} recipient={false} onSave={scopes => void persistInvite({ ...invite, scopes })} onLeave={() => { void persistInvite({ ...invite, status: 'revoked' }); }} />}
