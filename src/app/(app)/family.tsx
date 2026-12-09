@@ -165,7 +165,7 @@ export default function FamilyScreen() {
     if (sharedView) { setSharedView(false); setStep(isCaregiver ? 'recipient' : 'home'); return; }
     if (step === 'review') setStep('invite');
     else if (step === 'invite' || step === 'share') setStep('home');
-    else if (step === 'recipient') setStep('share');
+    else if (step === 'recipient') setStep(isCaregiver ? 'share' : 'home');
     else if (step === 'confirm') setStep('home');
     else router.back();
   };
@@ -288,7 +288,7 @@ export default function FamilyScreen() {
 
           {!sharedView && isCaregiver && !invite && <View style={s.card}><Text style={s.cardTitle}>{en ? 'No invitation received' : 'Chưa có lời mời được gửi đến'}</Text><Text style={s.muted}>{en ? 'When Ngoc Mai sends an invitation, it will appear here.' : 'Khi Ngọc Mai gửi lời mời, nội dung sẽ xuất hiện tại đây.'}</Text></View>}
           {!sharedView && isCaregiver && (invite?.status === 'revoked' || invite?.status === 'left' || invite?.status === 'declined' || invite?.status === 'canceled') && <View style={s.card}><Text style={s.cardTitle}>{en ? 'Access has ended' : 'Quyền truy cập đã dừng'}</Text><Text style={s.muted}>{en ? 'Shared data is no longer available.' : 'Dữ liệu được chia sẻ không còn khả dụng.'}</Text></View>}
-          {!sharedView && isCaregiver && step === 'recipient' && invite && ['pending', 'accepted', 'active'].includes(invite.status) && <View style={s.card}>
+          {!sharedView && step === 'recipient' && invite && ['pending', 'accepted', 'active'].includes(invite.status) && <View style={s.card}>
             <Text style={s.cardTitle}>{en ? 'Ngoc Mai wants to share with you' : 'Ngọc Mai muốn chia sẻ với bạn'}</Text>
             <Text style={s.muted}>{en ? 'Recipient account: ' + invite.email : 'Tài khoản nhận: ' + invite.email}</Text>
             <View style={s.answerRow}><Text style={s.answerQuestion}>{en ? 'Sharing direction' : 'Chiều chia sẻ'}</Text><Text style={s.answerText}>Ngọc Mai → Minh</Text></View>
