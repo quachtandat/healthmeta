@@ -8,7 +8,7 @@ const logo = require('../../../assets/healmata-logo.png');
 
 export function SplashScreen() {
   useEffect(() => {
-    const timeout = setTimeout(() => router.replace('/login'), 500);
+    const timeout = setTimeout(() => router.replace('/login'), 450);
     return () => clearTimeout(timeout);
   }, []);
 
