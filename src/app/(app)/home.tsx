@@ -39,18 +39,6 @@ export default function HomeScreen() {
         <AppProfileStrip />
         <ScrollView style={styles.mainScroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           
-              <Image source={mascot} resizeMode="contain" style={styles.emptyMascot} accessibilityLabel="HealMata sprout mascot" />
-              <Text style={styles.emptyTitle}>Hồ sơ của tôi</Text>
-              <Text style={styles.emptyDescription}>Hồ sơ cá nhân này chưa có dữ liệu trong bộ mẫu. Chọn mẹ để xem phần được chia sẻ.</Text>
-              <Pressable style={styles.healthButton} onPress={() => router.push('/family' as Href)}>
-                <View style={styles.healthGradient}>
-                  <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.gradientBands]}>
-                    {healthGradientColors.map((color, index) => <View key={index} style={[styles.gradientBand, { backgroundColor: color }]} />)}
-                  </View>
-                  <Text style={styles.healthButtonText}>Chọn hồ sơ</Text>
-                </View>
-              </Pressable>
-            </View>
           <View style={styles.heroCard}>
             <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.heroGradientLayer]}>
               {heroGradientColors.map((color, index) => <View key={index} style={[styles.gradientBand, { backgroundColor: color }]} />)}
