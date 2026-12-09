@@ -24,7 +24,7 @@ export default function FamilyScreen() {
   const { language } = useLanguage();
   const en = language === 'en';
   const user = useAuthStore(state => state.currentUser);
-  const isCaregiver = user?.role === 'caregiver' || user?.role === 'caregiver2' || user?.userId === 'prototype-minh';
+  const isCaregiver = user?.role === 'caregiver' || user?.userId === 'prototype-minh';
   const ownerId = 'prototype-mai';
   const [invite, setInvite] = useState<Invite | null>(null);
   const [acceptConfirm, setAcceptConfirm] = useState(false);
@@ -112,12 +112,20 @@ export default function FamilyScreen() {
     setStep('share');
   };
   const acceptInvite = async () => {
+    if (!isCaregiver) {
+      Alert.alert(en ? 'Wrong recipient account' : 'Không đúng tài khoản người nhận', en ? 'Sign in with the invited recipient account before responding.' : 'Vui lòng đăng nhập đúng tài khoản người nhận trong lời mời trước khi phản hồi.');
+      return;
+    }
     if (!invite) return;
     await persistInvite({ ...invite, status: 'accepted' });
     setAcceptConfirm(false);
     setStep('recipient');
   };
   const activateInvite = async () => {
+    if (isCaregiver) {
+      Alert.alert(en ? 'Owner account required' : 'Cần tài khoản chủ hồ sơ', en ? 'Only the data owner can confirm the recipient.' : 'Chỉ chủ hồ sơ mới có thể xác nhận đúng người nhận.');
+      return;
+    }
     if (!invite || invite.status !== 'accepted') {
       Alert.alert(en ? 'Invitation not accepted' : 'Chưa thể kích hoạt', en ? 'The recipient must accept before access is activated.' : 'Người nhận cần chấp nhận lời mời trước khi kích hoạt.');
       return;
@@ -126,6 +134,10 @@ export default function FamilyScreen() {
     setStep('home');
   };
   const cancelInvite = async () => {
+    if (isCaregiver) {
+      Alert.alert(en ? 'Owner account required' : 'Cần tài khoản chủ hồ sơ', en ? 'Only the owner can cancel this invitation.' : 'Chỉ chủ hồ sơ mới có thể hủy lời mời này.');
+      return;
+    }
     if (!invite || !['pending', 'accepted'].includes(invite.status)) return;
     await persistInvite({ ...invite, status: 'canceled' });
     setStep('home');
@@ -196,8 +208,14 @@ export default function FamilyScreen() {
             isCaregiver={isCaregiver}
             en={en}
             onInvite={() => { setName('Minh'); setEmail('minh@example.com'); setSchedule(true); setMedicine(true); setHealth(true); setWrite(false); setEdit(false); setStep('invite'); }}
-            onOpenSent={() => setStep(invite?.status === 'accepted' ? 'confirm' : invite?.status === 'active' ? 'home' : 'share')}
-            onOpenReceived={() => setStep('recipient')}
+            onOpenSent={() => setStep(invite?.status === 'accepted' ? 'confirm' : invite?.status === 'active' ? 'home' : invite?.status === 'pending' ? 'share' : 'invite')}
+            onOpenReceived={() => {
+              if (!isCaregiver) {
+                Alert.alert(en ? 'Wrong recipient account' : 'Không đúng tài khoản người nhận', en ? 'Sign in with the invited recipient account to respond.' : 'Đăng nhập bằng tài khoản người nhận trong lời mời để phản hồi.');
+                return;
+              }
+              setStep('recipient');
+            }}
             onOpenActive={() => { void openSharedProfile(); }}
           />}
 
@@ -222,8 +240,6 @@ export default function FamilyScreen() {
             ])}
           />}
 
-          {!sharedView && isCaregiver && !invite && <View style={s.card}><Text style={s.cardTitle}>{en ? 'No invitation received' : 'Chưa có lời mời được gửi đến'}</Text><Text style={s.muted}>{en ? 'When Ngoc Mai sends an invitation, it will appear here.' : 'Khi Ngọc Mai gửi lời mời, nội dung sẽ xuất hiện tại đây.'}</Text></View>}
-          {!sharedView && isCaregiver && (invite?.status === 'revoked' || invite?.status === 'left' || invite?.status === 'declined' || invite?.status === 'canceled') && <View style={s.card}><Text style={s.cardTitle}>{en ? 'Access has ended' : 'Quyền truy cập đã dừng'}</Text><Text style={s.muted}>{en ? 'Shared data is no longer available.' : 'Dữ liệu được chia sẻ không còn khả dụng.'}</Text></View>}
           {!sharedView && step === 'recipient' && invite && ['pending', 'accepted'].includes(invite.status) && <ReceivedFamilyInviteScreen
             invite={invite} en={en}
             onAccept={() => setAcceptConfirm(true)}
