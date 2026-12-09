@@ -4,7 +4,7 @@ import type { FamilyInvite } from '../types/familyTypes';
 
 export function ReceivedFamilyInviteScreen({ invite, en, onAccept, onDecline }: { invite: FamilyInvite; en: boolean; onAccept: () => void; onDecline: () => void }) {
   const has = (...terms: string[]) => invite.scopes.some(scope => terms.some(term => scope.toLocaleLowerCase().includes(term)));
-  const permission = (label: string, ...terms: string[]) => <FamilyInfoRow label={label} value={has(term) ? (en ? 'Can view' : 'Được xem') : (en ? 'Not shared' : 'Không chia sẻ')} />;
+  const permission = (label: string, ...terms: string[]) => <FamilyInfoRow label={label} value={has(...terms) ? (en ? 'Can view' : 'Được xem') : (en ? 'Not shared' : 'Không chia sẻ')} />;
   return <FamilyCard>
     <FamilyCardTitle>{en ? 'Connection invitation' : 'Lời mời kết nối'}</FamilyCardTitle>
     <FamilyInfoRow label={en ? 'Sharer' : 'Người chia sẻ'} value={en ? 'Ngoc Mai' : 'Ngọc Mai'} />
