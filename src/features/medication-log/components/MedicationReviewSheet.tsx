@@ -25,7 +25,7 @@ export function MedicationReviewSheet({ visible, eyebrow = 'XEM LẠI TRƯỚC K
   </Modal>;
 }
 const styles = StyleSheet.create({
-  overlay: { flex: 1, justifyContent: 'flex-end', paddingHorizontal: 10, paddingBottom: 26, backgroundColor: 'rgba(24,60,53,0.38)' },
+  overlay: { flex: 1, justifyContent: 'flex-end', paddingHorizontal: 10, paddingBottom: 26, backgroundColor: 'rgba(24,60,53,0.36)' },
   sheet: { width: '100%', backgroundColor: '#FFFFFF', borderRadius: 26, paddingHorizontal: 20, paddingTop: 22, paddingBottom: 22, shadowColor: '#17382E', shadowOffset: { width: 0, height: -6 }, shadowOpacity: 0.1, shadowRadius: 24, elevation: 12 },
   grip: { width: 40, height: 4, borderRadius: 3, backgroundColor: '#DFE8E1', alignSelf: 'center', marginBottom: 18 },
   eyebrow: { color: '#496B58', fontFamily: 'LatoBold', fontSize: 12, letterSpacing: 1, marginBottom: 8 },
@@ -34,7 +34,7 @@ const styles = StyleSheet.create({
   note: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 22, marginTop: 13, marginBottom: 5 },
   primary: { minHeight: 48, borderRadius: 15, backgroundColor: '#087B68', alignItems: 'center', justifyContent: 'center', marginTop: 10 },
   primaryText: { color: '#FFFFFF', fontFamily: 'LatoBold', fontSize: 16, lineHeight: 23, textAlign: 'center' },
-  secondary: { minHeight: 48, borderRadius: 15, backgroundColor: '#EDF5EF', alignItems: 'center', justifyContent: 'center', marginTop: 8, borderWidth: 1, borderColor: '#DCE9E0' },
+  secondary: { minHeight: 48, borderRadius: 15, backgroundColor: '#EDF5EF', alignItems: 'center', justifyContent: 'center', marginTop: 8, borderWidth: 1, borderColor: '#DFE9E3' },
   secondaryText: { color: '#285E4C', fontFamily: 'LatoBold', fontSize: 16 },
   disabled: { opacity: 0.55 },
 });
