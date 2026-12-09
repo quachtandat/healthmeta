@@ -7,13 +7,36 @@ import { AppBottomNavigation } from '../../../components/AppBottomNavigation';
 import { AppProfileStrip } from '../../../components/AppProfileStrip';
 import { useLanguage } from '../../../i18n/LanguageProvider';
 
+
+type HelpRowIconKind = 'help' | 'file' | 'shield';
+
+function HelpRowIcon({ icon }: { icon: HelpRowIconKind }) {
+  if (icon === 'help') {
+    return <View style={styles.questionCircle}><Text style={styles.questionMark}>?</Text></View>;
+  }
+  if (icon === 'file') {
+    return (
+      <View style={styles.fileIcon}>
+        <View style={styles.fileLineLong} />
+        <View style={styles.fileLineShort} />
+        <View style={styles.fileLineLong} />
+      </View>
+    );
+  }
+  return (
+    <View style={styles.shieldIcon}>
+      <Text style={styles.shieldCheck}>✓</Text>
+    </View>
+  );
+}
+
 export function HelpScreen() {
   const { language } = useLanguage();
   const isEnglish = language === 'en';
   const helpItems = [
-    { symbol: '?', title: isEnglish ? 'Send feedback' : 'Gửi phản ánh', subtitle: isEnglish ? 'Choose an issue and follow it in the app' : 'Chọn vấn đề và theo dõi trong app' },
-    { symbol: '▤', title: isEnglish ? 'My requests' : 'Yêu cầu của tôi', subtitle: isEnglish ? 'View updates and add information' : 'Xem cập nhật và bổ sung thông tin' },
-    { symbol: '◇', title: isEnglish ? 'Data and privacy' : 'Dữ liệu và riêng tư', subtitle: isEnglish ? 'Export data or request deletion' : 'Xuất dữ liệu hoặc yêu cầu xóa' },
+    { icon: 'help' as const, title: isEnglish ? 'Send feedback' : 'Gửi phản ánh', subtitle: isEnglish ? 'Choose an issue and follow it in the app' : 'Chọn vấn đề và theo dõi trong app' },
+    { icon: 'file' as const, title: isEnglish ? 'My requests' : 'Yêu cầu của tôi', subtitle: isEnglish ? 'View updates and add information' : 'Xem cập nhật và bổ sung thông tin' },
+    { icon: 'shield' as const, title: isEnglish ? 'Data and privacy' : 'Dữ liệu và riêng tư', subtitle: isEnglish ? 'Export data or request deletion' : 'Xuất dữ liệu hoặc yêu cầu xóa' },
   ];
 
   return (
@@ -34,7 +57,7 @@ export function HelpScreen() {
             <AuthHeading>{isEnglish ? 'What do you need help with?' : 'Bạn cần hỗ trợ điều gì?'}</AuthHeading>
             {helpItems.map((item, index) => (
               <View key={item.title} style={[styles.row, index === helpItems.length - 1 && styles.lastRow]}>
-                <View style={styles.iconBox}><Text style={styles.symbol}>{item.symbol}</Text></View>
+                <View style={styles.iconBox}><HelpRowIcon icon={item.icon} /></View>
                 <View style={styles.rowContent}>
                   <Text style={styles.rowTitle}>{item.title}</Text>
                   <Text style={styles.rowSubtitle}>{item.subtitle}</Text>
@@ -64,7 +87,13 @@ const styles = StyleSheet.create({
   row: { minHeight: 72, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#E4ECE8' },
   lastRow: { borderBottomWidth: 0, paddingBottom: 2 },
   iconBox: { width: 40, height: 40, borderRadius: 13, backgroundColor: '#E6F6EE', alignItems: 'center', justifyContent: 'center' },
-  symbol: { color: '#46AA93', fontFamily: 'LatoBold', fontSize: 19, lineHeight: 24 },
+  questionCircle: { width: 20, height: 20, borderWidth: 1.6, borderColor: '#46AA93', borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  questionMark: { color: '#46AA93', fontFamily: 'LatoBold', fontSize: 13, lineHeight: 17 },
+  fileIcon: { width: 17, height: 21, borderWidth: 1.5, borderColor: '#46AA93', borderRadius: 2, paddingHorizontal: 3, justifyContent: 'center', gap: 3 },
+  fileLineLong: { height: 1.4, backgroundColor: '#46AA93', width: '100%' },
+  fileLineShort: { height: 1.4, backgroundColor: '#46AA93', width: '65%' },
+  shieldIcon: { width: 19, height: 22, borderWidth: 1.5, borderColor: '#46AA93', borderTopLeftRadius: 7, borderTopRightRadius: 7, borderBottomLeftRadius: 11, borderBottomRightRadius: 11, alignItems: 'center', justifyContent: 'center' },
+  shieldCheck: { color: '#46AA93', fontFamily: 'LatoBold', fontSize: 12, lineHeight: 16 },
   rowContent: { flex: 1, gap: 3 },
   rowTitle: { color: authPalette.ink, fontFamily: 'LatoBold', fontSize: 16, lineHeight: 22 },
   rowSubtitle: { color: authPalette.muted, fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21 },
