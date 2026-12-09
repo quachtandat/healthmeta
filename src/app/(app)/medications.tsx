@@ -334,7 +334,8 @@ function MedicationField({ label, value, onChangeText, placeholder, multiline, k
       <TextInput
         value={displayValue}
         onChangeText={(next) => onChangeText(kind === 'date' ? parseDateInput(next) : kind === 'time' ? parseTimeInput(next) : next)}
-        onFocus={kind === 'time' ? () => setTimePickerOpen(true) : undefined}
+        editable={kind !== 'time'}
+        onPressIn={kind === 'time' ? () => setTimePickerOpen(true) : undefined}
         placeholder={displayPlaceholder}
         placeholderTextColor="#93A49B"
         multiline={multiline}
