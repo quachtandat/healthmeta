@@ -261,7 +261,7 @@ export default function MedicationsScreen() {
       <Pressable style={styles.modalBackdrop} onPress={() => setStopTarget(null)} />
       <View style={styles.dialog}>
         <View style={styles.dialogGrip} />
-        <Text style={styles.dialogTag}>HM-POP-04 · XÁC NHẬN DỪNG LỊCH</Text>
+        <Text style={styles.dialogTag}>XEM LẠI TRƯỚC KHI TIẾP TỤC</Text>
         <Text style={styles.dialogTitle}>Dừng lịch trong app?</Text>
         <View style={styles.dialogRow}><Text style={styles.dialogLabel}>Thuốc</Text><Text style={styles.dialogValue}>{stopTarget?.medication_name || '—'}</Text></View>
         <View style={styles.dialogRow}><Text style={styles.dialogLabel}>Hồ sơ</Text><Text style={styles.dialogValue}>{subjectName}</Text></View>
