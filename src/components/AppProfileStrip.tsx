@@ -26,7 +26,7 @@ export function AppProfileStrip() {
         <Text numberOfLines={1} style={styles.name}>{profileName}</Text>
         <Text numberOfLines={1} style={styles.subtitle}>{subtitle}</Text>
       </View>
-      <LineIcon name="chevron" size={18} color="#526D63" />
+      <LineIcon name="chevron" size={16} color="#526D63" />
     </Pressable>
   );
 }
