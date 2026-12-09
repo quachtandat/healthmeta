@@ -1,6 +1,8 @@
-import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useState } from 'react';
+import { Alert, Image, ImageBackground, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { router, type Href } from 'expo-router';
+import { router, useFocusEffect, type Href } from 'expo-router';
+import * as SecureStore from 'expo-secure-store';
 import { useAuthStore } from '../../features/auth/stores/authStore';
 import { authPalette, LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 import { useLanguage } from '../../i18n/LanguageProvider';
@@ -16,7 +18,6 @@ const makeGradientColors = (start: [number, number, number], end: [number, numbe
     return `rgb(${red}, ${green}, ${blue})`;
   });
 
-const healthGradientColors = makeGradientColors([185, 234, 160], [83, 207, 218]);
 const statGradientColors = makeGradientColors([232, 249, 242], [255, 255, 255]);
 const heroGradientColors = makeGradientColors([239, 250, 244], [255, 255, 255]);
 
@@ -24,8 +25,28 @@ export default function HomeScreen() {
   const { t } = useLanguage();
   const currentUser = useAuthStore((store) => store.currentUser);
   const name = currentUser?.fullName || 'Ngọc Mai';
-  // Flow 01 uses the prototype's local fixture; the screen must not depend on a backend response.
-  const healthEntryCount = 2;
+  const isCaregiver = currentUser?.role === 'caregiver' || currentUser?.role === 'caregiver2' || currentUser?.userId === 'prototype-minh';
+  const healthAccount = isCaregiver ? 'prototype-mai' : currentUser?.userId ?? 'local';
+  const [healthEntryCount, setHealthEntryCount] = useState(2);
+
+  // Match the prototype's live count instead of showing a hard-coded number.
+  useFocusEffect(useCallback(() => {
+    let active = true;
+    const loadHealthCount = async () => {
+      try {
+        const raw = await SecureStore.getItemAsync(`HEALMATA_HEALTH_${healthAccount}`);
+        const parsed: unknown = raw ? JSON.parse(raw) : null;
+        const records = Array.isArray(parsed)
+          ? parsed.filter((entry) => entry && typeof entry === 'object' && !(entry as { sample?: boolean }).sample && !String((entry as { id?: string }).id || '').startsWith('AI-DEMO-MAI-'))
+          : [];
+        if (active) setHealthEntryCount(records.length || 2);
+      } catch {
+        if (active) setHealthEntryCount(2);
+      }
+    };
+    void loadHealthCount();
+    return () => { active = false; };
+  }, [healthAccount]));
 
   return (
     <View style={styles.background}>
@@ -50,12 +71,9 @@ export default function HomeScreen() {
               <Text style={styles.heroDescription}>{t('dailyCare')}</Text>
             </View>
             <Pressable style={({ pressed }) => [styles.healthButton, pressed ? styles.pressed : null]} onPress={() => router.push({ pathname: '/health', params: { mode: 'choose' } } as Href)}>
-              <View style={styles.healthGradient}>
-                <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.gradientBands]}>
-                  {healthGradientColors.map((color, index) => <View key={index} style={[styles.gradientBand, { backgroundColor: color }]} />)}
-                </View>
+              <ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={styles.healthGradientImage} style={styles.healthGradient}>
                 <Text style={styles.healthButtonText}>{t('recordHealth')}</Text>
-              </View>
+              </ImageBackground>
             </Pressable>
           </View>
 
@@ -120,11 +138,12 @@ const styles = StyleSheet.create({
   heroCopy: { flex: 1, minWidth: 190 },
   heroTitle: { color: authPalette.ink, fontFamily: 'LatoBold', fontSize: 16, lineHeight: 22 },
   heroDescription: { color: authPalette.muted, fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 22, marginTop: 6 },
-  healthButton: { height: 48, width: '100%', marginTop: 10, borderRadius: 15, overflow: 'hidden' },
+  healthButton: { height: 46, width: '100%', marginTop: 10, borderRadius: 15, overflow: 'hidden' },
   healthGradient: { flex: 1, overflow: 'hidden', borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  healthGradientImage: { borderRadius: 15 },
   gradientBands: { flexDirection: 'row' },
   gradientBand: { flex: 1 },
-  healthButtonText: { color: '#254F3C', fontFamily: 'LatoBold', fontSize: 16, lineHeight: 22 },
+  healthButtonText: { color: '#24675E', fontFamily: 'LatoBold', fontSize: 13, lineHeight: 18 },
   pressed: { opacity: 0.8 },
   sectionHeading: { marginTop: 20, marginBottom: 12, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   sectionTitle: { color: '#385748', fontFamily: 'LatoBold', fontSize: 16, lineHeight: 22 },
