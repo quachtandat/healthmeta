@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { AppProfileStrip } from '../../components/AppProfileStrip';
 import * as SecureStore from 'expo-secure-store';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Alert, Image, ImageBackground, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -134,6 +135,7 @@ export default function HealthScreen() {
   const chartLow=Math.min(50,...chartValues)-10,chartHigh=Math.max(140,...chartValues)+10;
   const chartPoints=chartRows.map(entry=>{const values=entry.value.split('/').map(Number);const x=30+250*((Date.parse(entry.date)-Date.parse(chartFrom))/86400000)/chartDays;const y=(value:number)=>120-100*(value-chartLow)/(chartHigh-chartLow);return {entry,x,top:y(values[0]),bottom:y(values[1])}});
   return <ImageBackground source={require('../../assets/background-mint.png')} resizeMode="stretch" style={s.background}><SafeAreaView style={s.safe} edges={[]}><View style={[s.header,{paddingRight:105}]}><Pressable onPress={goBack}><LineIcon name="chevron" size={20} color={green} style={{ transform: [{ rotate: "180deg" }] }} /></Pressable><Text style={s.head}>{modeTitle}</Text><Pressable accessibilityRole="button" onPress={()=>Alert.alert(en?'HealMata help':'Trợ giúp HealMata',en?'Health records are self-reported and are not a diagnosis.':'Dữ liệu sức khỏe do bạn tự ghi nhận và không thay thế chẩn đoán y tế.')} style={[s.help,{marginRight:78}]}><Text style={s.helpText}>?</Text></Pressable><LanguagePicker placement="home" /></View>
+  <AppProfileStrip />
   <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
     {mode === 'list' && <>
       <Pressable onPress={startAI}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={s.gradientImage} style={s.gradientAction}><Text style={s.gradientActionText}>{en?'Start health check-in':'Bắt đầu hỏi đáp'}</Text></ImageBackground></Pressable>
