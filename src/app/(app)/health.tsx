@@ -202,7 +202,7 @@ export default function HealthScreen() {
       </View>
       <Text style={s.chartNote}>{en?'Gaps retain their meaning as missing data.':'Các khoảng trống giữ nguyên ý nghĩa thiếu dữ liệu.'}</Text>
       <Pressable style={s.historyAction} onPress={()=>{const entry=entries[0]||null;if(entry){setSelectedEntry(entry);setMode('detail')}else setMode('list')}}>
-        <View style={s.historyIcon}><LineIcon name="file" size={20} color="#46AA93" /></View>
+        <View style={s.historyIcon}><LineIcon name="chart" size={20} color="#46AA93" /></View>
         <View style={{flex:1}}><Text style={s.rowTitle}>{en?'View table and source':'Xem bảng và nguồn'}</Text><Text style={s.rowSubtitle}>{en?'mmHg · By care date':'Đơn vị mmHg · Theo ngày chăm sóc'}</Text></View>
         <LineIcon name="chevron" size={16} color="#A1B1A7" />
       </Pressable>
