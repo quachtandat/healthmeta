@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { AppProfileStrip } from '../../components/AppProfileStrip';
 import * as SecureStore from 'expo-secure-store';
 import { router, useFocusEffect } from 'expo-router';
 import { Alert, ImageBackground, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -153,6 +154,7 @@ export default function FamilyScreen() {
           <View style={{ width: 30 }} />
           <LanguagePicker placement="home" />
         </View>
+        <AppProfileStrip />
         <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
           {sharedView && invite?.status === 'active' ? <>
             <View style={s.hero}>
