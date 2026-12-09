@@ -10,8 +10,8 @@ export function ReceivedFamilyInviteScreen({ invite, en, onAccept, onDecline }: 
     <FamilyInfoRow label={en ? 'Sharer' : 'Người chia sẻ'} value={en ? 'Ngoc Mai' : 'Ngọc Mai'} />
     <FamilyInfoRow label={en ? 'Recipient' : 'Người nhận'} value={invite.name} />
     <FamilyInfoRow label="Email" value={invite.email} />
+    <FamilyInfoRow label={en ? 'Sharing direction' : 'Chiều chia sẻ'} value="Ngọc Mai → Minh" />
     {permission(en ? 'Medication schedules' : 'Lịch thuốc', 'lịch thuốc', 'medication schedules')}
-    {permission(en ? 'Medication records' : 'Ghi nhận thuốc', 'ghi nhận thuốc', 'medication records')}
     {permission(en ? 'Health records' : 'Sức khỏe', 'sức khỏe', 'health records')}
     <FamilyInfoRow label={en ? 'On your behalf' : 'Nhập hộ'} value={has('nhập hộ', 'on your behalf', 'can enter') ? (en ? 'Allowed' : 'Được phép') : (en ? 'Not allowed' : 'Không được phép')} />
     <Text style={styles.notice}>{en ? 'Accepting does not open shared data before the owner confirms the recipient.' : 'Chấp nhận chưa mở dữ liệu trước khi chủ hồ sơ xác nhận đúng người nhận.'}</Text>
