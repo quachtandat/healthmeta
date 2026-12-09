@@ -103,7 +103,7 @@ export default function HealthScreen() {
   const openTimePicker=()=>{
     const selected=dateFromTime(time);
     if(Platform.OS==='android'){
-      DateTimePickerAndroid.open({value:selected,mode:'time',is24Hour:true,display:'default',onChange:(event,selectedDate)=>{if(event.type==='set'&&selectedDate)setTime(timeFromDate(selectedDate))}});
+      DateTimePickerAndroid.open({value:selected,mode:'time',is24Hour:true,display:'clock',onChange:(event,selectedDate)=>{if(event.type==='set'&&selectedDate)setTime(timeFromDate(selectedDate))}});
       return;
     }
     setTimeDraftDate(selected);setTimePickerOpen(true);
