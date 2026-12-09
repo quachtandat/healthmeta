@@ -270,21 +270,21 @@ export default function MedicationsScreen() {
 }
 
 function formatDateForDisplay(value: string) {
-  const match = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(value);
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   return match ? `${match[2]}/${match[3]}/${match[1]}` : value;
 }
 function parseDateInput(value: string) {
-  const match = /^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})$/.exec(value.trim());
+  const match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(value.trim());
   return match ? `${match[3]}-${match[1].padStart(2,'0')}-${match[2].padStart(2,'0')}` : value;
 }
 function formatTimeForDisplay(value: string) {
-  const match = /^(\\d{2}):(\\d{2})$/.exec(value);
+  const match = /^(\d{2}):(\d{2})$/.exec(value);
   if (!match) return value;
   const hour = Number(match[1]);
   return `${String(hour % 12 || 12).padStart(2,'0')}:${match[2]} ${hour >= 12 ? 'PM' : 'AM'}`;
 }
 function parseTimeInput(value: string) {
-  const match = /^(\\d{1,2}):(\\d{2})\\s*(AM|PM)$/i.exec(value.trim());
+  const match = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(value.trim());
   if (match) {
     let hour = Number(match[1]) % 12;
     if (match[3].toUpperCase() === 'PM') hour += 12;
