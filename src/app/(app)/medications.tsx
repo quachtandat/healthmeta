@@ -9,7 +9,7 @@ import { medicationApi, type MedicationSchedule, type Recurrence, type SaveSched
 import { LineIcon } from '../../components/LineIcon';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 
-const ink = '#334844'; const green = '#20BFA5';
+const ink = '#334844'; const green = '#087B68';
 const today = () => '2026-10-27';
 const repeatLabel = (recurrence: Recurrence) => recurrence.type === 'DAILY' ? 'Hằng ngày' : recurrence.type === 'ONE_TIME' ? 'Một lần' : `Ngày trong tuần · ${(recurrence.days_of_week ?? []).slice().sort((a,b)=>a-b).map(day => ['CN','T2','T3','T4','T5','T6','T7'][day]).join(', ')}`;
 const isValidDate = (value: string) => {
