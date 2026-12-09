@@ -110,7 +110,7 @@ export default function FamilyScreen() {
       Alert.alert(en ? 'Recipient required' : 'Thiếu người nhận', en ? 'Enter the recipient name.' : 'Vui lòng nhập tên người nhận.');
       return;
     }
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(normalizedEmail)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
       Alert.alert(en ? 'Invalid email' : 'Email chưa hợp lệ', en ? 'Check the recipient email address.' : 'Vui lòng kiểm tra địa chỉ email người nhận.');
       return;
     }
