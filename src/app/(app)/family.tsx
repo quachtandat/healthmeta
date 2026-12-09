@@ -8,7 +8,7 @@ import { useAuthStore } from '../../features/auth/stores/authStore';
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 
-type Invite = { name: string; email: string; code: string; scopes: string[]; status: 'pending' | 'accepted' | 'active' | 'revoked' | 'left' };
+type Invite = { name: string; email: string; code: string; scopes: string[]; status: 'pending' | 'accepted' | 'active' | 'declined' | 'canceled' | 'revoked' | 'left' };
 type HealthEntry = { id: string; metric: string; value: string; unit: string; date: string; time: string; source: string; actor: string };
 type FamilyScreenStep = 'home' | 'invite' | 'review' | 'share' | 'recipient' | 'confirm';
 const ink = '#334844';
@@ -27,9 +27,9 @@ export default function FamilyScreen() {
   const [step, setStep] = useState<FamilyScreenStep>('home');
   const [name, setName] = useState('Minh');
   const [email, setEmail] = useState('minh@example.com');
-  const [schedule, setSchedule] = useState(true);
-  const [medicine, setMedicine] = useState(true);
-  const [health, setHealth] = useState(true);
+  const [schedule, setSchedule] = useState(false);
+  const [medicine, setMedicine] = useState(false);
+  const [health, setHealth] = useState(false);
   const [write, setWrite] = useState(false);
   const [edit, setEdit] = useState(false);
   const [sharedView, setSharedView] = useState(false);
@@ -103,9 +103,27 @@ export default function FamilyScreen() {
       setSharedEntries(raw ? JSON.parse(raw) : []);
     } catch { setSharedEntries([]); }
   };
-  const create = () => setStep('review');
+  const create = () => {
+    const normalizedName = name.trim();
+    const normalizedEmail = email.trim().toLocaleLowerCase();
+    if (!normalizedName) {
+      Alert.alert(en ? 'Recipient required' : 'Thiếu người nhận', en ? 'Enter the recipient name.' : 'Vui lòng nhập tên người nhận.');
+      return;
+    }
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(normalizedEmail)) {
+      Alert.alert(en ? 'Invalid email' : 'Email chưa hợp lệ', en ? 'Check the recipient email address.' : 'Vui lòng kiểm tra địa chỉ email người nhận.');
+      return;
+    }
+    if (selectedScopes().length === 0) {
+      Alert.alert(en ? 'Choose access' : 'Chưa chọn quyền', en ? 'Select at least one permission to continue.' : 'Chọn ít nhất một quyền chia sẻ trước khi tiếp tục.');
+      return;
+    }
+    setName(normalizedName);
+    setEmail(normalizedEmail);
+    setStep('review');
+  };
   const createInvite = async () => {
-    const next: Invite = { name: name.trim() || 'Minh', email: email.trim() || 'minh@example.com', code: 'HM-MAI-MINH-01', scopes: selectedScopes(), status: 'pending' };
+    const next: Invite = { name: name.trim(), email: email.trim().toLocaleLowerCase(), code: `HM-${Date.now().toString(36).toUpperCase()}`, scopes: selectedScopes(), status: 'pending' };
     await persistInvite(next);
     setStep('share');
   };
@@ -123,7 +141,14 @@ export default function FamilyScreen() {
     setStep('home');
   };
   const cancelInvite = async () => {
-    await persistInvite(null);
+    if (!invite || !['pending', 'accepted'].includes(invite.status)) return;
+    await persistInvite({ ...invite, status: 'canceled' });
+    setStep('home');
+  };
+  const declineInvite = async () => {
+    if (!invite || invite.status !== 'pending') return;
+    await persistInvite({ ...invite, status: 'declined' });
+    setAcceptConfirm(false);
     setStep('home');
   };
 
@@ -186,7 +211,7 @@ export default function FamilyScreen() {
               <Text style={s.heroTitle}>{en ? 'Care together, with clear permissions' : 'Chăm sóc cùng người thân'}</Text>
               <Text style={s.muted}>{en ? 'You choose what to share and can change it any time.' : 'Bạn chọn dữ liệu và quyền chia sẻ.'}</Text>
             </View>
-            <Pressable style={s.primary} onPress={() => { setName('Minh'); setEmail('minh@example.com'); setSchedule(true); setMedicine(true); setHealth(true); setWrite(false); setEdit(false); setStep('invite'); }}>
+            <Pressable style={s.primary} onPress={() => { setName('Minh'); setEmail('minh@example.com'); setSchedule(false); setMedicine(false); setHealth(false); setWrite(false); setEdit(false); setStep('invite'); }}>
               <Text style={s.primaryText}>{en ? '+ Invite a family member' : '+ Mời người thân'}</Text>
             </Pressable>
             <Text style={s.section}>{en ? 'Sharing' : 'Đang chia sẻ'}</Text>
@@ -197,10 +222,10 @@ export default function FamilyScreen() {
                   <Text style={s.muted}>{invite ? invite.email : (en ? 'No invitation yet' : 'Chưa có lời mời')}</Text>
                 </View>
                 <View style={[s.badge, invite?.status === 'active' && s.badgeOn]}>
-                  <Text style={s.badgeText}>{invite?.status === 'active' ? (en ? 'Active' : 'Quyền đang hiệu lực') : invite?.status === 'accepted' ? (en ? 'Awaiting owner' : 'Chờ chủ hồ sơ xác nhận') : invite?.status === 'pending' ? (en ? 'Pending' : 'Lời mời đang chờ') : (en ? 'Not shared' : 'Chưa chia sẻ')}</Text>
+                  <Text style={s.badgeText}>{invite?.status === 'active' ? (en ? 'Active' : 'Quyền đang hiệu lực') : invite?.status === 'accepted' ? (en ? 'Awaiting owner' : 'Chờ chủ hồ sơ xác nhận') : invite?.status === 'pending' ? (en ? 'Pending' : 'Lời mời đang chờ') : invite?.status === 'declined' ? (en ? 'Declined' : 'Đã từ chối') : invite?.status === 'canceled' ? (en ? 'Canceled' : 'Đã hủy') : (en ? 'Not shared' : 'Chưa chia sẻ')}</Text>
                 </View>
               </View>
-              {invite && invite.status !== 'revoked' && invite.status !== 'left' && <Pressable style={s.historyAction} onPress={() => setStep(invite.status === 'accepted' ? 'confirm' : invite.status === 'active' ? 'home' : 'share')}>
+              {invite && ['pending', 'accepted', 'active'].includes(invite.status) && <Pressable style={s.historyAction} onPress={() => setStep(invite.status === 'accepted' ? 'confirm' : invite.status === 'active' ? 'home' : 'share')}>
                 <View style={{ flex: 1 }}>
                   <Text style={s.rowTitle}>{en ? 'Invitation details' : 'Chi tiết lời mời'}</Text>
                   <Text style={s.rowSubtitle}>{en ? 'Review the current invitation status.' : 'Xem trạng thái lời mời và quyền chia sẻ.'}</Text>
@@ -211,7 +236,7 @@ export default function FamilyScreen() {
             </View>
             <View style={s.card}>
               <Text style={s.cardTitle}>{en ? 'Received invitations' : 'Lời mời nhận được'}</Text>
-              {invite && invite.status !== 'active' && invite.status !== 'revoked' && invite.status !== 'left' ? <Pressable style={s.historyAction} onPress={() => setStep('recipient')}>
+              {invite && ['pending', 'accepted'].includes(invite.status) ? <Pressable style={s.historyAction} onPress={() => setStep('recipient')}>
                 <View style={{ flex: 1 }}><Text style={s.rowTitle}>{en ? 'Ngoc Mai shared with you' : 'Ngọc Mai chia sẻ cho bạn'}</Text><Text style={s.rowSubtitle}>{en ? 'Respond using the recipient view.' : 'Phản hồi bằng đúng tài khoản người nhận.'}</Text></View><Text style={s.chevron}>›</Text>
               </Pressable> : <Text style={s.muted}>{en ? 'No invitation has been received.' : 'Chưa có lời mời được gửi đến.'}</Text>}
             </View>
@@ -247,19 +272,19 @@ export default function FamilyScreen() {
             <View style={s.largeIcon}><Text style={s.mailGlyph}>✉</Text></View>
             <Text style={s.cardTitle}>{en ? 'Invitation created' : 'Đã tạo lời mời'}</Text>
             <View style={s.badge}><Text style={s.badgeText}>{invite.status === 'accepted' ? (en ? 'Awaiting owner confirmation' : 'Chờ chủ hồ sơ xác nhận') : (en ? 'Awaiting Minh response' : 'Chờ Minh phản hồi')}</Text></View>
-            <View style={s.answerRow}><Text style={s.answerQuestion}>{en ? 'Invitation code (long press to copy)' : 'Mã lời mời (nhấn giữ để sao chép)'}</Text><Text selectable style={s.answerText}>{invite.code}</Text></View>
+            <View style={s.answerRow}><Text style={s.answerQuestion}>{en ? 'Invitation reference' : 'Mã tham chiếu lời mời'}</Text><Text selectable style={s.answerText}>{invite.code}</Text></View>
             <View style={s.answerRow}><Text style={s.answerQuestion}>{en ? 'Recipient' : 'Người nhận'}</Text><Text style={s.answerText}>{invite.email}</Text></View>
             <View style={s.answerRow}><Text style={s.answerQuestion}>{en ? 'Access' : 'Trạng thái quyền'}</Text><Text style={s.answerText}>{en ? 'No data access yet' : 'Chưa cấp quyền dữ liệu'}</Text></View>
             <Pressable style={s.primary} onPress={() => setStep('recipient')}><Text style={s.primaryText}>{en ? 'Open recipient step' : 'Mở bước người nhận'}</Text></Pressable>
             <Pressable style={s.secondary} onPress={() => Alert.alert(en ? 'Cancel invitation?' : 'Hủy lời mời?', en ? 'The pending invitation will be canceled.' : 'Lời mời đang chờ sẽ bị hủy.', [{ text: en ? 'Keep' : 'Giữ lại', style: 'cancel' }, { text: en ? 'Cancel invitation' : 'Hủy lời mời', style: 'destructive', onPress: () => void cancelInvite() }])}><Text style={s.secondaryText}>{en ? 'Cancel pending invitation' : 'Hủy lời mời đang chờ'}</Text></Pressable>
-            <Text style={s.muted}>{en ? 'Open the recipient step to simulate Minh responding to this invitation.' : 'Mở bước người nhận để mô phỏng Minh phản hồi lời mời.'}</Text>
+            <Text style={s.muted}>{en ? 'This is a local prototype flow; no invitation is sent to a real account.' : 'Đây là luồng mô phỏng trên thiết bị; chưa gửi lời mời đến tài khoản thật.'}</Text>
           </View>}
 
           {!sharedView && isCaregiver && !invite && <View style={s.card}><Text style={s.cardTitle}>{en ? 'No invitation received' : 'Chưa có lời mời được gửi đến'}</Text><Text style={s.muted}>{en ? 'When Ngoc Mai sends an invitation, it will appear here.' : 'Khi Ngọc Mai gửi lời mời, nội dung sẽ xuất hiện tại đây.'}</Text></View>}
-          {!sharedView && isCaregiver && (invite?.status === 'revoked' || invite?.status === 'left') && <View style={s.card}><Text style={s.cardTitle}>{en ? 'Access has ended' : 'Quyền truy cập đã dừng'}</Text><Text style={s.muted}>{en ? 'Shared data is no longer available.' : 'Dữ liệu được chia sẻ không còn khả dụng.'}</Text></View>}
-          {!sharedView && isCaregiver && step === 'recipient' && invite && invite.status !== 'revoked' && invite.status !== 'left' && <View style={s.card}>
+          {!sharedView && isCaregiver && (invite?.status === 'revoked' || invite?.status === 'left' || invite?.status === 'declined' || invite?.status === 'canceled') && <View style={s.card}><Text style={s.cardTitle}>{en ? 'Access has ended' : 'Quyền truy cập đã dừng'}</Text><Text style={s.muted}>{en ? 'Shared data is no longer available.' : 'Dữ liệu được chia sẻ không còn khả dụng.'}</Text></View>}
+          {!sharedView && isCaregiver && step === 'recipient' && invite && ['pending', 'accepted', 'active'].includes(invite.status) && <View style={s.card}>
             <Text style={s.cardTitle}>{en ? 'Ngoc Mai wants to share with you' : 'Ngọc Mai muốn chia sẻ với bạn'}</Text>
-            <Text style={s.muted}>{en ? 'Recipient account: minh@example.com' : 'Tài khoản nhận: minh@example.com'}</Text>
+            <Text style={s.muted}>{en ? 'Recipient account: ' + invite.email : 'Tài khoản nhận: ' + invite.email}</Text>
             <View style={s.answerRow}><Text style={s.answerQuestion}>{en ? 'Sharing direction' : 'Chiều chia sẻ'}</Text><Text style={s.answerText}>Ngọc Mai → Minh</Text></View>
             <View style={s.answerRow}><Text style={s.answerQuestion}>{en ? 'Medication schedules' : 'Lịch thuốc'}</Text><Text style={s.answerText}>{hasScope(en ? 'Medication schedules' : 'Lịch thuốc') ? (en ? 'Can view' : 'Được xem') : (en ? 'Not shared' : 'Không chia sẻ')}</Text></View>
             <View style={s.answerRow}><Text style={s.answerQuestion}>{en ? 'Health' : 'Sức khỏe'}</Text><Text style={s.answerText}>{hasScope(en ? 'Health records' : 'sức khỏe') ? (en ? 'Can view' : 'Được xem') : (en ? 'Not shared' : 'Không chia sẻ')}</Text></View>
@@ -267,13 +292,13 @@ export default function FamilyScreen() {
             <View style={s.notice}><Text style={s.muted}>{invite.status === 'accepted' ? (en ? 'You accepted. Waiting for Ngoc Mai to confirm the correct recipient.' : 'Bạn đã nhận lời. Đang chờ Ngọc Mai xác nhận đúng người.') : (en ? 'Accepting does not open data until the owner confirms the recipient.' : 'Chấp nhận chưa tự mở dữ liệu trước bước xác nhận của chủ hồ sơ.')}</Text></View>
             {invite.status === 'pending' ? <>
               <Pressable style={s.primary} onPress={() => setAcceptConfirm(true)}><Text style={s.primaryText}>{en ? 'Accept invitation' : 'Chấp nhận lời mời'}</Text></Pressable>
-              <Pressable style={s.link} onPress={() => void cancelInvite()}><Text style={s.linkText}>{en ? 'Decline' : 'Từ chối'}</Text></Pressable>
+              <Pressable style={s.link} onPress={() => void declineInvite()}><Text style={s.linkText}>{en ? 'Decline' : 'Từ chối'}</Text></Pressable>
             </> : <Pressable style={s.primary} onPress={() => { if(invite.status==='active') void openSharedProfile(); else setStep('confirm'); }}><Text style={s.primaryText}>{invite.status==='active' ? (en ? 'Open shared profile' : 'Mở dữ liệu được chia sẻ') : (en ? 'Return to owner confirmation' : 'Về bước chủ hồ sơ xác nhận')}</Text></Pressable>}
           </View>}
 
           {!sharedView && !isCaregiver && step === 'confirm' && invite && <View style={s.card}>
             <Text style={s.cardTitle}>{en ? 'Is this Minh?' : 'Có đúng là Minh?'}</Text>
-            <View style={s.answerRow}><Text style={s.answerQuestion}>{en ? 'Accepted account' : 'Tài khoản đã nhận'}</Text><Text style={s.answerText}>m***@example.com</Text></View>
+            <View style={s.answerRow}><Text style={s.answerQuestion}>{en ? 'Accepted account' : 'Tài khoản đã nhận'}</Text><Text style={s.answerText}>{invite.email.replace(/^(.).+(@.*)$/, '$1***$2')}</Text></View>
             <View style={s.answerRow}><Text style={s.answerQuestion}>{en ? 'Display name' : 'Tên hiển thị'}</Text><Text style={s.answerText}>{invite.name}</Text></View>
             <View style={s.answerRow}><Text style={s.answerQuestion}>{en ? 'Data owner' : 'Dữ liệu của'}</Text><Text style={s.answerText}>{user?.fullName || 'Ngọc Mai'}</Text></View>
             <View style={s.answerRow}><Text style={s.answerQuestion}>{en ? 'Permissions to review' : 'Quyền được xem lại'}</Text><Text style={s.answerText}>{invite.scopes.join(' / ')}</Text></View>
