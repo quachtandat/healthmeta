@@ -27,7 +27,7 @@ export function MedicationReviewSheet({ visible, eyebrow = 'XEM LẠI TRƯỚC K
 const styles = StyleSheet.create({
   overlay: { flex: 1, justifyContent: 'flex-end', paddingHorizontal: 10, paddingBottom: 26, backgroundColor: 'rgba(24,60,53,0.36)' },
   sheet: { width: '100%', backgroundColor: '#FFFFFF', borderRadius: 26, paddingHorizontal: 20, paddingTop: 22, paddingBottom: 22, shadowColor: '#17382E', shadowOffset: { width: 0, height: -6 }, shadowOpacity: 0.1, shadowRadius: 24, elevation: 12 },
-  grip: { width: 40, height: 4, borderRadius: 3, backgroundColor: '#DFE8E1', alignSelf: 'center', marginBottom: 18 },
+  grip: { width: 40, height: 4, borderRadius: 3, backgroundColor: '#DFE8E1', alignSelf: 'center', marginTop: -9, marginBottom: 18 },
   eyebrow: { color: '#496B58', fontFamily: 'LatoBold', fontSize: 12, letterSpacing: 1, marginBottom: 8 },
   title: { color: '#29483E', fontFamily: 'LatoBold', fontSize: 20, lineHeight: 28, marginBottom: 10 },
   rows: { marginTop: 2 },
