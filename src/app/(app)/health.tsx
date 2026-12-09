@@ -135,18 +135,32 @@ export default function HealthScreen() {
     </>}
     {mode === 'choose' && <>
       <View style={s.card}>
-        <View style={s.hero}><Image source={mascot} resizeMode="contain" style={s.mascot}/><View style={s.heroCopy}><Text style={s.heroTitle}>{en?'What would you like to record?':'Bạn muốn ghi lại điều gì?'}</Text><Text style={s.heroCaption}>{en?'For '+profileName:'Ghi cho '+profileName}</Text></View></View>
-        <Pressable style={s.historyAction} onPress={startAI}>
-          <View style={s.historyIcon}><LineIcon name="heart" size={21} color="#46AA93" /></View>
-          <View style={{flex:1}}><Text style={s.rowTitle}>{en?'Answer questions':'Trả lời câu hỏi'}</Text><Text style={s.rowSubtitle}>{en?'A short check-in about how you feel':'Một lượt ghi nhận cảm nhận'}</Text></View>
-          <LineIcon name="chevron" size={16} color="#A1B1A7" />
+        <View style={s.hero}>
+          <Image source={mascot} resizeMode="contain" style={s.mascot}/>
+          <View style={s.heroCopy}>
+            <Text style={s.heroTitle}>{en?'AI health check-in':'AI hỏi thăm sức khỏe'}</Text>
+            <Text style={s.heroCaption}>{en?'Answer a few short questions to record how you feel and your daily activities.':'Trả lời vài câu ngắn để ghi lại cảm nhận và sinh hoạt hôm nay.'}</Text>
+          </View>
+        </View>
+        <Pressable onPress={startAI}>
+          <ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={s.gradientImage} style={s.gradientAction}>
+            <Text style={s.gradientActionText}>{en?'Start check-in':'Bắt đầu hỏi đáp'}</Text>
+          </ImageBackground>
         </Pressable>
+      </View>
+      <View style={s.card}>
         <Pressable style={s.historyAction} onPress={()=>selectMetric(en?'Blood pressure':'Huyết áp','mmHg')}>
-          <View style={s.historyIcon}><View style={s.plusMark}><View style={s.plusHorizontal}/><View style={s.plusVertical}/></View></View>
-          <View style={{flex:1}}><Text style={s.rowTitle}>{en?'Enter an existing measurement':'Nhập số đo đã có'}</Text><Text style={s.rowSubtitle}>{en?'Value, unit and source are recorded':'Giá trị, đơn vị và nguồn rõ ràng'}</Text></View>
+          <View style={s.historyIcon}>
+            <View style={s.plusMark}><View style={s.plusHorizontal}/><View style={s.plusVertical}/></View>
+          </View>
+          <View style={{flex:1}}>
+            <Text style={s.rowTitle}>{en?'Enter an existing measurement':'Nhập số đo đã có'}</Text>
+            <Text style={s.rowSubtitle}>{en?'Value, unit and source are recorded':'Giá trị, đơn vị và nguồn rõ ràng'}</Text>
+          </View>
           <LineIcon name="chevron" size={16} color="#A1B1A7" />
         </Pressable>
       </View>
+      <Text style={s.disclaimer}>{en?'Sample questions branch based on your answers. You can skip any question.':'Câu hỏi mẫu có nhánh theo câu trả lời. Bạn có thể bỏ qua từng câu.'}</Text>
     </>}
     {mode === 'ai' && <><View style={s.aiQuestionTop}><Image source={mascot} resizeMode="contain" style={s.aiMascot}/><View style={{flex:1}}><Text style={s.progressText}>{en?`Question ${aiIndex+1} of ${answers.symptom&&answers.symptom!=='none'?7:6}`:`Câu ${aiIndex+1}/${answers.symptom&&answers.symptom!=='none'?7:6}`}</Text><Text style={s.muted}>{en?'Sample questions branch based on your answers. You can skip any question.':'Câu hỏi mẫu có nhánh theo câu trả lời. Bạn có thể bỏ qua từng câu.'}</Text></View></View><View style={s.progressTrack}><View style={[s.progressFill,{width:`${(aiIndex+1)/(answers.symptom&&answers.symptom!=='none'?7:6)*100}%`}]}/></View><View style={s.card}><Text style={s.aiQuestionTitle}>{questions[aiIndex].title}</Text>{aiIndex===6?<Text style={s.muted}>{en?'A follow-up about the symptom you selected.':'Câu hỏi tiếp theo về biểu hiện bạn đã chọn.'}</Text>:null}{questions[aiIndex].options.map((option,optionIndex)=>{const optionValue=questionValues[aiIndex][optionIndex];return <Pressable key={String(optionValue)} style={[s.answerOption,answers[questions[aiIndex].key]===optionValue&&s.answerOptionSelected]} onPress={()=>answerQuestion(optionValue)}><Text style={[s.answerOptionText,answers[questions[aiIndex].key]===optionValue&&s.answerOptionTextSelected]}>{option}</Text></Pressable>})}<Pressable style={s.primary} onPress={()=>continueQuestion()}><Text style={s.primaryText}>{en?'Next':'Tiếp tục'}</Text></Pressable><Pressable style={s.link} onPress={()=>continueQuestion(null)}><Text style={s.linkText}>{en?'Skip this question':'Bỏ qua câu hỏi này'}</Text></Pressable>{aiIndex>0&&<Pressable style={s.secondary} onPress={()=>setAiIndex(aiIndex-1)}><Text style={s.secondaryText}>{en?'Previous question':'Câu trước'}</Text></Pressable>}</View><Text style={s.disclaimer}>{en?'Demo questionnaire. It does not provide a diagnosis.':'Bộ câu hỏi minh họa, không đưa ra chẩn đoán.'}</Text></>}
     {mode === 'feeling' && <><Text style={s.muted}>{en?'Choose the closest description.':'Chọn mô tả gần với bạn nhất.'}</Text>{(en?['Doing okay','A little tired','Need to rest']:['Bình thường','Hơi mệt','Cần nghỉ ngơi']).map((x,i)=><Pressable key={x} style={s.card} onPress={() => {setValue(x);setMetric(en?'How I feel':'Cảm nhận');setUnit('');setSource(en?'Self reported':'Tự báo');setMode('review')}}><Text style={s.cardTitle}>{x}</Text></Pressable>)}</>}
