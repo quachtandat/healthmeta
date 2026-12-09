@@ -18,13 +18,18 @@ export default function AppLayout() {
   if (route === 'first-setup') return <Stack screenOptions={{ headerShown: false }} />;
 
   return (
-    <SafeAreaView style={styles.shell} edges={['top']}>
-      <Image pointerEvents="none" source={require('../../assets/background-mint.png')} resizeMode="stretch" style={StyleSheet.absoluteFill} />
-      <View style={styles.screenArea}>
-        <Stack screenOptions={{ headerShown: false, animation: 'none', contentStyle: { backgroundColor: 'transparent' } }} />
-      </View>
-      <AppBottomNavigation active={activeTab} />
-    </SafeAreaView>
+    <ImageBackground
+      source={require('../../assets/background-mint.png')}
+      resizeMode="stretch"
+      style={styles.shell}
+    >
+      <SafeAreaView style={styles.safeArea} edges={['top']}>
+        <View style={styles.screenArea}>
+          <Stack screenOptions={{ headerShown: false, animation: 'none', contentStyle: { backgroundColor: 'transparent' } }} />
+        </View>
+        <AppBottomNavigation active={activeTab} />
+      </SafeAreaView>
+    </ImageBackground>
   );
 }
 
