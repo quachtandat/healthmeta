@@ -21,7 +21,7 @@ export default function HelpScreen() {
             <LineIcon name="chevron" size={20} color={brand} style={{ transform: [{ rotate: '180deg' }] }} />
           </Pressable>
           <Text numberOfLines={1} style={styles.title}>Trợ giúp</Text>
-          <Pressable accessibilityRole="button" accessibilityLabel="Trợ giúp" onPress={() => undefined} style={styles.helpButton}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Trợ giúp" onPress={() => router.replace('/help' as Href)} style={styles.helpButton}>
             <View style={styles.helpCircle}><Text style={styles.helpQuestion}>?</Text></View>
           </Pressable>
           <LanguagePicker placement="home" />
