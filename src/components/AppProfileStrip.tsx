@@ -20,5 +20,5 @@ export function AppProfileStrip() {
 
 const styles = StyleSheet.create({
   container: { minHeight: 23, marginHorizontal: 19, marginBottom: 4, justifyContent: 'center' },
-  text: { color: '#526B61', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 18 },
+  text: { color: '#779087', fontFamily: 'LatoRegular', fontSize: 11, lineHeight: 18 },
 });
