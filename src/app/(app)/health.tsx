@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuthStore } from '../../features/auth/stores/authStore';
 import { LineIcon } from '../../components/LineIcon';
 import { useLanguage } from '../../i18n/LanguageProvider';
+import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 
 type Entry = { id: string; metric: string; value: string; unit: string; time: string; source: string; date: string; actor: string; version: number; sample?: boolean; answers?: Record<string, number | string | null>; previous?: Entry; reason?: string };
 const keyFor = (id: string) => `HEALMATA_HEALTH_${id}`;
@@ -34,13 +35,15 @@ export default function HealthScreen() {
   const { language } = useLanguage(); const en = language === 'en';
   const user = useAuthStore((state) => state.currentUser);
   const isCaregiver = user?.role === 'caregiver' || user?.role === 'caregiver2' || user?.userId === 'prototype-minh';
+  const [activeProfileId, setActiveProfileId] = useState((typeof params.profileId === 'string' && params.profileId) || (isCaregiver ? 'prototype-mai' : user?.userId ?? 'local'));
+  const viewingSharedProfile = isCaregiver && activeProfileId === 'prototype-mai';
   const proxyEntry = params.proxy === '1';
-  const account = (typeof params.profileId === 'string' && params.profileId) || (isCaregiver ? 'prototype-mai' : user?.userId ?? 'local');
-  const profileName = isCaregiver ? (en ? 'Ngoc Mai' : 'Ngọc Mai') : (user?.fullName || (en ? 'My profile' : 'Của tôi'));
-  const actorName = user?.role === 'caregiver2' ? (en ? 'Lan' : 'Lan') : (user?.fullName || (en ? 'Minh' : 'Minh'));
-  const contextLine = isCaregiver ? (en ? `Viewing: ${profileName} · Acting: ${actorName}` : `Đang xem: ${profileName} · Thao tác: ${actorName}`) : (en ? `Profile: ${profileName}` : `Hồ sơ: ${profileName}`);
-  const [canRead, setCanRead] = useState(!isCaregiver); const [canWrite, setCanWrite] = useState(!isCaregiver); const [canEdit, setCanEdit] = useState(!isCaregiver); const [accessLoading, setAccessLoading] = useState(true);
-  const [entries, setEntries] = useState<Entry[]>([]); const [showAllEntries, setShowAllEntries] = useState(false); const [mode, setMode] = useState<'list'|'choose'|'feeling'|'measure'|'review'|'ai'|'ai-review'|'detail'|'edit'|'edit-review'|'chart'>(params.mode === 'measure' ? 'measure' : params.mode === 'choose' ? 'choose' : 'list');
+  const account = activeProfileId;
+  const profileName = viewingSharedProfile ? (en ? 'Ngoc Mai' : 'Ngọc Mai') : (user?.fullName || (en ? 'My profile' : 'Của tôi'));
+  const actorName = user?.role === 'caregiver2' ? 'Lan' : (user?.fullName || 'Minh');
+  const [canRead, setCanRead] = useState(!viewingSharedProfile); const [canWrite, setCanWrite] = useState(!viewingSharedProfile); const [canEdit, setCanEdit] = useState(!viewingSharedProfile); const [accessLoading, setAccessLoading] = useState(true);
+  const [entries, setEntries] = useState<Entry[]>([]); const [showAllEntries, setShowAllEntries] = useState(false); const [mode, setMode] = useState<'list'|'choose'|'profile'|'analysis'|'feeling'|'measure'|'review'|'ai'|'ai-review'|'detail'|'edit'|'edit-review'|'chart'>(params.mode === 'measure' ? 'measure' : params.mode === 'choose' ? 'choose' : 'list');
+  const [analysisPeriodDays,setAnalysisPeriodDays]=useState(30);const [analysisPeriodOpen,setAnalysisPeriodOpen]=useState(false);const [analysisReturnMode,setAnalysisReturnMode]=useState<'list'|'chart'>('list');
   const [metric, setMetric] = useState(en ? 'Blood pressure' : 'Huyết áp'); const [value, setValue] = useState(''); const [unit, setUnit] = useState('mmHg'); const [time, setTime] = useState('09:30'); const [source, setSource] = useState(proxyEntry ? (en ? 'Family member entry' : 'Người thân nhập hộ') : (en ? 'Self-reported' : 'Tự nhập'));
   const [metricOpen, setMetricOpen] = useState(false); const [unitOpen, setUnitOpen] = useState(false); const [sourceOpen, setSourceOpen] = useState(false);
   const [chartPeriod,setChartPeriod]=useState('Tuần'); const [chartPeriodOpen,setChartPeriodOpen]=useState(false);
@@ -51,7 +54,7 @@ export default function HealthScreen() {
     setAccessLoading(true);
     try {
       let readAllowed = true, writeAllowed = true, editAllowed = true;
-      if (isCaregiver) {
+      if (viewingSharedProfile) {
         const rawInvite = await SecureStore.getItemAsync('HEALMATA_FAMILY_SHARED_INVITE');
         const invite = rawInvite ? JSON.parse(rawInvite) as { status?: string; scopes?: string[] } : null;
         const scopes = (invite?.scopes || []).map(scope => scope.toLocaleLowerCase());
@@ -86,7 +89,7 @@ export default function HealthScreen() {
       }
     } catch { setEntries([]); }
     finally { setAccessLoading(false); }
-  }, [account, isCaregiver]);
+  }, [account, viewingSharedProfile]);
   useFocusEffect(useCallback(() => { void load(); }, [load]));
   useEffect(() => {
     if (params.mode === 'choose') setMode('choose');
@@ -114,22 +117,33 @@ export default function HealthScreen() {
     if (!isPressure && !Number.isFinite(Number(value.replace(',', '.')))) { Alert.alert(en ? 'Check the value' : 'Kiểm tra giá trị', en ? 'Enter a valid number.' : 'Nhập một số hợp lệ.'); return; }
     setMode('review');
   };
-  const title = en ? 'Health' : (isCaregiver ? 'Sức khỏe của mẹ' : 'Sức khỏe của tôi');
-  const modeTitle=mode==='list'?title:mode==='choose'?(en?'AI health check-in':'AI hỏi thăm sức khỏe'):mode==='ai'?(en?'Health check-in':'AI hỏi thăm sức khỏe'):mode==='ai-review'?(en?'Review answers':'Xem lại câu trả lời'):mode==='measure'?(en?'Add a measurement':'Nhập số đo'):mode==='review'?(en?'Review entry':'Xem lại ghi nhận'):mode==='detail'?(en?'Health record':'Chi tiết sức khỏe'):mode==='edit'||mode==='edit-review'?(en?'Amend record':'Hiệu chỉnh sức khỏe'):mode==='chart'?(en?'Health chart':'Biểu đồ sức khỏe'):(en?'How are you feeling?':'Bạn cảm thấy thế nào?');
-  const goBack=()=>{if(mode==='list'||mode==='choose')router.back();else if(mode==='ai-review')setMode('ai');else if(mode==='ai'){if(aiIndex>0)previousQuestion();else setMode('choose')}else if(mode==='measure'||mode==='feeling')setMode('choose');else if(mode==='edit')setMode('detail');else if(mode==='detail')setMode('list');else if(mode==='chart')setMode('list');else setMode(mode==='review'?'measure':'list')};
+  const title = en ? 'Health' : (viewingSharedProfile ? 'Sức khỏe của mẹ' : 'Sức khỏe của tôi');
+  const modeTitle=mode==='list'?title:mode==='profile'?(en?'Choose profile':'Chọn hồ sơ'):mode==='analysis'?(en?'AI analysis & reports':'Phân tích & báo cáo AI'):mode==='choose'?(en?'AI health check-in':'AI hỏi thăm sức khỏe'):mode==='ai'?(en?'Health check-in':'AI hỏi thăm sức khỏe'):mode==='ai-review'?(en?'Review answers':'Xem lại câu trả lời'):mode==='measure'?(en?'Add a measurement':'Nhập số đo'):mode==='review'?(en?'Review entry':'Xem lại ghi nhận'):mode==='detail'?(en?'Health record':'Chi tiết sức khỏe'):mode==='edit'||mode==='edit-review'?(en?'Amend record':'Hiệu chỉnh sức khỏe'):mode==='chart'?(en?'Health chart':'Biểu đồ sức khỏe'):(en?'How are you feeling?':'Bạn cảm thấy thế nào?');
+  const openAnalysis=(from:'list'|'chart')=>{setAnalysisReturnMode(from);setMode('analysis')};
+  const goBack=()=>{if(mode==='list')router.back();else if(mode==='profile')setMode('list');else if(mode==='analysis')setMode(analysisReturnMode);else if(mode==='choose')router.back();else if(mode==='ai-review')setMode('ai');else if(mode==='ai'){if(aiIndex>0)previousQuestion();else setMode('choose')}else if(mode==='measure'||mode==='feeling')setMode('choose');else if(mode==='edit')setMode('detail');else if(mode==='detail')setMode('list');else if(mode==='chart')setMode('list');else setMode(mode==='review'?'measure':'list')};
   const answerLabel=(key:string,raw:number|string|null|undefined)=>{if(raw===null||raw===undefined)return en?'Skipped':'Đã bỏ qua';const index=questions.findIndex(q=>q.key===key);if(index<0)return String(raw);if(key==='sleepHours')return String(raw)+' '+(en?'hours':'giờ');if(key==='activityMinutes')return String(raw)+' '+(en?'minutes':'phút');const optionIndex=questionValues[index].findIndex(value=>String(value)===String(raw));return optionIndex>=0?questions[index].options[optionIndex]:String(raw)};
   const answerLabels=(entry:Pick<Entry,'answers'>)=>{if(!entry.answers)return null;return questions.filter(q=>entry.answers?.[q.key]!==undefined&&(q.key!=='severity'||entry.answers?.symptom&&entry.answers.symptom!=='none')).map(q=><View key={q.key} style={s.answerRow}><Text style={s.answerQuestion}>{q.title}</Text><Text style={s.answerText}>{answerLabel(q.key,entry.answers?.[q.key])}</Text></View>)};
   const periodDays:Record<string,number>={Ngày:1,Tuần:7,Tháng:30,Quý:90,Năm:365};
   const chartTo=PROTOTYPE_DATE;
-  const chartFrom=dateOffset(chartTo,1-(periodDays[chartPeriod]||7));
+  const chartStart=new Date(chartTo+'T12:00:00Z');
+  if(chartPeriod==='Ngày'){}else if(chartPeriod==='Tuần')chartStart.setUTCDate(chartStart.getUTCDate()-6);else if(chartPeriod==='Tháng')chartStart.setUTCDate(1);else if(chartPeriod==='Quý')chartStart.setUTCMonth(Math.floor(chartStart.getUTCMonth()/3)*3,1);else if(chartPeriod==='Năm')chartStart.setUTCMonth(0,1);
+  const chartFrom=chartStart.toISOString().slice(0,10);
   const chartRows=entries.filter(entry=>(entry.metric==='Huyết áp'||entry.metric==='Blood pressure')&&entry.date>=chartFrom&&entry.date<=chartTo&&/^\d+\s*\/\s*\d+$/.test(entry.value)).slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
-  const chartDays=Math.max(1,(Date.parse(chartTo)-Date.parse(chartFrom))/86400000);
+  const chartMinutes=Math.max(1,(Date.parse(chartTo)-Date.parse(chartFrom))/60000+1439);
   const chartValues=chartRows.flatMap(entry=>entry.value.split('/').map(Number));
-  const chartLow=Math.min(50,...chartValues)-10,chartHigh=Math.max(140,...chartValues)+10;
-  const chartPoints=chartRows.map(entry=>{const values=entry.value.split('/').map(Number);const x=30+250*((Date.parse(entry.date)-Date.parse(chartFrom))/86400000)/chartDays;const y=(value:number)=>120-100*(value-chartLow)/(chartHigh-chartLow);return {entry,x,top:y(values[0]),bottom:y(values[1])}});
-  return <ImageBackground source={require('../../assets/background-mint.png')} resizeMode="stretch" style={s.background}><SafeAreaView style={s.safe} edges={[]}><View style={s.header}><Pressable onPress={goBack} style={s.backButton}><LineIcon name="chevron" size={20} color={green} style={{ transform: [{ rotate: "180deg" }] }} /></Pressable><Text style={s.head}>{modeTitle}</Text><Pressable accessibilityRole="button" onPress={()=>router.push('/help' as never)} style={s.help}><Text style={s.helpText}>?</Text></Pressable></View>
-  <View style={s.contextStrip}><Text numberOfLines={1} style={s.contextText}>{contextLine}</Text></View>
+  const chartLow=Math.floor(Math.min(50,...chartValues)/10)*10-10,chartHigh=Math.ceil(Math.max(140,...chartValues)/10)*10+10;
+  const chartY=(value:number)=>135-100*(value-chartLow)/(chartHigh-chartLow);
+  const chartPoints=chartRows.map(entry=>{const values=entry.value.split('/').map(Number);const [hours,mins]=entry.time.split(':').map(Number);const offset=(Date.parse(entry.date)-Date.parse(chartFrom))/60000+hours*60+mins;return {entry,x:45+250*offset/chartMinutes,values,top:chartY(values[0]),bottom:chartY(values[1])}});
+  const analysisFrom=dateOffset(PROTOTYPE_DATE,1-analysisPeriodDays);
+  const analysisEntries=entries.filter(entry=>entry.answers&&entry.date>=analysisFrom&&entry.date<=PROTOTYPE_DATE);
+  const analysisCoveredDays=new Set(analysisEntries.map(entry=>entry.date)).size;
+  const analysisAverage=(key:string)=>{const values=analysisEntries.map(entry=>Number(entry.answers?.[key])).filter(value=>Number.isFinite(value));return values.length?values.reduce((sum,value)=>sum+value,0)/values.length:null};
+  const analysisSymptomDays=new Set(analysisEntries.filter(entry=>entry.answers?.symptom&&entry.answers.symptom!=='none').map(entry=>entry.date)).size;
+  const analysisFatigueDays=new Set(analysisEntries.filter(entry=>entry.answers?.symptom==='fatigue').map(entry=>entry.date)).size;
+  return <ImageBackground source={require('../../assets/background-mint.png')} resizeMode="stretch" style={s.background}><SafeAreaView style={s.safe} edges={[]}><View style={s.header}><Pressable onPress={goBack} style={s.backButton}><LineIcon name="chevron" size={20} color={green} style={{ transform: [{ rotate: "180deg" }] }} /></Pressable><Text style={s.head}>{modeTitle}</Text><Pressable accessibilityRole="button" onPress={()=>router.push('/help' as never)} style={s.help}><Text style={s.helpText}>?</Text></Pressable><LanguagePicker placement="home" /></View>
+  <View style={s.contextStrip}><Pressable accessibilityRole="button" onPress={()=>setMode('profile')} style={s.profileSwitch}><View style={{flex:1,minWidth:0}}><Text numberOfLines={1} style={s.profileName}>{profileName}</Text><Text numberOfLines={1} style={s.profileSubtitle}>{en?'Switch profile · '+actorName:'Đổi hồ sơ · '+actorName}</Text></View><LineIcon name="chevron" size={16} color="#526D63" /></Pressable></View>
   <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
+    {mode === 'profile' && <View style={s.card}><Text style={s.cardTitle}>{en?'Who are you viewing?':'Bạn đang xem ai?'}</Text><Pressable style={s.profileOption} onPress={()=>{setActiveProfileId(user?.userId||'local');setMode('list')}}><Text style={s.rowTitle}>{en?'My profile':'Hồ sơ của tôi'}</Text></Pressable>{isCaregiver?<Pressable style={s.profileOption} onPress={()=>{setActiveProfileId('prototype-mai');setMode('list')}}><Text style={s.rowTitle}>{en?'Ngoc Mai':'Ngọc Mai'}</Text></Pressable>:null}<Text style={s.muted}>{en?'Records and drafts remain separate for each profile.':'Dữ liệu và bản nháp được giữ riêng theo từng hồ sơ.'}</Text></View>}
     {mode === 'list' && <>
       <Pressable onPress={startAI}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={s.gradientImage} style={s.gradientAction}><Text style={s.gradientActionText}>{en?'Start AI check-in':'Bắt đầu hỏi đáp'}</Text></ImageBackground></Pressable>
       <Pressable style={s.secondary} onPress={()=>selectMetric(en?'Blood pressure':'Huyết áp','mmHg')}><Text style={s.secondaryText}>{en?'Enter an existing measurement':'Nhập số đo đã có'}</Text></Pressable>
@@ -139,6 +153,7 @@ export default function HealthScreen() {
         <View style={{flex:1,minWidth:0}}><Text style={s.historyTitle}>{e.metric}</Text><Text style={s.historyMeta}>{e.date} · {e.time}</Text><Text style={s.historyMeta}>{e.answers?answerLabel('feeling',e.answers.feeling):e.value+(e.unit?' '+e.unit:'')}</Text></View><LineIcon name="chevron" size={15} color="#A1B1A7" />
       </Pressable>)}</View> : <View style={s.card}><Text style={s.cardTitle}>{en?'No entries in this period':'Chưa có ghi nhận trong kỳ này'}</Text></View>}
       {entries.length>8&&<Pressable style={s.link} onPress={()=>setShowAllEntries(!showAllEntries)}><Text style={s.linkText}>{showAllEntries?(en?'Show less history':'Thu gọn lịch sử'):(en?'Show all '+entries.length+' records':'Xem tất cả '+entries.length+' ghi nhận')}</Text></Pressable>}
+      <Pressable onPress={()=>openAnalysis('list')}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={s.gradientImage} style={s.gradientAction}><Text style={s.gradientActionText}>{en?'AI analysis & reports':'Phân tích & báo cáo AI'}</Text></ImageBackground></Pressable>
       <Pressable style={s.secondary} onPress={()=>setMode('chart')}><Text style={s.secondaryText}>{en?'View basic chart':'Xem biểu đồ cơ bản'}</Text></Pressable>
     </>}
     {mode === 'choose' && <>
@@ -205,37 +220,67 @@ export default function HealthScreen() {
       <Pressable style={s.secondary} onPress={()=>setMode('chart')}><Text style={s.secondaryText}>{en?'View chart':'Về biểu đồ'}</Text></Pressable>
     </View>)}
     {mode==='edit'&&selectedEntry&&<View style={s.card}><Text style={s.cardTitle}>{en?'Before and after':'Dữ liệu trước / sau'}</Text><Text style={s.muted}>{en?'The original remains in the history.':'Bản gốc vẫn được giữ trong lịch sử.'}</Text><Text style={s.fieldLabel}>{en?'New value':'Giá trị mới'}</Text><TextInput value={editValue} onChangeText={setEditValue} style={s.input}/><Text style={s.fieldLabel}>{en?'Measurement time':'Thời điểm đo'}</Text><TextInput value={editTime} onChangeText={setEditTime} style={s.input}/><Text style={s.fieldLabel}>{en?'Reason':'Lý do sửa'}</Text><TextInput value={editReason} onChangeText={setEditReason} style={s.input}/><Pressable style={s.primary} onPress={()=>void saveEdit()}><Text style={s.primaryText}>{en?'Save amendment':'Lưu hiệu chỉnh'}</Text></Pressable></View>}
-    {mode==='chart'&&<View style={s.card}>
-      <Text style={s.cardTitle}>{en?'Blood pressure · This week':'Huyết áp · Tuần này'}</Text>
-      <View style={s.recordBadge}><Text style={s.recordBadgeText}>{en?'6 observations · 1 day without data':'6 quan sát · 1 ngày chưa có dữ liệu'}</Text></View>
-      <View style={s.chartGraph}>
-        <View style={{width:310,maxWidth:'100%',height:140,alignSelf:'center',position:'relative'}}>
-          {[20,60,100].map(y=><View key={y} style={[s.chartGridLine,{top:y}]}/>)}
-          {[[25,64,70,43],[70,43,115,53],[205,38,250,51],[250,51,290,42]].map(([x1,y1,x2,y2],index)=>{
-            const dx=x2-x1,dy=y2-y1,length=Math.sqrt(dx*dx+dy*dy),angle=Math.atan2(dy,dx);
-            return <View key={index} style={{position:'absolute',left:(x1+x2)/2-length/2,top:(y1+y2)/2-1,width:length,height:3,backgroundColor:'#42BDA2',transform:[{rotate:angle+'rad'}]}}/>;
-          })}
-          {[[25,64],[70,43],[115,53],[205,38],[250,51],[290,42]].map(([x,y],index)=><View key={index} style={[s.chartDot,{left:x-4,top:y-4,borderColor:'#42BDA2'}]}/>)}
-          <Text style={[s.chartLabel,{left:20,bottom:0}]}>{'21/10'}</Text>
-          <Text style={[s.chartLabel,{left:128,top:76}]}>{en?'No data':'Thiếu dữ liệu'}</Text>
-          <Text style={[s.chartLabel,{right:15,bottom:0}]}>{'27/10'}</Text>
-          <Text style={[s.chartLabel,{left:18,top:0}]}>{'mmHg'}</Text>
+    {mode==='chart'&&<>
+      <View style={s.card}>
+        <Text style={s.cardTitle}>{en?'Measurements in period':'Số đo trong kỳ'}</Text>
+        <Text style={s.fieldLabel}>{en?'Period':'Kỳ đang xem'}</Text>
+        <Pressable style={s.selectBox} onPress={()=>setChartPeriodOpen(!chartPeriodOpen)}><Text style={s.selectText}>{chartPeriod}</Text><Text style={s.selectCaret}>⌄</Text></Pressable>
+        {chartPeriodOpen?<View style={s.selectOptions}>{(en?['Day','Week','Month','Quarter','Year']:['Ngày','Tuần','Tháng','Quý','Năm']).map(period=>{const vi=['Ngày','Tuần','Tháng','Quý','Năm'][['Day','Week','Month','Quarter','Year'].indexOf(period)]||period;return <Pressable key={period} onPress={()=>{setChartPeriod(vi);setChartPeriodOpen(false)}} style={[s.selectOption,chartPeriod===vi&&s.selectOptionSelected]}><Text style={s.selectText}>{period}</Text></Pressable>})}</View>:null}
+        <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'From':'Từ ngày'}</Text><Text style={s.answerText}>{displayDate(chartFrom)}</Text></View>
+        <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'To':'Đến ngày'}</Text><Text style={s.answerText}>{displayDate(chartTo)}</Text></View>
+        <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Records':'Số bản ghi'}</Text><Text style={s.answerText}>{chartRows.length}</Text></View>
+        <View style={s.chartGraph}>
+          <View style={{width:310,maxWidth:'100%',height:185,alignSelf:'center',position:'relative'}}>
+            {[chartLow,(chartLow+chartHigh)/2,chartHigh].map((value,index)=><View key={index} style={[s.chartGridLine,{top:chartY(value),left:43,right:5}]}/>)}
+            {[chartLow,(chartLow+chartHigh)/2,chartHigh].map((value,index)=><Text key={index} style={[s.chartLabel,{left:0,top:chartY(value)-9}]}>{Math.round(value)}</Text>)}
+            {chartPoints.flatMap(point=>point.values.map((value,valueIndex)=><View key={point.entry.id+'-'+valueIndex} style={[s.chartDot,{left:point.x-4,top:chartY(value)-4,borderColor:valueIndex===0?'#087B68':'#805600',backgroundColor:valueIndex===0?'#087B68':'#FFFFFF'}]}/>))}
+            <Text style={[s.chartLabel,{left:43,bottom:0}]}>{chartPeriod==='Ngày'?'00:00':displayDate(chartFrom).slice(0,5)}</Text>
+            <Text style={[s.chartLabel,{left:174,bottom:0,textAlign:'center'}]}>{chartPeriod==='Ngày'?'12:00':''}</Text>
+            <Text style={[s.chartLabel,{right:5,bottom:0}]}>{chartPeriod==='Ngày'?'23:59':displayDate(chartTo).slice(0,5)}</Text>
+            <Text style={[s.chartLabel,{left:43,top:0}]}>mmHg</Text>
+          </View>
         </View>
+        <Text style={s.chartNote}>{en?'Green markers: systolic. Brown markers: diastolic. Missing dates remain empty; they are not replaced with zero.':'Dấu xanh: thành phần thứ nhất. Dấu nâu: thành phần thứ hai. Ngày không có bản ghi được giữ trống; không bù bằng 0.'}</Text>
+        {chartRows.length?<View style={s.table}><View style={s.tableHeader}><Text style={s.tableHeaderText}>{en?'Date / time':'Ngày / Giờ'}</Text><Text style={s.tableHeaderText}>{en?'Blood pressure':'Huyết áp'}</Text></View>{chartRows.map(entry=><Pressable key={entry.id} style={s.tableRow} onPress={()=>{setSelectedEntry(entry);setMode('detail')}}><Text style={s.tableCell}>{displayDate(entry.date)} · {entry.time}</Text><Text style={s.tableCell}>{entry.value} mmHg</Text></Pressable>)}</View>:<Text style={s.muted}>{en?'No measurements in this period.':'Chưa có ghi nhận trong kỳ này.'}</Text>}
       </View>
-      <Text style={s.chartNote}>{en?'Gaps retain their meaning as missing data.':'Các khoảng trống giữ nguyên ý nghĩa thiếu dữ liệu.'}</Text>
-      <Pressable style={s.historyAction} onPress={()=>{const entry=entries.find(item=>item.metric==='Huyết áp'||item.metric==='Blood pressure')||null;if(entry){setSelectedEntry(entry);setMode('detail')}else setMode('list')}}>
-        <View style={s.historyIcon}><View style={{width:14,height:18,borderWidth:1.4,borderColor:"#46AA93",borderRadius:2,paddingHorizontal:2,paddingTop:5,gap:2,overflow:'hidden'}}><View style={{position:'absolute',right:0,top:0,width:5,height:5,backgroundColor:'#fff',borderLeftWidth:1.2,borderBottomWidth:1.2,borderColor:'#46AA93'}}/><View style={{height:1,backgroundColor:"#46AA93"}}/><View style={{height:1,backgroundColor:"#46AA93"}}/><View style={{height:1,backgroundColor:"#46AA93",width:6}}/></View></View>
-        <View style={{flex:1}}><Text style={s.rowTitle}>{en?'View table and source':'Xem bảng và nguồn'}</Text><Text style={s.rowSubtitle}>{en?'mmHg · By care date':'Đơn vị mmHg · Theo ngày chăm sóc'}</Text></View>
-        <LineIcon name="chevron" size={16} color="#A1B1A7" />
-      </Pressable>
-    </View>}
+      <Pressable onPress={()=>openAnalysis('chart')}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={s.gradientImage} style={s.gradientAction}><Text style={s.gradientActionText}>{en?'Multi-period analysis & reports':'Phân tích nhiều kỳ và báo cáo'}</Text></ImageBackground></Pressable>
+    </>}
+    {mode==='analysis'&&<>
+      <View style={s.card}>
+        <Text style={s.cardTitle}>{en?'AI health analysis':'Phân tích sức khỏe AI'}</Text>
+        <Text style={s.fieldLabel}>{en?'Analysis period':'Kỳ phân tích'}</Text>
+        <Pressable style={s.selectBox} onPress={()=>setAnalysisPeriodOpen(!analysisPeriodOpen)}><Text style={s.selectText}>{analysisPeriodDays} {en?'days':'ngày'}</Text><Text style={s.selectCaret}>⌄</Text></Pressable>
+        {analysisPeriodOpen?<View style={s.selectOptions}>{[3,7,30,60,90].map(days=><Pressable key={days} onPress={()=>{setAnalysisPeriodDays(days);setAnalysisPeriodOpen(false)}} style={[s.selectOption,analysisPeriodDays===days&&s.selectOptionSelected]}><Text style={s.selectText}>{days} {en?'days':'ngày'}</Text></Pressable>)}</View>:null}
+        <View style={s.recordBadge}><View style={s.pillDot}/><Text style={s.recordBadgeText}>{analysisCoveredDays+'/'+analysisPeriodDays+(en?' days with records':' ngày có dữ liệu')}</Text></View>
+        <Text style={s.chartNote}>{en?'Sample analysis based on saved check-ins through 27/10/2026.':'Phân tích mẫu dựa trên các lượt hỏi đáp đã lưu đến ngày 27/10/2026.'}</Text>
+      </View>
+      <View style={s.card}>
+        <Text style={s.cardTitle}>{en?'Overview':'Tổng quan'}</Text>
+        <Text style={s.muted}>{en?'There are '+analysisEntries.length+' check-ins across '+analysisCoveredDays+' recorded days in this '+analysisPeriodDays+'-day period.':'Có '+analysisEntries.length+' lượt hỏi đáp trong '+analysisCoveredDays+' ngày có dữ liệu thuộc kỳ '+analysisPeriodDays+' ngày.'}</Text>
+        <Text style={s.section}>{en?'Findings':'Phát hiện'}</Text>
+        <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Average sleep':'Thời lượng ngủ trung bình'}</Text><Text style={s.answerText}>{analysisAverage('sleepHours')===null?'—':analysisAverage('sleepHours')!.toFixed(1)+' '+(en?'hours':'giờ')}</Text></View>
+        <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Symptom days':'Ngày có biểu hiện'}</Text><Text style={s.answerText}>{analysisSymptomDays}</Text></View>
+        <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Fatigue days':'Ngày mệt mỏi'}</Text><Text style={s.answerText}>{analysisFatigueDays}</Text></View>
+        <Text style={s.section}>{en?'Focus':'Điểm cần chú ý'}</Text>
+        <Text style={s.muted}>{en?'Review the recorded sleep and symptom patterns with a healthcare professional when needed.':'Theo dõi xu hướng giấc ngủ và biểu hiện đã ghi nhận; trao đổi với nhân viên y tế khi cần.'}</Text>
+      </View>
+      <View style={s.card}>
+        <Text style={s.cardTitle}>{en?'Daily wellbeing':'Sức khỏe hằng ngày'}</Text>
+        <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Average energy':'Mức năng lượng trung bình'}</Text><Text style={s.answerText}>{analysisAverage('feeling')===null?'—':analysisAverage('feeling')!.toFixed(1)+' / 5'}</Text></View>
+        <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Average sleep quality':'Chất lượng giấc ngủ trung bình'}</Text><Text style={s.answerText}>{analysisAverage('sleepQuality')===null?'—':analysisAverage('sleepQuality')!.toFixed(1)+' / 5'}</Text></View>
+        <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Average stress':'Mức căng thẳng trung bình'}</Text><Text style={s.answerText}>{analysisAverage('stress')===null?'—':analysisAverage('stress')!.toFixed(1)+' / 5'}</Text></View>
+        <Text style={s.chartNote}>{en?'These summaries describe recorded answers and are not a diagnosis.':'Các chỉ số chỉ tóm tắt câu trả lời đã ghi nhận, không phải kết luận chẩn đoán.'}</Text>
+      </View>
+      <Pressable style={s.secondary} onPress={()=>setMode('list')}><Text style={s.secondaryText}>{en?'Health history':'Lịch sử sức khỏe'}</Text></Pressable>
+    </>}
+
   </ScrollView>
 </SafeAreaView></ImageBackground>;
 }
 const s=StyleSheet.create({
- profileStrip:{marginHorizontal:19,marginBottom:4,minHeight:23,flexDirection:'row',alignItems:'center',justifyContent:'space-between'},profileName:{fontSize:12,color:'#526D63',fontFamily:'LatoRegular'},
- contextStrip:{minHeight:23,marginHorizontal:19,marginBottom:4,justifyContent:'center'},contextText:{fontSize:12,lineHeight:18,color:'#526D63',fontFamily:'LatoRegular'},sectionHeading:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginTop:20,marginBottom:12},historyCard:{backgroundColor:'#fff',borderRadius:23,borderWidth:1,borderColor:'#EDF1ED',padding:18,marginBottom:14,shadowColor:'#25483A',shadowOpacity:0.05,shadowRadius:18,shadowOffset:{width:0,height:4},elevation:1},historyRow:{minHeight:55,flexDirection:'row',alignItems:'center',gap:12,paddingVertical:13,borderBottomWidth:1,borderBottomColor:'#EDF1EE'},historyIcon:{width:40,height:40,borderRadius:14,backgroundColor:'#E6F6EE',alignItems:'center',justifyContent:'center'},plusMark:{width:20,height:20,alignItems:'center',justifyContent:'center'},plusHorizontal:{position:'absolute',width:16,height:2,borderRadius:2,backgroundColor:'#46AA93'},plusVertical:{position:'absolute',width:2,height:16,borderRadius:2,backgroundColor:'#46AA93'},historyMeta:{fontSize:14,color:'#526D63',fontFamily:'LatoRegular',marginTop:3},historyAction:{backgroundColor:'transparent',borderRadius:0,borderWidth:0,paddingHorizontal:0,paddingVertical:13,marginTop:0,marginBottom:0,flexDirection:'row',alignItems:'center',gap:12},
- background:{flex:1},safe:{flex:1,backgroundColor:'transparent'},header:{height:66,flexDirection:'row',alignItems:'center',paddingHorizontal:19,gap:7},backButton:{width:44,height:44,alignItems:'center',justifyContent:'center'},help:{width:44,height:44,alignItems:'center',justifyContent:'center'},helpText:{width:24,height:24,textAlign:'center',textAlignVertical:'center',borderWidth:1.4,borderColor:'#087B68',borderRadius:14,color:'#087B68',fontFamily:'LatoBold',fontSize:15},head:{flex:1,fontSize:18,lineHeight:23,fontFamily:'LatoBold',color:'#29483E'},content:{paddingHorizontal:19,paddingTop:8,paddingBottom:22},
+ profileStrip:{marginHorizontal:19,marginBottom:4,minHeight:23,flexDirection:'row',alignItems:'center',justifyContent:'space-between'},profileName:{fontSize:14,lineHeight:20,color:'#34584A',fontFamily:'LatoBold'},profileSubtitle:{fontSize:12,lineHeight:17,color:'#526D63',fontFamily:'LatoRegular'},profileSwitch:{width:'100%',minHeight:44,flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:10,paddingVertical:5},profileOption:{minHeight:48,justifyContent:'center',paddingVertical:12,borderBottomWidth:1,borderBottomColor:'#EFF3EF'},
+ contextStrip:{minHeight:44,marginHorizontal:19,marginBottom:4,justifyContent:'center'},contextText:{fontSize:12,lineHeight:18,color:'#526D63',fontFamily:'LatoRegular'},sectionHeading:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginTop:20,marginBottom:12},historyCard:{backgroundColor:'#fff',borderRadius:23,borderWidth:1,borderColor:'#EDF1ED',padding:18,marginBottom:14,shadowColor:'#25483A',shadowOpacity:0.05,shadowRadius:18,shadowOffset:{width:0,height:4},elevation:1},historyRow:{minHeight:55,flexDirection:'row',alignItems:'center',gap:12,paddingVertical:13,borderBottomWidth:1,borderBottomColor:'#EDF1EE'},historyIcon:{width:40,height:40,borderRadius:14,backgroundColor:'#E6F6EE',alignItems:'center',justifyContent:'center'},plusMark:{width:20,height:20,alignItems:'center',justifyContent:'center'},plusHorizontal:{position:'absolute',width:16,height:2,borderRadius:2,backgroundColor:'#46AA93'},plusVertical:{position:'absolute',width:2,height:16,borderRadius:2,backgroundColor:'#46AA93'},historyMeta:{fontSize:14,color:'#526D63',fontFamily:'LatoRegular',marginTop:3},historyAction:{backgroundColor:'transparent',borderRadius:0,borderWidth:0,paddingHorizontal:0,paddingVertical:13,marginTop:0,marginBottom:0,flexDirection:'row',alignItems:'center',gap:12},
+ background:{flex:1},safe:{flex:1,backgroundColor:'transparent'},header:{height:66,flexDirection:'row',alignItems:'center',paddingHorizontal:19,paddingRight:105,gap:7},backButton:{width:44,height:44,alignItems:'center',justifyContent:'center'},help:{width:44,height:44,alignItems:'center',justifyContent:'center'},helpText:{width:24,height:24,textAlign:'center',textAlignVertical:'center',borderWidth:1.4,borderColor:'#087B68',borderRadius:14,color:'#087B68',fontFamily:'LatoBold',fontSize:15},head:{flex:1,fontSize:18,lineHeight:23,fontFamily:'LatoBold',color:'#29483E'},content:{paddingHorizontal:19,paddingTop:8,paddingBottom:22},
  hero:{padding:0,marginBottom:0,flexDirection:'row',alignItems:'center',gap:12},mascot:{width:74,height:78},heroCopy:{flex:1,minWidth:0},heroTitle:{fontSize:18,lineHeight:25,fontFamily:'LatoBold',color:'#29483E',marginBottom:4},heroCaption:{fontSize:16,lineHeight:25,color:'#526D63',fontFamily:'LatoRegular'},aiQuestionTop:{flexDirection:'row',alignItems:'center',gap:12,marginTop:4,marginBottom:12},aiMascot:{width:58,height:64},muted:{fontSize:14,lineHeight:22,color:'#526D63',fontFamily:'LatoRegular',marginTop:5},
  gradientAction:{minHeight:48,borderRadius:15,alignItems:'center',justifyContent:'center',paddingHorizontal:14,marginTop:10,marginBottom:0,overflow:'hidden'},gradientImage:{borderRadius:15},gradientActionText:{color:'#254F3C',fontSize:16,lineHeight:23,fontFamily:'LatoBold'},primary:{minHeight:48,backgroundColor:'#087B68',borderRadius:15,alignItems:'center',justifyContent:'center',paddingHorizontal:14,marginTop:10,marginBottom:0},primaryText:{color:'#fff',fontSize:16,lineHeight:23,fontFamily:'LatoBold'},section:{fontSize:16,color:'#385748',fontFamily:'LatoBold',marginTop:0,marginBottom:0},
  card:{backgroundColor:'#fff',borderRadius:23,padding:18,borderWidth:1,borderColor:'#EDF1ED',marginBottom:14,shadowColor:'#25483A',shadowOpacity:0.05,shadowRadius:18,elevation:1},cardTitle:{fontSize:18,lineHeight:25,fontFamily:'LatoBold',color:'#29483E'},historyTitle:{fontSize:16,lineHeight:24,fontFamily:'LatoBold',color:'#29483E'},rowTitle:{fontSize:16,lineHeight:24,fontFamily:'LatoBold',color:'#29483E'},rowSubtitle:{fontSize:14,lineHeight:22,color:'#526D63',fontFamily:'LatoRegular',marginTop:4},time:{fontSize:14,color:'#526D63'},value:{fontSize:22,color:'#087B68',fontFamily:'LatoBold',marginTop:8},
@@ -243,5 +288,5 @@ const s=StyleSheet.create({
  secondary:{minHeight:48,borderWidth:1,borderColor:'#DFE9E3',backgroundColor:'#EDF5EF',borderRadius:15,justifyContent:'center',alignItems:'center',paddingHorizontal:14,marginTop:10,marginBottom:0},secondaryText:{fontSize:16,lineHeight:23,color:'#285E4C',fontFamily:'LatoBold'},link:{alignItems:'center',padding:10},linkText:{fontSize:16,lineHeight:23,color:'#096957',fontFamily:'LatoRegular'},ghostAction:{minHeight:40,alignItems:'center',justifyContent:'center',paddingHorizontal:9,paddingVertical:9},ghostActionText:{fontSize:16,lineHeight:23,color:'#096957',fontFamily:'LatoRegular'},
  progressPill:{alignSelf:'flex-start',flexDirection:'row',alignItems:'center',gap:5,paddingHorizontal:9,paddingVertical:5,borderRadius:20,backgroundColor:'#E4F1E8'},pillDot:{width:6,height:6,borderRadius:3,backgroundColor:'#126747'},progressText:{fontSize:12,lineHeight:18,color:'#126747',fontFamily:'LatoBold'},progressTrack:{height:7,backgroundColor:'#D8EEE6',borderRadius:5,overflow:'hidden',marginTop:12,marginBottom:20},progressFill:{height:7,backgroundColor:'#168775',borderRadius:5},aiQuestionTitle:{fontSize:20,lineHeight:29,fontFamily:'LatoBold',color:'#29483E',marginBottom:18},answerOption:{minHeight:50,padding:12,borderWidth:1,borderColor:'#B9D7CD',borderRadius:13,marginTop:10,flexDirection:'row',alignItems:'center',gap:10,backgroundColor:'#FFFFFF'},answerOptionSelected:{backgroundColor:'#E1F5EB',borderColor:'#14775E',borderWidth:2},answerRadio:{width:20,height:20,borderRadius:10,borderWidth:2,borderColor:'#B9D7CD',alignItems:'center',justifyContent:'center',flexShrink:0},answerRadioSelected:{borderColor:'#14775E'},answerRadioDot:{width:10,height:10,borderRadius:5,backgroundColor:'#14775E'},answerOptionText:{flex:1,fontSize:16,lineHeight:23,color:'#284E40'},answerOptionTextSelected:{color:'#14775E',fontFamily:'LatoBold'},disclaimer:{fontSize:14,lineHeight:22,color:'#526D63',fontFamily:'LatoRegular',marginTop:9,marginBottom:9},
  answerRow:{flexDirection:'row',alignItems:'flex-start',justifyContent:'space-between',gap:12,paddingVertical:9,borderBottomWidth:1,borderBottomColor:'#EFF3EF'},answerQuestion:{flex:1,minWidth:0,fontSize:14,lineHeight:21,color:'#526D63',fontFamily:'LatoRegular'},answerText:{flex:1.3,minWidth:0,fontSize:14,lineHeight:21,color:'#29483E',fontFamily:'LatoBold',textAlign:'right',marginTop:0},recordBadge:{alignSelf:'flex-start',flexDirection:'row',alignItems:'center',gap:5,backgroundColor:'#E4F1E8',borderRadius:20,paddingHorizontal:9,paddingVertical:5,marginTop:10,marginBottom:8},recordBadgeText:{fontSize:12,lineHeight:18,color:'#126747',fontFamily:'LatoBold'},
- chartGraph:{height:140,width:'100%',position:'relative',marginTop:14,marginBottom:14},chartGridLine:{position:'absolute',left:20,right:15,height:1,backgroundColor:'#E6EEE8'},chartDot:{position:'absolute',width:8,height:8,borderRadius:4,backgroundColor:'#FFFFFF',borderWidth:2},chartLabel:{position:'absolute',fontSize:12,lineHeight:17,color:'#4D695B'},chartNote:{fontSize:14,lineHeight:22,color:'#526D63',fontFamily:'LatoRegular',marginTop:9,marginBottom:9},table:{marginTop:12,borderTopWidth:1,borderTopColor:'#E5ECE7'},tableHeader:{flexDirection:'row',justifyContent:'space-between',paddingVertical:9,borderBottomWidth:1,borderBottomColor:'#E5ECE7'},tableHeaderText:{fontSize:14,color:'#526D63',fontFamily:'LatoBold'},tableRow:{flexDirection:'row',justifyContent:'space-between',paddingVertical:10,borderBottomWidth:1,borderBottomColor:'#EFF3EF'},tableCell:{fontSize:14,color:'#334844',fontFamily:'LatoRegular'},error:{color:'#9E281D',backgroundColor:'#FFF0EE',padding:12,borderRadius:12}
+ chartGraph:{height:185,width:'100%',position:'relative',marginTop:14,marginBottom:14},chartGridLine:{position:'absolute',left:20,right:15,height:1,backgroundColor:'#E6EEE8'},chartDot:{position:'absolute',width:8,height:8,borderRadius:4,backgroundColor:'#FFFFFF',borderWidth:2},chartLabel:{position:'absolute',fontSize:12,lineHeight:17,color:'#4D695B'},chartNote:{fontSize:14,lineHeight:22,color:'#526D63',fontFamily:'LatoRegular',marginTop:9,marginBottom:9},table:{marginTop:12,borderTopWidth:1,borderTopColor:'#E5ECE7'},tableHeader:{flexDirection:'row',justifyContent:'space-between',paddingVertical:9,borderBottomWidth:1,borderBottomColor:'#E5ECE7'},tableHeaderText:{fontSize:14,color:'#526D63',fontFamily:'LatoBold'},tableRow:{flexDirection:'row',justifyContent:'space-between',paddingVertical:10,borderBottomWidth:1,borderBottomColor:'#EFF3EF'},tableCell:{fontSize:14,color:'#334844',fontFamily:'LatoRegular'},error:{color:'#9E281D',backgroundColor:'#FFF0EE',padding:12,borderRadius:12}
 });
