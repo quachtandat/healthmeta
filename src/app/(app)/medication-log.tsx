@@ -204,9 +204,9 @@ export default function MedicationLogScreen() {
     <View style={[styles.header,{paddingRight:105}]}>
       <Pressable accessibilityRole="button" onPress={back} style={styles.backButton}><LineIcon name="chevron" size={20} color={green} style={{ transform: [{ rotate: '180deg' }] }} /></Pressable>
       <Text numberOfLines={1} style={styles.title}>{title}</Text>
-      <View style={[styles.headerActions,{marginRight:78}]}>
-        <Pressable accessibilityRole="button" onPress={() => Alert.alert(en ? 'HealMata help' : 'Trợ giúp HealMata', en ? 'Medication self-reports can be reviewed and amended.' : 'Bạn có thể xem lại và hiệu chỉnh bản tự báo thuốc.')} style={styles.help}><Text style={styles.helpText}>?</Text></Pressable>
-      </View>
+      <Pressable accessibilityRole="button" accessibilityLabel={en ? 'Help' : 'Trợ giúp'} onPress={() => router.push('/help' as never)} style={styles.helpButton}>
+        <View style={styles.help}><Text style={styles.helpText}>?</Text></View>
+      </Pressable>
       <LanguagePicker placement="home" />
     </View>
     <AppProfileStrip />
@@ -276,9 +276,9 @@ const styles = StyleSheet.create({
   backButton: { width: 24, justifyContent: 'center' },
   back: { color: green, fontSize: 32, lineHeight: 36 },
   title: { color: ink, fontFamily: 'LatoBold', fontSize: 21, flex: 1 },
-  headerActions: { flexDirection: 'row', alignItems: 'center', gap: 9 },
-  help: { width: 27, height: 27, borderWidth: 1.5, borderColor: green, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  helpText: { color: green, fontFamily: 'LatoBold', fontSize: 15 },
+  helpButton: { position: 'absolute', right: 105, top: 11, width: 44, height: 44, alignItems: 'center', justifyContent: 'center', zIndex: 10 },
+  help: { width: 18, height: 18, borderWidth: 1.5, borderColor: green, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
+  helpText: { color: green, fontFamily: 'LatoBold', fontSize: 12, lineHeight: 15 },
   language: { minWidth: 70, height: 40, paddingHorizontal: 10, borderWidth: 1, borderColor: '#DCE9E0', borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF' },
   languageText: { color: green, fontFamily: 'LatoBold', fontSize: 12 },
   profileStrip: { minHeight: 23, marginHorizontal: 19, marginBottom: 4, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
