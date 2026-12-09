@@ -4,16 +4,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AuthCard, AuthHeading, AuthText, LanguagePicker, authPalette } from '../components/AuthFlowLayout';
 import { LineIcon } from '../../../components/LineIcon';
 import { AppBottomNavigation } from '../../../components/AppBottomNavigation';
-import { authStore } from '../stores/authStore';
+import { AppProfileStrip } from '../../../components/AppProfileStrip';
 import { useLanguage } from '../../../i18n/LanguageProvider';
 
 export function HelpScreen() {
-  const user = authStore.getState().currentUser;
   const { language } = useLanguage();
   const isEnglish = language === 'en';
-  const profileContext = user?.role === 'caregiver' || user?.role === 'caregiver2'
-    ? isEnglish ? `Viewing: Ngọc Mai · Acting as: ${user?.fullName || 'Minh'}` : `Đang xem: Ngọc Mai · Thao tác: ${user.fullName}`
-    : `${isEnglish ? 'Profile: ' : 'Hồ sơ: '}${user?.fullName || 'Ngọc Mai'}`;
   const helpItems = [
     { symbol: '?', title: isEnglish ? 'Send feedback' : 'Gửi phản ánh', subtitle: isEnglish ? 'Choose an issue and follow it in the app' : 'Chọn vấn đề và theo dõi trong app' },
     { symbol: '▤', title: isEnglish ? 'My requests' : 'Yêu cầu của tôi', subtitle: isEnglish ? 'View updates and add information' : 'Xem cập nhật và bổ sung thông tin' },
@@ -32,9 +28,7 @@ export function HelpScreen() {
           <View style={styles.headerButton}><Text style={styles.helpMark}>?</Text></View>
           <LanguagePicker placement="home" />
         </View>
-        <View style={styles.profileStrip}>
-          <Text style={styles.profileText}>{profileContext}</Text>
-        </View>
+        <AppProfileStrip />
         <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
           <AuthCard>
             <AuthHeading>{isEnglish ? 'What do you need help with?' : 'Bạn cần hỗ trợ điều gì?'}</AuthHeading>
@@ -65,8 +59,6 @@ const styles = StyleSheet.create({
   backIcon: { transform: [{ rotate: '180deg' }] },
   headerTitle: { flex: 1, color: authPalette.ink, fontFamily: 'LatoBold', fontSize: 18, lineHeight: 24 },
   helpMark: { color: authPalette.muted, fontFamily: 'LatoBold', fontSize: 19 },
-  profileStrip: { minHeight: 23, marginBottom: 4, paddingHorizontal: 19, justifyContent: 'center' },
-  profileText: { color: '#526B61', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 18 },
   scroll: { flex: 1 },
   content: { flexGrow: 1, paddingHorizontal: 20, paddingTop: 7, paddingBottom: 20 },
   row: { minHeight: 72, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#E4ECE8' },
