@@ -179,7 +179,7 @@ export default function FamilyScreen() {
     : (en ? 'Confirm recipient' : 'Xác nhận người nhận');
 
   const goBack = () => {
-    if (sharedView) { setSharedView(false); setStep(isCaregiver ? 'recipient' : 'home'); return; }
+    if (sharedView) { setSharedView(false); setStep('home'); return; }
     if (step === 'review') setStep('invite');
     else if (step === 'invite' || step === 'share') setStep('home');
     else if (step === 'recipient') setStep('home');
@@ -220,7 +220,7 @@ export default function FamilyScreen() {
               </> : <Text style={s.muted}>{en ? 'This data group is not shared.' : 'Nhóm dữ liệu này không được chia sẻ.'}</Text>}
               {sharedEntries.slice(0, 3).map((entry, index) => <View key={entry.id || index} style={s.sharedRow}><Text style={s.rowTitle}>{entry.metric}</Text><Text style={s.muted}>{entry.value} {entry.unit} · {entry.date} · {entry.time}</Text></View>)}
             </View>
-            <AccessControls scopes={invite.scopes} en={en} recipient onSave={() => undefined} onLeave={() => { void persistInvite({ ...invite, status: 'left' }); setSharedView(false); setStep('recipient'); }} />
+            <AccessControls scopes={invite.scopes} en={en} recipient onSave={() => undefined} onLeave={() => { void persistInvite({ ...invite, status: 'left' }); setSharedView(false); setStep('home'); }} />
           </> : null}
 
           {!sharedView && step === 'home' && <FamilyConnectionsScreen
