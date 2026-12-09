@@ -3,17 +3,17 @@ import { FamilyAction, FamilyCard, FamilyCardTitle, FamilyInfoRow } from '../com
 import type { FamilyInvite } from '../types/familyTypes';
 
 export function ReceivedFamilyInviteScreen({ invite, en, onAccept, onDecline }: { invite: FamilyInvite; en: boolean; onAccept: () => void; onDecline: () => void }) {
-  const has = (term: string) => invite.scopes.some(scope => scope.toLocaleLowerCase().includes(term));
-  const permission = (label: string, term: string) => <FamilyInfoRow label={label} value={has(term) ? (en ? 'Can view' : 'Được xem') : (en ? 'Not shared' : 'Không chia sẻ')} />;
+  const has = (...terms: string[]) => invite.scopes.some(scope => terms.some(term => scope.toLocaleLowerCase().includes(term)));
+  const permission = (label: string, ...terms: string[]) => <FamilyInfoRow label={label} value={has(term) ? (en ? 'Can view' : 'Được xem') : (en ? 'Not shared' : 'Không chia sẻ')} />;
   return <FamilyCard>
     <FamilyCardTitle>{en ? 'Connection invitation' : 'Lời mời kết nối'}</FamilyCardTitle>
     <FamilyInfoRow label={en ? 'Sharer' : 'Người chia sẻ'} value={en ? 'Ngoc Mai' : 'Ngọc Mai'} />
     <FamilyInfoRow label={en ? 'Recipient' : 'Người nhận'} value={invite.name} />
     <FamilyInfoRow label="Email" value={invite.email} />
-    {permission(en ? 'Medication schedules' : 'Lịch thuốc', 'lịch thuốc')}
-    {permission(en ? 'Medication records' : 'Ghi nhận thuốc', 'ghi nhận thuốc')}
-    {permission(en ? 'Health records' : 'Sức khỏe', 'sức khỏe')}
-    <FamilyInfoRow label={en ? 'On your behalf' : 'Nhập hộ'} value={has('nhập hộ') ? (en ? 'Allowed' : 'Được phép') : (en ? 'Not allowed' : 'Không được phép')} />
+    {permission(en ? 'Medication schedules' : 'Lịch thuốc', 'lịch thuốc', 'medication schedules')}
+    {permission(en ? 'Medication records' : 'Ghi nhận thuốc', 'ghi nhận thuốc', 'medication records')}
+    {permission(en ? 'Health records' : 'Sức khỏe', 'sức khỏe', 'health records')}
+    <FamilyInfoRow label={en ? 'On your behalf' : 'Nhập hộ'} value={has('nhập hộ', 'on your behalf', 'can enter') ? (en ? 'Allowed' : 'Được phép') : (en ? 'Not allowed' : 'Không được phép')} />
     <Text style={styles.notice}>{en ? 'Accepting does not open shared data before the owner confirms the recipient.' : 'Chấp nhận chưa mở dữ liệu trước khi chủ hồ sơ xác nhận đúng người nhận.'}</Text>
     {invite.status === 'pending' ? <>
       <FamilyAction label={en ? 'Accept invitation' : 'Chấp nhận lời mời'} onPress={onAccept} />
