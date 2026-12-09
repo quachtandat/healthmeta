@@ -35,11 +35,14 @@ export function FamilyConnectionsScreen({ invite, isCaregiver, en, onInvite, onO
     <FamilyCard>
       <FamilyCardTitle>{en ? 'Sharing' : 'Đang chia sẻ'}</FamilyCardTitle>
       <View style={[styles.statusPill, statusStyle]}><View style={[styles.dot, active ? styles.dotActive : styles.dotMuted]} /><Text style={[styles.statusText, !active && styles.statusTextMuted]}>{status}</Text></View>
-      {isCaregiver ? invite ? <Pressable style={styles.listRow} onPress={active && isCaregiver ? onOpenActive : onOpenReceived}>
+      {isCaregiver ? invite ? ['active', 'pending', 'accepted'].includes(invite.status) ? <Pressable style={styles.listRow} onPress={active ? onOpenActive : onOpenReceived}>
         <View style={styles.iconBox}><LineIcon name="family" size={21} color="#46AA93" /></View>
         <View style={styles.rowCopy}><Text style={styles.rowTitle}>Ngọc Mai · {en ? 'Mother' : 'Mẹ'}</Text><Text style={styles.rowSubtitle}>{active ? (en ? 'View data within granted permissions' : 'Xem dữ liệu trong phạm vi đã cấp') : (en ? 'Invitation awaiting your response' : 'Lời mời đang chờ bạn phản hồi')}</Text></View>
         <LineIcon name="chevron" size={15} color="#A1B1A7" />
-      </Pressable> : <Text style={styles.empty}>{en ? 'No connection yet.' : 'Chưa có kết nối.'}</Text> : <Pressable style={styles.listRow} onPress={onOpenSent}>
+      </Pressable> : <View style={styles.listRow}>
+        <View style={styles.iconBox}><LineIcon name="family" size={21} color="#46AA93" /></View>
+        <View style={styles.rowCopy}><Text style={styles.rowTitle}>Ngọc Mai · {en ? 'Mother' : 'Mẹ'}</Text><Text style={styles.rowSubtitle}>{invite.status === 'declined' ? (en ? 'Invitation declined' : 'Bạn đã từ chối lời mời') : (en ? 'Connection has ended' : 'Kết nối đã kết thúc')}</Text></View>
+      </View> : <Text style={styles.empty}>{en ? 'No connection yet.' : 'Chưa có kết nối.'}</Text> : : <Pressable style={styles.listRow} onPress={onOpenSent}>
         <View style={styles.iconBox}><LineIcon name="family" size={21} color="#46AA93" /></View>
         <View style={styles.rowCopy}><Text style={styles.rowTitle}>{invite?.email ? `${invite.name} · ${invite.email}` : `${invite?.name || 'Minh'} · ${en ? 'Son' : 'Con trai'}`}</Text><Text style={styles.rowSubtitle}>{active ? (en ? 'View data within granted permissions' : 'Xem dữ liệu trong phạm vi đã cấp') : (en ? 'No health data access yet' : 'Chưa có quyền truy cập sức khỏe')}</Text></View>
         <LineIcon name="chevron" size={15} color="#A1B1A7" />
