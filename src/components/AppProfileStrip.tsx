@@ -6,9 +6,9 @@ export function AppProfileStrip() {
   const user = useAuthStore((state) => state.currentUser);
   const { language } = useLanguage();
   const isEnglish = language === 'en';
-  const isCaregiver = user?.role === 'caregiver' || user?.role === 'caregiver2';
+  const isCaregiver = user?.role === 'caregiver' || user?.role === 'caregiver2' || user?.userId === 'prototype-minh';
   const context = isCaregiver
-    ? `${isEnglish ? 'Viewing: Ngọc Mai · Acting as: ' : 'Đang xem: Ngọc Mai · Thao tác: '}${user?.fullName || 'Minh'}`
+    ? `${isEnglish ? 'Viewing: Ngọc Mai · Acting as: ' : 'Đang xem: Ngọc Mai · Thao tác: '}${user?.fullName || (user?.role === 'caregiver2' ? 'Lan' : 'Minh')}`
     : `${isEnglish ? 'Profile: ' : 'Hồ sơ: '}${user?.fullName || (isEnglish ? 'Ngọc Mai' : 'Ngọc Mai')}`;
 
   return (
