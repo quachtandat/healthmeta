@@ -7,7 +7,7 @@ function seed(profileId: string): MedicationSchedule[] {
   const existing = records.get(profileId);
   if (existing) return existing;
   const initial: MedicationSchedule[] = [{
-    schedule_id: `mock-schedule-${profileId}`,
+    schedule_id: 'MED-001',
     profile_id: profileId,
     status: 'ACTIVE',
     version: 1,
