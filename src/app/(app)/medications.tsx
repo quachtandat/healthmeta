@@ -238,7 +238,7 @@ export default function MedicationsScreen() {
         </Pressable>)}
         {items.length > 0 ? <Action label="Lịch sử ghi nhận của lịch đang xem" variant="secondary" onPress={() => {
           const historySchedule = items.find((item) => item.status === 'ACTIVE') ?? items[0];
-          router.push({ pathname: '/medication-log', params: { scheduleId: historySchedule.schedule_id, profileId, view: 'history' } } as never);
+          router.push({ pathname: '/medication-log', params: { scheduleId: historySchedule.schedule_id, profileId, view: 'history', from: 'medications' } } as never);
         }} /> : null}
         
       </>)}
