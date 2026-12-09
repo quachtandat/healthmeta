@@ -24,7 +24,7 @@ export default function HealthScreen() {
   const params = useLocalSearchParams<{ mode?: string; profileId?: string; proxy?: string }>();
   const { language } = useLanguage(); const en = language === 'en';
   const user = useAuthStore((state) => state.currentUser);
-  const isCaregiver = user?.role === 'caregiver' || user?.userId === 'prototype-minh';
+  const isCaregiver = user?.role === 'caregiver' || user?.role === 'caregiver2' || user?.userId === 'prototype-minh';
   const proxyEntry = params.proxy === '1';
   const account = (typeof params.profileId === 'string' && params.profileId) || (isCaregiver ? 'prototype-mai' : user?.userId ?? 'local');
   const profileName = isCaregiver ? (en ? 'Ngoc Mai' : 'Ngọc Mai') : (user?.fullName || (en ? 'My profile' : 'Của tôi'));
@@ -57,34 +57,21 @@ export default function HealthScreen() {
       ]);
       const parsed = JSON.parse(rawEntries || '[]') as Partial<Entry>[];
       const normalized = Array.isArray(parsed) ? parsed.map(entry => ({ ...entry, id: entry.id || String(Date.now()), metric: entry.metric || 'Sức khỏe', value: entry.value || '', unit: entry.unit || '', time: entry.time || '—', source: entry.source || 'Tự báo', date: entry.date || new Date().toISOString().slice(0, 10), actor: entry.actor || '—', version: entry.version || 1 })) : [];
-      // Prototype fixtures: seed once only when this account has no saved health records.
-      if (normalized.length === 0) {
-        const today = new Date(`${PROTOTYPE_DATE}T12:00:00`);
-        const dateOffset = (offset: number) => { const date = new Date(today); date.setDate(date.getDate() + offset); return date.toISOString().slice(0, 10); };
+      // Keep the two records defined by the prototype; remove only generated demo rows
+      // from older builds, while preserving any real records entered by the user.
+      const realEntries = normalized.filter(entry => !entry.sample && !entry.id.startsWith('AI-DEMO-MAI-'));
+      if (realEntries.length === 0) {
         const demoEntries: Entry[] = [
           { id: 'h1', metric: 'Huyết áp', value: '118 / 76', unit: 'mmHg', date: PROTOTYPE_DATE, time: '07:30', source: 'Tự nhập', actor: user?.fullName || 'Ngọc Mai', version: 1 },
           { id: 'h2', metric: 'Cảm nhận', value: 'Bình thường', unit: '', date: PROTOTYPE_DATE, time: '08:15', source: 'Tự báo', actor: user?.fullName || 'Ngọc Mai', version: 1 },
         ];
-        for (let index = 0; index < 180; index += 1) {
-          if (index % 13 === 0 && index < 177) continue;
-          const stress = 1 + ((index * 3 + Math.floor(index / 8)) % 5);
-          const sleepHours = 5 + ((index + Math.floor(index / 7)) % 5);
-          const symptom = index % 5 === 0 ? 'headache' : index % 9 === 0 ? 'fatigue' : 'none';
-          demoEntries.push({
-            id: 'AI-DEMO-MAI-' + index, metric: 'AI hỏi đáp', value: 'Lượt hỏi đáp sức khỏe', unit: '',
-            date: dateOffset(index - 179), time: '20:30', source: 'Dữ liệu mẫu',
-            actor: user?.fullName || 'Mai', version: 1, sample: true,
-            answers: {
-              feeling: 2 + index % 4, sleepHours, sleepQuality: 2 + index % 4,
-              activityMinutes: [0, 15, 30, 45, 60][index % 5], stress, symptom,
-              severity: symptom === 'none' ? null : 1 + index % 3,
-            },
-          });
-        }
         await SecureStore.setItemAsync(keyFor(account), JSON.stringify(demoEntries));
-        setEntries(demoEntries.slice().sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time)));
+        setEntries(demoEntries);
       } else {
-        setEntries(normalized.slice().sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time)));
+        if (realEntries.length !== normalized.length) {
+          await SecureStore.setItemAsync(keyFor(account), JSON.stringify(realEntries));
+        }
+        setEntries(realEntries.slice().sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time)));
       }
       if (rawDraft) {
         const draft = JSON.parse(rawDraft) as { answers?: Record<string, number | string | null>; index?: number; time?: string };
