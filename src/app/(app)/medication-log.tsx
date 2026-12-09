@@ -43,6 +43,7 @@ export default function MedicationLogScreen() {
   const [selected, setSelected] = useState<MedicationSchedule | null>(null);
   const [receipts, setReceipts] = useState<MedicationReceipt[]>([]);
   const [stage, setStage] = useState<Stage>('detail');
+  const [doseDetailReturnToHistory, setDoseDetailReturnToHistory] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -176,10 +177,12 @@ export default function MedicationLogScreen() {
     if (showAmendReview) { setShowAmendReview(false); return; }
     if (stage === 'amend') setStage('history');
     else if (stage === 'history') {
-      if (requestedFrom === 'medications') router.replace(`/medications?profileId=${account}`);
+      if (requestedFrom === 'medications' || requestedFrom === 'medication-detail') router.back();
       else setStage('detail');
-    }
-    else router.back();
+    } else if (stage === 'detail' && doseDetailReturnToHistory) {
+      setDoseDetailReturnToHistory(false);
+      setStage('history');
+    } else router.back();
   };
 
   const title = stage === 'history'
@@ -217,7 +220,7 @@ export default function MedicationLogScreen() {
         onSchedule={() => router.push(`/medications?profileId=${account}`)}
       /> : null}
       {stage === 'history' && selected ? <MedicationHistoryScreen
-        schedule={selected} events={events} en={en} date={displayDate(dateKey())} canEdit={canEdit} onAmend={openAmendment} onDoseDetail={() => setStage('detail')}
+        schedule={selected} events={events} en={en} date={displayDate(dateKey())} canEdit={canEdit} onAmend={openAmendment} onDoseDetail={() => { setDoseDetailReturnToHistory(true); setStage('detail'); }}
       /> : null}
       {stage === 'amend' ? <MedicationAmendmentScreen
         en={en} time={proposedTime} status={proposedStatus} reason={reason}
