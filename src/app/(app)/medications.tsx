@@ -226,7 +226,7 @@ export default function MedicationsScreen() {
         {canManageSchedules && selected.status === 'ACTIVE' ? <><Action label="Sửa lịch" variant="secondary" onPress={() => startEdit(selected)} /><Action label="Dừng lịch trong app" variant="ghost" onPress={() => stop(selected)} /></> : null}
       </View>
       <Action label="Xem lần dùng hôm nay" variant="gradient" onPress={() => router.push({ pathname: '/medication-log', params: { scheduleId: selected.schedule_id, profileId } } as never)} />
-      <Action label="Lịch sử ghi nhận của lịch đang xem" variant="secondary" onPress={() => router.push({ pathname: '/medication-log', params: { scheduleId: selected.schedule_id, profileId } } as never)} />
+      <Action label="Lịch sử ghi nhận của lịch đang xem" variant="secondary" onPress={() => router.push({ pathname: '/medication-log', params: { scheduleId: selected.schedule_id, profileId, view: 'history' } } as never)} />
     </> : <>
         {canManageSchedules ? <Pressable onPress={startCreate}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={styles.gradientImage} style={styles.gradientAction}><Text style={styles.gradientActionText}>+ Tạo lịch thuốc</Text></ImageBackground></Pressable> : null}
         <View style={styles.sectionHeading}><Text style={styles.sectionTitle}>Lịch đang quản lý</Text></View>
