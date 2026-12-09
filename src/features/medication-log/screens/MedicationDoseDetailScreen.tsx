@@ -26,9 +26,9 @@ export function MedicationDoseDetailScreen({ schedule, latest, en, date, actor, 
       <Text style={styles.notice}>{!canWrite && !confirmed ? (en ? 'You can view this record but do not have permission to enter a dose.' : 'Bạn có quyền xem; chưa được cấp quyền ghi nhận lần dùng.') : (en ? 'Not confirmed only means there is no valid self-report in the system.' : 'Chưa xác nhận chỉ có nghĩa chưa có bản tự báo hợp lệ trong hệ thống.')}</Text>
       {!confirmed
         ? (canWrite ? <MedicationAction label={en ? 'Record this dose' : 'Ghi nhận lần dùng'} onPress={onConfirm} /> : null)
-        : <MedicationAction label={en ? (canEdit ? 'View history / amend' : 'View history') : (canEdit ? 'Xem lịch sử / Hiệu chỉnh' : 'Xem lịch sử')} onPress={onHistory} />}
+        : <MedicationAction secondary label={en ? (canEdit ? 'View history / amend' : 'View history') : (canEdit ? 'Xem lịch sử / Hiệu chỉnh' : 'Xem lịch sử')} onPress={onHistory} />}
     </MedicationCard>
-    {canViewSchedule ? <MedicationAction secondary label={en ? 'View source schedule' : 'Xem lịch nguồn'} onPress={onSchedule} /> : null}
+    {canViewSchedule ? <MedicationAction ghost label={en ? 'View source schedule' : 'Xem lịch nguồn'} onPress={onSchedule} /> : null}
   </>;
 }
 const styles = StyleSheet.create({
