@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { AppProfileStrip } from '../../components/AppProfileStrip';
 import * as SecureStore from 'expo-secure-store';
 import { ActivityIndicator, Alert, ImageBackground, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
@@ -160,6 +161,7 @@ export default function MedicationsScreen() {
       <View style={[styles.headerActions, { marginRight: 78 }]}><Pressable onPress={() => Alert.alert('Trợ giúp HealMata', 'Bạn có thể tạo, điều chỉnh và dừng lịch thuốc trong ứng dụng.')} style={styles.help}><Text style={styles.helpText}>?</Text></Pressable></View>
       <LanguagePicker placement="home" />
     </View>
+    <AppProfileStrip />
     {loading && !saving ? <ActivityIndicator style={{ marginTop: 18 }} color={green} /> : null}
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       {!canViewSchedules && !loading ? <View style={styles.card}><Text style={styles.emptyTitle}>Chưa được cấp quyền xem lịch thuốc</Text><Text style={styles.info}>Chủ hồ sơ chưa chia sẻ nhóm dữ liệu lịch thuốc với tài khoản này.</Text></View> : null}
