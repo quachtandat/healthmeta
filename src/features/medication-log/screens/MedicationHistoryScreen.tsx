@@ -1,19 +1,24 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { LineIcon } from '../../../components/LineIcon';
 import type { MedicationSchedule } from '../../medications/medicationApi';
 import type { HistoryEvent } from '../types/medicationLogTypes';
 import { MedicationAction, MedicationCard, MedicationScreenTitle } from '../components/MedicationScreenUI';
 
-export function MedicationHistoryScreen({ schedule, events, en, date, canEdit, onAmend }: {
-  schedule: MedicationSchedule; events: HistoryEvent[]; en: boolean; date: string; canEdit: boolean; onAmend: () => void;
+export function MedicationHistoryScreen({ schedule, events, en, date, canEdit, onAmend, onDoseDetail }: {
+  schedule: MedicationSchedule; events: HistoryEvent[]; en: boolean; date: string; canEdit: boolean; onAmend: () => void; onDoseDetail: () => void;
 }) {
   const latest = events[events.length - 1];
   return <>
     <MedicationCard>
       <MedicationScreenTitle>{en ? 'Today' : 'Hôm nay'} · {date}</MedicationScreenTitle>
-      {latest?.status === 'taken' ? <View style={styles.summaryRow}>
-        <Text style={styles.medicine}>{schedule.medication_name}</Text>
-        <Text style={styles.summaryText}>{en ? 'Confirmed' : 'Đã xác nhận'} · {latest.time} · {en ? 'Self-reported' : 'Tự báo'}</Text>
-      </View> : <Text style={styles.empty}>{en ? 'No valid entry for this dose.' : 'Chưa có ghi nhận hợp lệ cho lần dùng này.'}</Text>}
+      {latest?.status === 'taken' ? <Pressable accessibilityRole="button" onPress={onDoseDetail} style={styles.summaryRow}>
+        <View style={styles.checkIcon}><LineIcon name="check" size={20} color="#46AA93" /></View>
+        <View style={styles.summaryContent}>
+          <Text style={styles.medicine}>{schedule.medication_name}</Text>
+          <Text style={styles.summaryText}>{en ? 'Confirmed' : 'Đã xác nhận'} · {latest.time} · {en ? 'Self-reported' : 'Tự báo'}</Text>
+        </View>
+        <LineIcon name="chevron" size={15} color="#A1B1A7" />
+      </Pressable> : <Text style={styles.empty}>{en ? 'No valid entry for this dose.' : 'Chưa có ghi nhận hợp lệ cho lần dùng này.'}</Text>}
     </MedicationCard>
     <MedicationCard>
       <MedicationScreenTitle>{en ? 'Change history' : 'Dấu vết cập nhật'}</MedicationScreenTitle>
@@ -30,8 +35,10 @@ export function MedicationHistoryScreen({ schedule, events, en, date, canEdit, o
   </>;
 }
 const styles = StyleSheet.create({
-  summaryRow: { marginTop: 2 },
-  medicine: { color: '#29483E', fontFamily: 'LatoBold', fontSize: 13, marginTop: 2 },
+  summaryRow: { minHeight: 55, flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 2 },
+  checkIcon: { width: 40, height: 40, borderRadius: 14, backgroundColor: '#E6F6EE', alignItems: 'center', justifyContent: 'center' },
+  summaryContent: { flex: 1, minWidth: 0 },
+  medicine: { color: '#29483E', fontFamily: 'LatoBold', fontSize: 16, lineHeight: 24, marginTop: 0 },
   summaryText: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21, marginTop: 6 },
   empty: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 18, marginTop: 2 },
   timeline: { marginLeft: 6, paddingLeft: 18, borderLeftWidth: 1, borderLeftColor: '#D7E9DF', marginTop: 12 },
