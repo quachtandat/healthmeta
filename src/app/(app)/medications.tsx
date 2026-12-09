@@ -164,7 +164,7 @@ export default function MedicationsScreen() {
     setRepeat(latest.recurrence.type);
     setStartDate(latest.recurrence.start_date);
     setEndDate(latest.recurrence.end_date ?? '');
-    setDays(latest.recurrence.days_of_week ?? [1, 2, 3, 4, 5]);
+    setDays(latest.recurrence.days_of_week ?? []);
     setReviewing(false);
     setConflictLatest(null);
     setConflictFromStop(false);
