@@ -8,7 +8,7 @@ export default function AppLayout() {
   const { status, requiresFirstSetup } = useAuth();
   const pathname = usePathname();
   const route = pathname.split('/').filter(Boolean).at(-1);
-  const activeTab: 'today' | 'medicine' | 'health' | 'family' | 'personal' = route === 'medications' || route === 'medication-log' ? 'medicine' : route === 'health' ? 'health' : route === 'family' ? 'family' : route === 'personal' ? 'personal' : 'today';
+  const activeTab: 'today' | 'medicine' | 'health' | 'family' | 'personal' | null = route === 'help' ? null : route === 'medications' || route === 'medication-log' ? 'medicine' : route === 'health' ? 'health' : route === 'family' ? 'family' : route === 'personal' ? 'personal' : 'today';
 
   if (status === 'loading') return null;
   if (status === 'guest') return <Redirect href="/login" />;
