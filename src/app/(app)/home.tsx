@@ -8,6 +8,7 @@ import { authPalette, LanguagePicker } from '../../features/auth/components/Auth
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { LineIcon, type LineIconName } from '../../components/LineIcon';
 import { AppProfileStrip } from '../../components/AppProfileStrip';
+import { medicationApi, type MedicationSchedule } from '../../features/medications/medicationApi';
 
 const logo = require('../../assets/healmata-logo.png');
 const mascot = require('../../assets/healmata-mascot.png');
@@ -26,7 +27,9 @@ export default function HomeScreen() {
   const name = currentUser?.fullName || 'Ngọc Mai';
   const isCaregiver = currentUser?.role === 'caregiver' || currentUser?.role === 'caregiver2' || currentUser?.userId === 'prototype-minh';
   const healthAccount = isCaregiver ? 'prototype-mai' : currentUser?.userId ?? 'local';
-  const [healthEntryCount, setHealthEntryCount] = useState(2);
+  const [healthEntryCount, setHealthEntryCount] = useState(168);
+  const [todaySchedules, setTodaySchedules] = useState<MedicationSchedule[]>([]);
+  const [confirmedDoses, setConfirmedDoses] = useState<Record<string, boolean>>({});
 
   // Match the prototype's live count instead of showing a hard-coded number.
   useFocusEffect(useCallback(() => {
@@ -38,12 +41,41 @@ export default function HomeScreen() {
         const records = Array.isArray(parsed)
           ? parsed.filter((entry) => entry && typeof entry === 'object' && !(entry as { sample?: boolean }).sample && !String((entry as { id?: string }).id || '').startsWith('AI-DEMO-MAI-'))
           : [];
-        if (active) setHealthEntryCount(raw === null ? 2 : records.length);
+        if (active) setHealthEntryCount(raw === null ? 168 : records.length);
       } catch {
         if (active) setHealthEntryCount(0);
       }
     };
+    const loadTodaySchedules = async () => {
+      try {
+        const [result, rawReceipts] = await Promise.all([
+          medicationApi.list(healthAccount),
+          SecureStore.getItemAsync(`HEALMATA_MEDICATION_RECEIPTS_${healthAccount}`),
+        ]);
+        const targetDate = '2026-10-28';
+        const weekday = new Date(`${targetDate}T12:00:00Z`).getUTCDay();
+        const due = result.items.filter((schedule) => {
+          if (schedule.status !== 'ACTIVE') return false;
+          const recurrence = schedule.recurrence;
+          if (recurrence.start_date > targetDate || (recurrence.end_date && recurrence.end_date < targetDate)) return false;
+          if (recurrence.type === 'ONE_TIME') return recurrence.start_date === targetDate;
+          if (recurrence.type === 'WEEKDAYS') return (recurrence.days_of_week ?? []).includes(weekday);
+          return true;
+        });
+        const savedReceipts: Array<{ scheduleId?: string; date?: string; events?: Array<{ status?: string }> }> = rawReceipts ? JSON.parse(rawReceipts) : [];
+        const status: Record<string, boolean> = {};
+        due.forEach((schedule) => {
+          const receipt = savedReceipts.find((entry) => entry.scheduleId === schedule.schedule_id && entry.date === targetDate);
+          const latest = receipt?.events?.[receipt.events.length - 1];
+          status[schedule.schedule_id] = latest?.status === 'taken';
+        });
+        if (active) { setTodaySchedules(due); setConfirmedDoses(status); }
+      } catch {
+        if (active) { setTodaySchedules([]); setConfirmedDoses({}); }
+      }
+    };
     void loadHealthCount();
+    void loadTodaySchedules();
     return () => { active = false; };
   }, [healthAccount]));
 
@@ -74,17 +106,20 @@ export default function HomeScreen() {
           </View>
 
           <View style={styles.sectionHeading}><Text style={styles.sectionTitle}>{t('todaySchedule')}</Text><Pressable onPress={() => router.push('/medications' as Href)}><Text style={styles.seeAll}>{t('seeAll')}</Text></Pressable></View>
-          <Pressable style={styles.scheduleCard} onPress={() => router.push({ pathname: '/medication-log', params: { scheduleId: 'MED-001' } } as Href)}>
-            <View style={styles.pendingPill}><View style={styles.pendingDot} /><Text style={styles.pendingText}>Chưa xác nhận</Text></View>
-            <View style={styles.scheduleRow}>
-              <View style={styles.pillIcon}><LineIcon name="pill" size={20} color="#46AA93" /></View>
-              <View style={styles.scheduleCopy}>
-                <Text style={styles.scheduleName}>Thuốc A</Text>
-                <Text style={styles.scheduleDetails}>08:00 · Theo hướng dẫn bạn đã nhập</Text>
+          {todaySchedules.length ? todaySchedules.map((schedule) => {
+            const confirmed = confirmedDoses[schedule.schedule_id] === true;
+            return <Pressable key={schedule.schedule_id} style={styles.scheduleCard} onPress={() => router.push({ pathname: '/medication-log', params: { scheduleId: schedule.schedule_id, profileId: healthAccount } } as Href)}>
+              <View style={[styles.pendingPill, confirmed && styles.confirmedPill]}><View style={[styles.pendingDot, confirmed && styles.confirmedDot]} /><Text style={[styles.pendingText, confirmed && styles.confirmedText]}>{confirmed ? 'Đã xác nhận' : 'Chưa xác nhận'}</Text></View>
+              <View style={styles.scheduleRow}>
+                <View style={styles.pillIcon}><LineIcon name="pill" size={20} color="#46AA93" /></View>
+                <View style={styles.scheduleCopy}>
+                  <Text style={styles.scheduleName}>{schedule.medication_name}</Text>
+                  <Text style={styles.scheduleDetails}>{schedule.recurrence.local_times.join(', ')} · {schedule.instructions || 'Theo hướng dẫn đã nhập'}</Text>
+                </View>
+                <LineIcon name="chevron" size={17} color="#A1B1A7" />
               </View>
-              <LineIcon name="chevron" size={17} color="#A1B1A7" />
-            </View>
-          </Pressable>
+            </Pressable>;
+          }) : <View style={styles.scheduleEmpty}><Text style={styles.scheduleEmptyText}>Không có lần dùng thuốc trong ngày này.</Text><Pressable onPress={() => router.push('/medications' as Href)}><Text style={styles.seeAll}>Xem lịch thuốc</Text></Pressable></View>}
 
           <Text style={[styles.sectionTitle, styles.trackingTitle]}>{t('yourTracking')}</Text>
           <View style={styles.statsRow}>
