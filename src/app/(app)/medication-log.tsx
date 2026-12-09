@@ -30,7 +30,7 @@ const displayTime = (value: string) => {
 };
 
 export default function MedicationLogScreen() {
-  const { scheduleId, profileId: requestedProfileId, view: requestedView } = useLocalSearchParams<{ scheduleId?: string; profileId?: string; view?: string }>();
+  const { scheduleId, profileId: requestedProfileId, view: requestedView, from: requestedFrom } = useLocalSearchParams<{ scheduleId?: string; profileId?: string; view?: string; from?: string }>();
   const requestedScheduleId = typeof scheduleId === 'string' ? scheduleId : '';
   const { language } = useLanguage();
   const en = language === 'en';
@@ -175,7 +175,10 @@ export default function MedicationLogScreen() {
     if (showConfirm) { setShowConfirm(false); return; }
     if (showAmendReview) { setShowAmendReview(false); return; }
     if (stage === 'amend') setStage('history');
-    else if (stage === 'history') setStage('detail');
+    else if (stage === 'history') {
+      if (requestedFrom === 'medications') router.replace(`/medications?profileId=${account}`);
+      else setStage('detail');
+    }
     else router.back();
   };
 
