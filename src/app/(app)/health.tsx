@@ -123,11 +123,11 @@ export default function HealthScreen() {
   const goBack=()=>{if(mode==='list')router.back();else if(mode==='profile')setMode('list');else if(mode==='analysis')setMode(analysisReturnMode);else if(mode==='choose')router.back();else if(mode==='ai-review')setMode('ai');else if(mode==='ai'){if(aiIndex>0)previousQuestion();else setMode('choose')}else if(mode==='measure'||mode==='feeling')setMode('choose');else if(mode==='edit')setMode('detail');else if(mode==='detail')setMode('list');else if(mode==='chart')setMode('list');else setMode(mode==='review'?'measure':'list')};
   const answerLabel=(key:string,raw:number|string|null|undefined)=>{if(raw===null||raw===undefined)return en?'Skipped':'Đã bỏ qua';const index=questions.findIndex(q=>q.key===key);if(index<0)return String(raw);if(key==='sleepHours')return String(raw)+' '+(en?'hours':'giờ');if(key==='activityMinutes')return String(raw)+' '+(en?'minutes':'phút');const optionIndex=questionValues[index].findIndex(value=>String(value)===String(raw));return optionIndex>=0?questions[index].options[optionIndex]:String(raw)};
   const answerLabels=(entry:Pick<Entry,'answers'>)=>{if(!entry.answers)return null;return questions.filter(q=>entry.answers?.[q.key]!==undefined&&(q.key!=='severity'||entry.answers?.symptom&&entry.answers.symptom!=='none')).map(q=><View key={q.key} style={s.answerRow}><Text style={s.answerQuestion}>{q.title}</Text><Text style={s.answerText}>{answerLabel(q.key,entry.answers?.[q.key])}</Text></View>)};
-  const periodDays:Record<string,number>={Ngày:1,Tuần:7,Tháng:30,Quý:90,Năm:365};
   const chartTo=PROTOTYPE_DATE;
   const chartStart=new Date(chartTo+'T12:00:00Z');
   if(chartPeriod==='Ngày'){}else if(chartPeriod==='Tuần')chartStart.setUTCDate(chartStart.getUTCDate()-6);else if(chartPeriod==='Tháng')chartStart.setUTCDate(1);else if(chartPeriod==='Quý')chartStart.setUTCMonth(Math.floor(chartStart.getUTCMonth()/3)*3,1);else if(chartPeriod==='Năm')chartStart.setUTCMonth(0,1);
   const chartFrom=chartStart.toISOString().slice(0,10);
+  const chartPeriodLabel=en?({'Ngày':'Day','Tuần':'Week','Tháng':'Month','Quý':'Quarter','Năm':'Year'} as Record<string,string>)[chartPeriod]:chartPeriod;
   const chartRows=entries.filter(entry=>(entry.metric==='Huyết áp'||entry.metric==='Blood pressure')&&entry.date>=chartFrom&&entry.date<=chartTo&&/^\d+\s*\/\s*\d+$/.test(entry.value)).slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
   const chartMinutes=Math.max(1,(Date.parse(chartTo)-Date.parse(chartFrom))/60000+1439);
   const chartValues=chartRows.flatMap(entry=>entry.value.split('/').map(Number));
@@ -224,19 +224,19 @@ export default function HealthScreen() {
       <View style={s.card}>
         <Text style={s.cardTitle}>{en?'Measurements in period':'Số đo trong kỳ'}</Text>
         <Text style={s.fieldLabel}>{en?'Period':'Kỳ đang xem'}</Text>
-        <Pressable style={s.selectBox} onPress={()=>setChartPeriodOpen(!chartPeriodOpen)}><Text style={s.selectText}>{chartPeriod}</Text><Text style={s.selectCaret}>⌄</Text></Pressable>
+        <Pressable style={s.selectBox} onPress={()=>setChartPeriodOpen(!chartPeriodOpen)}><Text style={s.selectText}>{chartPeriodLabel}</Text><Text style={s.selectCaret}>⌄</Text></Pressable>
         {chartPeriodOpen?<View style={s.selectOptions}>{(en?['Day','Week','Month','Quarter','Year']:['Ngày','Tuần','Tháng','Quý','Năm']).map(period=>{const vi=['Ngày','Tuần','Tháng','Quý','Năm'][['Day','Week','Month','Quarter','Year'].indexOf(period)]||period;return <Pressable key={period} onPress={()=>{setChartPeriod(vi);setChartPeriodOpen(false)}} style={[s.selectOption,chartPeriod===vi&&s.selectOptionSelected]}><Text style={s.selectText}>{period}</Text></Pressable>})}</View>:null}
-        <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'From':'Từ ngày'}</Text><Text style={s.answerText}>{displayDate(chartFrom)}</Text></View>
-        <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'To':'Đến ngày'}</Text><Text style={s.answerText}>{displayDate(chartTo)}</Text></View>
+        <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'From':'Từ ngày'}</Text><Text style={s.answerText}>{chartFrom}</Text></View>
+        <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'To':'Đến ngày'}</Text><Text style={s.answerText}>{chartTo}</Text></View>
         <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Records':'Số bản ghi'}</Text><Text style={s.answerText}>{chartRows.length}</Text></View>
         <View style={s.chartGraph}>
           <View style={{width:310,maxWidth:'100%',height:185,alignSelf:'center',position:'relative'}}>
             {[chartLow,(chartLow+chartHigh)/2,chartHigh].map((value,index)=><View key={index} style={[s.chartGridLine,{top:chartY(value),left:43,right:5}]}/>)}
             {[chartLow,(chartLow+chartHigh)/2,chartHigh].map((value,index)=><Text key={index} style={[s.chartLabel,{left:0,top:chartY(value)-9}]}>{Math.round(value)}</Text>)}
             {chartPoints.flatMap(point=>point.values.map((value,valueIndex)=><View key={point.entry.id+'-'+valueIndex} style={[s.chartDot,{left:point.x-4,top:chartY(value)-4,borderColor:valueIndex===0?'#087B68':'#805600',backgroundColor:valueIndex===0?'#087B68':'#FFFFFF'}]}/>))}
-            <Text style={[s.chartLabel,{left:43,bottom:0}]}>{chartPeriod==='Ngày'?'00:00':displayDate(chartFrom).slice(0,5)}</Text>
+            <Text style={[s.chartLabel,{left:43,bottom:0}]}>{chartPeriod==='Ngày'?'00:00':chartFrom.slice(5)}</Text>
             <Text style={[s.chartLabel,{left:174,bottom:0,textAlign:'center'}]}>{chartPeriod==='Ngày'?'12:00':''}</Text>
-            <Text style={[s.chartLabel,{right:5,bottom:0}]}>{chartPeriod==='Ngày'?'23:59':displayDate(chartTo).slice(0,5)}</Text>
+            <Text style={[s.chartLabel,{right:5,bottom:0}]}>{chartPeriod==='Ngày'?'23:59':chartTo.slice(5)}</Text>
             <Text style={[s.chartLabel,{left:43,top:0}]}>mmHg</Text>
           </View>
         </View>
@@ -247,7 +247,7 @@ export default function HealthScreen() {
     </>}
     {mode==='analysis'&&<>
       <View style={s.card}>
-        <Text style={s.cardTitle}>{en?'AI health analysis':'Phân tích sức khỏe AI'}</Text>
+        <Text style={s.cardTitle}>{en?'AI analysis & reports':'Phân tích & báo cáo AI'}</Text>
         <Text style={s.fieldLabel}>{en?'Analysis period':'Kỳ phân tích'}</Text>
         <Pressable style={s.selectBox} onPress={()=>setAnalysisPeriodOpen(!analysisPeriodOpen)}><Text style={s.selectText}>{analysisPeriodDays} {en?'days':'ngày'}</Text><Text style={s.selectCaret}>⌄</Text></Pressable>
         {analysisPeriodOpen?<View style={s.selectOptions}>{[3,7,30,60,90].map(days=><Pressable key={days} onPress={()=>{setAnalysisPeriodDays(days);setAnalysisPeriodOpen(false)}} style={[s.selectOption,analysisPeriodDays===days&&s.selectOptionSelected]}><Text style={s.selectText}>{days} {en?'days':'ngày'}</Text></Pressable>)}</View>:null}
