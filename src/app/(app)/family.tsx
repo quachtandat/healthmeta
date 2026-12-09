@@ -81,6 +81,10 @@ export default function FamilyScreen() {
   ].filter((scope): scope is string => Boolean(scope));
 
   const openSharedProfile = async () => {
+    if (!isCaregiver || invite?.status !== 'active') {
+      Alert.alert(en ? 'Access unavailable' : 'Chưa có quyền truy cập', en ? 'Only the invited recipient can open an active shared profile.' : 'Chỉ người nhận lời mời mới có thể mở hồ sơ đã được chia sẻ.');
+      return;
+    }
     setSharedView(true);
     try {
       const raw = await SecureStore.getItemAsync(`HEALMATA_HEALTH_${ownerId}`);
@@ -147,6 +151,17 @@ export default function FamilyScreen() {
     await persistInvite({ ...invite, status: 'declined' });
     setAcceptConfirm(false);
     setStep('home');
+  };
+
+  const dataScopeSummary = () => {
+    const values = [
+      schedule && (en ? 'Medication schedules' : 'Lịch thuốc'),
+      medicine && (en ? 'Medication records' : 'Ghi nhận thuốc'),
+      health && (en ? 'Health records' : 'Dữ liệu sức khỏe'),
+    ].filter((value): value is string => Boolean(value));
+    if (!values.length) return en ? 'No data selected' : 'Không chọn dữ liệu';
+    if (values.length === 3) return en ? 'Medication and health selected' : 'Thuốc và sức khỏe đã chọn';
+    return values.join(', ');
   };
 
   const headerTitle = sharedView
@@ -227,7 +242,7 @@ export default function FamilyScreen() {
 
           {!sharedView && !isCaregiver && step === 'review' && <ReviewFamilyInviteScreen
             name={name || 'Minh'} email={email || 'minh@example.com'}
-            scopeSummary={selectedScopes().length === 5 ? (en ? 'Medication and health selected' : 'Thuốc và sức khỏe đã chọn') : selectedScopes().length ? (en ? 'Selected data' : 'Dữ liệu đã chọn') : (en ? 'No data selected' : 'Không chọn dữ liệu')}
+            scopeSummary={dataScopeSummary()}
             en={en} onCreate={() => void createInvite()} onBack={() => setStep('invite')}
           />}
 
