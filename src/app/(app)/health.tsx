@@ -155,7 +155,7 @@ const goBack=()=>{if(mode==='list')router.back();else if(mode==='profile')setMod
         <View style={{flex:1,minWidth:0}}><Text style={s.historyTitle}>{e.metric}</Text><Text style={s.historyMeta}>{e.date} · {e.time}</Text><Text style={s.historyMeta}>{e.answers?answerLabel('feeling',e.answers.feeling):e.value+(e.unit?' '+e.unit:'')}</Text></View><LineIcon name="chevron" size={15} color="#A1B1A7" />
       </Pressable>)}</View> : <View style={s.card}><Text style={s.cardTitle}>{en?'No entries in this period':'Chưa có ghi nhận trong kỳ này'}</Text></View>}
       {entries.length>8&&<Pressable style={s.link} onPress={()=>setShowAllEntries(!showAllEntries)}><Text style={s.linkText}>{showAllEntries?(en?'Show less history':'Thu gọn lịch sử'):(en?'Show all '+entries.length+' records':'Xem tất cả '+entries.length+' ghi nhận')}</Text></Pressable>}
-remove analysis CTA on history      <Pressable style={s.secondary} onPress={()=>setMode('chart')}><Text style={s.secondaryText}>{en?'View basic chart':'Xem biểu đồ cơ bản'}</Text></Pressable>
+      <Pressable style={s.secondary} onPress={()=>setMode('chart')}><Text style={s.secondaryText}>{en?'View basic chart':'Xem biểu đồ cơ bản'}</Text></Pressable>
     </>}
     {mode === 'choose' && <>
       <View style={s.card}>
@@ -257,7 +257,7 @@ remove analysis CTA on history      <Pressable style={s.secondary} onPress={()=>
         <Text style={s.chartNote}>{en?'Green markers: systolic. Brown markers: diastolic. Missing dates remain empty; they are not replaced with zero.':'Dấu xanh: thành phần thứ nhất. Dấu nâu: thành phần thứ hai. Ngày không có bản ghi được giữ trống; không bù bằng 0.'}</Text>
         {chartRows.length?<View style={s.table}><View style={s.tableHeader}><Text style={s.tableHeaderText}>{en?'Date / time':'Ngày / Giờ'}</Text><Text style={s.tableHeaderText}>{en?'Blood pressure':'Huyết áp'}</Text></View>{chartRows.map(entry=><Pressable key={entry.id} style={s.tableRow} onPress={()=>{setSelectedEntry(entry);setMode('detail')}}><Text style={s.tableCell}>{displayDate(entry.date)} · {entry.time}</Text><Text style={s.tableCell}>{entry.value} mmHg</Text></Pressable>)}</View>:<Text style={s.muted}>{en?'No measurements in this period.':'Chưa có ghi nhận trong kỳ này.'}</Text>}
       </View>
-remove analysis CTA on chart    </>}
+    </>}
     {mode==='analysis'&&<>
       <View style={s.card}>
         <Text style={s.cardTitle}>{en?'AI analysis & reports':'Phân tích & báo cáo AI'}</Text>
