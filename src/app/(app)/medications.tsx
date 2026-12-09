@@ -11,12 +11,19 @@ import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 
 const ink = '#334844'; const green = '#167C70';
 const today = () => '2026-10-27';
+const isValidDate = (value: string) => {
+  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split('-').map(Number);
+  const parsed = new Date(Date.UTC(year, month - 1, day));
+  return parsed.getUTCFullYear() === year && parsed.getUTCMonth() === month - 1 && parsed.getUTCDate() === day;
+};
 
 export default function MedicationsScreen() {
   const { profileId: requestedProfileId } = useLocalSearchParams<{ profileId?: string }>();
   const user = useAuthStore((state) => state.currentUser);
-  const isCaregiver = user?.role === 'caregiver' || user?.userId === 'prototype-minh';
+  const isCaregiver = user?.role === 'caregiver' || user?.role === 'caregiver2' || user?.userId === 'prototype-minh';
   const profileId = (typeof requestedProfileId === 'string' && requestedProfileId) || (isCaregiver ? 'prototype-mai' : user?.userId ?? '');
+  const subjectName = isCaregiver ? 'Ngọc Mai' : (user?.fullName || 'Ngọc Mai');
   const [canViewSchedules, setCanViewSchedules] = useState(!isCaregiver);
   const canManageSchedules = !isCaregiver;
   const [items, setItems] = useState<MedicationSchedule[]>([]);
@@ -57,7 +64,17 @@ export default function MedicationsScreen() {
     catch (cause) { setError((cause as Error).message || 'Không tải được lịch thuốc.'); }
     finally { setLoading(false); }
   }, [profileId, isCaregiver]);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    // A profile switch must never carry a selected schedule or an unsaved draft
+    // into another person's context.
+    setItems([]);
+    setSelected(null);
+    setEditing(false);
+    setReviewing(false);
+    setStopTarget(null);
+    setConflictLatest(null);
+    void load();
+  }, [load]);
 
   const openSchedule = async (item: MedicationSchedule) => {
     setLoading(true); setError('');
@@ -103,7 +120,7 @@ export default function MedicationsScreen() {
   const stop = (item: MedicationSchedule) => setStopTarget(item);
   const handleBack = () => {
     if (editing && reviewing) { setReviewing(false); return; }
-    if (editing) { setEditing(false); return; }
+    if (editing) { setDiscardOpen(true); return; }
     if (selected) { setSelected(null); return; }
     router.back();
   };
@@ -186,7 +203,7 @@ export default function MedicationsScreen() {
         <Info label="Lặp" value={selected.recurrence.type === 'DAILY' ? 'Hằng ngày' : selected.recurrence.type === 'ONE_TIME' ? 'Một lần' : 'Ngày trong tuần'} />
         <Info label="Bắt đầu" value={selected.recurrence.start_date} />
         <Info label="Phiên bản" value={'v' + selected.version} />
-        {canManageSchedules ? <><Action label="Sửa lịch" onPress={() => startEdit(selected)} /><Action label="Dừng lịch trong app" secondary onPress={() => stop(selected)} disabled={selected.status !== 'ACTIVE'} /></> : null}
+        {canManageSchedules && selected.status === 'ACTIVE' ? <><Action label="Sửa lịch" onPress={() => startEdit(selected)} /><Action label="Dừng lịch trong app" secondary onPress={() => stop(selected)} /></> : null}
         <Action label="Xem lần dùng hôm nay" onPress={() => router.push({ pathname: '/medication-log', params: { scheduleId: selected.schedule_id, profileId } } as never)} />
         <Action label="Lịch sử ghi nhận" secondary onPress={() => router.push({ pathname: '/medication-log', params: { scheduleId: selected.schedule_id, profileId } } as never)} />
       </View> : <>
@@ -234,10 +251,10 @@ export default function MedicationsScreen() {
       <Pressable style={styles.modalBackdrop} onPress={() => setStopTarget(null)} />
       <View style={styles.dialog}>
         <View style={styles.dialogGrip} />
-        <Text style={styles.dialogTag}>XEM LẠI TRƯỚC KHI TIẾP TỤC</Text>
+        <Text style={styles.dialogTag}>HM-POP-04 · XÁC NHẬN DỪNG LỊCH</Text>
         <Text style={styles.dialogTitle}>Dừng lịch trong app?</Text>
         <View style={styles.dialogRow}><Text style={styles.dialogLabel}>Thuốc</Text><Text style={styles.dialogValue}>{stopTarget?.medication_name || '—'}</Text></View>
-        <View style={styles.dialogRow}><Text style={styles.dialogLabel}>Hồ sơ</Text><Text style={styles.dialogValue}>{user?.fullName || 'Ngọc Mai'}</Text></View>
+        <View style={styles.dialogRow}><Text style={styles.dialogLabel}>Hồ sơ</Text><Text style={styles.dialogValue}>{subjectName}</Text></View>
         <View style={styles.dialogRow}><Text style={styles.dialogLabel}>Tác động</Text><Text style={styles.dialogValue}>Ngừng các lần dùng tương lai</Text></View>
         <Text style={styles.dialogNote}>Các ghi nhận trước đây vẫn được giữ. Đây là thao tác quản lý lịch trong app.</Text>
         <Pressable disabled={saving} onPress={() => void confirmStop()} style={styles.dialogConfirm}><Text style={styles.dialogConfirmText}>{saving ? 'Đang xử lý…' : 'Xác nhận dừng'}</Text></Pressable>
