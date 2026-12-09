@@ -38,6 +38,7 @@ export default function FamilyScreen() {
   const [edit, setEdit] = useState(false);
   const [sharedView, setSharedView] = useState(false);
   const [sharedEntries, setSharedEntries] = useState<HealthEntry[]>([]);
+  const isInvitedRecipient = isCaregiver && (user?.userId === 'prototype-minh' || !user?.email || !invite?.email || user.email.trim().toLocaleLowerCase() === invite.email.trim().toLocaleLowerCase());
 
   const load = useCallback(async () => {
     try {
@@ -81,7 +82,7 @@ export default function FamilyScreen() {
   ].filter((scope): scope is string => Boolean(scope));
 
   const openSharedProfile = async () => {
-    if (!isCaregiver || invite?.status !== 'active') {
+    if (!isInvitedRecipient || invite?.status !== 'active') {
       Alert.alert(en ? 'Access unavailable' : 'Chưa có quyền truy cập', en ? 'Only the invited recipient can open an active shared profile.' : 'Chỉ người nhận lời mời mới có thể mở hồ sơ đã được chia sẻ.');
       return;
     }
@@ -116,7 +117,7 @@ export default function FamilyScreen() {
     setStep('share');
   };
   const acceptInvite = async () => {
-    if (!isCaregiver) {
+    if (!isInvitedRecipient) {
       Alert.alert(en ? 'Wrong recipient account' : 'Không đúng tài khoản người nhận', en ? 'Sign in with the invited recipient account before responding.' : 'Vui lòng đăng nhập đúng tài khoản người nhận trong lời mời trước khi phản hồi.');
       return;
     }
@@ -147,6 +148,10 @@ export default function FamilyScreen() {
     setStep('home');
   };
   const declineInvite = async () => {
+    if (!isInvitedRecipient) {
+      Alert.alert(en ? 'Wrong recipient account' : 'Không đúng tài khoản người nhận', en ? 'Sign in with the invited recipient account before responding.' : 'Vui lòng đăng nhập đúng tài khoản người nhận trong lời mời trước khi phản hồi.');
+      return;
+    }
     if (!invite || invite.status !== 'pending') return;
     await persistInvite({ ...invite, status: 'declined' });
     setAcceptConfirm(false);
@@ -225,7 +230,7 @@ export default function FamilyScreen() {
             onInvite={() => { setName('Minh'); setEmail('minh@example.com'); setSchedule(true); setMedicine(true); setHealth(true); setWrite(false); setEdit(false); setStep('invite'); }}
             onOpenSent={() => setStep(invite?.status === 'accepted' ? 'confirm' : invite?.status === 'active' ? 'home' : invite?.status === 'pending' ? 'share' : 'invite')}
             onOpenReceived={() => {
-              if (!isCaregiver) {
+              if (!isInvitedRecipient) {
                 Alert.alert(en ? 'Wrong recipient account' : 'Không đúng tài khoản người nhận', en ? 'Sign in with the invited recipient account to respond.' : 'Đăng nhập bằng tài khoản người nhận trong lời mời để phản hồi.');
                 return;
               }
@@ -255,7 +260,7 @@ export default function FamilyScreen() {
             ])}
           />}
 
-          {!sharedView && step === 'recipient' && invite && ['pending', 'accepted'].includes(invite.status) && <ReceivedFamilyInviteScreen
+          {!sharedView && isInvitedRecipient && step === 'recipient' && invite && ['pending', 'accepted'].includes(invite.status) && <ReceivedFamilyInviteScreen
             invite={invite} en={en}
             onAccept={() => setAcceptConfirm(true)}
             onDecline={() => Alert.alert(en ? 'Decline invitation?' : 'Từ chối lời mời?', en ? 'This invitation will be declined.' : 'Bạn sẽ từ chối lời mời này.', [
