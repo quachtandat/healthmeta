@@ -8,6 +8,7 @@ export function FamilyConnectionsScreen({ invite, isCaregiver, en, onInvite, onO
   onInvite: () => void; onOpenSent: () => void; onOpenReceived: () => void; onOpenActive: () => void;
 }) {
   const active = invite?.status === 'active';
+  const statusStyle = active ? styles.statusActive : invite?.status === 'pending' || invite?.status === 'accepted' ? styles.statusPending : invite?.status ? styles.statusEnded : styles.statusIdle;
   const status = active ? (en ? 'Active access' : 'Quyền đang hiệu lực')
     : invite?.status === 'accepted' ? (en ? 'Awaiting owner confirmation' : 'Chờ chủ hồ sơ xác nhận')
     : invite?.status === 'pending' ? (en ? 'Invitation pending' : 'Lời mời đang chờ')
@@ -33,14 +34,14 @@ export function FamilyConnectionsScreen({ invite, isCaregiver, en, onInvite, onO
 
     <FamilyCard>
       <FamilyCardTitle>{en ? 'Sharing' : 'Đang chia sẻ'}</FamilyCardTitle>
-      <View style={styles.statusPill}><View style={styles.dot} /><Text style={styles.statusText}>{status}</Text></View>
-      {isCaregiver ? invite ? <Pressable style={styles.listRow} onPress={active ? onOpenActive : onOpenReceived}>
+      <View style={[styles.statusPill, statusStyle]}><View style={[styles.dot, active ? styles.dotActive : styles.dotMuted]} /><Text style={[styles.statusText, !active && styles.statusTextMuted]}>{status}</Text></View>
+      {isCaregiver ? invite ? <Pressable style={styles.listRow} onPress={active && isCaregiver ? onOpenActive : onOpenReceived}>
         <View style={styles.iconBox}><LineIcon name="family" size={21} color="#46AA93" /></View>
         <View style={styles.rowCopy}><Text style={styles.rowTitle}>Ngọc Mai · {en ? 'Mother' : 'Mẹ'}</Text><Text style={styles.rowSubtitle}>{active ? (en ? 'View data within granted permissions' : 'Xem dữ liệu trong phạm vi đã cấp') : (en ? 'Invitation awaiting your response' : 'Lời mời đang chờ bạn phản hồi')}</Text></View>
         <LineIcon name="chevron" size={15} color="#A1B1A7" />
       </Pressable> : <Text style={styles.empty}>{en ? 'No connection yet.' : 'Chưa có kết nối.'}</Text> : <Pressable style={styles.listRow} onPress={onOpenSent}>
         <View style={styles.iconBox}><LineIcon name="family" size={21} color="#46AA93" /></View>
-        <View style={styles.rowCopy}><Text style={styles.rowTitle}>{invite?.name || 'Minh'} · {en ? 'Son' : 'Con trai'}</Text><Text style={styles.rowSubtitle}>{invite?.email || (en ? 'No invitation yet' : 'Chưa có lời mời')}</Text></View>
+        <View style={styles.rowCopy}><Text style={styles.rowTitle}>{invite?.email ? `${invite.name} · ${invite.email}` : `${invite?.name || 'Minh'} · ${en ? 'Son' : 'Con trai'}`}</Text><Text style={styles.rowSubtitle}>{active ? (en ? 'View data within granted permissions' : 'Xem dữ liệu trong phạm vi đã cấp') : (en ? 'No health data access yet' : 'Chưa có quyền truy cập sức khỏe')}</Text></View>
         <LineIcon name="chevron" size={15} color="#A1B1A7" />
       </Pressable>}
     </FamilyCard>
@@ -65,7 +66,14 @@ const styles = StyleSheet.create({
   gradientButton: { height: 50, borderRadius: 14, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   gradientText: { color: '#24675E', fontFamily: 'LatoBold', fontSize: 14 },
   statusPill: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#E6F3EC', borderRadius: 15, paddingHorizontal: 9, paddingVertical: 6, marginBottom: 5 },
-  dot: { width: 6, height: 6, borderRadius: 4, backgroundColor: '#087B68' },
+  statusActive: { backgroundColor: '#E6F3EC' },
+  statusPending: { backgroundColor: '#FFF3D6' },
+  statusEnded: { backgroundColor: '#EDF1F0' },
+  statusIdle: { backgroundColor: '#E6F3EC' },
+  dot: { width: 6, height: 6, borderRadius: 4 },
+  dotActive: { backgroundColor: '#087B68' },
+  dotMuted: { backgroundColor: '#B38A38' },
+  statusTextMuted: { color: '#9B742C' },
   statusText: { color: '#087B68', fontFamily: 'LatoBold', fontSize: 10, lineHeight: 14 },
   listRow: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 11, paddingVertical: 10 },
   iconBox: { width: 40, height: 40, borderRadius: 14, backgroundColor: '#E6F6EE', alignItems: 'center', justifyContent: 'center' },
