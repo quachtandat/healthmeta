@@ -38,9 +38,9 @@ export default function HomeScreen() {
         const records = Array.isArray(parsed)
           ? parsed.filter((entry) => entry && typeof entry === 'object' && !(entry as { sample?: boolean }).sample && !String((entry as { id?: string }).id || '').startsWith('AI-DEMO-MAI-'))
           : [];
-        if (active) setHealthEntryCount(records.length || 2);
+        if (active) setHealthEntryCount(raw === null ? 2 : records.length);
       } catch {
-        if (active) setHealthEntryCount(2);
+        if (active) setHealthEntryCount(0);
       }
     };
     void loadHealthCount();
