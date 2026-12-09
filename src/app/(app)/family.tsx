@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { AppProfileStrip } from '../../components/AppProfileStrip';
 import * as SecureStore from 'expo-secure-store';
 import { router, useFocusEffect } from 'expo-router';
-import { Alert, Image, ImageBackground, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Image, ImageBackground, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuthStore } from '../../features/auth/stores/authStore';
 import { useLanguage } from '../../i18n/LanguageProvider';
@@ -17,16 +17,14 @@ import { ReceivedFamilyInviteScreen } from '../../features/family/screens/Receiv
 import { ConfirmFamilyRecipientScreen } from '../../features/family/screens/ConfirmFamilyRecipientScreen';
 
 type HealthEntry = { id: string; metric: string; value: string; unit: string; date: string; time: string; source: string; actor: string };
-type FamilyScreenStep = 'home' | 'invite' | 'review' | 'share' | 'recipient' | 'confirm';
 const ink = '#334844';
 const green = '#087B68';
-const PROTOTYPE_DATE = '2026-10-27';
 
 export default function FamilyScreen() {
   const { language } = useLanguage();
   const en = language === 'en';
   const user = useAuthStore(state => state.currentUser);
-  const isCaregiver = user?.role === 'caregiver' || user?.userId === 'prototype-minh';
+  const isCaregiver = user?.role === 'caregiver' || user?.role === 'caregiver2' || user?.userId === 'prototype-minh';
   const ownerId = 'prototype-mai';
   const [invite, setInvite] = useState<Invite | null>(null);
   const [acceptConfirm, setAcceptConfirm] = useState(false);
@@ -163,7 +161,7 @@ export default function FamilyScreen() {
         <View style={s.header}>
           <Pressable onPress={goBack}><Text style={s.back}>‹</Text></Pressable>
           <Text style={s.head}>{headerTitle}</Text>
-          <View style={{ width: 30 }} />
+          <Pressable accessibilityRole="button" accessibilityLabel={en ? 'Flow help' : 'Trợ giúp luồng'} onPress={() => Alert.alert(en ? 'Family sharing' : 'Gia đình và kết nối', en ? 'Choose what to share, review the invitation, then let the recipient accept. The owner confirms the correct recipient before access becomes active.' : 'Chọn dữ liệu muốn chia sẻ, xem lại lời mời và để người nhận xác nhận. Chủ hồ sơ cần xác nhận đúng người nhận trước khi quyền có hiệu lực.')} style={s.helpButton}><Text style={s.helpText}>?</Text></Pressable>
           <LanguagePicker placement="home" />
         </View>
         <AppProfileStrip />
@@ -198,7 +196,7 @@ export default function FamilyScreen() {
             isCaregiver={isCaregiver}
             en={en}
             onInvite={() => { setName('Minh'); setEmail('minh@example.com'); setSchedule(true); setMedicine(true); setHealth(true); setWrite(false); setEdit(false); setStep('invite'); }}
-            onOpenSent={() => setStep(invite?.status === 'accepted' ? 'confirm' : 'share')}
+            onOpenSent={() => setStep(invite?.status === 'accepted' ? 'confirm' : invite?.status === 'active' ? 'home' : 'share')}
             onOpenReceived={() => setStep('recipient')}
             onOpenActive={() => { void openSharedProfile(); }}
           />}
@@ -211,10 +209,8 @@ export default function FamilyScreen() {
 
           {!sharedView && !isCaregiver && step === 'review' && <ReviewFamilyInviteScreen
             name={name || 'Minh'} email={email || 'minh@example.com'}
-            scopeSummary={selectedScopes().some(scope => scope.toLowerCase().includes('thuốc') || scope.toLowerCase().includes('medication')) && selectedScopes().some(scope => scope.toLowerCase().includes('sức khỏe') || scope.toLowerCase().includes('health'))
-              ? (en ? 'Medication and health selected' : 'Thuốc và sức khỏe đã chọn')
-              : selectedScopes().length ? (en ? 'Selected data' : 'Dữ liệu đã chọn') : (en ? 'No data selected' : 'Không chọn dữ liệu')}
-            write={write} en={en} onCreate={() => void createInvite()} onBack={() => setStep('invite')}
+            scopeSummary={selectedScopes().length === 5 ? (en ? 'Medication and health selected' : 'Thuốc và sức khỏe đã chọn') : selectedScopes().length ? (en ? 'Selected data' : 'Dữ liệu đã chọn') : (en ? 'No data selected' : 'Không chọn dữ liệu')}
+            en={en} onCreate={() => void createInvite()} onBack={() => setStep('invite')}
           />}
 
           {!sharedView && !isCaregiver && step === 'share' && invite && <CreatedFamilyInviteScreen
@@ -302,6 +298,8 @@ const s = StyleSheet.create({
   background: { flex: 1 }, safe: { flex: 1, backgroundColor: 'transparent' },
   header: { height: 66, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 19 },
   back: { fontSize: 34, color: green, lineHeight: 38 }, head: { flex: 1, fontSize: 21, fontFamily: 'LatoBold', color: ink },
+  helpButton: { width: 28, height: 28, borderRadius: 14, borderWidth: 1, borderColor: '#8EB7A6', alignItems: 'center', justifyContent: 'center', marginHorizontal: 7 },
+  helpText: { color: '#087B68', fontSize: 16, lineHeight: 20, fontFamily: 'LatoBold' },
   content: { paddingHorizontal: 19, paddingTop: 8, paddingBottom: 22 },
   hero: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14, paddingHorizontal: 2, minHeight: 82 },
   mascot: { width: 74, height: 78, flexShrink: 0 },
