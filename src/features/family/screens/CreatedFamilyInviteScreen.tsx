@@ -14,7 +14,7 @@ export function CreatedFamilyInviteScreen({ invite, en, onCopy, onCancel }: { in
     <FamilyAction label={en ? 'Copy invitation code' : 'Sao chép mã lời mời'} onPress={onCopy} />
     <FamilyAction label={en ? 'Cancel pending invitation' : 'Hủy lời mời đang chờ'} onPress={onCancel} variant="ghost" />
   </FamilyCard>
-  <Text style={styles.hint}>{en ? 'To try the recipient flow, sign in with Minh from the account switcher.' : 'Để thử nhận lời mời này, đăng nhập tài khoản Minh ở phần đổi tài khoản.'}</Text>
+  <Text style={styles.hint}>{en ? 'To respond, sign out and sign in with the invited recipient account (Minh).' : 'Để phản hồi, đăng xuất rồi đăng nhập bằng tài khoản người nhận (Minh).'}</Text>
   </>;
 }
 const styles = StyleSheet.create({
