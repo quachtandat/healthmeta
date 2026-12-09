@@ -33,13 +33,13 @@ export const medicationScreenColors = { ink, green };
 
 const styles = StyleSheet.create({
   card: { backgroundColor: '#FFFFFF', borderRadius: 23, borderWidth: 1, borderColor: '#EDF1ED', padding: 18, marginBottom: 14, shadowColor: '#25483A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.05, shadowRadius: 18, elevation: 1 },
-  title: { color: ink, fontFamily: 'LatoBold', fontSize: 17, lineHeight: 24, marginBottom: 13 },
+  title: { color: ink, fontFamily: 'LatoBold', fontSize: 18, lineHeight: 25, marginBottom: 13 },
   info: { minHeight: 0, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: '#EFF3EF' },
-  infoLabel: { flex: 1, color: '#526D63', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 18 },
-  infoValue: { flex: 1.25, color: ink, fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 18, textAlign: 'right' },
-  action: { minHeight: 46, paddingHorizontal: 14, paddingVertical: 12, marginTop: 10, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: green },
-  actionText: { color: '#FFFFFF', fontFamily: 'LatoBold', fontSize: 13, lineHeight: 18, textAlign: 'center' },
-  secondary: { backgroundColor: '#EDF5EF', borderWidth: 1, borderColor: '#DCE9E0' },
+  infoLabel: { flex: 1, color: '#526D63', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21 },
+  infoValue: { flex: 1.25, color: ink, fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21, textAlign: 'right' },
+  action: { minHeight: 48, paddingHorizontal: 14, paddingVertical: 12, marginTop: 10, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: green },
+  actionText: { color: '#FFFFFF', fontFamily: 'LatoBold', fontSize: 16, lineHeight: 23, textAlign: 'center' },
+  secondary: { backgroundColor: '#EDF5EF', borderWidth: 1, borderColor: '#DFE9E3' },
   secondaryText: { color: '#285E4C' },
   disabled: { opacity: 0.48 },
 });
