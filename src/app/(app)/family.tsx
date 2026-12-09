@@ -38,7 +38,9 @@ export default function FamilyScreen() {
   const [edit, setEdit] = useState(false);
   const [sharedView, setSharedView] = useState(false);
   const [sharedEntries, setSharedEntries] = useState<HealthEntry[]>([]);
-  const isInvitedRecipient = isCaregiver && (user?.userId === 'prototype-minh' || !user?.email || !invite?.email || user.email.trim().toLocaleLowerCase() === invite.email.trim().toLocaleLowerCase());
+  const isInvitedRecipient = isCaregiver && (user?.email && invite?.email
+    ? user.email.trim().toLocaleLowerCase() === invite.email.trim().toLocaleLowerCase()
+    : user?.userId === 'prototype-minh');
 
   const load = useCallback(async () => {
     try {
