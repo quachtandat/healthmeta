@@ -92,7 +92,7 @@ export default function MedicationsScreen() {
   const startCreate = () => {
     if (!canManageSchedules) return; setRepeatOpen(false); setSelected(null); setEditing(true); setReviewing(false); setName('Thuốc B'); setInstructions('Theo hướng dẫn đã có'); setTime('20:00'); setRepeat('DAILY'); setStartDate(today()); setEndDate(''); setDays([]); };
   const startEdit = (item: MedicationSchedule) => {
-    if (!canManageSchedules) return; setRepeatOpen(false); setName(item.medication_name); setInstructions(item.instructions ?? ''); setTime(item.recurrence.local_times[0] ?? '08:00'); setRepeat(item.recurrence.type); setStartDate(item.recurrence.start_date); setEndDate(item.recurrence.end_date ?? ''); setDays(item.recurrence.days_of_week ?? [1, 2, 3, 4, 5]); setReviewing(false); setEditing(true); };
+    if (!canManageSchedules) return; setRepeatOpen(false); setName(item.medication_name); setInstructions(item.instructions ?? ''); setTime(item.recurrence.local_times[0] ?? '08:00'); setRepeat(item.recurrence.type); setStartDate(item.recurrence.start_date); setEndDate(item.recurrence.end_date ?? ''); setDays(item.recurrence.days_of_week ?? []); setReviewing(false); setEditing(true); };
   const save = async () => {
     if (!canManageSchedules) return;
     if (!name.trim() || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) { setError('Nhập tên thuốc và giờ dùng theo định dạng HH:mm.'); return; }
