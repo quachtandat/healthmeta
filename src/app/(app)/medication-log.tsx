@@ -217,7 +217,7 @@ export default function MedicationLogScreen() {
         onSchedule={() => router.push(`/medications?profileId=${account}`)}
       /> : null}
       {stage === 'history' && selected ? <MedicationHistoryScreen
-        schedule={selected} events={events} en={en} date={displayDate(dateKey())} canEdit={canEdit} onAmend={openAmendment}
+        schedule={selected} events={events} en={en} date={displayDate(dateKey())} canEdit={canEdit} onAmend={openAmendment} onDoseDetail={() => setStage('detail')}
       /> : null}
       {stage === 'amend' ? <MedicationAmendmentScreen
         en={en} time={proposedTime} status={proposedStatus} reason={reason}
