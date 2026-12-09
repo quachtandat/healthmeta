@@ -8,7 +8,10 @@ const logo = require('../../../assets/healmata-logo.png');
 
 export function SplashScreen() {
   useEffect(() => {
-    const timeout = setTimeout(() => router.replace('/login'), 450);
+    const timeout = setTimeout(() => {
+      const currentUser = authStore.getState().currentUser;
+      router.replace(currentUser ? currentUser.firstSetupCompleted ? '/home' : '/first-setup' : '/login');
+    }, 450);
     return () => clearTimeout(timeout);
   }, []);
 
