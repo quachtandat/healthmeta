@@ -48,7 +48,7 @@ export function HelpScreen() {
             <LineIcon name="chevron" size={20} color={authPalette.ink} style={styles.backIcon} />
           </Pressable>
           <Text accessibilityRole="header" style={styles.headerTitle}>{isEnglish ? 'Help' : 'Trợ giúp'}</Text>
-          <View style={styles.headerButton}><Text style={styles.helpMark}>?</Text></View>
+          <View style={styles.headerButton}><HelpRowIcon icon="help" /></View>
           <LanguagePicker placement="home" />
         </View>
         <AppProfileStrip />
@@ -81,7 +81,6 @@ const styles = StyleSheet.create({
   headerButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   backIcon: { transform: [{ rotate: '180deg' }] },
   headerTitle: { flex: 1, color: authPalette.ink, fontFamily: 'LatoBold', fontSize: 18, lineHeight: 24 },
-  helpMark: { color: authPalette.muted, fontFamily: 'LatoBold', fontSize: 19 },
   scroll: { flex: 1 },
   content: { flexGrow: 1, paddingHorizontal: 20, paddingTop: 7, paddingBottom: 20 },
   row: { minHeight: 72, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#E4ECE8' },
