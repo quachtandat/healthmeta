@@ -5,6 +5,7 @@ import { useAuthStore } from '../../features/auth/stores/authStore';
 import { authPalette, LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { LineIcon, type LineIconName } from '../../components/LineIcon';
+import { AppProfileStrip } from '../../components/AppProfileStrip';
 
 const logo = require('../../assets/healmata-logo.png');
 const mascot = require('../../assets/healmata-mascot.png');
@@ -22,9 +23,6 @@ export default function HomeScreen() {
   const { t, language } = useLanguage();
   const currentUser = useAuthStore((store) => store.currentUser);
   const name = currentUser?.fullName || 'Ngọc Mai';
-  const profileContext = currentUser?.role === 'caregiver' || currentUser?.role === 'caregiver2'
-    ? language === 'en' ? `Viewing: Ngọc Mai · Acting as: ${currentUser?.fullName || 'Minh'}` : `Đang xem: Ngọc Mai · Thao tác: ${currentUser.fullName}`
-    : `${language === 'en' ? 'Profile: ' : 'Hồ sơ: '}${currentUser?.fullName || 'Ngọc Mai'}`;
   const isCaregiverOwnProfile = currentUser?.role === 'caregiver' || currentUser?.role === 'caregiver2';
   // Flow 01 uses the prototype's local fixture; the screen must not depend on a backend response.
   const healthEntryCount = 2;
@@ -39,9 +37,7 @@ export default function HomeScreen() {
           </Pressable>
           <LanguagePicker placement="home" />
         </View>
-        <View style={styles.profileStrip}>
-          <Text style={styles.profileText}>{profileContext}</Text>
-        </View>
+        <AppProfileStrip />
         <ScrollView style={styles.mainScroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           {isCaregiverOwnProfile ? (
             <View style={styles.emptyState}>
@@ -139,8 +135,6 @@ const styles = StyleSheet.create({
   emptyMascot: { width: 95, height: 100 },
   emptyTitle: { color: authPalette.ink, fontFamily: 'LatoBold', fontSize: 19, lineHeight: 27, marginTop: 17, marginBottom: 8, textAlign: 'center' },
   emptyDescription: { color: authPalette.muted, fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 19, textAlign: 'center', marginBottom: 8 },
-  profileStrip: { minHeight: 23, marginBottom: 4, paddingHorizontal: 19, justifyContent: 'center' },
-  profileText: { color: '#526B61', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 18 },
   heroCard: { minHeight: 178, padding: 18, borderRadius: 23, borderWidth: 1, borderColor: '#EDF1ED', backgroundColor: '#EFFAF4', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', shadowColor: '#25483A', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.06, shadowRadius: 14, elevation: 2 },
   heroGradientLayer: { flexDirection: 'row', borderRadius: 24, overflow: 'hidden' },
   heroMascot: { width: 74, height: 78, marginRight: 12 },
