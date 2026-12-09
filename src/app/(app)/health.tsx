@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import DateTimePicker from '@expo/ui/community/datetime-picker';
+import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import * as SecureStore from 'expo-secure-store';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Alert, Image, ImageBackground, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -100,7 +100,14 @@ export default function HealthScreen() {
   const formatTime=(raw:string)=>{const [h,m]=raw.split(':').map(Number);if(!Number.isFinite(h)||!Number.isFinite(m))return raw;return `${h%12||12}:${String(m).padStart(2,'0')} ${h<12?'SA':'CH'}`};
   const dateFromTime=(raw:string)=>{const [hours,minutes]=raw.split(':').map(Number);const date=new Date();date.setHours(Number.isFinite(hours)?hours:9,Number.isFinite(minutes)?minutes:30,0,0);return date};
   const timeFromDate=(date:Date)=>`${String(date.getHours()).padStart(2,'0')}:${String(date.getMinutes()).padStart(2,'0')}`;
-  const openTimePicker=()=>{setTimeDraftDate(dateFromTime(time));setTimePickerOpen(true)};
+  const openTimePicker=()=>{
+    const selected=dateFromTime(time);
+    if(Platform.OS==='android'){
+      DateTimePickerAndroid.open({value:selected,mode:'time',is24Hour:true,display:'default',onChange:(event,selectedDate)=>{if(event.type==='set'&&selectedDate)setTime(timeFromDate(selectedDate))}});
+      return;
+    }
+    setTimeDraftDate(selected);setTimePickerOpen(true);
+  };
   const confirmTimePicker=()=>{setTime(timeFromDate(timeDraftDate));setTimePickerOpen(false)};
   const selectMetric = (name: string, u: string) => { setMetric(name); setUnit(u); setValue(name==='Blood pressure'||name==='Huyết áp'?'118 / 76':name==='Heart rate'||name==='Nhịp tim'?'72':name==='Weight'||name==='Cân nặng'?'65':'36.5'); setMode('measure'); setMetricOpen(false); };
   const save = async (v = value, m = metric, u = unit, src = source) => {
@@ -205,11 +212,10 @@ const goBack=()=>{if(mode==='list')router.back();else if(mode==='profile')setMod
       <Pressable style={s.primary} onPress={review}><Text style={s.primaryText}>{en?'Review entry':'Xem lại dữ liệu'}</Text></Pressable>
     </View>}
 
-      {Platform.OS === 'android' && timePickerOpen && <DateTimePicker value={timeDraftDate} mode="time" presentation="dialog" onValueChange={(_, selectedDate)=>{if(selectedDate)setTime(timeFromDate(selectedDate));setTimePickerOpen(false)}} onDismiss={()=>setTimePickerOpen(false)} />}
       {Platform.OS === 'ios' && <Modal transparent visible={timePickerOpen} animationType="fade" onRequestClose={()=>setTimePickerOpen(false)}>
         <View style={s.timeModalBackdrop}><View style={s.timeModalCard}>
           <Text style={s.timePickerLabel}>{en?'MEASUREMENT TIME':'THỜI ĐIỂM ĐO'}</Text>
-          <DateTimePicker value={timeDraftDate} mode="time" presentation="inline" onValueChange={(_, selectedDate)=>{if(selectedDate)setTimeDraftDate(selectedDate)}} />
+          <DateTimePicker value={timeDraftDate} mode="time" display="spinner" onChange={(event, selectedDate)=>{if(selectedDate)setTimeDraftDate(selectedDate)}} />
           <View style={s.timeModalActions}><Pressable style={s.timeCancelButton} onPress={()=>setTimePickerOpen(false)}><Text style={s.timeCancelText}>{en?'Cancel':'Hủy'}</Text></Pressable><Pressable style={s.timeConfirmButton} onPress={confirmTimePicker}><Text style={s.timeConfirmText}>{en?'Done':'Xong'}</Text></Pressable></View>
         </View></View>
       </Modal>}
