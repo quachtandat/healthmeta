@@ -5,7 +5,7 @@ import { LineIcon } from '../../components/LineIcon';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 
 const ink = '#334844';
-const brand = '#20BFA5';
+const brand = '#087B68';
 
 export default function HelpScreen() {
   const back = () => {
