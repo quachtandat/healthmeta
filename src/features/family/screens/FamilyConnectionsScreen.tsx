@@ -8,6 +8,7 @@ export function FamilyConnectionsScreen({ invite, isCaregiver, en, onInvite, onO
   onInvite: () => void; onOpenSent: () => void; onOpenReceived: () => void; onOpenActive: () => void;
 }) {
   const active = invite?.status === 'active';
+  const hasInvitation = Boolean(invite && ['pending', 'accepted'].includes(invite.status));
   const status = active ? (en ? 'Active access' : 'Quyền đang hiệu lực')
     : invite?.status === 'accepted' ? (en ? 'Awaiting owner confirmation' : 'Chờ chủ hồ sơ xác nhận')
     : invite?.status === 'pending' ? (en ? 'Invitation pending' : 'Lời mời đang chờ')
@@ -47,9 +48,9 @@ export function FamilyConnectionsScreen({ invite, isCaregiver, en, onInvite, onO
 
     <FamilyCard>
       <FamilyCardTitle>{en ? 'Received invitations' : 'Lời mời nhận được'}</FamilyCardTitle>
-      {invite && ['pending', 'accepted', 'active'].includes(invite.status) ? <Pressable style={styles.listRow} onPress={onOpenReceived}>
-        <View style={styles.iconBox}><LineIcon name="mail" size={20} color="#46AA93" /></View>
-        <View style={styles.rowCopy}><Text style={styles.rowTitle}>{en ? 'Ngoc Mai shared with you' : 'Ngọc Mai chia sẻ cho bạn'}</Text><Text style={styles.rowSubtitle}>{en ? 'Respond using the recipient account' : 'Phản hồi bằng đúng tài khoản người nhận'}</Text></View>
+      {invite && ['pending', 'accepted', 'active'].includes(invite.status) ? <Pressable style={styles.listRow} onPress={active ? onOpenActive : onOpenReceived}>
+        <View style={styles.iconBox}><Text style={styles.mailIcon}>✉</Text></View>
+        <View style={styles.rowCopy}><Text style={styles.rowTitle}>{en ? 'Ngoc Mai shared with you' : 'Ngọc Mai chia sẻ cho bạn'}</Text><Text style={styles.rowSubtitle}>{active ? (en ? 'View data within granted permissions' : 'Xem dữ liệu trong phạm vi đã cấp') : (en ? 'Respond using the recipient account' : 'Phản hồi bằng đúng tài khoản người nhận')}</Text></View>
         <LineIcon name="chevron" size={15} color="#A1B1A7" />
       </Pressable> : <Text style={styles.empty}>{en ? 'No invitation has been received.' : 'Chưa có lời mời được gửi đến.'}</Text>}
     </FamilyCard>
@@ -72,5 +73,6 @@ const styles = StyleSheet.create({
   rowCopy: { flex: 1, minWidth: 0 },
   rowTitle: { color: '#334844', fontFamily: 'LatoBold', fontSize: 13, lineHeight: 19 },
   rowSubtitle: { color: '#738781', fontFamily: 'LatoRegular', fontSize: 11, lineHeight: 16, marginTop: 4 },
+  mailIcon: { color: '#46AA93', fontSize: 20 },
   empty: { color: '#738781', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 19, paddingVertical: 10 },
 });
