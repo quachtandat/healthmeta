@@ -1,11 +1,11 @@
-import { Alert, ImageBackground, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ImageBackground, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import { AppProfileStrip } from '../../components/AppProfileStrip';
 import { LineIcon } from '../../components/LineIcon';
+import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 
 const ink = '#334844';
 const brand = '#20BFA5';
-const brandDark = '#167C70';
 
 export default function HelpScreen() {
   const back = () => {
@@ -20,16 +20,19 @@ export default function HelpScreen() {
           <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" onPress={back} style={styles.backButton}>
             <LineIcon name="chevron" size={20} color={brand} style={{ transform: [{ rotate: '180deg' }] }} />
           </Pressable>
-          <Text style={styles.title}>Trợ giúp</Text>
-          <View style={styles.helpIcon}><Text style={styles.helpText}>?</Text></View>
+          <Text numberOfLines={1} style={styles.title}>Trợ giúp</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Trợ giúp" onPress={() => undefined} style={styles.helpButton}>
+            <View style={styles.helpCircle}><Text style={styles.helpQuestion}>?</Text></View>
+          </Pressable>
+          <LanguagePicker placement="home" />
         </View>
         <AppProfileStrip />
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           <View style={styles.card}>
             <Text style={styles.cardTitle}>Bạn cần hỗ trợ điều gì?</Text>
-            <HelpRow title="Gửi phản ánh" description="Chọn vấn đề và theo dõi trong app" onPress={() => Alert.alert('Gửi phản ánh', 'Luồng gửi phản ánh sẽ được mở khi Flow 17 được triển khai.')} />
-            <HelpRow title="Yêu cầu của tôi" description="Xem cập nhật và bổ sung thông tin" onPress={() => Alert.alert('Yêu cầu của tôi', 'Trang theo dõi yêu cầu sẽ được mở khi Flow 17 được triển khai.')} />
-            <HelpRow title="Dữ liệu và riêng tư" description="Xuất dữ liệu hoặc yêu cầu xóa" onPress={() => router.push('/personal' as Href)} last />
+            <HelpRow icon="help" title="Gửi phản ánh" description="Chọn vấn đề và theo dõi trong app" />
+            <HelpRow icon="file" title="Yêu cầu của tôi" description="Xem cập nhật và bổ sung thông tin" />
+            <HelpRow icon="shield" title="Dữ liệu và riêng tư" description="Xuất dữ liệu hoặc yêu cầu xóa" last />
             <Text style={styles.note}>Kênh hỗ trợ trong bản mẫu. Giờ tiếp nhận thực tế sẽ được công bố khi vận hành.</Text>
           </View>
         </ScrollView>
@@ -38,13 +41,20 @@ export default function HelpScreen() {
   );
 }
 
-function HelpRow({ title, description, onPress, last = false }: { title: string; description: string; onPress: () => void; last?: boolean }) {
+function HelpRow({ icon, title, description, last = false }: { icon: 'help' | 'file' | 'shield'; title: string; description: string; last?: boolean }) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={[styles.row, last && styles.lastRow]}>
-      <View style={styles.rowIcon}><Text style={styles.rowQuestion}>?</Text></View>
-      <View style={styles.rowCopy}><Text style={styles.rowTitle}>{title}</Text><Text style={styles.rowDescription}>{description}</Text></View>
+    <View style={[styles.row, last && styles.lastRow]}>
+      <View style={styles.rowIcon}>
+        {icon === 'help' ? <View style={styles.questionCircle}><Text style={styles.questionMark}>?</Text></View> : null}
+        {icon === 'file' ? <View style={styles.fileShape}><View style={styles.fileFold} /><View style={styles.fileLineOne} /><View style={styles.fileLineTwo} /></View> : null}
+        {icon === 'shield' ? <View style={styles.shieldShape}><Text style={styles.shieldCheck}>✓</Text></View> : null}
+      </View>
+      <View style={styles.rowCopy}>
+        <Text style={styles.rowTitle}>{title}</Text>
+        <Text style={styles.rowDescription}>{description}</Text>
+      </View>
       <LineIcon name="chevron" size={15} color="#A1B1A7" />
-    </Pressable>
+    </View>
   );
 }
 
@@ -53,18 +63,26 @@ const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: 'transparent' },
   header: { height: 66, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 19, gap: 7 },
   backButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  title: { flex: 1, color: ink, fontFamily: 'LatoBold', fontSize: 21 },
-  helpIcon: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  helpText: { width: 27, height: 27, borderWidth: 1.4, borderColor: brand, borderRadius: 14, color: brandDark, fontFamily: 'LatoBold', fontSize: 15, lineHeight: 24, textAlign: 'center', textAlignVertical: 'center' },
+  title: { flex: 1, marginRight: 130, color: ink, fontFamily: 'LatoBold', fontSize: 21, lineHeight: 24 },
+  helpButton: { position: 'absolute', right: 105, top: 11, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  helpCircle: { width: 18, height: 18, borderWidth: 1.5, borderColor: brand, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
+  helpQuestion: { fontSize: 12, lineHeight: 15, color: brand, fontFamily: 'LatoBold' },
   content: { paddingHorizontal: 19, paddingTop: 8, paddingBottom: 22 },
-  card: { backgroundColor: '#FFFFFF', borderRadius: 23, borderWidth: 1, borderColor: '#EDF1ED', padding: 18, marginBottom: 14, shadowColor: '#25483A', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.05, shadowRadius: 18, elevation: 1 },
-  cardTitle: { color: ink, fontFamily: 'LatoBold', fontSize: 17, marginBottom: 13 },
-  row: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: '#EDF1EE' },
+  card: { backgroundColor: '#FFFFFF', borderRadius: 23, borderWidth: 1, borderColor: '#EDF1ED', padding: 18, marginBottom: 14, shadowColor: '#25483A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.05, shadowRadius: 18, elevation: 2 },
+  cardTitle: { color: ink, fontFamily: 'LatoBold', fontSize: 17, lineHeight: 23, marginBottom: 13 },
+  row: { minHeight: 77, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: '#EDF1EE' },
   lastRow: { borderBottomWidth: 0 },
   rowIcon: { width: 40, height: 40, borderRadius: 14, backgroundColor: '#E6F6EE', alignItems: 'center', justifyContent: 'center' },
-  rowQuestion: { color: '#46AA93', fontFamily: 'LatoBold', fontSize: 20 },
+  questionCircle: { width: 17, height: 17, borderWidth: 1.3, borderColor: '#20BFA5', borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
+  questionMark: { color: '#20BFA5', fontFamily: 'LatoBold', fontSize: 11, lineHeight: 14 },
+  fileShape: { width: 14, height: 18, borderWidth: 1.3, borderColor: '#20BFA5', borderRadius: 1, position: 'relative' },
+  fileFold: { position: 'absolute', top: -1, right: -1, width: 5, height: 5, backgroundColor: '#E6F6EE', borderLeftWidth: 1, borderBottomWidth: 1, borderColor: '#20BFA5' },
+  fileLineOne: { position: 'absolute', left: 3, right: 2, top: 8, height: 1, backgroundColor: '#20BFA5' },
+  fileLineTwo: { position: 'absolute', left: 3, right: 2, top: 12, height: 1, backgroundColor: '#20BFA5' },
+  shieldShape: { width: 17, height: 19, borderWidth: 1.3, borderColor: '#20BFA5', borderRadius: 6, borderBottomLeftRadius: 9, borderBottomRightRadius: 9, alignItems: 'center', justifyContent: 'center' },
+  shieldCheck: { color: '#20BFA5', fontFamily: 'LatoBold', fontSize: 11 },
   rowCopy: { flex: 1, minWidth: 0 },
-  rowTitle: { color: ink, fontFamily: 'LatoBold', fontSize: 13 },
+  rowTitle: { color: ink, fontFamily: 'LatoBold', fontSize: 13, lineHeight: 18 },
   rowDescription: { color: '#738781', fontFamily: 'LatoRegular', fontSize: 11, lineHeight: 16, marginTop: 5 },
-  note: { color: '#738781', fontFamily: 'LatoRegular', fontSize: 11, lineHeight: 17, marginTop: 12 },
+  note: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 13, lineHeight: 19, marginTop: 12 },
 });
