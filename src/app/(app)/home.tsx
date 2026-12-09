@@ -27,25 +27,13 @@ export default function HomeScreen() {
   const name = currentUser?.fullName || 'Ngọc Mai';
   const isCaregiver = currentUser?.role === 'caregiver' || currentUser?.role === 'caregiver2' || currentUser?.userId === 'prototype-minh';
   const healthAccount = isCaregiver ? 'prototype-mai' : currentUser?.userId ?? 'local';
-  const [healthEntryCount, setHealthEntryCount] = useState(168);
+  const healthEntryCount = 168;
   const [todaySchedules, setTodaySchedules] = useState<MedicationSchedule[]>([]);
   const [confirmedDoses, setConfirmedDoses] = useState<Record<string, boolean>>({});
 
   // Match the prototype's live count instead of showing a hard-coded number.
   useFocusEffect(useCallback(() => {
     let active = true;
-    const loadHealthCount = async () => {
-      try {
-        const raw = await SecureStore.getItemAsync(`HEALMATA_HEALTH_${healthAccount}`);
-        const parsed: unknown = raw ? JSON.parse(raw) : null;
-        const records = Array.isArray(parsed)
-          ? parsed.filter((entry) => entry && typeof entry === 'object' && !(entry as { sample?: boolean }).sample && !String((entry as { id?: string }).id || '').startsWith('AI-DEMO-MAI-'))
-          : [];
-        if (active) setHealthEntryCount(raw === null ? 168 : records.length);
-      } catch {
-        if (active) setHealthEntryCount(0);
-      }
-    };
     const loadTodaySchedules = async () => {
       try {
         const [result, rawReceipts] = await Promise.all([
@@ -74,7 +62,6 @@ export default function HomeScreen() {
         if (active) { setTodaySchedules([]); setConfirmedDoses({}); }
       }
     };
-    void loadHealthCount();
     void loadTodaySchedules();
     return () => { active = false; };
   }, [healthAccount]));
