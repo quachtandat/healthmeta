@@ -40,7 +40,7 @@ const styles = StyleSheet.create({
   summaryContent: { flex: 1, minWidth: 0 },
   medicine: { color: '#29483E', fontFamily: 'LatoBold', fontSize: 16, lineHeight: 24, marginTop: 0 },
   summaryText: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21, marginTop: 6 },
-  empty: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 18, marginTop: 2 },
+  empty: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 22, marginTop: 2 },
   timeline: { marginLeft: 6, paddingLeft: 18, borderLeftWidth: 1, borderLeftColor: '#D7E9DF', marginTop: 12 },
   event: { flexDirection: 'row', gap: 12, paddingBottom: 19, position: 'relative' },
   dot: { width: 8, height: 8, borderRadius: 5, backgroundColor: '#86CDB3', marginTop: 5, marginLeft: -23 },
