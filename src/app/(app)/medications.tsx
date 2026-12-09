@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AppProfileStrip } from '../../components/AppProfileStrip';
 import * as SecureStore from 'expo-secure-store';
-import { ActivityIndicator, Alert, ImageBackground, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, ImageBackground, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuthStore } from '../../features/auth/stores/authStore';
@@ -226,7 +226,7 @@ export default function MedicationsScreen() {
         {canManageSchedules && selected.status === 'ACTIVE' ? <><Action label="Sửa lịch" variant="secondary" onPress={() => startEdit(selected)} /><Action label="Dừng lịch trong app" variant="ghost" onPress={() => stop(selected)} /></> : null}
       </View>
       <Action label="Xem lần dùng hôm nay" variant="gradient" onPress={() => router.push({ pathname: '/medication-log', params: { scheduleId: selected.schedule_id, profileId } } as never)} />
-      <Action label="Lịch sử ghi nhận" variant="secondary" onPress={() => router.push({ pathname: '/medication-log', params: { scheduleId: selected.schedule_id, profileId } } as never)} />
+      <Action label="Lịch sử ghi nhận của lịch đang xem" variant="secondary" onPress={() => router.push({ pathname: '/medication-log', params: { scheduleId: selected.schedule_id, profileId } } as never)} />
     </> : <>
         {canManageSchedules ? <Pressable onPress={startCreate}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={styles.gradientImage} style={styles.gradientAction}><Text style={styles.gradientActionText}>+ Tạo lịch thuốc</Text></ImageBackground></Pressable> : null}
         <View style={styles.sectionHeading}><Text style={styles.sectionTitle}>Lịch đang quản lý</Text></View>
@@ -236,7 +236,7 @@ export default function MedicationsScreen() {
           <View style={styles.scheduleRow}><View style={styles.medicineIcon}><LineIcon name="pill" size={22} color="#46AA93" /></View><View style={{ flex: 1 }}><Text style={styles.medName}>{item.medication_name}</Text><Text style={styles.info}>{item.recurrence.local_times.join(', ')} · {item.recurrence.type === 'DAILY' ? 'Hằng ngày' : item.recurrence.type === 'ONE_TIME' ? 'Một lần' : 'Ngày trong tuần'}</Text></View><LineIcon name="chevron" size={16} color="#A1B1A7" /></View>
           {item.instructions ? <Text style={styles.info}>{item.instructions}</Text> : null}
         </Pressable>)}
-        <Action label="Lịch sử ghi nhận" variant="secondary" onPress={() => items[0] ? router.push({ pathname: '/medication-log', params: { scheduleId: items[0].schedule_id } } as never) : Alert.alert('Chưa có lịch thuốc', 'Tạo lịch thuốc trước để xem lịch sử ghi nhận.')} />
+        
       </>)}
     </ScrollView>
   <Modal transparent visible={!!conflictLatest} animationType="fade" onRequestClose={() => undefined}>
