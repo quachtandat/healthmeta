@@ -51,16 +51,16 @@ export function MedicationAmendmentScreen({ en, time, status, reason, onTimeChan
   </MedicationCard>;
 }
 const styles = StyleSheet.create({
-  description: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 13, lineHeight: 20, marginBottom: 1 },
-  label: { color: '#657C70', fontFamily: 'LatoRegular', fontSize: 12, marginTop: 15, marginBottom: 7 },
+  description: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 22, marginBottom: 1 },
+  label: { color: '#657C70', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21, marginTop: 15, marginBottom: 7 },
   inputWrap: { position: 'relative', justifyContent: 'center' },
-  input: { minHeight: 47, borderWidth: 1, borderColor: '#DFE9E3', borderRadius: 13, paddingHorizontal: 13, paddingRight: 42, color: '#29483E', backgroundColor: '#FFFFFF', fontFamily: 'LatoRegular', fontSize: 14 },
+  input: { minHeight: 47, borderWidth: 1, borderColor: '#DFE9E3', borderRadius: 13, paddingHorizontal: 13, paddingRight: 42, color: '#29483E', backgroundColor: '#FFFFFF', fontFamily: 'LatoRegular', fontSize: 16 },
   clock: { position: 'absolute', right: 15, color: '#29483E', fontSize: 21 },
   selectBox: { minHeight: 47, borderWidth: 1, borderColor: '#DFE9E3', borderRadius: 13, paddingHorizontal: 13, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: '#FFFFFF' },
-  selectText: { color: '#29483E', fontFamily: 'LatoRegular', fontSize: 14 },
+  selectText: { color: '#29483E', fontFamily: 'LatoRegular', fontSize: 16 },
   chevron: { color: '#29483E', fontSize: 20 },
   options: { gap: 6, marginTop: 7 },
   option: { minHeight: 42, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: '#E4EAE4' },
   optionSelected: { backgroundColor: '#DEF4E9', borderColor: '#9ED9C3' },
-  optionText: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 13 },
+  optionText: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 14 },
 });
