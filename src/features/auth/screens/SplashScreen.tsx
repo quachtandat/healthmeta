@@ -3,18 +3,21 @@ import { useEffect } from 'react';
 import { ActivityIndicator, Image, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { AuthFlowLayout, AuthCard, AuthText, authPalette } from '../components/AuthFlowLayout';
-import { authStore } from '../stores/authStore';
+import { useAuth } from '../stores/AuthProvider';
 
 const logo = require('../../../assets/healmata-logo.png');
 
 export function SplashScreen() {
+  const { status, requiresFirstSetup } = useAuth();
+
   useEffect(() => {
-    const timeout = setTimeout(() => {
-      const currentUser = authStore.getState().currentUser;
-      router.replace(currentUser ? currentUser.firstSetupCompleted ? '/home' : '/first-setup' : '/login');
-    }, 450);
-    return () => clearTimeout(timeout);
-  }, []);
+    if (status === 'loading' || status === 'authenticating') return;
+    if (status === 'authenticated') {
+      router.replace(requiresFirstSetup ? '/first-setup' : '/home');
+    } else {
+      router.replace('/login');
+    }
+  }, [requiresFirstSetup, status]);
 
   return (
     <AuthFlowLayout>
@@ -23,7 +26,7 @@ export function SplashScreen() {
           <Image source={logo} resizeMode="contain" style={styles.logo} accessibilityLabel="HealMata" />
           <ActivityIndicator color={authPalette.brand} size="large" style={styles.spinner} />
           <AuthText accessibilityRole="header" style={styles.heading}>Đang kiểm tra phiên</AuthText>
-          <AuthText style={styles.description}>HealMata đang chuẩn bị đúng tài khoản của bạn.</AuthText>
+          <AuthText style={styles.description}>HealMata đang kết nối và xác thực phiên đăng nhập của bạn.</AuthText>
         </AuthCard>
       </View>
     </AuthFlowLayout>
