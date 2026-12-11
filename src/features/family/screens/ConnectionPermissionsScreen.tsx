@@ -1,3 +1,4 @@
+import { colors } from '../../../theme';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { FamilyInvite } from '../types/familyTypes';
@@ -65,8 +66,8 @@ export function ConnectionPermissionsScreen({ invite, en, children, onBackToFami
 
 const styles = StyleSheet.create({
   card: { padding: 18 },
-  direction: { color: '#334844', fontFamily: 'LatoBold', fontSize: 17, lineHeight: 24 },
-  statusPill: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#E4F1E8', borderRadius: 15, paddingHorizontal: 10, paddingVertical: 6, marginTop: 10, marginBottom: 8 },
+  direction: { color: 'colors.textPrimary', fontFamily: 'LatoBold', fontSize: 17, lineHeight: 24 },
+  statusPill: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: 'colors.surfaceSuccess', borderRadius: 15, paddingHorizontal: 10, paddingVertical: 6, marginTop: 10, marginBottom: 8 },
   statusPillNeutral: { backgroundColor: '#EDF1F0' },
   statusDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#126747' },
   statusDotNeutral: { backgroundColor: '#4D675A' },
@@ -74,11 +75,11 @@ const styles = StyleSheet.create({
   statusTextNeutral: { color: '#4D675A' },
   permissions: { marginTop: 2 },
   permissionRow: { minHeight: 43, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, borderBottomWidth: 1, borderBottomColor: '#EEF2EF', paddingVertical: 9 },
-  permissionLabel: { flex: 1, color: '#526D63', fontFamily: 'LatoRegular', fontSize: 13, lineHeight: 19 },
+  permissionLabel: { flex: 1, color: 'colors.textMuted', fontFamily: 'LatoRegular', fontSize: 13, lineHeight: 19 },
   permissionValue: { fontFamily: 'LatoBold', fontSize: 12, lineHeight: 18, textAlign: 'right' },
-  allowed: { color: '#087B68' },
+  allowed: { color: 'colors.brand' },
   denied: { color: '#8B9690' },
-  noteText: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 22, marginTop: 12, marginBottom: 4 },
+  noteText: { color: 'colors.textMuted', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 22, marginTop: 12, marginBottom: 4 },
   backButton: { minHeight: 46, alignItems: 'center', justifyContent: 'center', marginTop: 2, marginBottom: 12 },
-  backText: { color: '#087B68', fontFamily: 'LatoBold', fontSize: 14, lineHeight: 20 },
+  backText: { color: 'colors.brand', fontFamily: 'LatoBold', fontSize: 14, lineHeight: 20 },
 });
