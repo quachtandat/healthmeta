@@ -1,3 +1,4 @@
+import { colors } from '../theme';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 type InfoVariant = 'family' | 'medication';
@@ -23,13 +24,13 @@ export function AppInfoRow({
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: '#EFF3EF' },
+  row: { flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: colors.borderDivider },
   familyRow: { minHeight: 40, alignItems: 'center' },
   medicationRow: { minHeight: 0, alignItems: 'flex-start' },
   label: { fontFamily: 'LatoRegular' },
   value: { fontFamily: 'LatoRegular', textAlign: 'right' },
-  familyLabel: { flex: 1, color: '#738781', fontSize: 12, lineHeight: 18 },
-  familyValue: { flex: 1.2, color: '#334844', fontSize: 12, lineHeight: 18 },
-  medicationLabel: { flex: 1, color: '#526D63', fontSize: 14, lineHeight: 21 },
-  medicationValue: { flex: 1.25, maxWidth: '62%', color: '#29483E', fontSize: 14, lineHeight: 21 },
+  familyLabel: { flex: 1, color: colors.textSecondary, fontSize: 12, lineHeight: 18 },
+  familyValue: { flex: 1.2, color: colors.textPrimary, fontSize: 12, lineHeight: 18 },
+  medicationLabel: { flex: 1, color: colors.textMuted, fontSize: 14, lineHeight: 21 },
+  medicationValue: { flex: 1.25, maxWidth: '62%', color: colors.textHeading, fontSize: 14, lineHeight: 21 },
 });
