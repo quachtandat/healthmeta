@@ -72,7 +72,7 @@ export function AppDialogRow({ label, value }: { label: string; value: string })
 }
 
 const styles = StyleSheet.create({
-  overlay: { flex: 1, justifyContent: 'flex-end', paddingHorizontal: 10, paddingBottom: radius.modal, backgroundColor: colors.overlay },
+  overlay: { flex: 1, justifyContent: 'flex-end', paddingHorizontal: 10, paddingBottom: 26, backgroundColor: colors.overlay },
   dialog: { maxHeight: '88%', backgroundColor: colors.surface, borderRadius: radius.modal, padding: 20, borderWidth: 1, borderColor: colors.borderCard },
   edgeOverlay: { paddingHorizontal: 0, paddingBottom: 0, backgroundColor: colors.overlayEdge },
   reviewOverlay: { backgroundColor: colors.overlayReview },
@@ -83,8 +83,8 @@ const styles = StyleSheet.create({
   eyebrow: { color: colors.dialogEyebrow, fontSize: 12, letterSpacing: 1, fontFamily: 'LatoBold', marginBottom: 8, textTransform: 'uppercase' },
   title: { fontSize: 19, lineHeight: 27, color: colors.textPrimary, fontFamily: 'LatoBold', marginBottom: 12 },
   edgeTitle: { fontSize: 21, lineHeight: 29, marginBottom: 10 },
-  description: { color: '#5radius.modalD63', fontFamily: 'LatoRegular', fontSize: 13, lineHeight: 20, marginBottom: 8 },
-  footerNote: { color: '#5radius.modalD63', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 22, marginTop: 13, marginBottom: 5 },
+  description: { color: 'colors.textMuted', fontFamily: 'LatoRegular', fontSize: 13, lineHeight: 20, marginBottom: 8 },
+  footerNote: { color: 'colors.textMuted', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 22, marginTop: 13, marginBottom: 5 },
   edgeDescription: { fontSize: 14, lineHeight: 22, marginTop: 13, marginBottom: 5 },
   row: { minHeight: 40, borderBottomWidth: 1, borderBottomColor: colors.borderDivider, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   rowLabel: { color: colors.textSecondary, fontSize: 12, fontFamily: 'LatoRegular', flex: 1 },
