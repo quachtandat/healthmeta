@@ -1,3 +1,4 @@
+import { colors } from '../theme';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { LineIcon, type LineIconName } from './LineIcon';
@@ -19,7 +20,7 @@ export function AppBottomNavigation({ active }: { active: (typeof items)[number]
         const selected = active !== null && item.key === active;
         return (
           <Pressable key={item.key} accessibilityRole="button" accessibilityState={{ selected }} style={styles.item} onPress={() => router.replace(item.route as never)}>
-            <LineIcon name={item.icon} size={21} color={selected ? '#066B58' : '#526B61'} />
+            <LineIcon name={item.icon} size={21} color={selected ? 'colors.brandDeep' : 'colors.textNavigation'} />
             <Text style={[styles.label, selected && styles.active]}>{t(item.key)}</Text>
           </Pressable>
         );
@@ -31,6 +32,6 @@ export function AppBottomNavigation({ active }: { active: (typeof items)[number]
 const styles = StyleSheet.create({
   bar: { height: 68, flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFFED', borderTopWidth: 1, borderTopColor: '#E5ECE7', paddingHorizontal: 9, paddingTop: 7, paddingBottom: 2 },
   item: { flex: 1, minWidth: 0, height: 56, alignItems: 'center', justifyContent: 'center', gap: 5 },
-  label: { color: '#526B61', fontFamily: 'LatoRegular', fontSize: 11, lineHeight: 14 },
-  active: { color: '#066B58', fontFamily: 'LatoBold' },
+  label: { color: 'colors.textNavigation', fontFamily: 'LatoRegular', fontSize: 11, lineHeight: 14 },
+  active: { color: 'colors.brandDeep', fontFamily: 'LatoBold' },
 });
