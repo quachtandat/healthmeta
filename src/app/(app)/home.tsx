@@ -106,12 +106,12 @@ export default function HomeScreen() {
             return <Pressable key={schedule.schedule_id} style={styles.scheduleCard} onPress={() => router.push({ pathname: '/medication-log', params: { scheduleId: schedule.schedule_id, profileId: healthAccount } } as Href)}>
               <View style={[styles.pendingPill, confirmed && styles.confirmedPill]}><View style={[styles.pendingDot, confirmed && styles.confirmedDot]} /><Text style={[styles.pendingText, confirmed && styles.confirmedText]}>{confirmed ? 'Đã xác nhận' : 'Chưa xác nhận'}</Text></View>
               <View style={styles.scheduleRow}>
-                <View style={styles.pillIcon}><LineIcon name="pill" size={20} color=colors.iconBrand /></View>
+                <View style={styles.pillIcon}><LineIcon name="pill" size={20} color={colors.iconBrand} /></View>
                 <View style={styles.scheduleCopy}>
                   <Text style={styles.scheduleName}>{schedule.medication_name}</Text>
                   <Text style={styles.scheduleDetails}>{schedule.recurrence.local_times.join(', ')} · {schedule.instructions || 'Theo hướng dẫn đã nhập'}</Text>
                 </View>
-                <LineIcon name="chevron" size={17} color=colors.iconMuted />
+                <LineIcon name="chevron" size={17} color={colors.iconMuted} />
               </View>
             </Pressable>;
           }) : <View style={styles.scheduleEmpty}><Text style={styles.scheduleEmptyText}>Không có lần dùng thuốc trong ngày này.</Text><Pressable onPress={() => router.push('/medications' as Href)}><Text style={styles.seeAll}>Xem lịch thuốc</Text></Pressable></View>}
@@ -143,9 +143,9 @@ function StatCard({ icon, label, onPress }: { icon: LineIconName | string; label
 function CareRow({ icon, title, description, onPress, showDivider = true }: { icon: LineIconName; title: string; description: string; onPress: () => void; showDivider?: boolean }) {
   return (
     <Pressable style={[styles.careRow, !showDivider && styles.careRowLast]} onPress={onPress}>
-      <View style={styles.careIcon}><LineIcon name={icon} size={21} color=colors.iconBrand /></View>
+      <View style={styles.careIcon}><LineIcon name={icon} size={21} color={colors.iconBrand} /></View>
       <View style={styles.careCopy}><Text style={styles.careTitle}>{title}</Text><Text style={styles.careDescription}>{description}</Text></View>
-      <LineIcon name="chevron" size={17} color=colors.iconMuted />
+      <LineIcon name="chevron" size={17} color={colors.iconMuted} />
     </Pressable>
   );
 }
