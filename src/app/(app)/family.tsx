@@ -1,5 +1,4 @@
 import { useCallback, useState } from 'react';
-import { AppProfileStrip } from '../../components/AppProfileStrip';
 import * as SecureStore from 'expo-secure-store';
 import { router, useFocusEffect } from 'expo-router';
 import { Alert, Image, ImageBackground, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
@@ -184,11 +183,15 @@ export default function FamilyScreen() {
     <ImageBackground source={require('../../assets/background-mint.png')} resizeMode="stretch" style={s.background}>
       <SafeAreaView style={s.safe} edges={[]}>
         <View style={s.header}>
-          <Pressable onPress={goBack} accessibilityRole="button" accessibilityLabel={en ? "Back" : "Quay lại"} style={s.backButton}><Text style={s.back}>←</Text></Pressable>
-          <Text style={s.head}>{headerTitle}</Text>
+          <Pressable onPress={goBack} accessibilityRole="button" accessibilityLabel={en ? 'Back' : 'Quay lại'} style={s.backButton}><Text style={s.back}>‹</Text></Pressable>
+          <Text numberOfLines={1} style={s.head}>{headerTitle}</Text>
           <Pressable accessibilityRole="button" accessibilityLabel={en ? 'Help' : 'Trợ giúp'} onPress={() => { setHelpReturnStep(step); setStep('help'); }} style={s.headerIconButton}><Text style={s.helpText}>?</Text></Pressable>
         </View>
-        <AppProfileStrip />
+        <View style={s.contextStrip}>
+          <Text style={s.contextText} numberOfLines={1}>{isCaregiver
+            ? (en ? `Viewing: Ngoc Mai · Acting: ${user?.fullName || 'Minh'}` : `Đang xem: Ngọc Mai · Thao tác: ${user?.fullName || 'Minh'}`)
+            : (en ? `Profile: ${user?.fullName || 'Ngoc Mai'}` : `Hồ sơ: ${user?.fullName || 'Ngọc Mai'}`)}</Text>
+        </View>
         <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
           {sharedView && invite?.status === 'active' ? <>
             <View style={s.hero}>
@@ -225,6 +228,7 @@ export default function FamilyScreen() {
           {!sharedView && step === 'home' && <FamilyConnectionsScreen
             invite={invite}
             isCaregiver={isCaregiver}
+            isInvitedRecipient={isInvitedRecipient}
             en={en}
             onInvite={() => { setName('Minh'); setEmail('minh@example.com'); setSchedule(true); setMedicine(true); setHealth(true); setWrite(false); setEdit(false); setStep('invite'); }}
             onOpenSent={() => setStep(invite?.status === 'accepted' ? 'confirm' : invite?.status === 'active' ? 'home' : invite?.status === 'pending' ? 'share' : 'invite')}
@@ -323,11 +327,13 @@ function AccessControls({ scopes, en, recipient, onSave, onLeave }: { scopes: st
 
 const s = StyleSheet.create({
   background: { flex: 1 }, safe: { flex: 1, backgroundColor: 'transparent' },
-  header: { height: 66, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 19 },
-  backButton: { width: 44, height: 44, alignItems: 'flex-start', justifyContent: 'center', flexShrink: 0 },
-  back: { fontSize: 27, color: '#20BFA5', lineHeight: 32 }, head: { flex: 1, fontSize: 21, fontFamily: 'LatoBold', color: ink },
-  headerIconButton: { width: 44, height: 44, flexShrink: 0, alignItems: 'center', justifyContent: 'center', borderRadius: 13, marginLeft: 2 },
-  helpText: { color: '#20BFA5', fontSize: 15, lineHeight: 19, fontFamily: 'LatoRegular', textAlign: 'center', width: 20, height: 20, borderWidth: 1, borderColor: '#20BFA5', borderRadius: 10, overflow: 'hidden' },
+  header: { height: 66, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 19, gap: 7 },
+  backButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+  back: { fontSize: 32, color: '#20BFA5', lineHeight: 36 }, head: { flex: 1, minWidth: 0, fontSize: 21, lineHeight: 25, fontFamily: 'LatoBold', color: ink },
+  headerIconButton: { width: 44, height: 44, flexShrink: 0, alignItems: 'center', justifyContent: 'center', borderRadius: 13, padding: 8 },
+  helpText: { color: '#20BFA5', fontSize: 20, lineHeight: 24, fontFamily: 'LatoRegular' },
+  contextStrip: { minHeight: 23, marginHorizontal: 19, marginBottom: 4, justifyContent: 'center' },
+  contextText: { color: '#779087', fontSize: 11, lineHeight: 16, fontFamily: 'LatoRegular' },
   helpRow: { minHeight: 62, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#EDF1EE', justifyContent: 'center' },
   helpRowTitle: { color: '#334844', fontFamily: 'LatoBold', fontSize: 13, lineHeight: 19 },
   helpRowSub: { color: '#738781', fontFamily: 'LatoRegular', fontSize: 11, lineHeight: 16, marginTop: 4 },

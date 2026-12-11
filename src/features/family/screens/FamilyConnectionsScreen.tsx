@@ -4,7 +4,7 @@ import type { FamilyInvite } from '../types/familyTypes';
 import { FamilyCard, FamilyCardTitle } from '../components/FamilyFlowUI';
 
 export function FamilyConnectionsScreen({ invite, isCaregiver, en, onInvite, onOpenSent, onOpenReceived, onOpenActive }: {
-  invite: FamilyInvite | null; isCaregiver: boolean; en: boolean;
+  invite: FamilyInvite | null; isCaregiver: boolean; isInvitedRecipient: boolean; en: boolean;
   onInvite: () => void; onOpenSent: () => void; onOpenReceived: () => void; onOpenActive: () => void;
 }) {
   const active = invite?.status === 'active';
@@ -47,7 +47,7 @@ export function FamilyConnectionsScreen({ invite, isCaregiver, en, onInvite, onO
         </View>
       </View>;
 
-  const hasReceivedInvite = Boolean(isCaregiver && invite && ['pending', 'accepted'].includes(invite.status));
+  const hasReceivedInvite = Boolean(isCaregiver && isInvitedRecipient && invite && ['pending', 'accepted'].includes(invite.status));
   const receivedRowContent = <>
     <View style={styles.iconBox}><Text style={styles.mailIcon}>✉</Text></View>
     <View style={styles.rowCopy}>
@@ -59,7 +59,9 @@ export function FamilyConnectionsScreen({ invite, isCaregiver, en, onInvite, onO
             : (en ? 'Respond using the recipient account' : 'Phản hồi bằng đúng tài khoản người nhận')
           : invite?.status === 'active'
             ? (en ? 'Invitation confirmed; active access belongs to Flow 6' : 'Lời mời đã xác nhận · Quyền đang hiệu lực thuộc Flow 6')
-            : (en ? 'No new invitation' : 'Chưa có lời mời mới')}
+            : invite && isCaregiver && !isInvitedRecipient
+              ? (en ? `Sent to ${invite.email}; sign in with that account to respond` : `Đã gửi tới ${invite.email}; hãy đăng nhập đúng tài khoản để phản hồi`)
+              : (en ? 'No new invitation' : 'Chưa có lời mời mới')}
       </Text>
     </View>
     {hasReceivedInvite ? <LineIcon name="chevron" size={15} color="#A1B1A7" /> : null}
@@ -92,6 +94,13 @@ export function FamilyConnectionsScreen({ invite, isCaregiver, en, onInvite, onO
         <Text style={[styles.statusText, !active && styles.statusTextMuted]}>{status}</Text>
       </View>
       {connectionRow}
+      {!isCaregiver && invite?.status === 'accepted' ? (
+        <Pressable onPress={onOpenSent} accessibilityRole="button">
+          <ImageBackground source={require('../../../assets/cta-gradient.png')} resizeMode="stretch" style={styles.gradientButton}>
+            <Text style={styles.gradientText}>{en ? 'Confirm the recipient' : 'Xác nhận đúng người nhận'}</Text>
+          </ImageBackground>
+        </Pressable>
+      ) : null}
     </FamilyCard>
 
     <FamilyCard>
