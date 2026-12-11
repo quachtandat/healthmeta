@@ -182,10 +182,10 @@ export default function FamilyScreen() {
     <ImageBackground source={require('../../assets/background-mint.png')} resizeMode="stretch" style={s.background}>
       <SafeAreaView style={s.safe} edges={[]}>
         <View style={s.header}>
-          <Pressable onPress={goBack} accessibilityRole="button" accessibilityLabel={en ? 'Back' : 'Quay lại'} style={s.backButton}><LineIcon name="chevron" size={20} color="#20BFA5" style={{ transform: [{ rotate: '180deg' }] }} /></Pressable>
+          <Pressable onPress={goBack} accessibilityRole="button" accessibilityLabel={en ? 'Back' : 'Quay lại'} style={s.backButton}><LineIcon name="chevron" size={20} color="#087B68" style={{ transform: [{ rotate: '180deg' }] }} /></Pressable>
           <Text numberOfLines={1} style={s.head}>{headerTitle}</Text>
           <Pressable accessibilityRole="button" accessibilityLabel={en ? 'Help' : 'Trợ giúp'} onPress={() => router.push('/help')} style={s.headerIconButton}><View style={s.helpCircle}><Text style={s.helpGlyph}>?</Text></View></Pressable>
-          <View style={s.languagePickerAnchor}><LanguagePicker placement="auth" /></View>
+          <LanguagePicker placement="home" />
         </View>
         <AppProfileStrip />
         <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
@@ -311,7 +311,7 @@ function AccessControls({ scopes, en, recipient, onSave, onLeave }: { scopes: st
 
 const s = StyleSheet.create({
   background: { flex: 1 }, safe: { flex: 1, backgroundColor: 'transparent' },
-  header: { height: 66, flexDirection: 'row', alignItems: 'center', paddingLeft: 19, paddingRight: 110, gap: 7 },
+  header: { height: 66, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 19, paddingRight: 105, gap: 7 },
   backButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   back: { fontSize: 32, color: '#20BFA5', lineHeight: 36 }, head: { flex: 1, minWidth: 0, fontSize: 18, lineHeight: 23, fontFamily: 'LatoBold', color: ink },
   headerIconButton: { width: 44, height: 44, flexShrink: 0, alignItems: 'center', justifyContent: 'center', borderRadius: 13, padding: 8 },
