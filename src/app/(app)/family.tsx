@@ -1,8 +1,9 @@
 import { createElement, useCallback, useState, type ReactNode } from 'react';
 import * as SecureStore from 'expo-secure-store';
 import { router, useFocusEffect } from 'expo-router';
-import { Alert, Image, ImageBackground, Modal, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { Alert, Image, ImageBackground, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { LineIcon } from '../../components/LineIcon';
+import { AppConfirmDialog, AppDialogRow } from '../../components/AppConfirmDialog';
 import { AppProfileStrip } from '../../components/AppProfileStrip';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -282,27 +283,30 @@ export default function FamilyScreen() {
           />}
 
         </ScrollView>
-        {revokeConfirm && invite && <View style={s.overlay}>
-          <View style={s.dialog}>
-            <View style={s.sheetHandle} />
-            <Text style={s.popupEyebrow}>{en ? 'REVIEW BEFORE CONTINUING' : 'Xem lại trước khi tiếp tục'}</Text>
-            <Text style={s.dialogTitle}>{en ? 'Stop sharing with Minh?' : 'Ngừng chia sẻ cho Minh?'}</Text>
-            <Text style={s.muted}>{en ? 'Access in the Ngoc Mai → Minh direction will stop. Saved records keep their authors; copies downloaded outside the app may not be retractable.' : 'Quyền truy cập chiều Ngọc Mai → Minh sẽ dừng. Các ghi nhận đã lưu vẫn giữ tác giả; bản sao đã tải ngoài app có giới hạn thu hồi.'}</Text>
-            <Pressable style={s.revokeDanger} onPress={() => {
-              void persistInvite({ ...invite, status: 'revoked' });
-              setRevokeConfirm(false);
-            }}><Text style={s.revokeDangerText}>{en ? 'Stop sharing' : 'Ngừng chia sẻ'}</Text></Pressable>
-            <Pressable style={s.secondary} onPress={() => setRevokeConfirm(false)}><Text style={s.secondaryText}>{en ? 'Go back' : 'Quay lại'}</Text></Pressable>
-          </View>
-        </View>}
-        {acceptConfirm && invite && <View style={s.overlay}><View style={s.dialog}>
-          <View style={s.sheetHandle} />
-          <Text style={s.popupEyebrow}>{en ? 'INVITATION CONFIRMATION' : 'XÁC NHẬN LỜI MỜI'}</Text>
-          <Text style={s.dialogTitle}>{en ? 'Accept sharing from Ngoc Mai?' : 'Nhận chia sẻ từ Ngọc Mai?'}</Text>
-          <Text style={s.muted}>{en ? 'You are using the Minh account. Accept only the permissions you reviewed; your data will not be shared back.' : `Bạn đang dùng tài khoản ${user?.fullName || 'Minh'}. Chỉ nhận các quyền đã xem; không chia sẻ dữ liệu của bạn theo chiều ngược.`}</Text>
-          <Pressable style={s.primary} onPress={() => void acceptInvite()}><Text style={s.primaryText}>{en ? 'Accept' : 'Chấp nhận'}</Text></Pressable>
-          <Pressable style={s.secondary} onPress={() => setAcceptConfirm(false)}><Text style={s.secondaryText}>{en ? 'Go back' : 'Quay lại'}</Text></Pressable>
-        </View></View>}
+        <AppConfirmDialog
+          visible={revokeConfirm && Boolean(invite)}
+          eyebrow={en ? 'REVIEW BEFORE CONTINUING' : 'Xem lại trước khi tiếp tục'}
+          title={en ? 'Stop sharing with Minh?' : 'Ngừng chia sẻ cho Minh?'}
+          description={en ? 'Access in the Ngoc Mai → Minh direction will stop. Saved records keep their authors; copies downloaded outside the app may not be retractable.' : 'Quyền truy cập chiều Ngọc Mai → Minh sẽ dừng. Các ghi nhận đã lưu vẫn giữ tác giả; bản sao đã tải ngoài app có giới hạn thu hồi.'}
+          confirmLabel={en ? 'Stop sharing' : 'Ngừng chia sẻ'}
+          tone="danger"
+          onConfirm={() => {
+            if (invite) void persistInvite({ ...invite, status: 'revoked' });
+            setRevokeConfirm(false);
+          }}
+          cancelLabel={en ? 'Go back' : 'Quay lại'}
+          onCancel={() => setRevokeConfirm(false)}
+        />
+        <AppConfirmDialog
+          visible={acceptConfirm && Boolean(invite)}
+          eyebrow={en ? 'INVITATION CONFIRMATION' : 'XÁC NHẬN LỜI MỜI'}
+          title={en ? 'Accept sharing from Ngoc Mai?' : 'Nhận chia sẻ từ Ngọc Mai?'}
+          description={en ? 'You are using the Minh account. Accept only the permissions you reviewed; your data will not be shared back.' : `Bạn đang dùng tài khoản ${user?.fullName || 'Minh'}. Chỉ nhận các quyền đã xem; không chia sẻ dữ liệu của bạn theo chiều ngược.`}
+          confirmLabel={en ? 'Accept' : 'Chấp nhận'}
+          onConfirm={() => void acceptInvite()}
+          cancelLabel={en ? 'Go back' : 'Quay lại'}
+          onCancel={() => setAcceptConfirm(false)}
+        />
       </SafeAreaView>
     </ImageBackground>
   );
@@ -357,25 +361,25 @@ function AccessControls({ scopes, en, recipient, onSave, onLeave, embedded = fal
       </View>
       <Text style={s.muted}>{en ? 'You can only remove current permissions. Adding access requires a new invitation and consent.' : 'Chỉ bỏ quyền đang có. Muốn thêm quyền cần lời mời/đồng ý mới.'}</Text>
     </>}
-    <Modal transparent visible={confirmReduce} animationType="fade" onRequestClose={() => setConfirmReduce(false)}>
-      <View style={s.overlay}>
-        <View style={s.dialog}>
-          <View style={s.sheetHandle} />
-          <Text style={s.popupEyebrow}>{en ? 'REVIEW BEFORE CONTINUING' : 'Xem lại trước khi tiếp tục'}</Text>
-          <Text style={s.dialogTitle}>{en ? 'Confirm reduced access?' : 'Xác nhận giảm quyền?'}</Text>
-          <Text style={s.muted}>{en ? 'Minh will lose the permissions you removed. The remaining permissions stay active.' : 'Minh sẽ mất các quyền được bỏ chọn; quyền còn lại tiếp tục có hiệu lực.'}</Text>
-          <View style={s.popupRow}><Text style={s.popupLabel}>{en ? 'Direction' : 'Chiều'}</Text><Text style={s.popupValue}>{en ? 'Ngoc Mai → Minh' : 'Ngọc Mai → Minh'}</Text></View>
-          <View style={s.popupRow}><Text style={s.popupLabel}>{en ? 'Original data' : 'Dữ liệu gốc'}</Text><Text style={s.popupValue}>{en ? 'Preserved' : 'Được giữ nguyên'}</Text></View>
-          <View style={s.popupRow}><Text style={s.popupLabel}>{en ? 'Offline devices' : 'Thiết bị offline'}</Text><Text style={s.popupValue}>{en ? 'Update when reconnected' : 'Cập nhật khi kết nối lại'}</Text></View>
-          <Pressable style={s.primary} onPress={() => {
-            onSave(next);
-            setConfirmReduce(false);
-            setEditing(false);
-          }}><Text style={s.primaryText}>{en ? 'Apply reduced access' : 'Áp dụng giảm quyền'}</Text></Pressable>
-          <Pressable style={s.secondary} onPress={() => setConfirmReduce(false)}><Text style={s.secondaryText}>{en ? 'Go back' : 'Quay lại'}</Text></Pressable>
-        </View>
-      </View>
-    </Modal>
+    <AppConfirmDialog
+      visible={confirmReduce}
+      eyebrow={en ? 'REVIEW BEFORE CONTINUING' : 'Xem lại trước khi tiếp tục'}
+      title={en ? 'Confirm reduced access?' : 'Xác nhận giảm quyền?'}
+      description={en ? 'Minh will lose the permissions you removed. The remaining permissions stay active.' : 'Minh sẽ mất các quyền được bỏ chọn; quyền còn lại tiếp tục có hiệu lực.'}
+      confirmLabel={en ? 'Apply reduced access' : 'Áp dụng giảm quyền'}
+      onConfirm={() => {
+        onSave(next);
+        setConfirmReduce(false);
+        setEditing(false);
+      }}
+      cancelLabel={en ? 'Go back' : 'Quay lại'}
+      onCancel={() => setConfirmReduce(false)}
+      onRequestClose={() => setConfirmReduce(false)}
+    >
+      <AppDialogRow label={en ? 'Direction' : 'Chiều'} value={en ? 'Ngoc Mai → Minh' : 'Ngọc Mai → Minh'} />
+      <AppDialogRow label={en ? 'Original data' : 'Dữ liệu gốc'} value={en ? 'Preserved' : 'Được giữ nguyên'} />
+      <AppDialogRow label={en ? 'Offline devices' : 'Thiết bị offline'} value={en ? 'Update when reconnected' : 'Cập nhật khi kết nối lại'} />
+    </AppConfirmDialog>
   </>);
 
   if (recipient) return wrap(<>
