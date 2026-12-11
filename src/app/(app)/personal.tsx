@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { AppCard } from '../../components/AppCard';
 import { AppProfileStrip } from '../../components/AppProfileStrip';
 import { ActivityIndicator, Alert, ImageBackground, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect, type Href } from 'expo-router';
@@ -82,14 +83,14 @@ export default function PersonalScreen() {
     </View>
     <AppProfileStrip />
     <ScrollView contentContainerStyle={styles.content}>
-      <View style={styles.card}>
+      <AppCard style={styles.card}>
         <Text style={styles.section}>{t('accountSection')}</Text>
         <Text style={styles.name}>{user?.fullName || 'HealMata'}</Text>
         <Text style={styles.email}>{user?.email || ''}</Text>
         <Text style={styles.secureNote}>{t('signedInSecurely')}</Text>
-      </View>
+      </AppCard>
 
-      <View style={styles.card}>
+      <AppCard style={styles.card}>
         <Text style={styles.section}>{t('offlineSync')}</Text>
         <View style={styles.networkRow}><View style={[styles.networkDot, online ? styles.online : online === false ? styles.offline : null]} /><Text style={styles.networkText}>{online === null ? t('networkChecking') : online ? t('networkOnline') : t('networkOffline')}</Text></View>
         <Text style={styles.queueHeading}>{t('pendingOperations')} · {pending.length}</Text>
@@ -98,7 +99,7 @@ export default function PersonalScreen() {
           {item.state === 'conflict' ? <Pressable onPress={() => Alert.alert(t('syncConflict'), t('discardNotice'), [{ text: t('staySignedIn'), style: 'cancel' }, { text: t('reviewConflict'), onPress: async () => { await discardPendingOperation(accountId, item.id); setPending(await listPendingOperations(accountId)); router.push('/medications' as Href); } }])}><Text style={styles.reviewText}>{t('reviewConflict')}</Text></Pressable> : <Text style={styles.pendingState}>…</Text>}
         </View>) : <Text style={styles.empty}>{t('noPendingOperations')}</Text>}
         {pending.length ? <Pressable disabled={!online || busy} onPress={() => void sync()} style={[styles.syncButton, (!online || busy) && styles.disabled]}><Text style={styles.syncButtonText}>{busy ? t('syncing') : t('syncNow')}</Text></Pressable> : null}
-      </View>
+      </AppCard>
 
       {notice ? <Text accessibilityRole="status" style={styles.notice}>{notice}</Text> : null}
       {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
