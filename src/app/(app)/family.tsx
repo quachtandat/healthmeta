@@ -161,14 +161,9 @@ export default function FamilyScreen() {
   };
 
   const dataScopeSummary = () => {
-    const values = [
-      schedule && (en ? 'Medication schedules' : 'Lịch thuốc'),
-      medicine && (en ? 'Medication records' : 'Ghi nhận thuốc'),
-      health && (en ? 'Health records' : 'Dữ liệu sức khỏe'),
-    ].filter((value): value is string => Boolean(value));
-    if (!values.length) return en ? 'No data selected' : 'Không chọn dữ liệu';
-    if (values.length === 3) return en ? 'Medication and health selected' : 'Thuốc và sức khỏe đã chọn';
-    return values.join(', ');
+    const values = selectedScopes();
+    if (!values.length) return en ? 'No permissions selected' : 'Chưa chọn quyền chia sẻ';
+    return values.join(' · ');
   };
 
   const headerTitle = sharedView
@@ -331,8 +326,8 @@ const s = StyleSheet.create({
   background: { flex: 1 }, safe: { flex: 1, backgroundColor: 'transparent' },
   header: { height: 66, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 19 },
   back: { fontSize: 34, color: green, lineHeight: 38 }, head: { flex: 1, fontSize: 21, fontFamily: 'LatoBold', color: ink },
-  helpButton: { width: 28, height: 28, borderRadius: 14, borderWidth: 1, borderColor: '#8EB7A6', alignItems: 'center', justifyContent: 'center', marginHorizontal: 7 },
-  helpText: { color: '#087B68', fontSize: 16, lineHeight: 20, fontFamily: 'LatoBold' },
+  helpButton: { width: 30, height: 30, flexShrink: 0, borderRadius: 15, borderWidth: 1, borderColor: '#8EB7A6', alignItems: 'center', justifyContent: 'center', marginHorizontal: 7 },
+  helpText: { color: '#087B68', fontSize: 17, lineHeight: 21, fontFamily: 'LatoBold' },
   content: { paddingHorizontal: 19, paddingTop: 8, paddingBottom: 22 },
   hero: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14, paddingHorizontal: 2, minHeight: 82 },
   mascot: { width: 74, height: 78, flexShrink: 0 },
