@@ -23,13 +23,8 @@ export function ConnectionPermissionsScreen({ invite, en, children, onBackToFami
   const owner = invite.ownerName || (en ? 'Ngoc Mai' : 'Ngọc Mai');
   const recipient = invite.name || 'Minh';
   const active = invite.status === 'active';
-  const statusLabel = active
-    ? (en ? 'Active' : 'Đang hiệu lực')
-    : invite.status === 'revoked' || invite.status === 'canceled' || invite.status === 'left'
-      ? (en ? 'Sharing stopped' : 'Đã ngừng chia sẻ')
-      : invite.status === 'accepted'
-        ? (en ? 'Awaiting owner confirmation' : 'Chờ chủ hồ sơ xác nhận')
-        : (en ? 'Invitation pending' : 'Lời mời đang chờ');
+  // HM-SCR-17 represents an existing grant, not an invitation awaiting acceptance.
+  const statusLabel = active ? (en ? 'Active' : 'Đang hiệu lực') : (en ? 'Sharing stopped' : 'Đã ngừng chia sẻ');
 
   return <>
     <FamilyCard style={styles.card}>
@@ -41,7 +36,7 @@ export function ConnectionPermissionsScreen({ invite, en, children, onBackToFami
         {permissionItems.map(item => {
           const allowed = hasScope(item.terms);
           const value = item.kind === 'view'
-            ? (allowed ? (en ? 'Can view' : 'Được xem') : (en ? 'Not shared' : 'Không chia sẻ'))
+            ? (allowed ? (en ? 'Can view' : 'Được xem') : (en ? 'Not shared' : 'Không được chia sẻ'))
             : (allowed ? (en ? 'Allowed' : 'Được phép') : (en ? 'Not allowed' : 'Không được phép'));
           const english: Record<string, string> = {
             'Lịch thuốc': 'Medication schedule',
@@ -56,11 +51,9 @@ export function ConnectionPermissionsScreen({ invite, en, children, onBackToFami
           </View>;
         })}
       </View>
-      <View style={styles.note}>
-        <Text style={styles.noteText}>{en
-          ? 'Changes apply only to this sharing direction.'
-          : 'Thay đổi chỉ áp dụng cho chiều chia sẻ này.'}</Text>
-      </View>
+      <Text style={styles.noteText}>{en
+        ? 'Changes apply only to this sharing direction.'
+        : 'Thay đổi chỉ áp dụng cho chiều chia sẻ này.'}</Text>
       {children}
     </FamilyCard>
     <Pressable onPress={onBackToFamily} accessibilityRole="button" style={styles.backButton}>
@@ -82,8 +75,7 @@ const styles = StyleSheet.create({
   permissionValue: { fontFamily: 'LatoBold', fontSize: 12, lineHeight: 18, textAlign: 'right' },
   allowed: { color: '#087B68' },
   denied: { color: '#8B9690' },
-  note: { backgroundColor: '#F4F8F5', borderRadius: 12, padding: 12, marginTop: 14, marginBottom: 2 },
-  noteText: { color: '#5D7B6B', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 18 },
+  noteText: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 22, marginTop: 12, marginBottom: 4 },
   backButton: { minHeight: 46, alignItems: 'center', justifyContent: 'center', marginTop: 2, marginBottom: 12 },
   backText: { color: '#087B68', fontFamily: 'LatoBold', fontSize: 14, lineHeight: 20 },
 });
