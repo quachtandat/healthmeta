@@ -68,11 +68,16 @@ Added `src/components/AppScreenHeader.tsx` with explicit `standard`, `compact`, 
 
 ### Semantic theme tokens
 
-Expanded `src/theme/colors.ts` with semantic aliases for the existing prototype palette (brand shades, heading/body/navigation text, card and field borders, icon colors, mint/success surfaces, and shadow color). Adopted these tokens across the seven main-app routes, bottom navigation, profile strip, auth controls/screens, Family feature screens, and Medication Log feature screens. Values are aliases to the existing hex colors; this pass does not intentionally recolor the UI. Existing typography, spacing, radius, size, and shadow tokens remain available for gradual adoption where exact values match.
+Expanded `src/theme/colors.ts` with semantic aliases for the existing prototype palette (brand shades, heading/body/navigation text, card and field borders, icon colors, mint/success surfaces, dialog overlays, action colors, and shadow color). Adopted these tokens across the seven main-app routes, bottom navigation, profile strip, auth controls/screens, Family feature screens, Medication Log feature screens, and shared UI primitives (`AppAction`, `AppInfoRow`, `AppCard`, `AppConfirmDialog`). Values are aliases to the existing hex colors; this pass does not intentionally recolor the UI. Existing typography, spacing, radius, size, and shadow tokens remain available for gradual adoption where exact values match.
+
+### Shared Family permission row
+
+Extended `FamilyPermission` with an `owner` variant matching the trailing-checkbox layout used by the owner-side permission editor in `family.tsx`. The route now delegates the checkbox interaction and presentation to the feature component while preserving its trailing checkbox, dimensions, border, and text spacing.
 
 ## Remaining audit candidates
 
 - `medications.tsx` still owns its date/time `MedicationField` and clock/calendar glyphs. The field has its own US-style date and AM/PM editing contract; keep it separate unless another feature adopts the exact same contract.
+- `FamilyPermission` now covers both the recipient-side and owner-side checkbox rows. Other feature-specific status pills, timeline markers, and confirmation flows remain local where their state/interaction contract differs.
 - `health.tsx` date/time pickers are platform-specific and have different interaction states. Keep the UI local; extract only pure logic when exact behavior is shared.
 - `PrimaryButton` and `AuthPrimaryButton`/`AuthFlowControls` have different visual contracts (global component vs. auth gradient/field controls); do not merge them without a prototype comparison.
 - Several one-off status pills, timeline markers, and feature-specific permission rows remain local because their states and layout differ. Continue extracting only when a second real use appears.
