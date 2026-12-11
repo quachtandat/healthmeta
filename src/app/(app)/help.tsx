@@ -57,7 +57,7 @@ function HelpRow({ icon, title, description, last = false }: { icon: 'help' | 'f
         <Text style={styles.rowTitle}>{title}</Text>
         <Text style={styles.rowDescription}>{description}</Text>
       </View>
-      <LineIcon name="chevron" size={15} color=colors.iconMuted />
+      <LineIcon name="chevron" size={15} color={colors.iconMuted} />
     </View>
   );
 }
