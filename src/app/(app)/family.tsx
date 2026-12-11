@@ -30,6 +30,7 @@ export default function FamilyScreen() {
   const ownerId = 'prototype-mai';
   const [invite, setInvite] = useState<Invite | null>(null);
   const [acceptConfirm, setAcceptConfirm] = useState(false);
+  const [revokeConfirm, setRevokeConfirm] = useState(false);
   const [step, setStep] = useState<FamilyScreenStep>('home');
   const [name, setName] = useState('Minh');
   const [email, setEmail] = useState('minh@example.com');
@@ -206,14 +207,7 @@ export default function FamilyScreen() {
             isCaregiver={isCaregiver}
             onBackToFamily={() => setPermissionView(false)}
           >
-            <AccessControls key={`permissions-${invite.scopes.join('|')}`} scopes={invite.scopes} en={en} recipient={isCaregiver} onReduce={() => setReduceView(true)} onSave={scopes => void persistInvite({ ...invite, scopes })} onLeave={() => Alert.alert(
-              en ? (isCaregiver ? 'Leave received access?' : 'Stop sharing with Minh?') : (isCaregiver ? 'Rời quyền đang nhận?' : 'Ngừng chia sẻ cho Minh?'),
-              en ? 'Access in the Ngoc Mai → Minh direction will stop. Saved records keep their authors; copies downloaded outside the app may not be retractable.' : 'Quyền truy cập chiều Ngọc Mai → Minh sẽ dừng. Các ghi nhận đã lưu vẫn giữ tác giả; bản sao đã tải ngoài app có giới hạn thu hồi.',
-              [
-                { text: en ? 'Go back' : 'Quay lại', style: 'cancel' },
-                { text: en ? 'Stop sharing' : 'Ngừng chia sẻ', style: 'destructive', onPress: () => { void persistInvite({ ...invite, status: 'revoked' }); } },
-              ],
-            )} embedded />
+            <AccessControls key={`permissions-${invite.scopes.join('|')}`} scopes={invite.scopes} en={en} recipient={isCaregiver} onReduce={() => setReduceView(true)} onSave={scopes => void persistInvite({ ...invite, scopes })} onLeave={() => setRevokeConfirm(true)} embedded />
           </ConnectionPermissionsScreen>}
           {permissionView && reduceView && invite && <AccessControls key={`reduce-${invite.scopes.join('|')}`} scopes={invite.scopes} en={en} recipient={false} embedded reduceScreen onCancel={() => setReduceView(false)} onSave={scopes => { void persistInvite({ ...invite, scopes }); setReduceView(false); }} onLeave={() => undefined} />}
           {!permissionView && sharedView && invite?.status === 'active' ? <>
@@ -288,6 +282,18 @@ export default function FamilyScreen() {
           />}
 
         </ScrollView>
+        {revokeConfirm && invite && <View style={s.overlay}>
+          <View style={s.dialog}>
+            <View style={s.sheetHandle} />
+            <Text style={s.dialogTitle}>{en ? 'Stop sharing with Minh?' : 'Ngừng chia sẻ cho Minh?'}</Text>
+            <Text style={s.muted}>{en ? 'Access in the Ngoc Mai → Minh direction will stop. Saved records keep their authors; copies downloaded outside the app may not be retractable.' : 'Quyền truy cập chiều Ngọc Mai → Minh sẽ dừng. Các ghi nhận đã lưu vẫn giữ tác giả; bản sao đã tải ngoài app có giới hạn thu hồi.'}</Text>
+            <Pressable style={s.revokeDanger} onPress={() => {
+              void persistInvite({ ...invite, status: 'revoked' });
+              setRevokeConfirm(false);
+            }}><Text style={s.revokeDangerText}>{en ? 'Stop sharing' : 'Ngừng chia sẻ'}</Text></Pressable>
+            <Pressable style={s.secondary} onPress={() => setRevokeConfirm(false)}><Text style={s.secondaryText}>{en ? 'Go back' : 'Quay lại'}</Text></Pressable>
+          </View>
+        </View>}
         {acceptConfirm && invite && <View style={s.overlay}><View style={s.dialog}>
           <View style={s.sheetHandle} />
           <Text style={s.popupEyebrow}>{en ? 'INVITATION CONFIRMATION' : 'XÁC NHẬN LỜI MỜI'}</Text>
@@ -426,6 +432,7 @@ const s = StyleSheet.create({
   secondary: { borderWidth: 1, borderColor: '#DCE9E2', backgroundColor: '#FFFFFF', borderRadius: 15, minHeight: 46, alignItems: 'center', justifyContent: 'center', marginTop: 10, paddingHorizontal: 14 }, secondaryText: { color: green, fontFamily: 'LatoBold', fontSize: 13 },
   prototypeSecondary: { minHeight: 48, borderRadius: 15, backgroundColor: '#EDF5EF', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, marginTop: 10 }, prototypeSecondaryText: { color: '#285E4C', fontFamily: 'LatoBold', fontSize: 16, lineHeight: 23, textAlign: 'center' }, prototypeGhost: { minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, marginTop: 4 }, prototypeGhostText: { color: '#096957', fontFamily: 'LatoBold', fontSize: 15, lineHeight: 22, textAlign: 'center' },
   danger: { borderWidth: 1, borderColor: '#E4CBC8', backgroundColor: '#FFFFFF', borderRadius: 15, minHeight: 46, alignItems: 'center', justifyContent: 'center', marginTop: 10, paddingHorizontal: 14 }, dangerText: { color: '#A63D3D', fontFamily: 'LatoBold', fontSize: 13 },
+  revokeDanger: { minHeight: 46, backgroundColor: '#B94B45', borderRadius: 15, alignItems: 'center', justifyContent: 'center', marginTop: 10, paddingHorizontal: 14 }, revokeDangerText: { color: '#FFFFFF', fontFamily: 'LatoBold', fontSize: 13 },
   label: { fontSize: 12, color: '#657C70', fontFamily: 'LatoRegular', marginTop: 14, marginBottom: 7 }, input: { minHeight: 47, borderWidth: 1, borderColor: '#DFE9E3', borderRadius: 13, paddingHorizontal: 13, color: ink, backgroundColor: '#FFFFFF', fontSize: 14 },
   permission: { minHeight: 45, borderBottomWidth: 1, borderBottomColor: '#EEF2EF', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 7 },
   permissionText: { fontSize: 13, color: '#526D63', flex: 1, paddingRight: 10 }, checkbox: { width: 20, height: 20, borderRadius: 5, borderWidth: 1.5, borderColor: '#B8CBC0', alignItems: 'center', justifyContent: 'center' }, checkboxOn: { backgroundColor: green, borderColor: green }, checkmark: { color: '#FFFFFF', fontSize: 13, fontFamily: 'LatoBold' },
