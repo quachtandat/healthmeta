@@ -24,7 +24,7 @@ export function ConnectionPermissionsScreen({ invite, en, children, onBackToFami
   const recipient = invite.name || 'Minh';
   const active = invite.status === 'active';
   // HM-SCR-17 represents an existing grant, not an invitation awaiting acceptance.
-  const statusLabel = active ? (en ? 'Active' : 'Đang hiệu lực') : (en ? 'Sharing stopped' : 'Đã ngừng chia sẻ');
+  const statusLabel = active ? (en ? 'Active.' : 'Đang hiệu lực.') : (en ? 'Sharing stopped' : 'Đã ngừng chia sẻ');
 
   return <>
     <FamilyCard style={styles.card}>
