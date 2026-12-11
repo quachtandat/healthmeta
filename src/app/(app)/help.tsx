@@ -1,3 +1,4 @@
+import { AppScreenHeader } from '../../components/AppScreenHeader';
 import { ImageBackground, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppCard } from '../../components/AppCard';
@@ -18,7 +19,7 @@ export default function HelpScreen() {
   return (
     <ImageBackground source={require('../../assets/background-mint.png')} resizeMode="stretch" style={styles.background}>
       <SafeAreaView style={styles.safeArea} edges={[]}>
-        <View style={styles.header}>
+        <AppScreenHeader variant="standard">
           <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" onPress={back} style={styles.backButton}>
             <LineIcon name="chevron" size={20} color={brand} style={{ transform: [{ rotate: '180deg' }] }} />
           </Pressable>
@@ -27,7 +28,7 @@ export default function HelpScreen() {
             <View style={styles.helpCircle}><Text style={styles.helpQuestion}>?</Text></View>
           </Pressable>
           <LanguagePicker placement="home" />
-        </View>
+        </AppScreenHeader>
         <AppProfileStrip />
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           <AppCard variant="elevated">
