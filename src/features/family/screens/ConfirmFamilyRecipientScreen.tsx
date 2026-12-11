@@ -1,3 +1,4 @@
+import { colors } from '../../../theme';
 import { StyleSheet, Text } from 'react-native';
 import { FamilyAction, FamilyCard, FamilyInfoRow } from '../components/FamilyFlowUI';
 import type { FamilyInvite } from '../types/familyTypes';
@@ -23,6 +24,6 @@ export function ConfirmFamilyRecipientScreen({ invite, ownerName, en, onConfirm,
   </FamilyCard>;
 }
 const styles = StyleSheet.create({
-  title: { color: '#334844', fontFamily: 'LatoBold', fontSize: 17, lineHeight: 24, marginBottom: 13 },
-  notice: { color: '#526D63', backgroundColor: '#EEF7F1', borderRadius: 13, padding: 11, marginTop: 13, fontFamily: 'LatoRegular', fontSize: 11, lineHeight: 17 },
+  title: { color: 'colors.textPrimary', fontFamily: 'LatoBold', fontSize: 17, lineHeight: 24, marginBottom: 13 },
+  notice: { color: 'colors.textMuted', backgroundColor: '#EEF7F1', borderRadius: 13, padding: 11, marginTop: 13, fontFamily: 'LatoRegular', fontSize: 11, lineHeight: 17 },
 });
