@@ -1,3 +1,4 @@
+import { colors, radius } from '../theme';
 import type { ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
@@ -11,13 +12,13 @@ export function AppCard({ children, style, variant = 'default' }: {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 23,
+    backgroundColor: colors.surface,
+    borderRadius: radius.card,
     borderWidth: 1,
-    borderColor: '#EDF1ED',
+    borderColor: colors.borderCard,
     padding: 18,
     marginBottom: 14,
-    shadowColor: '#25483A',
+    shadowColor: colors.shadowColor,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.05,
     shadowRadius: 18,
