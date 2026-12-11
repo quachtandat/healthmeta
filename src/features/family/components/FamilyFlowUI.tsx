@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } fro
 
 const ink = '#334844';
 const green = '#087B68';
+const brandDark = '#167C70';
 
 export function FamilyCard({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   return <View style={[styles.card, style]}>{children}</View>;
@@ -43,10 +44,10 @@ const styles = StyleSheet.create({
   infoRow: { minHeight: 40, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: '#EFF3EF' },
   infoLabel: { flex: 1, color: '#738781', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 18 },
   infoValue: { flex: 1.2, color: ink, fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 18, textAlign: 'right' },
-  action: { minHeight: 46, borderRadius: 15, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 11, marginTop: 10 },
+  action: { minHeight: 46, borderRadius: 15, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 12, marginTop: 10 },
   primary: { backgroundColor: '#20BFA5' },
-  secondary: { backgroundColor: '#EDF5EF', borderWidth: 1, borderColor: '#DFE9E3' },
-  ghost: { backgroundColor: 'transparent' },
+  secondary: { minHeight: 46, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#DFE9E3' },
+  ghost: { minHeight: 40, paddingHorizontal: 9, paddingVertical: 9, backgroundColor: 'transparent' },
   actionText: { fontFamily: 'LatoBold', fontSize: 14, lineHeight: 20, textAlign: 'center', color: '#FFFFFF' },
   ghostText: { color: green, fontFamily: 'LatoRegular' },
   disabled: { opacity: 0.5 },
