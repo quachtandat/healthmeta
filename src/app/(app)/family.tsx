@@ -196,10 +196,14 @@ export default function FamilyScreen() {
         </View>
         <AppProfileStrip />
         <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
-          {permissionView && invite && <>
-            <ConnectionPermissionsScreen invite={invite} en={en} isCaregiver={isCaregiver} />
-            <AccessControls key={`permissions-${invite.scopes.join('|')}`} scopes={invite.scopes} en={en} recipient={isCaregiver} onSave={scopes => void persistInvite({ ...invite, scopes })} onLeave={() => { void persistInvite({ ...invite, status: isCaregiver ? 'left' : 'revoked' }); setPermissionView(false); }} />
-          </>}
+          {permissionView && invite && <ConnectionPermissionsScreen
+            invite={invite}
+            en={en}
+            isCaregiver={isCaregiver}
+            onBackToFamily={() => setPermissionView(false)}
+          >
+            <AccessControls key={`permissions-${invite.scopes.join('|')}`} scopes={invite.scopes} en={en} recipient={isCaregiver} onSave={scopes => void persistInvite({ ...invite, scopes })} onLeave={() => { void persistInvite({ ...invite, status: isCaregiver ? 'left' : 'revoked' }); setPermissionView(false); }} embedded />
+          </ConnectionPermissionsScreen>}
           {!permissionView && sharedView && invite?.status === 'active' ? <>
             <View style={s.hero}>
               <Image source={require('../../assets/healmata-mascot.png')} style={s.mascot} resizeMode="contain" />
@@ -292,31 +296,39 @@ function Permission({ label, value, onChange }: { label: string; value: boolean;
   </Pressable>;
 }
 
-function AccessControls({ scopes, en, recipient, onSave, onLeave }: { scopes: string[]; en: boolean; recipient: boolean; onSave: (scopes: string[]) => void; onLeave: () => void }) {
+function AccessControls({ scopes, en, recipient, onSave, onLeave, embedded = false }: { scopes: string[]; en: boolean; recipient: boolean; onSave: (scopes: string[]) => void; onLeave: () => void; embedded?: boolean }) {
   const lower = scopes.map(x => x.toLocaleLowerCase());
   const [editing, setEditing] = useState(false);
   const [review, setReview] = useState(false);
   const [schedule, setSchedule] = useState(lower.some(x => x.includes('medication schedules') || x === 'lịch thuốc'));
   const [medicine, setMedicine] = useState(lower.some(x => x.includes('medication records') || x === 'ghi nhận thuốc'));
-  const [health, setHealth] = useState(lower.some(x => x.includes('health records') || x === 'dữ liệu sức khỏe'));
+  const [health, setHealth] = useState(lower.some(x => x.includes('health records') || x.includes('sức khỏe')));
   const [write, setWrite] = useState(lower.some(x => x.includes('on your behalf') || x.includes('nhập hộ')));
   const [edit, setEdit] = useState(lower.some(x => x.includes('amend') || x.includes('hiệu chỉnh')));
-  const next = [schedule && (en ? 'Medication schedules' : 'Lịch thuốc'), medicine && (en ? 'Medication records' : 'Ghi nhận thuốc'), health && (en ? 'Health records' : 'Dữ liệu sức khỏe'), write && (en ? 'Can enter on your behalf' : 'Được phép nhập hộ'), edit && (en ? 'Can amend records' : 'Được phép hiệu chỉnh')].filter((x): x is string => Boolean(x));
-  if (recipient) return <View style={s.card}><Text style={s.cardTitle}>{en ? 'Connection access' : 'Quyền đang nhận'}</Text><Text style={s.muted}>{en ? 'You can leave this connection at any time.' : 'Bạn có thể rời kết nối này bất cứ lúc nào.'}</Text><Pressable style={s.secondary} onPress={onLeave}><Text style={s.secondaryText}>{en ? 'Leave connection' : 'Rời kết nối'}</Text></Pressable></View>;
-  if (!editing) return <View style={s.card}><Text style={s.cardTitle}>{en ? 'Manage access' : 'Quản lý quyền'}</Text><Text style={s.muted}>{en ? 'Reduce access or stop sharing this direction.' : 'Giảm quyền hoặc ngừng chiều chia sẻ hiện tại.'}</Text><Pressable style={s.secondary} onPress={() => setEditing(true)}><Text style={s.secondaryText}>{en ? 'Adjust permissions' : 'Điều chỉnh giảm quyền'}</Text></Pressable><Pressable style={s.danger} onPress={onLeave}><Text style={s.dangerText}>{en ? 'Stop all sharing' : 'Ngừng toàn bộ chia sẻ'}</Text></Pressable></View>;
-  return <View style={s.card}>
+  const next = [schedule && (en ? 'Medication schedules' : 'Lịch thuốc'), medicine && (en ? 'Medication records' : 'Ghi nhận thuốc'), health && (en ? 'Health records' : 'Sức khỏe'), write && (en ? 'Can enter on your behalf' : 'Được phép nhập hộ'), edit && (en ? 'Can amend records' : 'Được phép hiệu chỉnh')].filter((x): x is string => Boolean(x));
+  const wrap = (children: React.ReactNode) => embedded ? <>{children}</> : <View style={s.card}>{children}</>;
+  if (recipient) return wrap(<>
+    <Text style={s.cardTitle}>{en ? 'Connection access' : 'Quyền đang nhận'}</Text>
+    <Text style={s.muted}>{en ? 'You can leave this connection at any time.' : 'Bạn có thể rời kết nối này bất cứ lúc nào.'}</Text>
+    <Pressable style={s.secondary} onPress={onLeave}><Text style={s.secondaryText}>{en ? 'Leave connection' : 'Rời kết nối'}</Text></Pressable>
+  </>);
+  if (!editing) return wrap(<>
+    <Pressable style={s.secondary} onPress={() => setEditing(true)}><Text style={s.secondaryText}>{en ? 'Adjust permissions' : 'Điều chỉnh giảm quyền'}</Text></Pressable>
+    <Pressable style={s.danger} onPress={onLeave}><Text style={s.dangerText}>{en ? 'Stop all sharing' : 'Ngừng toàn bộ chia sẻ'}</Text></Pressable>
+  </>);
+  return wrap(<>
     <Text style={s.cardTitle}>{review ? (en ? 'Review reduced access' : 'Xem lại quyền đã giảm') : (en ? 'Choose reduced access' : 'Chọn giảm quyền')}</Text>
     {review ? <>{next.map(x => <Text key={x} style={s.scope}>✓  {x}</Text>)}<Text style={s.muted}>{en ? 'Removed permissions take effect after confirmation.' : 'Quyền bị bỏ chọn có hiệu lực sau khi xác nhận.'}</Text><Pressable style={s.primary} onPress={() => { onSave(next); setEditing(false); setReview(false); }}><Text style={s.primaryText}>{en ? 'Confirm changes' : 'Xác nhận thay đổi'}</Text></Pressable><Pressable style={s.link} onPress={() => setReview(false)}><Text style={s.linkText}>{en ? 'Back to permissions' : 'Quay lại chọn quyền'}</Text></Pressable></> : <>
       <Permission label={en ? 'Medication schedules' : 'Lịch thuốc'} value={schedule} onChange={value => !value && setSchedule(false)} />
       <Permission label={en ? 'Medication records' : 'Ghi nhận thuốc'} value={medicine} onChange={value => !value && setMedicine(false)} />
-      <Permission label={en ? 'Health records' : 'Dữ liệu sức khỏe'} value={health} onChange={value => !value && setHealth(false)} />
+      <Permission label={en ? 'Health records' : 'Sức khỏe'} value={health} onChange={value => !value && setHealth(false)} />
       <Permission label={en ? 'Allow entries on your behalf' : 'Cho phép nhập hộ'} value={write} onChange={value => !value && setWrite(false)} />
       <Permission label={en ? 'Allow amendments' : 'Cho phép hiệu chỉnh'} value={edit} onChange={value => !value && setEdit(false)} />
       <Text style={s.muted}>{en ? 'You can remove access here; adding new access requires a new invitation.' : 'Tại đây chỉ có thể giảm quyền; muốn cấp thêm cần tạo lời mời mới.'}</Text>
       <Pressable style={s.primary} onPress={() => setReview(true)}><Text style={s.primaryText}>{en ? 'Review changes' : 'Xem lại thay đổi'}</Text></Pressable>
       <Pressable style={s.link} onPress={() => setEditing(false)}><Text style={s.linkText}>{en ? 'Cancel' : 'Hủy'}</Text></Pressable>
     </>}
-  </View>;
+  </>);
 }
 
 const s = StyleSheet.create({
