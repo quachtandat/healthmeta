@@ -39,12 +39,12 @@ export function ReceivedFamilyInviteScreen({ invite, en, onAccept, onDecline }: 
 
 const styles = StyleSheet.create({
   card: { padding: 18 },
-  title: { color: 'colors.textPrimary', fontFamily: 'LatoBold', fontSize: 17, lineHeight: 24, marginBottom: 13 },
+  title: { color: colors.textPrimary, fontFamily: 'LatoBold', fontSize: 17, lineHeight: 24, marginBottom: 13 },
   summary: { margin: 0 },
-  summaryRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: 'colors.borderDivider' },
+  summaryRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: colors.borderDivider },
   lastSummaryRow: { borderBottomWidth: 0 },
-  summaryLabel: { flex: 1, minWidth: 80, color: 'colors.textSecondary', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 18 },
-  summaryValue: { flexGrow: 0, flexShrink: 1, maxWidth: '65%', color: 'colors.textPrimary', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 17.4, textAlign: 'right' },
+  summaryLabel: { flex: 1, minWidth: 80, color: colors.textSecondary, fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 18 },
+  summaryValue: { flexGrow: 0, flexShrink: 1, maxWidth: '65%', color: colors.textPrimary, fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 17.4, textAlign: 'right' },
   banner: { flexDirection: 'row', alignItems: 'flex-start', gap: 9, backgroundColor: '#EEF7F1', borderRadius: 13, paddingVertical: 11, paddingHorizontal: 13, marginTop: 12, marginBottom: 3 },
   bannerIcon: { width: 16, height: 17, borderWidth: 1.3, borderColor: '#5D7B6B', borderTopLeftRadius: 5, borderTopRightRadius: 5, borderBottomLeftRadius: 8, borderBottomRightRadius: 8, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
   bannerCheck: { color: '#5D7B6B', fontSize: 9, lineHeight: 11, fontFamily: 'LatoBold' },
