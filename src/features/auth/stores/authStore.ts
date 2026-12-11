@@ -21,6 +21,7 @@ export type AuthStoreState = {
 export type AuthStoreActions = {
   checkSession: () => Promise<void>;
   login: (credentials: LoginCredentials) => Promise<void>;
+  socialLogin: (provider: 'google' | 'facebook', identityToken: string) => Promise<void>;
   register: (input: RegisterInput) => Promise<void>;
   logout: () => Promise<void>;
   setSessionExpired: () => Promise<void>;
@@ -111,6 +112,22 @@ const actions: AuthStoreActions = {
       update({ authState: 'AUTHENTICATED', currentUser: user, accessToken: token.accessToken, refreshToken: token.refreshToken, isAuthenticated: true, isLoading: false, error: null });
     } catch (error) {
       update({ ...initialState, authState: 'UNAUTHENTICATED', error: detailsFromError(error) });
+      throw error;
+    }
+  },
+  async socialLogin(provider, identityToken) {
+    update({ authState: 'AUTHENTICATING', isLoading: true, error: null });
+    try {
+      const existingToken = await dependencies.tokenStorage.getToken();
+      const priorAccountId = state.currentUser?.userId ?? existingToken?.userId;
+      const result = await dependencies.authService.socialLogin(provider, identityToken);
+      if (priorAccountId && priorAccountId !== result.user.userId) await clearAccountDataCache();
+      await dependencies.tokenStorage.saveToken(getToken(result));
+      const { token, user } = result;
+      update({ authState: 'AUTHENTICATED', currentUser: user, accessToken: token.accessToken, refreshToken: token.refreshToken, isAuthenticated: true, isLoading: false, error: null });
+    } catch (error) {
+      update({ ...initialState, authState: 'UNAUTHENTICATED', error: detailsFromError(error) });
+      throw error;
     }
   },
   async register(input) {
