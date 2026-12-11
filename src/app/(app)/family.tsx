@@ -6,7 +6,6 @@ import { Alert, Image, ImageBackground, Pressable, ScrollView, Share, StyleSheet
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuthStore } from '../../features/auth/stores/authStore';
 import { useLanguage } from '../../i18n/LanguageProvider';
-import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 import { getFamilyInvite, saveFamilyInvite } from '../../features/family/services/familyInviteStorage';
 import type { FamilyInvite as Invite, FamilyScreenStep } from '../../features/family/types/familyTypes';
 import { FamilyConnectionsScreen } from '../../features/family/screens/FamilyConnectionsScreen';
