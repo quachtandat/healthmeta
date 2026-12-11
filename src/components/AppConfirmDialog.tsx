@@ -13,6 +13,8 @@ type AppConfirmDialogProps = {
   onCancel: () => void;
   tone?: 'primary' | 'danger';
   onRequestClose?: () => void;
+  confirmDisabled?: boolean;
+  cancelDisabled?: boolean;
 };
 
 export function AppConfirmDialog({
@@ -27,6 +29,8 @@ export function AppConfirmDialog({
   onCancel,
   tone = 'primary',
   onRequestClose,
+  confirmDisabled = false,
+  cancelDisabled = false,
 }: AppConfirmDialogProps) {
   return (
     <Modal transparent visible={visible} animationType="fade" onRequestClose={onRequestClose ?? onCancel}>
@@ -37,10 +41,10 @@ export function AppConfirmDialog({
           <Text style={styles.title}>{title}</Text>
           {description ? <Text style={styles.description}>{description}</Text> : null}
           {children}
-          <Pressable accessibilityRole="button" onPress={onConfirm} style={[styles.confirm, tone === 'danger' && styles.danger]}>
+          <Pressable accessibilityRole="button" disabled={confirmDisabled} onPress={onConfirm} style={[styles.confirm, tone === 'danger' && styles.danger, confirmDisabled && styles.disabled]>
             <Text style={styles.confirmText}>{confirmLabel}</Text>
           </Pressable>
-          <Pressable accessibilityRole="button" onPress={onCancel} style={styles.cancel}>
+          <Pressable accessibilityRole="button" disabled={cancelDisabled} onPress={onCancel} style={[styles.cancel, cancelDisabled && styles.disabled]>
             <Text style={styles.cancelText}>{cancelLabel}</Text>
           </Pressable>
         </View>
@@ -70,6 +74,7 @@ const styles = StyleSheet.create({
   rowValue: { color: '#334844', fontSize: 12, fontFamily: 'LatoBold', flex: 1.5, textAlign: 'right' },
   confirm: { minHeight: 48, backgroundColor: '#087B68', borderRadius: 15, alignItems: 'center', justifyContent: 'center', marginTop: 12, paddingHorizontal: 14, paddingVertical: 12 },
   danger: { backgroundColor: '#B34232' },
+  disabled: { opacity: 0.48 },
   confirmText: { fontSize: 16, lineHeight: 23, color: '#FFFFFF', fontFamily: 'LatoBold', textAlign: 'center' },
   cancel: { minHeight: 48, backgroundColor: '#EDF5EF', borderRadius: 15, alignItems: 'center', justifyContent: 'center', marginTop: 8, paddingHorizontal: 14, paddingVertical: 12 },
   cancelText: { fontSize: 16, lineHeight: 23, color: '#285E4C', fontFamily: 'LatoBold', textAlign: 'center' },
