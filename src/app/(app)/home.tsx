@@ -1,3 +1,4 @@
+import { AppScreenHeader } from '../../components/AppScreenHeader';
 import { useCallback, useState } from 'react';
 import { Alert, Image, ImageBackground, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -75,13 +76,13 @@ export default function HomeScreen() {
   return (
     <View style={styles.background}>
       <SafeAreaView style={styles.safeArea} edges={[]}>
-        <View style={styles.header}>
+        <AppScreenHeader variant="home">
           <Image source={logo} resizeMode="contain" style={styles.logo} accessibilityLabel="HealMata" />
           <Pressable accessibilityRole="button" accessibilityLabel={t('notifications')} style={styles.iconButton} onPress={() => Alert.alert(t('notifications'), t('noNewNotifications'))}>
             <LineIcon name="bell" color={authPalette.brand} />
           </Pressable>
           <LanguagePicker placement="home" />
-        </View>
+        </AppScreenHeader>
         <AppProfileStrip />
         <ScrollView style={styles.mainScroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           
