@@ -1,3 +1,4 @@
+import { AppScreenHeader } from '../../components/AppScreenHeader';
 import { useCallback, useState } from 'react';
 import { AppCard } from '../../components/AppCard';
 import { AppProfileStrip } from '../../components/AppProfileStrip';
@@ -77,10 +78,10 @@ export default function PersonalScreen() {
   };
 
   return <ImageBackground source={require('../../assets/background-mint.png')} resizeMode="stretch" style={styles.background}><SafeAreaView style={styles.safe} edges={[]}>
-    <View style={styles.header}>
+    <AppScreenHeader variant="compact">
       <Pressable accessibilityRole="button" accessibilityLabel={t('back')} onPress={() => router.back()}><Text style={styles.back}>‹</Text></Pressable>
       <Text style={styles.title}>{t('personalTitle')}</Text><View style={{ width: 34 }} /><LanguagePicker placement="home" />
-    </View>
+    </AppScreenHeader>
     <AppProfileStrip />
     <ScrollView contentContainerStyle={styles.content}>
       <AppCard variant="flat">
