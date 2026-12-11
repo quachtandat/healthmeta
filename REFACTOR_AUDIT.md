@@ -73,5 +73,5 @@ Added `src/utils/dateFormat.ts` with `formatDateDisplay` for the identical ISO-d
 ## Validation status
 
 - GitHub source files were re-fetched after changes; shared component imports, AppCard opening/closing tag counts, and remaining card-style references were checked. The interactive Health choice-card style was retained separately from static `AppCard` surfaces.
-- Static source checks only. A local clone/build could not be run in this environment, so no TypeScript build, Expo bundling, emulator, or device test is claimed.
-- The repository had no test, lint, or typecheck script and no GitHub Actions workflow at the time of the initial audit.
+- Added `npm run typecheck` (`tsc --noEmit`) and `.github/workflows/quality.yml` to run the TypeScript check for pull requests targeting `main`.
+- Static source checks only. A local clone/build could not be run in this environment, so no TypeScript build, Expo bundling, emulator, or device test is claimed. The newly added GitHub Actions run has not yet appeared in the workflow-run listing.
