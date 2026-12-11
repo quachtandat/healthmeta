@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import * as SecureStore from 'expo-secure-store';
 import { router, useFocusEffect } from 'expo-router';
 import { Alert, Image, ImageBackground, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { LineIcon } from '../../components/LineIcon';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuthStore } from '../../features/auth/stores/authStore';
 import { useLanguage } from '../../i18n/LanguageProvider';
@@ -18,15 +19,6 @@ type HealthEntry = { id: string; metric: string; value: string; unit: string; da
 const ink = '#334844';
 const green = '#087B68';
 
-function HeaderGlyph({ name }: { name: 'back' | 'help' }) {
-  if (name === 'help') return <View style={s.helpCircle}><Text style={s.helpGlyph}>?</Text></View>;
-  return <View style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
-    <View style={[s.glyphLine, s.glyphArrowStem]} />
-    <View style={[s.glyphLine, s.glyphArrowTop]} />
-    <View style={[s.glyphLine, s.glyphArrowBottom]} />
-  </View>;
-}
-
 export default function FamilyScreen() {
   const { language } = useLanguage();
   const en = language === 'en';
@@ -36,7 +28,6 @@ export default function FamilyScreen() {
   const [invite, setInvite] = useState<Invite | null>(null);
   const [acceptConfirm, setAcceptConfirm] = useState(false);
   const [step, setStep] = useState<FamilyScreenStep>('home');
-  const [helpReturnStep, setHelpReturnStep] = useState<FamilyScreenStep>('home');
   const [name, setName] = useState('Minh');
   const [email, setEmail] = useState('minh@example.com');
   const [schedule, setSchedule] = useState(true);
@@ -176,10 +167,9 @@ export default function FamilyScreen() {
     : step === 'share' ? (en ? 'Your invitation' : 'Lời mời của bạn')
     : step === 'recipient' ? (en ? 'Connection invitation' : 'Lời mời kết nối')
     : step === 'confirm' ? (en ? 'Confirm recipient' : 'Xác nhận người nhận')
-    : (en ? 'Help' : 'Trợ giúp');
+    : (en ? 'Family & sharing' : 'Gia đình và kết nối');
 
   const goBack = () => {
-    if (step === 'help') { setStep(helpReturnStep); return; }
     if (sharedView) { setSharedView(false); setStep('home'); return; }
     if (step === 'review') setStep('invite');
     else if (step === 'invite' || step === 'share') setStep('home');
@@ -192,9 +182,9 @@ export default function FamilyScreen() {
     <ImageBackground source={require('../../assets/background-mint.png')} resizeMode="stretch" style={s.background}>
       <SafeAreaView style={s.safe} edges={[]}>
         <View style={s.header}>
-          <Pressable onPress={goBack} accessibilityRole="button" accessibilityLabel={en ? 'Back' : 'Quay lại'} style={s.backButton}><HeaderGlyph name="back" /></Pressable>
+          <Pressable onPress={goBack} accessibilityRole="button" accessibilityLabel={en ? 'Back' : 'Quay lại'} style={s.backButton}><LineIcon name="chevron" size={20} color="#20BFA5" style={{ transform: [{ rotate: '180deg' }] }} /></Pressable>
           <Text numberOfLines={1} style={s.head}>{headerTitle}</Text>
-          <Pressable accessibilityRole="button" accessibilityLabel={en ? 'Help' : 'Trợ giúp'} onPress={() => { setHelpReturnStep(step); setStep('help'); }} style={s.headerIconButton}><HeaderGlyph name="help" /></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel={en ? 'Help' : 'Trợ giúp'} onPress={() => router.push('/help')} style={s.headerIconButton}><View style={s.helpCircle}><Text style={s.helpGlyph}>?</Text></View></Pressable>
         </View>
         <View style={s.contextStrip}>
           <Text style={s.contextText} numberOfLines={1}>{isCaregiver
@@ -227,13 +217,6 @@ export default function FamilyScreen() {
             <AccessControls scopes={invite.scopes} en={en} recipient onSave={() => undefined} onLeave={() => { void persistInvite({ ...invite, status: 'left' }); setSharedView(false); setStep('home'); }} />
           </> : null}
 
-          {!sharedView && step === 'help' && <View style={s.card}>
-            <Text style={s.cardTitle}>{en ? 'What do you need help with?' : 'Bạn cần hỗ trợ điều gì?'}</Text>
-            <Pressable style={s.helpRow} onPress={() => Alert.alert(en ? 'Send feedback' : 'Gửi phản ánh', en ? 'Support feedback is not connected in this prototype.' : 'Kênh gửi phản ánh chưa được kết nối trong bản hiện tại.')}><Text style={s.helpRowTitle}>{en ? 'Send feedback' : 'Gửi phản ánh'}</Text><Text style={s.helpRowSub}>{en ? 'Choose an issue and follow its status in the app.' : 'Chọn vấn đề và theo dõi trong ứng dụng.'}</Text></Pressable>
-            <Pressable style={s.helpRow} onPress={() => Alert.alert(en ? 'My requests' : 'Yêu cầu của tôi', en ? 'Request tracking is not connected yet.' : 'Chức năng theo dõi yêu cầu chưa được kết nối.')}><Text style={s.helpRowTitle}>{en ? 'My requests' : 'Yêu cầu của tôi'}</Text><Text style={s.helpRowSub}>{en ? 'View updates and add information.' : 'Xem cập nhật và bổ sung thông tin.'}</Text></Pressable>
-            <Pressable style={s.helpRow} onPress={() => Alert.alert(en ? 'Data and privacy' : 'Dữ liệu và riêng tư', en ? 'Data export and deletion guidance.' : 'Hướng dẫn xuất dữ liệu và yêu cầu xóa dữ liệu.')}><Text style={s.helpRowTitle}>{en ? 'Data and privacy' : 'Dữ liệu và riêng tư'}</Text><Text style={s.helpRowSub}>{en ? 'Export your data or request deletion.' : 'Xuất dữ liệu hoặc yêu cầu xóa.'}</Text></Pressable>
-            <Text style={s.muted}>{en ? 'Support hours will be announced when the service is operational.' : 'Giờ tiếp nhận thực tế sẽ được công bố khi vận hành.'}</Text>
-          </View>}
           {!sharedView && step === 'home' && <FamilyConnectionsScreen
             invite={invite}
             isCaregiver={isCaregiver}
@@ -242,11 +225,7 @@ export default function FamilyScreen() {
             onOpenSent={() => setStep(invite?.status === 'accepted' ? 'confirm' : invite?.status === 'active' ? 'home' : invite?.status === 'pending' ? 'share' : 'invite')}
             onOpenReceived={() => {
               if (!invite || !['pending', 'accepted'].includes(invite.status)) {
-                Alert.alert(en ? 'No received invitation' : 'Chưa có lời mời nhận được', en ? 'There is no active invitation for this account.' : 'Tài khoản này hiện chưa có lời mời đang chờ hoặc đã được chấp nhận.');
-                return;
-              }
-              if (!isCaregiver) {
-                Alert.alert(en ? 'Recipient account required' : 'Cần tài khoản người nhận', en ? 'Switch to the invited recipient account to respond.' : 'Chuyển sang tài khoản người nhận để phản hồi lời mời.');
+                Alert.alert(en ? 'No received invitation' : 'Chưa có lời mời nhận được', en ? 'There is no invitation waiting for a response.' : 'Hiện không có lời mời đang chờ phản hồi.');
                 return;
               }
               setStep('recipient');
@@ -272,7 +251,7 @@ export default function FamilyScreen() {
             onCancel={() => void cancelInvite()}
           />}
 
-          {!sharedView && isCaregiver && step === 'recipient' && invite && ['pending', 'accepted'].includes(invite.status) && <ReceivedFamilyInviteScreen
+          {!sharedView && step === 'recipient' && invite && ['pending', 'accepted'].includes(invite.status) && <ReceivedFamilyInviteScreen
             invite={invite} en={en}
             onAccept={() => setAcceptConfirm(true)}
             onDecline={() => void declineInvite()}
@@ -339,11 +318,6 @@ const s = StyleSheet.create({
   backButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   back: { fontSize: 32, color: '#20BFA5', lineHeight: 36 }, head: { flex: 1, minWidth: 0, fontSize: 21, lineHeight: 25, fontFamily: 'LatoBold', color: ink },
   headerIconButton: { width: 44, height: 44, flexShrink: 0, alignItems: 'center', justifyContent: 'center', borderRadius: 13, padding: 8 },
-  helpText: { color: '#20BFA5', fontSize: 20, lineHeight: 24, fontFamily: 'LatoRegular' },
-  glyphLine: { position: 'absolute', height: 2, width: 12, borderRadius: 2, backgroundColor: '#20BFA5' },
-  glyphArrowTop: { left: 13, top: 15, transform: [{ rotate: '-45deg' }] },
-  glyphArrowBottom: { left: 13, top: 23, transform: [{ rotate: '45deg' }] },
-  glyphArrowStem: { left: 13, top: 19, width: 17 },
   helpCircle: { width: 19, height: 19, borderRadius: 10, borderWidth: 1.6, borderColor: '#20BFA5', alignItems: 'center', justifyContent: 'center' },
   helpGlyph: { color: '#20BFA5', fontSize: 12, lineHeight: 15, fontFamily: 'LatoRegular' },
   contextStrip: { minHeight: 23, marginHorizontal: 19, marginBottom: 4, justifyContent: 'center' },
