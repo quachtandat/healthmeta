@@ -1,3 +1,4 @@
+import { colors } from '../../theme';
 import { AppScreenHeader } from '../../components/AppScreenHeader';
 import { useCallback, useState, type ReactNode } from 'react';
 import * as SecureStore from 'expo-secure-store';
@@ -22,8 +23,8 @@ import { ConfirmFamilyRecipientScreen } from '../../features/family/screens/Conf
 import { ConnectionPermissionsScreen } from '../../features/family/screens/ConnectionPermissionsScreen';
 
 type HealthEntry = { id: string; metric: string; value: string; unit: string; date: string; time: string; source: string; actor: string };
-const ink = '#334844';
-const green = '#087B68';
+const ink = 'colors.textPrimary';
+const green = 'colors.brand';
 
 export default function FamilyScreen() {
   const { language } = useLanguage();
@@ -197,7 +198,7 @@ export default function FamilyScreen() {
     <ImageBackground source={require('../../assets/background-mint.png')} resizeMode="stretch" style={s.background}>
       <SafeAreaView style={s.safe} edges={[]}>
         <AppScreenHeader variant="standard">
-          <Pressable onPress={goBack} accessibilityRole="button" accessibilityLabel={en ? 'Back' : 'Quay lại'} style={s.backButton}><LineIcon name="chevron" size={20} color="#087B68" style={{ transform: [{ rotate: '180deg' }] }} /></Pressable>
+          <Pressable onPress={goBack} accessibilityRole="button" accessibilityLabel={en ? 'Back' : 'Quay lại'} style={s.backButton}><LineIcon name="chevron" size={20} color="colors.brand" style={{ transform: [{ rotate: '180deg' }] }} /></Pressable>
           <Text numberOfLines={1} style={s.head}>{headerTitle}</Text>
           <Pressable accessibilityRole="button" accessibilityLabel={en ? 'Help' : 'Trợ giúp'} onPress={() => router.push('/help')} style={s.headerIconButton}><View style={s.helpCircle}><Text style={s.helpGlyph}>?</Text></View></Pressable>
           <LanguagePicker placement="home" />
@@ -418,33 +419,33 @@ const s = StyleSheet.create({
   helpGlyph: { fontSize: 12, lineHeight: 15, color: green, fontFamily: 'LatoBold' },
   contextStrip: { minHeight: 23, marginHorizontal: 19, marginBottom: 4, justifyContent: 'center' },
   contextText: { color: '#779087', fontSize: 11, lineHeight: 16, fontFamily: 'LatoRegular' },
-  helpRow: { minHeight: 62, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#EDF1EE', justifyContent: 'center' },
-  helpRowTitle: { color: '#334844', fontFamily: 'LatoBold', fontSize: 13, lineHeight: 19 },
+  helpRow: { minHeight: 62, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: 'colors.borderSoft', justifyContent: 'center' },
+  helpRowTitle: { color: 'colors.textPrimary', fontFamily: 'LatoBold', fontSize: 13, lineHeight: 19 },
   helpRowSub: { color: '#738781', fontFamily: 'LatoRegular', fontSize: 11, lineHeight: 16, marginTop: 4 },
   content: { paddingHorizontal: 19, paddingTop: 8, paddingBottom: 22 },
   hero: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14, paddingHorizontal: 2, minHeight: 82 },
   mascot: { width: 74, height: 78, flexShrink: 0 },
   heroTitle: { fontSize: 16, lineHeight: 23, fontFamily: 'LatoBold', color: ink, marginBottom: 6 },
   muted: { fontSize: 13, lineHeight: 20, color: '#738781', fontFamily: 'LatoRegular', marginTop: 5 },
-  primary: { minHeight: 46, backgroundColor: '#087B68', borderRadius: 15, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 12, marginTop: 10 },
+  primary: { minHeight: 46, backgroundColor: 'colors.brand', borderRadius: 15, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 12, marginTop: 10 },
   gradientButton: { minHeight: 46, borderRadius: 15, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 12, marginTop: 2 },
   gradientButtonText: { color: '#24675E', fontSize: 13, fontFamily: 'LatoBold', textAlign: 'center' },
   primaryText: { color: '#FFFFFF', fontSize: 13, fontFamily: 'LatoBold', textAlign: 'center' },
-  section: { fontSize: 17, color: '#385748', fontFamily: 'LatoBold', marginTop: 20, marginBottom: 12 },
+  section: { fontSize: 17, color: 'colors.textSection', fontFamily: 'LatoBold', marginTop: 20, marginBottom: 12 },
   sectionSmall: { fontSize: 13, color: ink, fontFamily: 'LatoBold', marginTop: 16, marginBottom: 7 },
     cardTitle: { fontSize: 17, lineHeight: 24, fontFamily: 'LatoBold', color: ink, marginBottom: 8 },
   row: { flexDirection: 'row', alignItems: 'center' }, badge: { backgroundColor: '#FFF3D6', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 15 }, badgeOn: { backgroundColor: '#E5F5EE' }, badgeText: { fontSize: 10, color: green, fontFamily: 'LatoBold' },
-  scope: { fontSize: 12, color: '#526D63', lineHeight: 22 }, answerRow: { paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: '#EFF3EF' }, answerQuestion: { fontSize: 12, color: '#738781', lineHeight: 17 }, answerText: { fontSize: 12, color: ink, fontFamily: 'LatoBold', marginTop: 3 },
+  scope: { fontSize: 12, color: 'colors.textMuted', lineHeight: 22 }, answerRow: { paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: 'colors.borderDivider' }, answerQuestion: { fontSize: 12, color: '#738781', lineHeight: 17 }, answerText: { fontSize: 12, color: ink, fontFamily: 'LatoBold', marginTop: 3 },
   secondary: { borderWidth: 1, borderColor: '#DCE9E2', backgroundColor: '#FFFFFF', borderRadius: 15, minHeight: 46, alignItems: 'center', justifyContent: 'center', marginTop: 10, paddingHorizontal: 14 }, secondaryText: { color: green, fontFamily: 'LatoBold', fontSize: 13 },
-  prototypeSecondary: { minHeight: 48, borderRadius: 15, backgroundColor: '#EDF5EF', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, marginTop: 10 }, prototypeSecondaryText: { color: '#285E4C', fontFamily: 'LatoBold', fontSize: 16, lineHeight: 23, textAlign: 'center' }, prototypeGhost: { minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, marginTop: 4 }, prototypeGhostText: { color: '#096957', fontFamily: 'LatoBold', fontSize: 15, lineHeight: 22, textAlign: 'center' },
+  prototypeSecondary: { minHeight: 48, borderRadius: 15, backgroundColor: 'colors.surfaceSoft', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, marginTop: 10 }, prototypeSecondaryText: { color: '#285E4C', fontFamily: 'LatoBold', fontSize: 16, lineHeight: 23, textAlign: 'center' }, prototypeGhost: { minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, marginTop: 4 }, prototypeGhostText: { color: 'colors.brandDark', fontFamily: 'LatoBold', fontSize: 15, lineHeight: 22, textAlign: 'center' },
   danger: { borderWidth: 1, borderColor: '#E4CBC8', backgroundColor: '#FFFFFF', borderRadius: 15, minHeight: 46, alignItems: 'center', justifyContent: 'center', marginTop: 10, paddingHorizontal: 14 }, dangerText: { color: '#A63D3D', fontFamily: 'LatoBold', fontSize: 13 },
   revokeDanger: { minHeight: 46, backgroundColor: '#B94B45', borderRadius: 15, alignItems: 'center', justifyContent: 'center', marginTop: 10, paddingHorizontal: 14 }, revokeDangerText: { color: '#FFFFFF', fontFamily: 'LatoBold', fontSize: 13 },
-  label: { fontSize: 12, color: '#657C70', fontFamily: 'LatoRegular', marginTop: 14, marginBottom: 7 }, input: { minHeight: 47, borderWidth: 1, borderColor: '#DFE9E3', borderRadius: 13, paddingHorizontal: 13, color: ink, backgroundColor: '#FFFFFF', fontSize: 14 },
+  label: { fontSize: 12, color: '#657C70', fontFamily: 'LatoRegular', marginTop: 14, marginBottom: 7 }, input: { minHeight: 47, borderWidth: 1, borderColor: 'colors.fieldBorder', borderRadius: 13, paddingHorizontal: 13, color: ink, backgroundColor: '#FFFFFF', fontSize: 14 },
   permission: { minHeight: 45, borderBottomWidth: 1, borderBottomColor: '#EEF2EF', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 7 },
-  permissionText: { fontSize: 13, color: '#526D63', flex: 1, paddingRight: 10 }, checkbox: { width: 20, height: 20, borderRadius: 5, borderWidth: 1.5, borderColor: '#B8CBC0', alignItems: 'center', justifyContent: 'center' }, checkboxOn: { backgroundColor: green, borderColor: green }, checkmark: { color: '#FFFFFF', fontSize: 13, fontFamily: 'LatoBold' },
+  permissionText: { fontSize: 13, color: 'colors.textMuted', flex: 1, paddingRight: 10 }, checkbox: { width: 20, height: 20, borderRadius: 5, borderWidth: 1.5, borderColor: '#B8CBC0', alignItems: 'center', justifyContent: 'center' }, checkboxOn: { backgroundColor: green, borderColor: green }, checkmark: { color: '#FFFFFF', fontSize: 13, fontFamily: 'LatoBold' },
   link: { alignItems: 'center', padding: 10 }, linkText: { color: green, fontFamily: 'LatoBold', fontSize: 13 },
-  overlay: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 50, backgroundColor: '#183C3575', justifyContent: 'flex-end', paddingHorizontal: 10, paddingBottom: 26 }, dialog: { backgroundColor: '#FFFFFF', borderRadius: 26, padding: 20, borderWidth: 1, borderColor: '#EDF1ED' }, dialogTitle: { fontSize: 19, lineHeight: 27, color: ink, fontFamily: 'LatoBold', marginBottom: 12 }, sheetHandle: { width: 40, height: 5, borderRadius: 5, backgroundColor: '#DCE8E1', alignSelf: 'center', marginBottom: 20 }, popupEyebrow: { color: '#496B58', fontSize: 12, letterSpacing: 1, fontFamily: 'LatoBold', marginBottom: 8, textTransform: 'uppercase' }, popupRow: { minHeight: 40, borderBottomWidth: 1, borderBottomColor: '#EFF3EF', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }, popupLabel: { color: '#738781', fontSize: 12 }, popupValue: { color: ink, fontSize: 12, fontFamily: 'LatoBold' },
-  historyAction: { backgroundColor: 'transparent', borderRadius: 0, borderBottomWidth: 1, borderBottomColor: '#EDF1EE', paddingVertical: 13, flexDirection: 'row', alignItems: 'center', gap: 12 }, rowTitle: { fontSize: 13, color: ink, fontFamily: 'LatoBold' }, rowSubtitle: { fontSize: 11, color: '#738781', fontFamily: 'LatoRegular', marginTop: 3 }, chevron: { fontSize: 22, color: '#A1B1A7' },
+  overlay: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 50, backgroundColor: '#183C3575', justifyContent: 'flex-end', paddingHorizontal: 10, paddingBottom: 26 }, dialog: { backgroundColor: '#FFFFFF', borderRadius: 26, padding: 20, borderWidth: 1, borderColor: 'colors.borderCard' }, dialogTitle: { fontSize: 19, lineHeight: 27, color: ink, fontFamily: 'LatoBold', marginBottom: 12 }, sheetHandle: { width: 40, height: 5, borderRadius: 5, backgroundColor: '#DCE8E1', alignSelf: 'center', marginBottom: 20 }, popupEyebrow: { color: '#496B58', fontSize: 12, letterSpacing: 1, fontFamily: 'LatoBold', marginBottom: 8, textTransform: 'uppercase' }, popupRow: { minHeight: 40, borderBottomWidth: 1, borderBottomColor: 'colors.borderDivider', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }, popupLabel: { color: '#738781', fontSize: 12 }, popupValue: { color: ink, fontSize: 12, fontFamily: 'LatoBold' },
+  historyAction: { backgroundColor: 'transparent', borderRadius: 0, borderBottomWidth: 1, borderBottomColor: 'colors.borderSoft', paddingVertical: 13, flexDirection: 'row', alignItems: 'center', gap: 12 }, rowTitle: { fontSize: 13, color: ink, fontFamily: 'LatoBold' }, rowSubtitle: { fontSize: 11, color: '#738781', fontFamily: 'LatoRegular', marginTop: 3 }, chevron: { fontSize: 22, color: 'colors.iconMuted' },
   largeIcon: { width: 58, height: 58, borderRadius: 29, alignSelf: 'center', alignItems: 'center', justifyContent: 'center', backgroundColor: '#E5F7EE', marginBottom: 14 }, mailGlyph: { fontSize: 26, color: green },
   notice: { backgroundColor: '#F4F8F5', borderRadius: 12, padding: 12, marginTop: 12 }, inviteCode: { backgroundColor: '#F4FAF6', padding: 12, borderRadius: 12, marginTop: 13 }, code: { fontSize: 16, color: green, fontFamily: 'LatoBold', letterSpacing: 1, marginTop: 4 },
   sharedRow: { paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#EEF2EF' }, metricSelected: { backgroundColor: '#E5F5EE', borderRadius: 10, paddingHorizontal: 8 },
