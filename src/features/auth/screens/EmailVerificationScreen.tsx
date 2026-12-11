@@ -44,6 +44,6 @@ const styles = StyleSheet.create({
   content: { paddingTop: 7 },
   mailIcon: { width: 65, height: 65, alignSelf: 'center', alignItems: 'center', justifyContent: 'center', borderRadius: 22, backgroundColor: '#E5F7EE', marginTop: 2, marginBottom: 18 },
   mailGlyph: { color: '#37A48B', fontSize: 28 },
-  description: { color: 'colors.textMuted', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 22, marginBottom: 16 },
+  description: { color: colors.textMuted, fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 22, marginBottom: 16 },
 });
 export default EmailVerificationScreen;
