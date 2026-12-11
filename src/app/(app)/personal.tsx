@@ -112,4 +112,36 @@ export default function PersonalScreen() {
   </SafeAreaView></ImageBackground>;
 }
 
-const styles = StyleSheet.create({ background: { flex: 1 }, safe: { flex: 1, backgroundColor: 'transparent' }, header: { height: 58, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20 }, back: { color: green, fontSize: 34, lineHeight: 38 }, title: { color: ink, fontFamily: 'LatoBold', fontSize: 19 }, content: { padding: 18, gap: 14, paddingBottom: 36 }, section: { color: ink, fontFamily: 'LatoBold', fontSize: 17, marginBottom: 13 }, name: { color: ink, fontFamily: 'LatoBold', fontSize: 19 }, email: { color: '#61766C', fontFamily: 'LatoRegular', fontSize: 14, marginTop: 4 }, secureNote: { color: '#71837A', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 18, marginTop: 14 }, networkRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 17 }, networkDot: { width: 9, height: 9, borderRadius: 5, backgroundColor: '#9EAA9F' }, online: { backgroundColor: '#1FA879' }, offline: { backgroundColor: '#D69437' }, networkText: { color: 'colors.textMuted', fontFamily: 'LatoRegular', fontSize: 14 }, queueHeading: { color: '#39594B', fontFamily: 'LatoBold', fontSize: 14, marginBottom: 8 }, empty: { color: '#71837A', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21 }, pendingRow: { flexDirection: 'row', alignItems: 'center', borderTopWidth: 1, borderTopColor: '#EFF3F0', paddingVertical: 11, gap: 10 }, pendingCopy: { flex: 1 }, pendingTitle: { color: ink, fontFamily: 'LatoBold', fontSize: 14 }, pendingMeta: { color: '#71837A', fontFamily: 'LatoRegular', fontSize: 11, lineHeight: 16, marginTop: 3 }, pendingState: { color: '#A47723', fontSize: 21, paddingHorizontal: 8 }, reviewText: { color: green, fontFamily: 'LatoBold', fontSize: 12 }, syncButton: { backgroundColor: '#E8F5EF', minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 13, marginTop: 8 }, syncButtonText: { color: green, fontFamily: 'LatoBold', fontSize: 14 }, logout: { backgroundColor: '#A63D3D', minHeight: 49, borderRadius: 15, justifyContent: 'center', alignItems: 'center' }, logoutText: { color: '#FFFFFF', fontFamily: 'LatoBold', fontSize: 16 }, switchButton: { minHeight: 43, justifyContent: 'center', alignItems: 'center' }, switchText: { color: green, fontFamily: 'LatoBold', fontSize: 14 }, notice: { color: green, backgroundColor: '#E8F5EF', borderRadius: 12, padding: 12, fontFamily: 'LatoRegular', lineHeight: 20 }, error: { color: '#A63D3D', backgroundColor: '#FFF0EE', borderRadius: 12, padding: 12, fontFamily: 'LatoRegular', lineHeight: 20 }, disabled: { opacity: 0.5 } });
+const styles = StyleSheet.create({
+background: { flex: 1 },
+safe: { flex: 1, backgroundColor: 'transparent' },
+back: { color: green, fontSize: 34, lineHeight: 38 },
+title: { color: ink, fontFamily: 'LatoBold', fontSize: 19 },
+content: { padding: 18, gap: 14, paddingBottom: 36 },
+section: { color: ink, fontFamily: 'LatoBold', fontSize: 17, marginBottom: 13 },
+name: { color: ink, fontFamily: 'LatoBold', fontSize: 19 },
+email: { color: '#61766C', fontFamily: 'LatoRegular', fontSize: 14, marginTop: 4 },
+secureNote: { color: '#71837A', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 18, marginTop: 14 },
+networkRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 17 },
+networkDot: { width: 9, height: 9, borderRadius: 5, backgroundColor: '#9EAA9F' },
+online: { backgroundColor: '#1FA879' },
+offline: { backgroundColor: '#D69437' },
+networkText: { color: 'colors.textMuted', fontFamily: 'LatoRegular', fontSize: 14 },
+queueHeading: { color: '#39594B', fontFamily: 'LatoBold', fontSize: 14, marginBottom: 8 },
+empty: { color: '#71837A', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21 },
+pendingRow: { flexDirection: 'row', alignItems: 'center', borderTopWidth: 1, borderTopColor: '#EFF3F0', paddingVertical: 11, gap: 10 },
+pendingCopy: { flex: 1 },
+pendingTitle: { color: ink, fontFamily: 'LatoBold', fontSize: 14 },
+pendingMeta: { color: '#71837A', fontFamily: 'LatoRegular', fontSize: 11, lineHeight: 16, marginTop: 3 },
+pendingState: { color: '#A47723', fontSize: 21, paddingHorizontal: 8 },
+reviewText: { color: green, fontFamily: 'LatoBold', fontSize: 12 },
+syncButton: { backgroundColor: '#E8F5EF', minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 13, marginTop: 8 },
+syncButtonText: { color: green, fontFamily: 'LatoBold', fontSize: 14 },
+logout: { backgroundColor: '#A63D3D', minHeight: 49, borderRadius: 15, justifyContent: 'center', alignItems: 'center' },
+logoutText: { color: '#FFFFFF', fontFamily: 'LatoBold', fontSize: 16 },
+switchButton: { minHeight: 43, justifyContent: 'center', alignItems: 'center' },
+switchText: { color: green, fontFamily: 'LatoBold', fontSize: 14 },
+notice: { color: green, backgroundColor: '#E8F5EF', borderRadius: 12, padding: 12, fontFamily: 'LatoRegular', lineHeight: 20 },
+error: { color: '#A63D3D', backgroundColor: '#FFF0EE', borderRadius: 12, padding: 12, fontFamily: 'LatoRegular', lineHeight: 20 },
+disabled: { opacity: 0.5 }
+});
