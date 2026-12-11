@@ -256,7 +256,7 @@ export default function FamilyScreen() {
 
           {!sharedView && !isCaregiver && step === 'review' && <ReviewFamilyInviteScreen
             name={name || 'Minh'} email={email || 'minh@example.com'}
-            scopeSummary={dataScopeSummary()}
+            scopes={selectedScopes()}
             en={en} onCreate={() => void createInvite()} onBack={() => setStep('invite')}
           />}
 
@@ -282,12 +282,9 @@ export default function FamilyScreen() {
         </ScrollView>
         {acceptConfirm && invite && <View style={s.overlay}><View style={s.dialog}>
           <View style={s.sheetHandle} />
-          <Text style={s.popupEyebrow}>{en ? 'REVIEW BEFORE CONTINUING' : 'XEM LẠI TRƯỚC KHI TIẾP TỤC'}</Text>
-          <Text style={s.dialogTitle}>{en ? 'Confirm invitation acceptance' : 'Xác nhận nhận lời mời'}</Text>
-          <View style={s.popupRow}><Text style={s.popupLabel}>{en ? 'Sharer' : 'Người chia sẻ'}</Text><Text style={s.popupValue}>Ngọc Mai</Text></View>
-          <View style={s.popupRow}><Text style={s.popupLabel}>{en ? 'Recipient' : 'Người nhận'}</Text><Text style={s.popupValue}>{invite.name}</Text></View>
-          <View style={s.popupRow}><Text style={s.popupLabel}>Email</Text><Text style={s.popupValue}>{invite.email}</Text></View>
-          <Text style={s.muted}>{en ? 'Accepting does not open shared data before the owner confirms the recipient.' : 'Chấp nhận chưa mở dữ liệu trước khi chủ hồ sơ xác nhận đúng người nhận.'}</Text>
+          <Text style={s.popupEyebrow}>{en ? 'INVITATION CONFIRMATION' : 'XÁC NHẬN LỜI MỜI'}</Text>
+          <Text style={s.dialogTitle}>{en ? 'Accept sharing from Ngoc Mai?' : 'Nhận chia sẻ từ Ngọc Mai?'}</Text>
+          <Text style={s.muted}>{en ? 'You are using the Minh account. Accept only the permissions you reviewed; your data will not be shared back.' : 'Bạn đang dùng tài khoản Minh. Chỉ nhận các quyền đã xem; không chia sẻ dữ liệu của bạn theo chiều ngược.'}</Text>
           <Pressable style={s.primary} onPress={() => void acceptInvite()}><Text style={s.primaryText}>{en ? 'Accept' : 'Chấp nhận'}</Text></Pressable>
           <Pressable style={s.secondary} onPress={() => setAcceptConfirm(false)}><Text style={s.secondaryText}>{en ? 'Go back' : 'Quay lại'}</Text></Pressable>
         </View></View>}
