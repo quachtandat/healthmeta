@@ -40,6 +40,7 @@ export default function FamilyScreen() {
   const [edit, setEdit] = useState(false);
   const [sharedView, setSharedView] = useState(false);
   const [permissionView, setPermissionView] = useState(false);
+  const [reduceView, setReduceView] = useState(false);
   const [sharedEntries, setSharedEntries] = useState<HealthEntry[]>([]);
   const isInvitedRecipient = isCaregiver && Boolean(user?.email && invite?.email && user.email.trim().toLocaleLowerCase() === invite.email.trim().toLocaleLowerCase());
 
@@ -163,7 +164,9 @@ export default function FamilyScreen() {
     setStep('home');
   };
 
-  const headerTitle = permissionView
+  const headerTitle = reduceView
+    ? (en ? 'Reduce sharing permissions' : 'Giảm quyền chia sẻ')
+    : permissionView
     ? (en ? 'Connection permissions' : 'Quyền kết nối')
     : sharedView
     ? (isCaregiver ? (en ? "Mother's today" : 'Hôm nay của mẹ') : (en ? 'Shared profile' : 'Hồ sơ được chia sẻ'))
@@ -176,6 +179,7 @@ export default function FamilyScreen() {
     : (en ? 'Family & sharing' : 'Gia đình và kết nối');
 
   const goBack = () => {
+    if (reduceView) { setReduceView(false); return; }
     if (permissionView) { setPermissionView(false); return; }
     if (sharedView) { setSharedView(false); setStep('home'); return; }
     if (step === 'review') setStep('invite');
@@ -196,13 +200,13 @@ export default function FamilyScreen() {
         </View>
         <AppProfileStrip />
         <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
-          {permissionView && invite && <ConnectionPermissionsScreen
+          {permissionView && invite && !reduceView && <ConnectionPermissionsScreen
             invite={invite}
             en={en}
             isCaregiver={isCaregiver}
             onBackToFamily={() => setPermissionView(false)}
           >
-            <AccessControls key={`permissions-${invite.scopes.join('|')}`} scopes={invite.scopes} en={en} recipient={isCaregiver} onSave={scopes => void persistInvite({ ...invite, scopes })} onLeave={() => Alert.alert(
+            <AccessControls key={`permissions-${invite.scopes.join('|')}`} scopes={invite.scopes} en={en} recipient={isCaregiver} onReduce={() => setReduceView(true)} onSave={scopes => void persistInvite({ ...invite, scopes })} onLeave={() => Alert.alert(
               en ? (isCaregiver ? 'Leave received access?' : 'Stop sharing with Minh?') : (isCaregiver ? 'Rời quyền đang nhận?' : 'Ngừng chia sẻ cho Minh?'),
               en ? 'Access in the Ngoc Mai → Minh direction will stop. Saved records keep their authors; copies downloaded outside the app may not be retractable.' : 'Quyền truy cập chiều Ngọc Mai → Minh sẽ dừng. Các ghi nhận đã lưu vẫn giữ tác giả; bản sao đã tải ngoài app có giới hạn thu hồi.',
               [
@@ -211,6 +215,7 @@ export default function FamilyScreen() {
               ],
             )} embedded />
           </ConnectionPermissionsScreen>}
+          {permissionView && reduceView && invite && <AccessControls key={`reduce-${invite.scopes.join('|')}`} scopes={invite.scopes} en={en} recipient={false} reduceScreen onCancel={() => setReduceView(false)} onSave={scopes => { void persistInvite({ ...invite, scopes }); setReduceView(false); }} onLeave={() => undefined} />}
           {!permissionView && sharedView && invite?.status === 'active' ? <>
             <View style={s.hero}>
               <Image source={require('../../assets/healmata-mascot.png')} style={s.mascot} resizeMode="contain" />
@@ -303,9 +308,9 @@ function Permission({ label, value, onChange }: { label: string; value: boolean;
   </Pressable>;
 }
 
-function AccessControls({ scopes, en, recipient, onSave, onLeave, embedded = false }: { scopes: string[]; en: boolean; recipient: boolean; onSave: (scopes: string[]) => void; onLeave: () => void; embedded?: boolean }) {
+function AccessControls({ scopes, en, recipient, onSave, onLeave, embedded = false, reduceScreen = false, onReduce, onCancel }: { scopes: string[]; en: boolean; recipient: boolean; onSave: (scopes: string[]) => void; onLeave: () => void; embedded?: boolean; reduceScreen?: boolean; onReduce?: () => void; onCancel?: () => void }) {
   const lower = scopes.map(x => x.toLocaleLowerCase());
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(reduceScreen);
   const [review, setReview] = useState(false);
   const [confirmReduce, setConfirmReduce] = useState(false);
   const [schedule, setSchedule] = useState(lower.some(x => x.includes('medication schedules') || x === 'lịch thuốc'));
@@ -324,7 +329,7 @@ function AccessControls({ scopes, en, recipient, onSave, onLeave, embedded = fal
     </Pressable>
   </> : <>
     {!editing ? <>
-      <Pressable accessibilityRole="button" onPress={() => setEditing(true)} style={s.prototypeSecondary}>
+      <Pressable accessibilityRole="button" onPress={onReduce} style={s.prototypeSecondary}>
         <Text style={s.prototypeSecondaryText}>{en ? 'Reduce permissions' : 'Điều chỉnh giảm quyền'}</Text>
       </Pressable>
       <Pressable accessibilityRole="button" onPress={onLeave} style={s.prototypeGhost}>
@@ -342,15 +347,16 @@ function AccessControls({ scopes, en, recipient, onSave, onLeave, embedded = fal
         if (!schedule && !medicine && !health) { setWrite(false); setEdit(false); }
         setConfirmReduce(true);
       }}><Text style={s.primaryText}>{en ? 'Review impact' : 'Xem lại tác động'}</Text></Pressable>
-      <Pressable style={s.link} onPress={() => { setEditing(false); setConfirmReduce(false); }}><Text style={s.linkText}>{en ? 'Cancel' : 'Hủy'}</Text></Pressable>
+      <Pressable style={s.link} onPress={() => { setEditing(false); setConfirmReduce(false); onCancel?.(); }}><Text style={s.linkText}>{en ? 'Cancel' : 'Hủy'}</Text></Pressable>
     </>}
     <Modal transparent visible={confirmReduce} animationType="fade" onRequestClose={() => setConfirmReduce(false)}>
       <View style={s.overlay}>
         <View style={s.dialog}>
           <View style={s.sheetHandle} />
+          <Text style={s.popupEyebrow}>{en ? 'REVIEW BEFORE CONTINUING' : 'XEM LẠI TRƯỚC KHI TIẾP TỤC'}</Text>
           <Text style={s.dialogTitle}>{en ? 'Confirm reduced access?' : 'Xác nhận giảm quyền?'}</Text>
           <Text style={s.muted}>{en ? 'Minh will lose the permissions you removed. The remaining permissions stay active.' : 'Minh sẽ mất các quyền được bỏ chọn; quyền còn lại tiếp tục có hiệu lực.'}</Text>
-          <View style={s.popupRow}><Text style={s.popupLabel}>{en ? 'Direction' : 'Chiều chia sẻ'}</Text><Text style={s.popupValue}>{en ? 'Ngoc Mai → Minh' : 'Ngọc Mai → Minh'}</Text></View>
+          <View style={s.popupRow}><Text style={s.popupLabel}>{en ? 'Direction' : 'Chiều'}</Text><Text style={s.popupValue}>{en ? 'Ngoc Mai → Minh' : 'Ngọc Mai → Minh'}</Text></View>
           <View style={s.popupRow}><Text style={s.popupLabel}>{en ? 'Original data' : 'Dữ liệu gốc'}</Text><Text style={s.popupValue}>{en ? 'Preserved' : 'Được giữ nguyên'}</Text></View>
           <View style={s.popupRow}><Text style={s.popupLabel}>{en ? 'Offline devices' : 'Thiết bị offline'}</Text><Text style={s.popupValue}>{en ? 'Update when reconnected' : 'Cập nhật khi kết nối lại'}</Text></View>
           <Pressable style={s.primary} onPress={() => {
