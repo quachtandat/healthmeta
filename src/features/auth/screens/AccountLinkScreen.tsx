@@ -48,6 +48,6 @@ export function AccountLinkScreen() {
 }
 const styles = StyleSheet.create({
   content: { paddingTop: 7 },
-  description: { color: 'colors.textMuted', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 22, marginBottom: 15 },
+  description: { color: colors.textMuted, fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 22, marginBottom: 15 },
 });
 export default AccountLinkScreen;
