@@ -25,3 +25,6 @@ jobs:
 
       - name: Run TypeScript check
         run: npm run typecheck
+
+      - name: Verify Android bundle
+        run: npx expo export --platform android
