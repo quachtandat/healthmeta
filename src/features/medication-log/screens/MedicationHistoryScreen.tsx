@@ -1,3 +1,4 @@
+import { colors } from '../../../theme';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { LineIcon } from '../../../components/LineIcon';
 import type { MedicationSchedule } from '../../medications/medicationApi';
@@ -12,12 +13,12 @@ export function MedicationHistoryScreen({ schedule, events, en, date, canEdit, o
     <MedicationCard>
       <MedicationScreenTitle>{en ? 'Today' : 'Hôm nay'} · {date}</MedicationScreenTitle>
       {latest?.status === 'taken' ? <Pressable accessibilityRole="button" onPress={onDoseDetail} style={styles.summaryRow}>
-        <View style={styles.checkIcon}><LineIcon name="check" size={20} color="#46AA93" /></View>
+        <View style={styles.checkIcon}><LineIcon name="check" size={20} color="colors.iconBrand" /></View>
         <View style={styles.summaryContent}>
           <Text style={styles.medicine}>{schedule.medication_name}</Text>
           <Text style={styles.summaryText}>{en ? 'Confirmed' : 'Đã xác nhận'} · {latest.time} · {en ? 'Self-reported' : 'Tự báo'}</Text>
         </View>
-        <LineIcon name="chevron" size={15} color="#A1B1A7" />
+        <LineIcon name="chevron" size={15} color="colors.iconMuted" />
       </Pressable> : <Text style={styles.empty}>{en ? 'No valid entry for this dose.' : 'Chưa có ghi nhận hợp lệ cho lần dùng này.'}</Text>}
     </MedicationCard>
     <MedicationCard>
@@ -37,15 +38,15 @@ export function MedicationHistoryScreen({ schedule, events, en, date, canEdit, o
 }
 const styles = StyleSheet.create({
   summaryRow: { minHeight: 55, flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 2 },
-  checkIcon: { width: 40, height: 40, borderRadius: 14, backgroundColor: '#E6F6EE', alignItems: 'center', justifyContent: 'center' },
+  checkIcon: { width: 40, height: 40, borderRadius: 14, backgroundColor: 'colors.surfaceMint', alignItems: 'center', justifyContent: 'center' },
   summaryContent: { flex: 1, minWidth: 0 },
-  medicine: { color: '#29483E', fontFamily: 'LatoBold', fontSize: 16, lineHeight: 24, marginTop: 0 },
-  summaryText: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21, marginTop: 6 },
-  empty: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 22, marginTop: 2 },
+  medicine: { color: 'colors.textHeading', fontFamily: 'LatoBold', fontSize: 16, lineHeight: 24, marginTop: 0 },
+  summaryText: { color: 'colors.textMuted', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21, marginTop: 6 },
+  empty: { color: 'colors.textMuted', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 22, marginTop: 2 },
   timeline: { marginLeft: 6, paddingLeft: 18, borderLeftWidth: 1, borderLeftColor: '#D7E9DF', marginTop: 12 },
   event: { flexDirection: 'row', gap: 12, paddingBottom: 19, position: 'relative' },
-  dot: { width: 8, height: 8, borderRadius: 5, backgroundColor: '#86CDB3', borderWidth: 2, borderColor: '#FFFFFF', marginTop: 3, marginLeft: -23 },
-  eventTitle: { color: '#29483E', fontFamily: 'LatoBold', fontSize: 12, lineHeight: 17 },
-  eventMeta: { color: '#738781', fontFamily: 'LatoRegular', fontSize: 10, lineHeight: 15, marginTop: 3 },
-  emptyEvent: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 11, paddingVertical: 4 },
+  dot: { width: 8, height: 8, borderRadius: 5, backgroundColor: '#86CDB3', borderWidth: 2, borderColor: 'colors.surface', marginTop: 3, marginLeft: -23 },
+  eventTitle: { color: 'colors.textHeading', fontFamily: 'LatoBold', fontSize: 12, lineHeight: 17 },
+  eventMeta: { color: 'colors.textSecondary', fontFamily: 'LatoRegular', fontSize: 10, lineHeight: 15, marginTop: 3 },
+  emptyEvent: { color: 'colors.textMuted', fontFamily: 'LatoRegular', fontSize: 11, paddingVertical: 4 },
 });
