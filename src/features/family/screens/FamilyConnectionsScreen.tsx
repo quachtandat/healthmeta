@@ -77,7 +77,7 @@ export function FamilyConnectionsScreen({ invite, isCaregiver, en, onInvite, onO
       <FamilyCard>
         <View style={styles.sharingHeader}>
           <FamilyCardTitle>{en ? 'Sharing' : 'Đang chia sẻ'}</FamilyCardTitle>
-          {active ? <LineIcon name="chevron" size={17} color="#A1B1A7" /> : null}
+          <LineIcon name="chevron" size={17} color="#A1B1A7" />
         </View>
         <View style={[styles.statusPill, statusStyle]}>
           <View style={[styles.dot, active ? styles.dotActive : styles.dotMuted]} />
