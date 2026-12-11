@@ -15,7 +15,7 @@ import { medicationApi, type MedicationSchedule, type Recurrence, type SaveSched
 import { LineIcon } from '../../components/LineIcon';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 
-const ink = 'colors.textPrimary'; const green = 'colors.brand';
+const ink = colors.textPrimary; const green = colors.brand;
 const today = () => '2026-10-27';
 const repeatLabel = (recurrence: Recurrence) => recurrence.type === 'DAILY' ? 'Hằng ngày' : recurrence.type === 'ONE_TIME' ? 'Một lần' : `Ngày trong tuần · ${(recurrence.days_of_week ?? []).slice().sort((a,b)=>a-b).map(day => ['CN','T2','T3','T4','T5','T6','T7'][day]).join(', ')}`;
 const isValidDate = (value: string) => {
@@ -214,7 +214,7 @@ export default function MedicationsScreen() {
         <Text style={styles.formIntro}>Nhập thông tin bạn đang sử dụng. Lịch trong app giúp bạn theo dõi.</Text>
         <MedicationField label="Tên thuốc" value={name} onChangeText={setName} placeholder="Ví dụ: Thuốc A" />
         <MedicationField label="Hướng dẫn bạn muốn ghi lại" value={instructions} onChangeText={setInstructions} placeholder="Theo hướng dẫn đã có" multiline />
-        <Text style={styles.label}>Kiểu lặp</Text><Pressable accessibilityRole="button" accessibilityState={{ expanded: repeatOpen }} onPress={() => setRepeatOpen(value => !value)} style={styles.selectBox}><Text style={styles.selectText}>{repeat === 'DAILY' ? 'Hằng ngày' : repeat === 'ONE_TIME' ? 'Một lần' : 'Ngày trong tuần'}</Text><LineIcon name="chevron" size={16} color="colors.textMuted" style={{ transform: [{ rotate: '90deg' }] }} /></Pressable>{repeatOpen ? <View style={styles.selectOptions}>{(['DAILY', 'ONE_TIME', 'WEEKDAYS'] as const).map(value => <Pressable key={value} onPress={() => { setRepeat(value); setRepeatOpen(false); }} style={[styles.selectOption, repeat === value && styles.selectOptionSelected]}><Text style={styles.selectText}>{value === 'DAILY' ? 'Hằng ngày' : value === 'ONE_TIME' ? 'Một lần' : 'Ngày trong tuần'}</Text></Pressable>)}</View> : null}
+        <Text style={styles.label}>Kiểu lặp</Text><Pressable accessibilityRole="button" accessibilityState={{ expanded: repeatOpen }} onPress={() => setRepeatOpen(value => !value)} style={styles.selectBox}><Text style={styles.selectText}>{repeat === 'DAILY' ? 'Hằng ngày' : repeat === 'ONE_TIME' ? 'Một lần' : 'Ngày trong tuần'}</Text><LineIcon name="chevron" size={16} color=colors.textMuted style={{ transform: [{ rotate: '90deg' }] }} /></Pressable>{repeatOpen ? <View style={styles.selectOptions}>{(['DAILY', 'ONE_TIME', 'WEEKDAYS'] as const).map(value => <Pressable key={value} onPress={() => { setRepeat(value); setRepeatOpen(false); }} style={[styles.selectOption, repeat === value && styles.selectOptionSelected]}><Text style={styles.selectText}>{value === 'DAILY' ? 'Hằng ngày' : value === 'ONE_TIME' ? 'Một lần' : 'Ngày trong tuần'}</Text></Pressable>)}</View> : null}
         {repeat === 'WEEKDAYS' ? <View style={styles.daysField}><Text style={styles.label}>Ngày trong tuần</Text><View style={styles.daysRow}>{[{ label: 'Thứ 2', value: 1 },{ label: 'Thứ 3', value: 2 },{ label: 'Thứ 4', value: 3 },{ label: 'Thứ 5', value: 4 },{ label: 'Thứ 6', value: 5 },{ label: 'Thứ 7', value: 6 },{ label: 'Chủ nhật', value: 0 }].map(({ label, value })=><Pressable key={value} onPress={()=>setDays(current=>current.includes(value)?current.filter(day=>day!==value):[...current,value])} style={[styles.dayChip,days.includes(value)&&styles.dayChipSelected]}><Text style={[styles.dayText,days.includes(value)&&styles.dayTextSelected]}>{label}</Text></Pressable>)}</View></View> : null}
         <MedicationField label="Giờ nhắc" value={time} onChangeText={setTime} kind="time" />
         <MedicationField label="Ngày bắt đầu" value={startDate} onChangeText={setStartDate} kind="date" />
@@ -239,7 +239,7 @@ export default function MedicationsScreen() {
         {items.length === 0 && !loading && !error ? <AppCard variant="soft"><Text style={styles.emptyTitle}>Chưa có lịch thuốc</Text><Text style={styles.info}>Tạo lịch để theo dõi giờ dùng thuốc của bạn.</Text></AppCard> : null}
         {items.map((item) => <Pressable key={item.schedule_id} onPress={() => void openSchedule(item)} style={styles.card}>
           <View style={styles.statusLine}><Text style={[styles.badge, item.status === 'STOPPED' && styles.badgeStopped]}>{item.status === 'ACTIVE' ? 'Đang hiệu lực' : 'Đã dừng'}</Text></View>
-          <View style={styles.scheduleRow}><View style={styles.medicineIcon}><LineIcon name="pill" size={22} color="colors.iconBrand" /></View><View style={{ flex: 1 }}><Text style={styles.medName}>{item.medication_name}</Text><Text style={styles.info}>{item.recurrence.local_times.join(', ')} · {item.recurrence.type === 'DAILY' ? 'Hằng ngày' : item.recurrence.type === 'ONE_TIME' ? 'Một lần' : 'Ngày trong tuần'}</Text></View><LineIcon name="chevron" size={16} color="colors.iconMuted" /></View>
+          <View style={styles.scheduleRow}><View style={styles.medicineIcon}><LineIcon name="pill" size={22} color=colors.iconBrand /></View><View style={{ flex: 1 }}><Text style={styles.medName}>{item.medication_name}</Text><Text style={styles.info}>{item.recurrence.local_times.join(', ')} · {item.recurrence.type === 'DAILY' ? 'Hằng ngày' : item.recurrence.type === 'ONE_TIME' ? 'Một lần' : 'Ngày trong tuần'}</Text></View><LineIcon name="chevron" size={16} color=colors.iconMuted /></View>
           {item.instructions ? <Text style={styles.info}>{item.instructions}</Text> : null}
         </Pressable>)}
         <Action label="Lịch sử ghi nhận" variant="secondary" onPress={() => items[0] ? router.push({ pathname: '/medication-log', params: { scheduleId: items[0].schedule_id } } as never) : Alert.alert('Chưa có lịch thuốc', 'Tạo lịch thuốc trước để xem lịch sử ghi nhận.')} />
@@ -326,43 +326,43 @@ function Action({ label, onPress, variant = 'primary', disabled }: { label: stri
 function Info({ label, value }: { label: string; value: string }) { return <AppInfoRow label={label} value={value} variant="medication" />; }
 
 const styles = StyleSheet.create({
-card:{backgroundColor:'#FFFFFF',borderRadius:23,borderWidth:1,borderColor:'colors.borderCard',padding:18,marginBottom:14,shadowColor:'colors.shadowColor',shadowOpacity:0.05,shadowRadius:18,elevation:1},
+card:{backgroundColor:'#FFFFFF',borderRadius:23,borderWidth:1,borderColor:colors.borderCard,padding:18,marginBottom:14,shadowColor:colors.shadowColor,shadowOpacity:0.05,shadowRadius:18,elevation:1},
 background:{flex:1},
 safe:{flex:1,backgroundColor:'transparent'},
 gradientAction:{minHeight:48,borderRadius:15,alignItems:'center',justifyContent:'center',paddingHorizontal:14,marginTop:0,marginBottom:10,overflow:'hidden'},
 gradientImage:{borderRadius:15},
 gradientActionText:{color:'#254F3C',fontFamily:'LatoBold',fontSize:16,lineHeight:23},
 backButton:{width:44,height:44,alignItems:'center',justifyContent:'center'},
-title:{flex:1,marginRight:130,textAlign:'left',fontSize:18,lineHeight:23,fontFamily:'LatoBold',color:'colors.textHeading',minWidth:0},
+title:{flex:1,marginRight:130,textAlign:'left',fontSize:18,lineHeight:23,fontFamily:'LatoBold',color:colors.textHeading,minWidth:0},
 helpButton:{position:'absolute',right:105,top:11,width:44,height:44,alignItems:'center',justifyContent:'center'},
 helpCircle:{width:18,height:18,borderWidth:1.5,borderColor:green,borderRadius:9,alignItems:'center',justifyContent:'center'},
 helpQuestion:{fontSize:12,lineHeight:15,color:green,fontFamily:'LatoBold'},
 profileStrip:{marginHorizontal:19,marginBottom:4,minHeight:23,flexDirection:'row',alignItems:'center',justifyContent:'space-between'},
-profileName:{fontSize:12,color:'colors.textMuted',fontFamily:'LatoRegular'},
-profileCaption:{fontSize:12,color:'colors.textMuted',fontFamily:'LatoRegular',marginTop:0,display:'none'},
+profileName:{fontSize:12,color:colors.textMuted,fontFamily:'LatoRegular'},
+profileCaption:{fontSize:12,color:colors.textMuted,fontFamily:'LatoRegular',marginTop:0,display:'none'},
 profileChevron:{fontSize:22,color:green},
 content:{paddingHorizontal:19,paddingTop:8,paddingBottom:22},
 textArea:{minHeight:88,paddingTop:12},
-selectBox:{minHeight:47,borderWidth:1,borderColor:'colors.fieldBorder',borderRadius:13,paddingHorizontal:13,flexDirection:'row',alignItems:'center',justifyContent:'space-between',backgroundColor:'#FFFFFF',marginTop:6},
-selectText:{fontSize:16,color:'colors.textPrimary',fontFamily:'LatoRegular'},
-selectOptions:{borderWidth:1,borderColor:'colors.fieldBorder',borderRadius:13,backgroundColor:'#FFFFFF',marginTop:6,overflow:'hidden'},
-selectOption:{minHeight:44,justifyContent:'center',paddingHorizontal:13,borderBottomWidth:1,borderBottomColor:'colors.borderDivider'},
-selectOptionSelected:{backgroundColor:'colors.surfaceSuccess'},
-cardHeading:{fontSize:18,lineHeight:25,color:'colors.textHeading',fontFamily:'LatoBold',marginBottom:13},
-formIntro:{fontSize:14,lineHeight:22,color:'colors.textMuted',fontFamily:'LatoRegular',marginBottom:8},
+selectBox:{minHeight:47,borderWidth:1,borderColor:colors.fieldBorder,borderRadius:13,paddingHorizontal:13,flexDirection:'row',alignItems:'center',justifyContent:'space-between',backgroundColor:'#FFFFFF',marginTop:6},
+selectText:{fontSize:16,color:colors.textPrimary,fontFamily:'LatoRegular'},
+selectOptions:{borderWidth:1,borderColor:colors.fieldBorder,borderRadius:13,backgroundColor:'#FFFFFF',marginTop:6,overflow:'hidden'},
+selectOption:{minHeight:44,justifyContent:'center',paddingHorizontal:13,borderBottomWidth:1,borderBottomColor:colors.borderDivider},
+selectOptionSelected:{backgroundColor:colors.surfaceSuccess},
+cardHeading:{fontSize:18,lineHeight:25,color:colors.textHeading,fontFamily:'LatoBold',marginBottom:13},
+formIntro:{fontSize:14,lineHeight:22,color:colors.textMuted,fontFamily:'LatoRegular',marginBottom:8},
 sectionHeading:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginTop:20,marginBottom:12},
-sectionTitle:{fontSize:16,lineHeight:24,color:'colors.textSection',fontFamily:'LatoBold'},
+sectionTitle:{fontSize:16,lineHeight:24,color:colors.textSection,fontFamily:'LatoBold'},
 sectionLink:{fontSize:12,color:'#167C70',fontFamily:'LatoBold'},
 statusLine:{flexDirection:'row',justifyContent:'flex-start',marginBottom:7},
 scheduleRow:{flexDirection:'row',alignItems:'center',gap:11},
-medicineIcon:{width:40,height:40,borderRadius:14,backgroundColor:'colors.surfaceMint',alignItems:'center',justifyContent:'center'},
-medicineIconText:{fontSize:20,color:'colors.iconBrand'},
-medName:{fontSize:16,lineHeight:24,color:'colors.textHeading',fontFamily:'LatoBold',flex:1},
-detailName:{fontSize:18,lineHeight:25,color:'colors.textHeading',fontFamily:'LatoBold',marginBottom:13},
-info:{fontSize:14,lineHeight:22,color:'colors.textMuted',fontFamily:'LatoRegular',marginTop:5},
+medicineIcon:{width:40,height:40,borderRadius:14,backgroundColor:colors.surfaceMint,alignItems:'center',justifyContent:'center'},
+medicineIconText:{fontSize:20,color:colors.iconBrand},
+medName:{fontSize:16,lineHeight:24,color:colors.textHeading,fontFamily:'LatoBold',flex:1},
+detailName:{fontSize:18,lineHeight:25,color:colors.textHeading,fontFamily:'LatoBold',marginBottom:13},
+info:{fontSize:14,lineHeight:22,color:colors.textMuted,fontFamily:'LatoRegular',marginTop:5},
 badge:{backgroundColor:'#E6F7EF',color:'#348B74',borderRadius:20,overflow:'hidden',paddingHorizontal:9,paddingVertical:5,fontFamily:'LatoBold',fontSize:12,lineHeight:18},
 badgeStopped:{backgroundColor:'#EDF1F0',color:'#66716C'},
-chevron:{fontSize:25,color:'colors.iconMuted'},
+chevron:{fontSize:25,color:colors.iconMuted},
 segment:{flexDirection:'row',backgroundColor:'#EAF2ED',padding:4,borderRadius:13,gap:4,marginVertical:8},
 segmentItem:{flex:1,padding:10,alignItems:'center',borderRadius:10},
 segmentSelected:{backgroundColor:'#FFFFFF'},
@@ -382,11 +382,11 @@ calendarRingRight:{position:'absolute',top:-3,right:4,width:1.3,height:5,backgro
 daysField:{marginTop:8,marginBottom:10},
 daysRow:{flexDirection:'row',flexWrap:'wrap',gap:7,marginTop:8},
 dayChip:{width:'23%',minHeight:44,borderWidth:1,borderColor:'#CBDed1',borderRadius:8,alignItems:'center',justifyContent:'center',paddingHorizontal:4},
-dayChipSelected:{backgroundColor:'#DEF1E3',borderColor:'colors.brand'},
+dayChipSelected:{backgroundColor:'#DEF1E3',borderColor:colors.brand},
 dayText:{fontSize:13,lineHeight:18,color:'#39594B',fontFamily:'LatoRegular',textAlign:'center'},
-dayTextSelected:{color:'colors.brand',fontFamily:'LatoBold'},
+dayTextSelected:{color:colors.brand,fontFamily:'LatoBold'},
 label:{fontSize:14,color:'#39594B',fontFamily:'LatoRegular',marginBottom:7},
-input:{minHeight:47,borderWidth:1,borderColor:'#DFE9E2',borderRadius:13,backgroundColor:'#FFFFFF',paddingHorizontal:12,color:'colors.textPrimary',fontFamily:'LatoRegular',fontSize:16},
+input:{minHeight:47,borderWidth:1,borderColor:'#DFE9E2',borderRadius:13,backgroundColor:'#FFFFFF',paddingHorizontal:12,color:colors.textPrimary,fontFamily:'LatoRegular',fontSize:16},
 disabledAction:{opacity:0.48},
 gradientActionButton:{width:'100%',minHeight:48,borderRadius:15,overflow:'hidden',marginTop:10},
 gradientActionImage:{minHeight:48,borderRadius:15,alignItems:'center',justifyContent:'center',paddingHorizontal:14,paddingVertical:12},
@@ -401,17 +401,17 @@ dialog:{backgroundColor:'#FFFFFF',borderTopLeftRadius:26,borderTopRightRadius:26
 dialogGrip:{width:40,height:4,borderRadius:3,backgroundColor:'#DFE8E1',alignSelf:'center',marginTop:-9,marginBottom:18},
 dialogTag:{fontSize:12,color:'#496B58',fontFamily:'LatoBold',letterSpacing:0.6,marginBottom:8},
 dialogTitle:{fontSize:21,lineHeight:29,color:ink,fontFamily:'LatoBold',marginBottom:10},
-dialogRow:{flexDirection:'row',justifyContent:'space-between',gap:12,paddingVertical:10,borderBottomWidth:1,borderBottomColor:'colors.borderDivider'},
-dialogLabel:{flex:1,fontSize:14,color:'colors.textMuted',fontFamily:'LatoRegular'},
+dialogRow:{flexDirection:'row',justifyContent:'space-between',gap:12,paddingVertical:10,borderBottomWidth:1,borderBottomColor:colors.borderDivider},
+dialogLabel:{flex:1,fontSize:14,color:colors.textMuted,fontFamily:'LatoRegular'},
 dialogValue:{flex:1.3,textAlign:'right',fontSize:14,color:ink,fontFamily:'LatoBold'},
-dialogNote:{fontSize:14,lineHeight:22,color:'colors.textMuted',marginTop:13,marginBottom:5,fontFamily:'LatoRegular'},
+dialogNote:{fontSize:14,lineHeight:22,color:colors.textMuted,marginTop:13,marginBottom:5,fontFamily:'LatoRegular'},
 dialogConfirm:{minHeight:48,backgroundColor:'#B34232',borderRadius:15,alignItems:'center',justifyContent:'center',marginTop:10,paddingHorizontal:14,paddingVertical:12},
 dialogConfirmText:{fontSize:16,lineHeight:23,color:'#FFFFFF',fontFamily:'LatoBold',textAlign:'center'},
-dialogCancel:{minHeight:48,backgroundColor:'colors.surfaceSoft',borderWidth:1,borderColor:'transparent',borderRadius:15,alignItems:'center',justifyContent:'center',marginTop:8,paddingHorizontal:14,paddingVertical:12},
+dialogCancel:{minHeight:48,backgroundColor:colors.surfaceSoft,borderWidth:1,borderColor:'transparent',borderRadius:15,alignItems:'center',justifyContent:'center',marginTop:8,paddingHorizontal:14,paddingVertical:12},
 dialogCancelText:{fontSize:16,lineHeight:23,color:'#285E4C',fontFamily:'LatoBold',textAlign:'center'},
 tabBar:{height:68,flexDirection:'row',alignItems:'center',backgroundColor:'#FFFFFF',borderTopWidth:1,borderTopColor:'#E5ECE7',paddingHorizontal:7,paddingTop:5},
 tabItem:{flex:1,minWidth:0,height:56,alignItems:'center',justifyContent:'center',gap:5},
-tabIcon:{fontSize:22,lineHeight:26,color:'colors.textNavigation'},
+tabIcon:{fontSize:22,lineHeight:26,color:colors.textNavigation},
 tabLabel:{fontSize:9,lineHeight:12,color:'#8B9992',fontFamily:'LatoRegular'},
 tabActive:{color:'#20BFA5',fontFamily:'LatoBold'}
 });
