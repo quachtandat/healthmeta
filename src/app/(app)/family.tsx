@@ -307,6 +307,7 @@ function AccessControls({ scopes, en, recipient, onSave, onLeave, embedded = fal
   const lower = scopes.map(x => x.toLocaleLowerCase());
   const [editing, setEditing] = useState(false);
   const [review, setReview] = useState(false);
+  const [confirmReduce, setConfirmReduce] = useState(false);
   const [schedule, setSchedule] = useState(lower.some(x => x.includes('medication schedules') || x === 'lịch thuốc'));
   const [medicine, setMedicine] = useState(lower.some(x => x.includes('medication records') || x === 'ghi nhận thuốc'));
   const [health, setHealth] = useState(lower.some(x => x.includes('health records') || x.includes('sức khỏe')));
@@ -315,8 +316,8 @@ function AccessControls({ scopes, en, recipient, onSave, onLeave, embedded = fal
   const next = [schedule && (en ? 'Medication schedules' : 'Lịch thuốc'), medicine && (en ? 'Medication records' : 'Ghi nhận thuốc'), health && (en ? 'Health records' : 'Sức khỏe'), write && (en ? 'Can enter on your behalf' : 'Được phép nhập hộ'), edit && (en ? 'Can amend records' : 'Được phép hiệu chỉnh')].filter((x): x is string => Boolean(x));
   const wrap = (children: ReactNode) => embedded ? children : createElement(View, { style: s.card }, children);
 
-  // HM-SCR-17 / Flow 07: owner can only remove existing permissions,
-  // review the impact, and explicitly confirm before changes are persisted.
+  // HM-SCR-17 / Flow 07: remove existing permissions, review the impact,
+  // then explicitly apply the reduction.
   if (embedded) return wrap(recipient ? <>
     <Pressable accessibilityRole="button" style={s.prototypeGhost}>
       <Text style={s.prototypeGhostText}>{en ? 'Leave received access' : 'Rời quyền đang nhận'}</Text>
@@ -330,29 +331,37 @@ function AccessControls({ scopes, en, recipient, onSave, onLeave, embedded = fal
         <Text style={s.prototypeGhostText}>{en ? 'Stop all sharing' : 'Ngừng toàn bộ chia sẻ'}</Text>
       </Pressable>
     </> : <>
-      <Text style={s.cardTitle}>{review ? (en ? 'Review reduced access' : 'Xem lại quyền đã giảm') : (en ? 'Keep which permissions?' : 'Giữ lại quyền nào?')}</Text>
-      {review ? <>
-        {next.map(x => <Text key={x} style={s.scope}>✓  {x}</Text>)}
-        <Text style={s.muted}>{en ? 'Only the permissions you removed will be withdrawn.' : 'Chỉ những quyền bạn bỏ chọn mới bị thu hồi.'}</Text>
-        <Pressable style={s.primary} onPress={() => setConfirmReduce(true)}>
-          <Text style={s.primaryText}>{en ? 'Confirm reduced access' : 'Xác nhận giảm quyền'}</Text>
-        </Pressable>
-        <Pressable style={s.link} onPress={() => setReview(false)}><Text style={s.linkText}>{en ? 'Back to permissions' : 'Quay lại chọn quyền'}</Text></Pressable>
-      </> : <>
-        <Permission label={en ? 'Medication schedules' : 'Lịch thuốc'} value={schedule} onChange={value => { if (!value) setSchedule(false); }} />
-        <Permission label={en ? 'Medication records' : 'Ghi nhận thuốc'} value={medicine} onChange={value => { if (!value) { setMedicine(false); if (!health) { setWrite(false); setEdit(false); } } }} />
-        <Permission label={en ? 'Health records' : 'Sức khỏe'} value={health} onChange={value => { if (!value) { setHealth(false); if (!medicine) { setWrite(false); setEdit(false); } } }} />
-        <Permission label={en ? 'Allow entries on your behalf' : 'Cho phép nhập hộ'} value={write} onChange={value => { if (!value) setWrite(false); }} />
-        <Permission label={en ? 'Allow amendments' : 'Cho phép hiệu chỉnh'} value={edit} onChange={value => { if (!value) setEdit(false); }} />
-        <Text style={s.muted}>{en ? 'You can only remove current permissions. Adding access requires a new invitation and consent.' : 'Chỉ có thể bỏ quyền đang có. Muốn cấp thêm quyền cần lời mời và sự đồng ý mới.'}</Text>
-        <Pressable style={s.primary} onPress={() => {
-          if (!schedule && !medicine && !health) { setWrite(false); setEdit(false); }
-          setReview(true);
-        }}><Text style={s.primaryText}>{en ? 'Review impact' : 'Xem lại tác động'}</Text></Pressable>
-        <Pressable style={s.link} onPress={() => { setEditing(false); setReview(false); }}><Text style={s.linkText}>{en ? 'Cancel' : 'Hủy'}</Text></Pressable>
-      </>}
+      <Text style={s.cardTitle}>{en ? 'Keep which permissions?' : 'Giữ lại quyền nào?'}</Text>
+      <Permission label={en ? 'Medication schedules' : 'Lịch thuốc'} value={schedule} onChange={value => { if (!value) setSchedule(false); }} />
+      <Permission label={en ? 'Medication records' : 'Ghi nhận thuốc'} value={medicine} onChange={value => { if (!value) { setMedicine(false); if (!health) { setWrite(false); setEdit(false); } } }} />
+      <Permission label={en ? 'Health records' : 'Sức khỏe'} value={health} onChange={value => { if (!value) { setHealth(false); if (!medicine) { setWrite(false); setEdit(false); } } }} />
+      <Permission label={en ? 'Allow entries on your behalf' : 'Cho phép nhập hộ'} value={write} onChange={value => { if (!value) setWrite(false); }} />
+      <Permission label={en ? 'Allow amendments' : 'Cho phép hiệu chỉnh'} value={edit} onChange={value => { if (!value) setEdit(false); }} />
+      <Text style={s.muted}>{en ? 'You can only remove current permissions. Adding access requires a new invitation and consent.' : 'Chỉ có thể bỏ quyền đang có. Muốn cấp thêm quyền cần lời mời và sự đồng ý mới.'}</Text>
+      <Pressable style={s.primary} onPress={() => {
+        if (!schedule && !medicine && !health) { setWrite(false); setEdit(false); }
+        setConfirmReduce(true);
+      }}><Text style={s.primaryText}>{en ? 'Review impact' : 'Xem lại tác động'}</Text></Pressable>
+      <Pressable style={s.link} onPress={() => { setEditing(false); setConfirmReduce(false); }}><Text style={s.linkText}>{en ? 'Cancel' : 'Hủy'}</Text></Pressable>
     </>}
-    <Modal transparent visible={review && false} animationType="fade" />
+    <Modal transparent visible={confirmReduce} animationType="fade" onRequestClose={() => setConfirmReduce(false)}>
+      <View style={s.overlay}>
+        <View style={s.dialog}>
+          <View style={s.sheetHandle} />
+          <Text style={s.dialogTitle}>{en ? 'Confirm reduced access?' : 'Xác nhận giảm quyền?'}</Text>
+          <Text style={s.muted}>{en ? 'Minh will lose the permissions you removed. The remaining permissions stay active.' : 'Minh sẽ mất các quyền được bỏ chọn; quyền còn lại tiếp tục có hiệu lực.'}</Text>
+          <View style={s.popupRow}><Text style={s.popupLabel}>{en ? 'Direction' : 'Chiều chia sẻ'}</Text><Text style={s.popupValue}>{en ? 'Ngoc Mai → Minh' : 'Ngọc Mai → Minh'}</Text></View>
+          <View style={s.popupRow}><Text style={s.popupLabel}>{en ? 'Original data' : 'Dữ liệu gốc'}</Text><Text style={s.popupValue}>{en ? 'Preserved' : 'Được giữ nguyên'}</Text></View>
+          <View style={s.popupRow}><Text style={s.popupLabel}>{en ? 'Offline devices' : 'Thiết bị offline'}</Text><Text style={s.popupValue}>{en ? 'Update when reconnected' : 'Cập nhật khi kết nối lại'}</Text></View>
+          <Pressable style={s.primary} onPress={() => {
+            onSave(next);
+            setConfirmReduce(false);
+            setEditing(false);
+          }}><Text style={s.primaryText}>{en ? 'Apply reduced access' : 'Áp dụng giảm quyền'}</Text></Pressable>
+          <Pressable style={s.secondary} onPress={() => setConfirmReduce(false)}><Text style={s.secondaryText}>{en ? 'Go back' : 'Quay lại'}</Text></Pressable>
+        </View>
+      </View>
+    </Modal>
   </>);
 
   if (recipient) return wrap(<>
