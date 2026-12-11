@@ -60,19 +60,27 @@ Added `src/components/AppInfoRow.tsx` with `family` and `medication` presentatio
 
 ### Shared date formatting
 
-Added `src/utils/dateFormat.ts` with `formatDateDisplay` for the identical ISO-date-to-display formatting previously duplicated in the Health and Medication Log screens. Date parsing, time formatting, prototype clocks, and platform-specific pickers remain local where their behavior differs.
+Added `src/utils/dateFormat.ts` with `formatDateDisplay` for the identical ISO-date-to-display formatting previously duplicated in the Health and Medication Log screens. Date parsing, time formatting, prototype clocks, and platform-specific pickers remain local where their behavior differs. Medication schedule input uses a distinct `MM/DD/YYYY` and `AM/PM` contract, so it is not forced into the `DD/MM/YYYY` display helper.
+
+### Shared main-app headers
+
+Added `src/components/AppScreenHeader.tsx` with explicit `standard`, `compact`, `home`, and `medicationLog` variants. Migrated the main-app route headers in Home, Health, Family, Medications, Medication Log, Personal, and Help. Each route keeps its original child controls, title, back action, help action, and language picker; only the common header shell and its dimensions/padding are centralized. The authentication `FlowHeader` remains separate because its logo/welcome-line layout and auth-specific language picker placement are a different pattern.
+
+### Semantic theme tokens
+
+Expanded `src/theme/colors.ts` with semantic aliases for the existing prototype palette (brand shades, heading/body/navigation text, card and field borders, icon colors, mint/success surfaces, and shadow color). Adopted these tokens across the seven main-app routes, bottom navigation, profile strip, auth controls/screens, Family feature screens, and Medication Log feature screens. Values are aliases to the existing hex colors; this pass does not intentionally recolor the UI. Existing typography, spacing, radius, size, and shadow tokens remain available for gradual adoption where exact values match.
 
 ## Remaining audit candidates
 
-- `medications.tsx` still owns its date/time `MedicationField` and clock/calendar glyphs. These controls include screen-specific parsing and formatting behavior; consolidate only if another screen needs the same contract.
+- `medications.tsx` still owns its date/time `MedicationField` and clock/calendar glyphs. The field has its own US-style date and AM/PM editing contract; keep it separate unless another feature adopts the exact same contract.
 - `health.tsx` date/time pickers are platform-specific and have different interaction states. Keep the UI local; extract only pure logic when exact behavior is shared.
-- Theme tokens exist, but several route screens still use literal colors and dimensions. Migrate semantic tokens incrementally so prototype-specific colors are not accidentally changed.
-- Review the shared header patterns across main-app routes; keep their different header heights, safe-area offsets, and language-picker placements as explicit variants if consolidated.
+- `PrimaryButton` and `AuthPrimaryButton`/`AuthFlowControls` have different visual contracts (global component vs. auth gradient/field controls); do not merge them without a prototype comparison.
+- Several one-off status pills, timeline markers, and feature-specific permission rows remain local because their states and layout differ. Continue extracting only when a second real use appears.
 - Keep flow-specific business rules in feature services/hooks; do not merge similar-looking handlers if their permission or persistence behavior differs.
 
 ## Validation status
 
-- GitHub source files were re-fetched after changes; shared component imports, AppCard opening/closing tag counts, and remaining card-style references were checked. The interactive Health choice-card style was retained separately from static `AppCard` surfaces.
+- GitHub source files were re-fetched after changes; AppCard and AppScreenHeader opening/closing tag counts, theme-token references, and imports were checked. The interactive Health choice-card style and medication schedule-row Pressable styles remain local and intact.
 - Added `npm run typecheck` (`tsc --noEmit`) and `.github/workflows/quality.yml` to run the TypeScript check for pull requests targeting `main`.
 - GitHub Actions checks passed on commit `aa4cb96`: `npm run typecheck` and `npx expo export --platform android`. The checks also surfaced and allowed correction of existing type issues: the missing `caregiver2` role in `AuthUser`, the incorrect `SafeAreaView` import in Help, and the unsupported `StyleSheet.absoluteFillObject` reference in Medication.
 - No APK/EAS build, emulator, or physical-device test was run.
