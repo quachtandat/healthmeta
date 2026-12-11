@@ -13,12 +13,11 @@ export function ReviewFamilyInviteScreen({ name, email, scopes, en, onCreate, on
   ].filter(Boolean).join(' · ');
   const write = has('nhập hộ', 'on your behalf', 'can enter');
   return <FamilyCard>
-    <TextTitle>{en ? 'Sharing direction' : 'Chiều chia sẻ'}</TextTitle>
-    <FamilyInfoRow label={en ? 'From → to' : 'Ngọc Mai → người nhận'} value={name} />
+    <TextTitle>{en ? 'Ngoc Mai → ' : 'Ngọc Mai → '}{name}</TextTitle>
     <FamilyInfoRow label={en ? 'Recipient' : 'Người nhận'} value={email} />
-    <FamilyInfoRow label={en ? 'Selected data' : 'Dữ liệu đã chọn'} value={data || (en ? 'No data selected' : 'Chưa chọn dữ liệu')} />
+    <FamilyInfoRow label={en ? 'Data' : 'Dữ liệu'} value={data ? (en ? 'Selected medication and health data' : 'Thuốc và sức khỏe đã chọn') : (en ? 'No data selected' : 'Chưa chọn dữ liệu')} />
     <FamilyInfoRow label={en ? 'On your behalf' : 'Nhập hộ'} value={write ? (en ? 'Allowed' : 'Cho phép') : (en ? 'Not allowed' : 'Không cho phép')} />
-    <FamilyInfoRow label={en ? 'Activation' : 'Kích hoạt'} value={en ? 'Recipient accepts → owner confirms the correct person' : `${name} nhận → Ngọc Mai xác nhận đúng người`} />
+    <FamilyInfoRow label={en ? 'Activation' : 'Kích hoạt'} value={en ? 'Recipient accepts → owner confirms the correct person' : name + ' nhận → Mai xác nhận đúng người'} />
     <FamilyAction label={en ? 'Create invitation' : 'Tạo lời mời'} onPress={onCreate} />
     <FamilyAction label={en ? 'Back to permissions' : 'Quay lại chọn quyền'} onPress={onBack} variant="ghost" />
   </FamilyCard>;
