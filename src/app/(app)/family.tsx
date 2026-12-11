@@ -162,7 +162,7 @@ export default function FamilyScreen() {
       Alert.alert(en ? 'Wrong recipient account' : 'Không đúng tài khoản người nhận', en ? 'Sign in with the invited recipient account before responding.' : 'Vui lòng đăng nhập đúng tài khoản người nhận trong lời mời trước khi phản hồi.');
       return;
     }
-    if (!invite || invite.status !== 'pending') return;
+    if (!invite || !['pending', 'accepted'].includes(invite.status)) return;
     await persistInvite({ ...invite, status: 'declined' });
     setAcceptConfirm(false);
     setStep('home');
@@ -290,7 +290,7 @@ export default function FamilyScreen() {
           <View style={s.sheetHandle} />
           <Text style={s.popupEyebrow}>{en ? 'INVITATION CONFIRMATION' : 'XÁC NHẬN LỜI MỜI'}</Text>
           <Text style={s.dialogTitle}>{en ? 'Accept sharing from Ngoc Mai?' : 'Nhận chia sẻ từ Ngọc Mai?'}</Text>
-          <Text style={s.muted}>{en ? 'You are using the Minh account. Accept only the permissions you reviewed; your data will not be shared back.' : 'Bạn đang dùng tài khoản Minh. Chỉ nhận các quyền đã xem; không chia sẻ dữ liệu của bạn theo chiều ngược.'}</Text>
+          <Text style={s.muted}>{en ? 'You are using the Minh account. Accept only the permissions you reviewed; your data will not be shared back.' : `Bạn đang dùng tài khoản ${user?.fullName || 'Minh'}. Chỉ nhận các quyền đã xem; không chia sẻ dữ liệu của bạn theo chiều ngược.`}</Text>
           <Pressable style={s.primary} onPress={() => void acceptInvite()}><Text style={s.primaryText}>{en ? 'Accept' : 'Chấp nhận'}</Text></Pressable>
           <Pressable style={s.secondary} onPress={() => setAcceptConfirm(false)}><Text style={s.secondaryText}>{en ? 'Go back' : 'Quay lại'}</Text></Pressable>
         </View></View>}
