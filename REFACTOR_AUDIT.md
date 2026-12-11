@@ -36,27 +36,32 @@ The medication version-conflict dialog remains separate because it has condition
 
 ### Shared card
 
-Added `src/components/AppCard.tsx`.
+Added `src/components/AppCard.tsx` and extended it with `default`, `auth`, `elevated`, and `flat` presentation variants.
 
-Existing feature-level wrappers now delegate to it:
+Existing feature-level wrappers delegate to it:
 - `FamilyCard` in `FamilyFlowUI.tsx`.
 - `MedicationCard` in `MedicationScreenUI.tsx`.
 - `AuthCard` in `AuthFlowLayout.tsx` (using the auth elevation variant).
 
-This centralizes the shared card surface while preserving feature-level APIs.
+Migrated route-level static cards in:
+- `src/app/(app)/family.tsx` (3 cards).
+- `src/app/(app)/health.tsx` (15 cards).
+- `src/app/(app)/medications.tsx` (5 cards; interactive schedule rows retain their `Pressable` surface style).
+- `src/app/(app)/personal.tsx` (2 flat cards).
+- `src/app/(app)/help.tsx` (1 elevated card).
+
+The variants preserve the different elevation and spacing behavior. Interactive `Pressable` cards remain interactive and are not replaced with a non-interactive wrapper.
 
 ## Remaining audit candidates
 
-These are candidates for a later controlled pass; they have not been bulk-replaced because their current variants need visual/behavior comparison first.
-
-- Route-level card styles and action helpers remain in `family.tsx`, `medications.tsx`, `health.tsx`, `personal.tsx`, and `help.tsx`. Some share the same surface, while others have different spacing, elevation, or interaction behavior.
-- `medications.tsx` still owns a local `Action`, `Info`, and field controls. Compare with `MedicationScreenUI` before consolidating.
-- Health date/time controls are platform-specific and have different interaction states; share the parsing/formatting logic only after checking behavior on Android and iOS.
+- `medications.tsx` still owns local `Action`, `Info`, and field controls. Compare their API and exact styles with `MedicationScreenUI` before consolidating; gradient and danger actions need explicit variants.
+- `family.tsx` and `medications.tsx` have similar action/info-row behavior, but their spacing, typography, and button variants differ. A shared primitive can be introduced with explicit variants in a separate pass.
+- `health.tsx` date/time controls are platform-specific and have different interaction states; share parsing/formatting logic only after checking behavior on Android and iOS.
 - Theme tokens exist, but several route screens still use literal colors and dimensions. Migrate semantic tokens incrementally so prototype-specific colors are not accidentally changed.
 - Keep flow-specific business rules in feature services/hooks; do not merge similar-looking handlers if their permission or persistence behavior differs.
 
 ## Validation status
 
-- GitHub source files were re-fetched after changes and component references/import paths were reviewed.
-- No test, lint, or typecheck script and no GitHub Actions workflow were present in the repository at audit time.
-- No local TypeScript build, Expo bundling, emulator, or device test was run in this pass.
+- GitHub source files were re-fetched after changes; AppCard opening/closing tag counts, imports, and remaining card-style references were checked.
+- Static source checks only; no local TypeScript build, Expo bundling, emulator, or device test was run in this pass.
+- The repository had no test, lint, or typecheck script and no GitHub Actions workflow at the time of the initial audit.
