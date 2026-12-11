@@ -114,7 +114,7 @@ export default function FamilyScreen() {
     setStep('review');
   };
   const createInvite = async () => {
-    const next: Invite = { name: name.trim(), email: email.trim().toLocaleLowerCase(), code: 'HM-MAI-MINH-01', scopes: selectedScopes(), status: 'pending' };
+    const next: Invite = { name: name.trim(), email: email.trim().toLocaleLowerCase(), code: 'HM-INV-13', scopes: selectedScopes(), status: 'pending' };
     await persistInvite(next);
     setStep('share');
   };
