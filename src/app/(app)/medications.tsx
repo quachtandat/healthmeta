@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AppCard } from '../../components/AppCard';
+import { AppAction } from '../../components/AppAction';
+import { AppInfoRow } from '../../components/AppInfoRow';
 import { AppProfileStrip } from '../../components/AppProfileStrip';
 import { AppConfirmDialog, AppDialogRow } from '../../components/AppConfirmDialog';
 import * as SecureStore from 'expo-secure-store';
@@ -317,9 +319,9 @@ function CalendarGlyph() {
 }
 function Action({ label, onPress, variant = 'primary', disabled }: { label: string; onPress: () => void; variant?: 'primary' | 'gradient' | 'secondary' | 'ghost' | 'danger'; disabled?: boolean }) {
   if (variant === 'gradient') return <Pressable disabled={disabled} onPress={onPress} style={[styles.gradientActionButton, disabled && styles.disabledAction]}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={styles.gradientImage} style={styles.gradientActionImage}><Text style={styles.gradientButtonText}>{label}</Text></ImageBackground></Pressable>;
-  return <Pressable disabled={disabled} onPress={onPress} style={[styles.action, variant === 'secondary' && styles.actionSecondary, variant === 'ghost' && styles.actionGhost, variant === 'danger' && styles.actionDanger, disabled && styles.disabledAction]}><Text style={[styles.actionText, variant === 'secondary' && styles.actionTextSecondary, variant === 'ghost' && styles.actionTextGhost]}>{label}</Text></Pressable>;
+  return <AppAction label={label} onPress={onPress} variant={variant === 'gradient' ? 'primary' : variant} styleVariant="medication" disabled={disabled} />;
 }
-function Info({ label, value }: { label: string; value: string }) { return <View style={styles.infoRow}><Text style={styles.infoLabel}>{label}</Text><Text style={styles.infoValue}>{value}</Text></View>; }
+function Info({ label, value }: { label: string; value: string }) { return <AppInfoRow label={label} value={value} variant="medication" />; }
 
 const styles = StyleSheet.create({
   card:{backgroundColor:'#FFFFFF',borderRadius:23,borderWidth:1,borderColor:'#EDF1ED',padding:18,marginBottom:14,shadowColor:'#25483A',shadowOpacity:0.05,shadowRadius:18,elevation:1},
