@@ -1,3 +1,4 @@
+import { AppScreenHeader } from '../../components/AppScreenHeader';
 import { useCallback, useEffect, useState } from 'react';
 import { AppCard } from '../../components/AppCard';
 import { AppAction } from '../../components/AppAction';
@@ -195,12 +196,12 @@ export default function MedicationsScreen() {
   };
 
   return <ImageBackground source={require('../../assets/background-mint.png')} resizeMode="stretch" style={styles.background}><SafeAreaView style={styles.safe} edges={[]}>
-    <View style={styles.header}>
+    <AppScreenHeader variant="standard">
       <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" onPress={handleBack} style={styles.backButton}><LineIcon name="chevron" size={20} color={green} style={{ transform: [{ rotate: '180deg' }] }} /></Pressable>
       <Text numberOfLines={1} style={styles.title}>{editing ? selected ? 'Sửa lịch thuốc' : 'Tạo lịch thuốc' : selected ? 'Chi tiết lịch thuốc' : 'Thuốc của tôi'}</Text>
       <Pressable accessibilityRole="button" accessibilityLabel="Trợ giúp" onPress={() => router.push('/help' as Href)} style={styles.helpButton}><View style={styles.helpCircle}><Text style={styles.helpQuestion}>?</Text></View></Pressable>
       <LanguagePicker placement="home" />
-    </View>
+    </AppScreenHeader>
     <AppProfileStrip />
     {loading && !saving ? <ActivityIndicator style={{ marginTop: 18 }} color={green} /> : null}
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
