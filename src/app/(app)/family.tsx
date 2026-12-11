@@ -227,7 +227,7 @@ export default function FamilyScreen() {
             onInvite={() => { setName('Minh'); setEmail('minh@example.com'); setSchedule(true); setMedicine(true); setHealth(true); setWrite(false); setEdit(false); setStep('invite'); }}
             onOpenSent={() => setStep(invite?.status === 'accepted' ? 'confirm' : invite?.status === 'active' ? 'home' : invite?.status === 'pending' ? 'share' : 'invite')}
             onOpenReceived={() => {
-              if (!invite || !['pending', 'accepted', 'active'].includes(invite.status)) {
+              if (!invite || !['pending', 'accepted'].includes(invite.status)) {
                 Alert.alert(en ? 'No received invitation' : 'Chưa có lời mời nhận được', en ? 'There is no active invitation for this account.' : 'Tài khoản này hiện chưa có lời mời đang chờ hoặc đã được chấp nhận.');
                 return;
               }
