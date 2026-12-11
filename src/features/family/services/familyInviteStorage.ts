@@ -10,7 +10,7 @@ export async function getFamilyInvite(): Promise<FamilyInvite | null> {
   return {
     name: saved.name || 'Minh',
     email: saved.email || 'minh@example.com',
-    code: 'HM-MAI-MINH-01',
+    code: 'HM-INV-13',
     scopes: Array.isArray(saved.scopes) ? saved.scopes : [],
     status: saved.status || 'pending',
   } as FamilyInvite;
