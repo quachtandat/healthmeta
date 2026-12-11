@@ -237,7 +237,6 @@ export default function FamilyScreen() {
           {!sharedView && step === 'home' && <FamilyConnectionsScreen
             invite={invite}
             isCaregiver={isCaregiver}
-            isInvitedRecipient={isInvitedRecipient}
             en={en}
             onInvite={() => { setName('Minh'); setEmail('minh@example.com'); setSchedule(true); setMedicine(true); setHealth(true); setWrite(false); setEdit(false); setStep('invite'); }}
             onOpenSent={() => setStep(invite?.status === 'accepted' ? 'confirm' : invite?.status === 'active' ? 'home' : invite?.status === 'pending' ? 'share' : 'invite')}
