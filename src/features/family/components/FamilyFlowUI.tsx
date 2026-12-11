@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { AppCard } from '../../../components/AppCard';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 const ink = '#334844';
@@ -6,7 +7,7 @@ const green = '#087B68';
 const brandDark = '#167C70';
 
 export function FamilyCard({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
-  return <View style={[styles.card, style]}>{children}</View>;
+  return <AppCard style={style}>{children}</AppCard>;
 }
 
 export function FamilyCardTitle({ children }: { children: ReactNode }) {
@@ -39,7 +40,6 @@ export function FamilyPermission({ label, value, onChange }: { label: string; va
 export const familyFlowColors = { ink, green };
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: '#FFFFFF', borderRadius: 23, padding: 18, borderWidth: 1, borderColor: '#EDF1ED', marginBottom: 14, shadowColor: '#25483A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.05, shadowRadius: 18, elevation: 1 },
   cardTitle: { color: ink, fontFamily: 'LatoBold', fontSize: 17, lineHeight: 24, marginBottom: 8 },
   infoRow: { minHeight: 40, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: '#EFF3EF' },
   infoLabel: { flex: 1, color: '#738781', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 18 },
