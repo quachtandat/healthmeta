@@ -73,21 +73,26 @@ export function FamilyConnectionsScreen({ invite, isCaregiver, en, onInvite, onO
       </Pressable>}
     </FamilyCard>
 
-    <FamilyCard>
-      <FamilyCardTitle>{en ? 'Sharing' : 'Đang chia sẻ'}</FamilyCardTitle>
-      <View style={[styles.statusPill, statusStyle]}>
-        <View style={[styles.dot, active ? styles.dotActive : styles.dotMuted]} />
-        <Text style={[styles.statusText, !active && styles.statusTextMuted]}>{status}</Text>
-      </View>
-      {connectionRow}
-      {!isCaregiver && invite?.status === 'accepted' ? (
-        <Pressable onPress={onOpenSent} accessibilityRole="button">
-          <ImageBackground source={require('../../../assets/cta-gradient.png')} resizeMode="stretch" style={styles.gradientButton}>
-            <Text style={styles.gradientText}>{en ? 'Confirm the recipient' : 'Xác nhận đúng người nhận'}</Text>
-          </ImageBackground>
-        </Pressable>
-      ) : null}
-    </FamilyCard>
+    <Pressable onPress={onOpenActive} disabled={!active} accessibilityRole={active ? 'button' : undefined}>
+      <FamilyCard>
+        <View style={styles.sharingHeader}>
+          <FamilyCardTitle>{en ? 'Sharing' : 'Đang chia sẻ'}</FamilyCardTitle>
+          {active ? <LineIcon name="chevron" size={17} color="#A1B1A7" /> : null}
+        </View>
+        <View style={[styles.statusPill, statusStyle]}>
+          <View style={[styles.dot, active ? styles.dotActive : styles.dotMuted]} />
+          <Text style={[styles.statusText, !active && styles.statusTextMuted]}>{status}</Text>
+        </View>
+        {connectionRow}
+        {!isCaregiver && invite?.status === 'accepted' ? (
+          <Pressable onPress={onOpenSent} accessibilityRole="button">
+            <ImageBackground source={require('../../../assets/cta-gradient.png')} resizeMode="stretch" style={styles.gradientButton}>
+              <Text style={styles.gradientText}>{en ? 'Confirm the recipient' : 'Xác nhận đúng người nhận'}</Text>
+            </ImageBackground>
+          </Pressable>
+        ) : null}
+      </FamilyCard>
+    </Pressable>
 
     <FamilyCard>
       <FamilyCardTitle>{en ? 'Received invitations' : 'Lời mời nhận được'}</FamilyCardTitle>
@@ -98,6 +103,7 @@ export function FamilyConnectionsScreen({ invite, isCaregiver, en, onInvite, onO
 
 const styles = StyleSheet.create({
   heroCard: { padding: 18 },
+  sharingHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   hero: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 12 },
   mascot: { width: 74, height: 78, flexShrink: 0 },
   heroTitle: { color: '#334844', fontFamily: 'LatoBold', fontSize: 16, lineHeight: 23, marginBottom: 6 },
