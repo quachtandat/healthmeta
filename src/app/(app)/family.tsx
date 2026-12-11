@@ -196,7 +196,7 @@ export default function FamilyScreen() {
         </View>
         <AppProfileStrip />
         <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
-          {permissionView && invite?.status === 'active' && <>
+          {permissionView && invite && <>
             <ConnectionPermissionsScreen invite={invite} en={en} isCaregiver={isCaregiver} />
             <AccessControls key={`permissions-${invite.scopes.join('|')}`} scopes={invite.scopes} en={en} recipient={isCaregiver} onSave={scopes => void persistInvite({ ...invite, scopes })} onLeave={() => { void persistInvite({ ...invite, status: isCaregiver ? 'left' : 'revoked' }); setPermissionView(false); }} />
           </>}
