@@ -74,4 +74,5 @@ Added `src/utils/dateFormat.ts` with `formatDateDisplay` for the identical ISO-d
 
 - GitHub source files were re-fetched after changes; shared component imports, AppCard opening/closing tag counts, and remaining card-style references were checked. The interactive Health choice-card style was retained separately from static `AppCard` surfaces.
 - Added `npm run typecheck` (`tsc --noEmit`) and `.github/workflows/quality.yml` to run the TypeScript check for pull requests targeting `main`.
-- Static source checks only. A local clone/build could not be run in this environment, so no TypeScript build, Expo bundling, emulator, or device test is claimed. The newly added GitHub Actions run has not yet appeared in the workflow-run listing.
+- GitHub Actions TypeScript check passed on the latest PR head (`c51218f`). This also surfaced and allowed correction of existing type issues: the missing `caregiver2` role in `AuthUser`, the incorrect `SafeAreaView` import in Help, and the unsupported `StyleSheet.absoluteFillObject` reference in Medication.
+- No Expo bundle, emulator, or device test was run.
