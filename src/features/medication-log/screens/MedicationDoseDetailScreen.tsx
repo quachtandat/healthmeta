@@ -1,3 +1,4 @@
+import { colors } from '../../../theme';
 import { StyleSheet, Text, View } from 'react-native';
 import type { MedicationSchedule } from '../../medications/medicationApi';
 import { MedicationAction, MedicationCard, MedicationInfoRow } from '../components/MedicationScreenUI';
@@ -33,10 +34,10 @@ export function MedicationDoseDetailScreen({ schedule, latest, en, date, actor, 
   </>;
 }
 const styles = StyleSheet.create({
-  badge: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 20, paddingHorizontal: 9, paddingVertical: 5, backgroundColor: '#E4F1E8' },
+  badge: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 20, paddingHorizontal: 9, paddingVertical: 5, backgroundColor: 'colors.surfaceSuccess' },
   badgeDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#126747' },
   badgeText: { color: '#126747', fontFamily: 'LatoBold', fontSize: 12 },
   warning: { backgroundColor: '#FFF0CD' }, warningDot: { backgroundColor: '#805500' }, warningText: { color: '#805500' },
-  medicineName: { color: '#29483E', fontFamily: 'LatoBold', fontSize: 18, lineHeight: 25, marginTop: 16, marginBottom: 5 },
-  notice: { color: '#526D63', backgroundColor: 'transparent', marginTop: 12, fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 22 },
+  medicineName: { color: 'colors.textHeading', fontFamily: 'LatoBold', fontSize: 18, lineHeight: 25, marginTop: 16, marginBottom: 5 },
+  notice: { color: 'colors.textMuted', backgroundColor: 'transparent', marginTop: 12, fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 22 },
 });
