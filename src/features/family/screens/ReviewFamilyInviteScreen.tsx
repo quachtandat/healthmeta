@@ -1,3 +1,5 @@
+import { Text } from 'react-native';
+import type { ReactNode } from 'react';
 import { FamilyAction, FamilyCard, FamilyInfoRow } from '../components/FamilyFlowUI';
 
 export function ReviewFamilyInviteScreen({ name, email, scopes, en, onCreate, onBack }: {
@@ -21,8 +23,7 @@ export function ReviewFamilyInviteScreen({ name, email, scopes, en, onCreate, on
   </FamilyCard>;
 }
 
-function TextTitle({ children }: { children: React.ReactNode }) {
+function TextTitle({ children }: { children: ReactNode }) {
   return <Text style={{ color: '#334844', fontFamily: 'LatoBold', fontSize: 17, lineHeight: 24, marginBottom: 13 }}>{children}</Text>;
 }
 
-import { Text } from 'react-native';
