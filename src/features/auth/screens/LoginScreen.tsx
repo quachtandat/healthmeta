@@ -75,6 +75,6 @@ const styles = StyleSheet.create({
   socialButton: { flex: 1 },
   footerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', columnGap: 6, marginTop: 18, marginBottom: 10 },
   helpLink: { color: authPalette.brandDark, fontFamily: 'LatoRegular', fontSize: 13, lineHeight: 22 },
-  footerText: { color: 'colors.textMuted', fontFamily: 'LatoRegular', fontSize: 13, lineHeight: 22, textAlign: 'center' },
+  footerText: { color: colors.textMuted, fontFamily: 'LatoRegular', fontSize: 13, lineHeight: 22, textAlign: 'center' },
 });
 export default LoginScreen;
