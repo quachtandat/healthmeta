@@ -4,9 +4,9 @@ import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 export function AppCard({ children, style, variant = 'default' }: {
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
-  variant?: 'default' | 'auth';
+  variant?: 'default' | 'auth' | 'flat' | 'elevated';
 }) {
-  return <View style={[styles.card, variant === 'auth' && styles.auth, style]}>{children}</View>;
+  return <View style={[styles.card, variant === 'auth' && styles.auth, variant === 'flat' && styles.flat, variant === 'elevated' && styles.elevated, style]}>{children}</View>;
 }
 
 const styles = StyleSheet.create({
@@ -24,4 +24,6 @@ const styles = StyleSheet.create({
     elevation: 1,
   },
   auth: { elevation: 2 },
+  elevated: { elevation: 2 },
+  flat: { marginBottom: 0, shadowOpacity: 0, elevation: 0 },
 });
