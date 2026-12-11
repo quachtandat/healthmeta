@@ -5,8 +5,8 @@ import { AppAction } from '../../../components/AppAction';
 import { AppInfoRow } from '../../../components/AppInfoRow';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
-const ink = 'colors.textPrimary';
-const green = 'colors.brand';
+const ink = colors.textPrimary;
+const green = colors.brand;
 
 export function FamilyCard({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   return <AppCard style={style}>{children}</AppCard>;
@@ -38,7 +38,7 @@ export const familyFlowColors = { ink, green };
 const styles = StyleSheet.create({
   cardTitle: { color: ink, fontFamily: 'LatoBold', fontSize: 17, lineHeight: 24, marginBottom: 8 },
   permission: { minHeight: 45, flexDirection: 'row', alignItems: 'center', gap: 11, paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: '#EEF2EF' },
-  permissionText: { flex: 1, color: 'colors.textMuted', fontFamily: 'LatoRegular', fontSize: 13, lineHeight: 19 },
+  permissionText: { flex: 1, color: colors.textMuted, fontFamily: 'LatoRegular', fontSize: 13, lineHeight: 19 },
   checkbox: { width: 18, height: 18, borderWidth: 1, borderColor: '#AABBB2', borderRadius: 2, alignItems: 'center', justifyContent: 'center' },
   checkboxOn: { backgroundColor: green, borderColor: green },
   checkmark: { color: '#FFFFFF', fontSize: 13, lineHeight: 15, fontFamily: 'LatoBold' },
