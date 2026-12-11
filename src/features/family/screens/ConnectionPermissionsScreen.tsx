@@ -17,6 +17,11 @@ export function ConnectionPermissionsScreen({ invite, en, isCaregiver }: {
   const hasScope = (terms: string[]) => scopes.some(scope => terms.some(term => scope.includes(term)));
   const owner = invite.ownerName || (en ? 'Ngoc Mai' : 'Ngọc Mai');
   const recipient = invite.name || 'Minh';
+  const active = invite.status === 'active';
+  const statusLabel = active ? (en ? 'Active' : 'Đang hiệu lực')
+    : invite.status === 'accepted' ? (en ? 'Awaiting owner confirmation' : 'Chờ chủ hồ sơ xác nhận')
+    : invite.status === 'pending' ? (en ? 'Invitation pending' : 'Lời mời đang chờ')
+    : (en ? 'Connection ended' : 'Kết nối đã kết thúc');
   const englishLabels: Record<string, string> = {
     'Lịch thuốc': 'Medication schedules',
     'Ghi nhận thuốc': 'Medication records',
@@ -30,15 +35,15 @@ export function ConnectionPermissionsScreen({ invite, en, isCaregiver }: {
     <Text style={styles.direction}>{owner} → {recipient}</Text>
     <View style={styles.status}>
       <View style={styles.dot} />
-      <Text style={styles.statusText}>{en ? 'Active' : 'Đang hiệu lực'}</Text>
+      <Text style={styles.statusText}>{statusLabel}</Text>
     </View>
     <Text style={styles.sectionTitle}>{en ? 'Granted permissions' : 'Phạm vi được cấp'}</Text>
     {permissionItems.map(item => {
       const enabled = hasScope(item.terms);
       return <View key={item.label} style={styles.permissionRow}>
         <Text style={styles.permissionLabel}>{en ? englishLabels[item.label] : item.label}</Text>
-        <View style={[styles.indicator, enabled && styles.indicatorOn]}>
-          <Text style={[styles.indicatorText, enabled && styles.indicatorTextOn]}>{enabled ? '✓' : '—'}</Text>
+        <View style={[styles.indicator, enabled && active && styles.indicatorOn]}>
+          <Text style={[styles.indicatorText, enabled && active && styles.indicatorTextOn]}>{enabled && active ? '✓' : '—'}</Text>
         </View>
       </View>;
     })}
