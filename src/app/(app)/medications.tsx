@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AppProfileStrip } from '../../components/AppProfileStrip';
+import { AppConfirmDialog, AppDialogRow } from '../../components/AppConfirmDialog';
 import * as SecureStore from 'expo-secure-store';
 import { ActivityIndicator, Alert, ImageBackground, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
@@ -252,22 +253,24 @@ export default function MedicationsScreen() {
       </View>
     </View>
   </Modal>
-  <Modal transparent visible={!!stopTarget} animationType="fade" onRequestClose={() => setStopTarget(null)}>
-    <View style={styles.modalLayer}>
-      <Pressable style={styles.modalBackdrop} onPress={() => setStopTarget(null)} />
-      <View style={styles.dialog}>
-        <View style={styles.dialogGrip} />
-        <Text style={styles.dialogTag}>HM-POP-04 · XÁC NHẬN DỪNG LỊCH</Text>
-        <Text style={styles.dialogTitle}>Dừng lịch trong app?</Text>
-        <View style={styles.dialogRow}><Text style={styles.dialogLabel}>Thuốc</Text><Text style={styles.dialogValue}>{stopTarget?.medication_name || '—'}</Text></View>
-        <View style={styles.dialogRow}><Text style={styles.dialogLabel}>Hồ sơ</Text><Text style={styles.dialogValue}>{subjectName}</Text></View>
-        <View style={styles.dialogRow}><Text style={styles.dialogLabel}>Tác động</Text><Text style={styles.dialogValue}>Ngừng các lần dùng tương lai</Text></View>
-        <Text style={styles.dialogNote}>Các ghi nhận trước đây vẫn được giữ. Đây là thao tác quản lý lịch trong app.</Text>
-        <Pressable disabled={saving} onPress={() => void confirmStop()} style={styles.dialogConfirm}><Text style={styles.dialogConfirmText}>{saving ? 'Đang xử lý…' : 'Xác nhận dừng'}</Text></Pressable>
-        <Pressable disabled={saving} onPress={() => setStopTarget(null)} style={styles.dialogCancel}><Text style={styles.dialogCancelText}>Giữ lịch hiện tại</Text></Pressable>
-      </View>
-    </View>
-  </Modal>
+  <AppConfirmDialog
+      visible={!!stopTarget}
+      presentation="edge"
+      eyebrow="HM-POP-04 · XÁC NHẬN DỪNG LỊCH"
+      title="Dừng lịch trong app?"
+      description="Các ghi nhận trước đây vẫn được giữ. Đây là thao tác quản lý lịch trong app."
+      confirmLabel={saving ? 'Đang xử lý…' : 'Xác nhận dừng'}
+      confirmDisabled={saving}
+      onConfirm={() => void confirmStop()}
+      cancelLabel="Giữ lịch hiện tại"
+      cancelDisabled={saving}
+      onCancel={() => setStopTarget(null)}
+      onRequestClose={() => setStopTarget(null)}
+    >
+      <AppDialogRow label="Thuốc" value={stopTarget?.medication_name || '—'} />
+      <AppDialogRow label="Hồ sơ" value={subjectName} />
+      <AppDialogRow label="Tác động" value="Ngừng các lần dùng tương lai" />
+    </AppConfirmDialog>
   </SafeAreaView></ImageBackground>;
 }
 
