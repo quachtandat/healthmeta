@@ -18,6 +18,7 @@ export const colors = {
   textDisabled: '#9AA99E',
   border: '#E4ECE8',
   borderCard: '#EDF1ED',
+  fieldBorder: '#DFE9E3',
   borderSoft: '#EDF1EE',
   borderDivider: '#EFF3EF',
   shadow: '#25483A0D',
