@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { AppCard } from '../../../components/AppCard';
 
 const ink = '#29483E';
 const green = '#087B68';
@@ -22,7 +23,7 @@ export function MedicationAction({
 }
 
 export function MedicationCard({ children }: { children: React.ReactNode }) {
-  return <View style={styles.card}>{children}</View>;
+  return <AppCard>{children}</AppCard>;
 }
 
 export function MedicationScreenTitle({ children }: { children: React.ReactNode }) {
@@ -32,7 +33,6 @@ export function MedicationScreenTitle({ children }: { children: React.ReactNode 
 export const medicationScreenColors = { ink, green };
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: '#FFFFFF', borderRadius: 23, borderWidth: 1, borderColor: '#EDF1ED', padding: 18, marginBottom: 14, shadowColor: '#25483A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.05, shadowRadius: 18, elevation: 1 },
   title: { color: ink, fontFamily: 'LatoBold', fontSize: 18, lineHeight: 25, marginBottom: 13 },
   info: { minHeight: 0, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: '#EFF3EF' },
   infoLabel: { flex: 1, color: '#526D63', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21 },
