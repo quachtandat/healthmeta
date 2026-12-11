@@ -1,3 +1,4 @@
+import { AppScreenHeader } from '../../components/AppScreenHeader';
 import { useCallback, useMemo, useState } from 'react';
 import { AppProfileStrip } from '../../components/AppProfileStrip';
 import { formatDateDisplay } from '../../utils/dateFormat';
@@ -202,14 +203,14 @@ export default function MedicationLogScreen() {
     : `${displayTime(reportedAt)} · ${en ? 'Not confirmed' : 'Chưa xác nhận'}`;
 
   return <ImageBackground source={require('../../assets/background-mint.png')} resizeMode="stretch" style={styles.background}><SafeAreaView style={styles.safe} edges={[]}>
-    <View style={[styles.header,{paddingRight:105}]}>
+    <AppScreenHeader variant="medicationLog">
       <Pressable accessibilityRole="button" onPress={back} style={styles.backButton}><LineIcon name="chevron" size={20} color={green} style={{ transform: [{ rotate: '180deg' }] }} /></Pressable>
       <Text numberOfLines={1} style={styles.title}>{title}</Text>
       <Pressable accessibilityRole="button" accessibilityLabel={en ? 'Help' : 'Trợ giúp'} onPress={() => router.push('/help' as never)} style={styles.helpButton}>
         <View style={styles.help}><Text style={styles.helpText}>?</Text></View>
       </Pressable>
       <LanguagePicker placement="home" />
-    </View>
+    </AppScreenHeader>
     <AppProfileStrip />
 
     {loading ? <ActivityIndicator color={green} style={{ marginTop: 20 }} /> : null}
