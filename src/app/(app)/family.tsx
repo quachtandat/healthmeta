@@ -224,7 +224,7 @@ export default function FamilyScreen() {
                 <View style={{flex:1}}><Text style={s.rowTitle}>{en ? 'Medicine A' : 'Thuốc A'}</Text><Text style={s.rowSubtitle}>{en ? '08:00 · Open medication record' : '08:00 · Mở lần dùng thuốc'}</Text></View><Text style={s.chevron}>›</Text>
               </Pressable> : <Text style={s.muted}>{en ? 'This data group is not shared.' : 'Nhóm dữ liệu này không được chia sẻ.'}</Text>}
             </AppCard>
-            <AppCard style={s.card}>
+            <AppCard>
               <Text style={s.cardTitle}>{en ? 'Health' : 'Sức khỏe'}</Text>
               {hasScope(en ? 'Health records' : 'sức khỏe') ? <>
                 <Pressable style={s.historyAction} onPress={() => router.push('/health?profileId=prototype-mai')}>
@@ -348,7 +348,7 @@ function AccessControls({ scopes, en, recipient, onSave, onLeave, embedded = fal
         <Text style={s.prototypeGhostText}>{en ? 'Stop all sharing' : 'Ngừng toàn bộ chia sẻ'}</Text>
       </Pressable>
     </> : <>
-      <AppCard style={s.card}>
+      <AppCard>
       <Text style={s.cardTitle}>{en ? 'Keep which permissions?' : 'Giữ lại quyền nào?'}</Text>
       <Permission label={en ? 'Medication schedules' : 'Xem lịch thuốc'} value={schedule} onChange={value => { if (!value) setSchedule(false); }} />
       <Permission label={en ? 'Medication records' : 'Xem ghi nhận thuốc'} value={medicine} onChange={value => { if (!value) { setMedicine(false); if (!health) { setWrite(false); setEdit(false); } } }} />
