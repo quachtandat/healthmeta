@@ -1,4 +1,5 @@
 import { ImageBackground, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AppCard } from '../../components/AppCard';
 import { router, type Href } from 'expo-router';
 import { AppProfileStrip } from '../../components/AppProfileStrip';
 import { LineIcon } from '../../components/LineIcon';
@@ -28,13 +29,13 @@ export default function HelpScreen() {
         </View>
         <AppProfileStrip />
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-          <View style={styles.card}>
+          <AppCard style={styles.card}>
             <Text style={styles.cardTitle}>Bạn cần hỗ trợ điều gì?</Text>
             <HelpRow icon="help" title="Gửi phản ánh" description="Chọn vấn đề và theo dõi trong app" />
             <HelpRow icon="file" title="Yêu cầu của tôi" description="Xem cập nhật và bổ sung thông tin" />
             <HelpRow icon="shield" title="Dữ liệu và riêng tư" description="Xuất dữ liệu hoặc yêu cầu xóa" last />
             <Text style={styles.note}>Kênh hỗ trợ trong bản mẫu. Giờ tiếp nhận thực tế sẽ được công bố khi vận hành.</Text>
-          </View>
+          </AppCard>
         </ScrollView>
       </SafeAreaView>
     </ImageBackground>
