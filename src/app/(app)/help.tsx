@@ -29,7 +29,7 @@ export default function HelpScreen() {
         </View>
         <AppProfileStrip />
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-          <AppCard style={styles.card}>
+          <AppCard variant="elevated">
             <Text style={styles.cardTitle}>Bạn cần hỗ trợ điều gì?</Text>
             <HelpRow icon="help" title="Gửi phản ánh" description="Chọn vấn đề và theo dõi trong app" />
             <HelpRow icon="file" title="Yêu cầu của tôi" description="Xem cập nhật và bổ sung thông tin" />
@@ -69,7 +69,6 @@ const styles = StyleSheet.create({
   helpCircle: { width: 18, height: 18, borderWidth: 1.5, borderColor: brand, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
   helpQuestion: { fontSize: 12, lineHeight: 15, color: brand, fontFamily: 'LatoBold' },
   content: { paddingHorizontal: 19, paddingTop: 8, paddingBottom: 22 },
-  card: { backgroundColor: '#FFFFFF', borderRadius: 23, borderWidth: 1, borderColor: '#EDF1ED', padding: 18, marginBottom: 14, shadowColor: '#25483A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.05, shadowRadius: 18, elevation: 2 },
   cardTitle: { color: '#29483E', fontFamily: 'LatoBold', fontSize: 18, lineHeight: 25, marginBottom: 13 },
   row: { minHeight: 77, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: '#EDF1EE' },
   lastRow: { borderBottomWidth: 0 },
