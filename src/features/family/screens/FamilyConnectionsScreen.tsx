@@ -21,14 +21,13 @@ export function FamilyConnectionsScreen({ invite, isCaregiver, en, onInvite, onO
     ? !invite
       ? <Text style={styles.empty}>{en ? 'No connection yet.' : 'Chưa có kết nối.'}</Text>
       : active || waiting
-        ? <Pressable style={styles.listRow} onPress={active ? onOpenActive : onOpenReceived}>
+        ? <View style={styles.listRow}>
             <View style={styles.iconBox}><LineIcon name="family" size={21} color="#46AA93" /></View>
             <View style={styles.rowCopy}>
               <Text style={styles.rowTitle}>Ngọc Mai · {en ? 'Mother' : 'Mẹ'}</Text>
-              <Text style={styles.rowSubtitle}>{active ? (en ? 'View data within granted permissions' : 'Xem dữ liệu trong phạm vi đã cấp') : (en ? 'Invitation awaiting your response' : 'Lời mời đang chờ bạn phản hồi')}</Text>
+              <Text style={styles.rowSubtitle}>{active ? (en ? 'Access is active; management belongs to Flow 6' : 'Quyền đang hiệu lực · Quản lý tại Flow 6') : (en ? 'Invitation awaiting your response' : 'Lời mời đang chờ bạn phản hồi')}</Text>
             </View>
-            <LineIcon name="chevron" size={15} color="#A1B1A7" />
-          </Pressable>
+          </View>
         : <View style={styles.listRow}>
             <View style={styles.iconBox}><LineIcon name="family" size={21} color="#46AA93" /></View>
             <View style={styles.rowCopy}>
@@ -36,7 +35,7 @@ export function FamilyConnectionsScreen({ invite, isCaregiver, en, onInvite, onO
               <Text style={styles.rowSubtitle}>{invite.status === 'declined' ? (en ? 'Invitation declined' : 'Bạn đã từ chối lời mời') : (en ? 'Connection has ended' : 'Kết nối đã kết thúc')}</Text>
             </View>
           </View>
-    : <Pressable style={styles.listRow} onPress={onOpenSent}>
+    : <View style={styles.listRow}>
         <View style={styles.iconBox}><LineIcon name="family" size={21} color="#46AA93" /></View>
         <View style={styles.rowCopy}>
           <Text style={styles.rowTitle}>
@@ -44,32 +43,31 @@ export function FamilyConnectionsScreen({ invite, isCaregiver, en, onInvite, onO
               ? `${invite.name} · ${invite.email}`
               : `${invite?.name || 'Minh'} · ${en ? 'Son' : 'Con trai'}`}
           </Text>
-          <Text style={styles.rowSubtitle}>{active ? (en ? 'View data within granted permissions' : 'Xem dữ liệu trong phạm vi đã cấp') : (en ? 'No health data access yet' : 'Chưa có quyền truy cập sức khỏe')}</Text>
+          <Text style={styles.rowSubtitle}>{active ? (en ? 'Access is active; management belongs to Flow 6' : 'Quyền đang hiệu lực · Quản lý tại Flow 6') : (en ? 'No health data access yet' : 'Chưa có quyền truy cập sức khỏe')}</Text>
         </View>
-        <LineIcon name="chevron" size={15} color="#A1B1A7" />
-      </Pressable>;
+      </View>;
 
-  const hasReceivedInvite = Boolean(invite && ['pending', 'accepted', 'active'].includes(invite.status));
-  const receivedRow = <Pressable
-    style={styles.listRow}
-    onPress={hasReceivedInvite ? (active && isCaregiver ? onOpenActive : onOpenReceived) : onOpenReceived}
-    accessibilityRole="button"
-  >
+  const hasReceivedInvite = Boolean(isCaregiver && invite && ['pending', 'accepted'].includes(invite.status));
+  const receivedRowContent = <>
     <View style={styles.iconBox}><Text style={styles.mailIcon}>✉</Text></View>
     <View style={styles.rowCopy}>
       <Text style={styles.rowTitle}>{en ? 'Ngoc Mai shared with you' : 'Ngọc Mai chia sẻ cho bạn'}</Text>
       <Text style={styles.rowSubtitle}>
         {hasReceivedInvite
-          ? active
-            ? (en ? 'View data within granted permissions' : 'Xem dữ liệu trong phạm vi đã cấp')
-            : invite?.status === 'accepted'
-              ? (en ? 'Waiting for owner confirmation' : 'Đang chờ chủ hồ sơ xác nhận')
-              : (en ? 'Respond using the recipient account' : 'Phản hồi bằng đúng tài khoản người nhận')
-          : (en ? 'No new invitation' : 'Chưa có lời mời mới')}
+          ? invite?.status === 'accepted'
+            ? (en ? 'Waiting for owner confirmation' : 'Đang chờ chủ hồ sơ xác nhận')
+            : (en ? 'Respond using the recipient account' : 'Phản hồi bằng đúng tài khoản người nhận')
+          : invite?.status === 'active'
+            ? (en ? 'Invitation confirmed; active access belongs to Flow 6' : 'Lời mời đã xác nhận · Quyền đang hiệu lực thuộc Flow 6')
+            : (en ? 'No new invitation' : 'Chưa có lời mời mới')}
       </Text>
     </View>
-    <LineIcon name="chevron" size={15} color="#A1B1A7" />
-  </Pressable>;
+    {hasReceivedInvite ? <LineIcon name="chevron" size={15} color="#A1B1A7" /> : null}
+  </>;
+  const receivedRow = hasReceivedInvite
+    ? <Pressable style={styles.listRow} onPress={onOpenReceived} accessibilityRole="button">{receivedRowContent}</Pressable>
+    : <View style={styles.listRow}>{receivedRowContent}</View>;
+
 
   return <>
     <FamilyCard style={styles.heroCard}>
