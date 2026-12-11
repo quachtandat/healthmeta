@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { AppProfileStrip } from '../../components/AppProfileStrip';
+import { formatDateDisplay } from '../../utils/dateFormat';
 import * as SecureStore from 'expo-secure-store';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, Alert, ImageBackground, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -21,7 +22,7 @@ const green = '#087B68';
 const storageKey = (id: string) => `HEALMATA_MEDICATION_RECEIPTS_${id}`;
 const dateKey = () => '2026-10-28';
 const clockNow = () => '08:05';
-const displayDate = (value: string) => value.split('-').reverse().join('/');
+
 const displayTime = (value: string) => {
   const [hourText, minute] = value.split(':');
   const hour = Number(hourText);
@@ -223,7 +224,7 @@ export default function MedicationLogScreen() {
         onSchedule={() => router.push(`/medications?profileId=${account}`)}
       /> : null}
       {stage === 'history' && selected ? <MedicationHistoryScreen
-        schedule={selected} events={events} en={en} date={displayDate(dateKey())} canEdit={canEdit} onAmend={openAmendment} onDoseDetail={() => { setDoseDetailReturnToHistory(true); setStage('detail'); }}
+        schedule={selected} events={events} en={en} date={formatDateDisplay(dateKey())} canEdit={canEdit} onAmend={openAmendment} onDoseDetail={() => { setDoseDetailReturnToHistory(true); setStage('detail'); }}
       /> : null}
       {stage === 'amend' ? <MedicationAmendmentScreen
         en={en} time={proposedTime} status={proposedStatus} reason={reason}
