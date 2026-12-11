@@ -15,9 +15,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const authState = useAuthStore((store) => store.authState);
   const currentUser = useAuthStore((store) => store.currentUser);
 
-  // The mentor prototype uses local demo state only; do not restore a Backend session.
   useEffect(() => {
-    authStore.setCurrentUser(null);
+    // Restore and rotate the backend refresh token when the app starts.
+    void authStore.checkSession();
   }, []);
 
   const status: NavigationAuthStatus = authState === 'UNKNOWN' || authState === 'CHECKING_SESSION'

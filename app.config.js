@@ -9,9 +9,13 @@ const facebookDisplayName = process.env.EXPO_PUBLIC_FACEBOOK_DISPLAY_NAME ?? 'He
 module.exports = ({ config }) => {
   const plugins = [...(config.plugins ?? [])];
 
-  if (googleIosUrlScheme) {
-    plugins.push(['@react-native-google-signin/google-signin', { iosUrlScheme: googleIosUrlScheme }]);
-  }
+  // Google Sign-In contains native code and must be included in the native
+  // Expo build. The iOS URL scheme is added only when an iOS OAuth client exists.
+  plugins.push(
+    googleIosUrlScheme
+      ? ['@react-native-google-signin/google-signin', { iosUrlScheme: googleIosUrlScheme }]
+      : '@react-native-google-signin/google-signin',
+  );
 
   if (facebookAppId && facebookClientToken) {
     plugins.push([

@@ -5,17 +5,28 @@ import { StyleSheet, View } from 'react-native';
 import { AuthCard, AuthFlowLayout, AuthHeading, AuthText } from '../components/AuthFlowLayout';
 import { AuthField, AuthPrimaryButton, isValidEmail } from '../components/AuthFlowControls';
 import { authFlowDraft } from '../services/authFlowDraft';
+import { authService } from '../services/authService';
 import { showAppToast } from '../../../components/AppToast';
 
 export function ForgotPasswordScreen() {
-  const [email, setEmail] = useState(authFlowDraft.recoveryEmail || authFlowDraft.email || 'mai@example.com');
+  const [email, setEmail] = useState(authFlowDraft.recoveryEmail || authFlowDraft.email || '');
+  const [busy, setBusy] = useState(false);
 
-  const requestRecovery = () => {
-    if (!email.trim()) { showAppToast('Vui lòng nhập email.'); return; }
-    if (!isValidEmail(email)) { showAppToast('Email chưa hợp lệ.'); return; }
-    authFlowDraft.recoveryEmail = email.trim().toLowerCase();
-    showAppToast('Nếu thông tin hợp lệ, hướng dẫn đã được gửi.');
-    router.push('/reset-password');
+  const requestRecovery = async () => {
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!normalizedEmail) { showAppToast('Vui lòng nhập email.'); return; }
+    if (!isValidEmail(normalizedEmail)) { showAppToast('Email chưa hợp lệ.'); return; }
+
+    setBusy(true);
+    try {
+      await authService.recovery(normalizedEmail);
+      authFlowDraft.recoveryEmail = normalizedEmail;
+      showAppToast('Nếu thông tin hợp lệ, hướng dẫn khôi phục đã được gửi qua email.');
+    } catch (error) {
+      showAppToast(error instanceof Error ? error.message : 'Không thể gửi yêu cầu khôi phục.');
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -24,10 +35,10 @@ export function ForgotPasswordScreen() {
         <AuthCard>
           <AuthHeading>Tìm lại tài khoản</AuthHeading>
           <AuthText style={styles.description}>Nhập email để nhận hướng dẫn. Phản hồi không cho biết email có tồn tại hay không.</AuthText>
-          <AuthField label="Email" value={email} onChangeText={setEmail} placeholder="mai@example.com" keyboardType="email-address" autoCapitalize="none" autoComplete="email" />
-          <AuthPrimaryButton label="Gửi hướng dẫn" onPress={requestRecovery} />
+          <AuthField label="Email" value={email} onChangeText={setEmail} placeholder="Email của bạn" keyboardType="email-address" autoCapitalize="none" autoComplete="email" editable={!busy} />
+          <AuthPrimaryButton label={busy ? 'Đang gửi…' : 'Gửi hướng dẫn'} onPress={() => void requestRecovery()} disabled={busy} />
         </AuthCard>
-        <AuthPrimaryButton label="Quay lại đăng nhập" variant="link" onPress={() => router.replace('/login')} />
+        <AuthPrimaryButton label="Quay lại đăng nhập" variant="link" onPress={() => router.replace('/login')} disabled={busy} />
       </View>
     </AuthFlowLayout>
   );

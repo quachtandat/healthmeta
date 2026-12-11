@@ -1,5 +1,7 @@
 export type AuthUser = {
   userId: string;
+  /** Backend profile identifier; only available when supplied by the profile API or test configuration. */
+  profileId?: string;
   role?: 'owner' | 'caregiver' | 'caregiver2';
   fullName: string;
   email?: string | null;
