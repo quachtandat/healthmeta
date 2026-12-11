@@ -24,12 +24,13 @@ export function ConnectionPermissionsScreen({ invite, en, children, onBackToFami
   const recipient = invite.name || 'Minh';
   const active = invite.status === 'active';
   // HM-SCR-17 represents an existing grant, not an invitation awaiting acceptance.
-  const statusLabel = active ? (en ? 'Active.' : 'Đang hiệu lực.') : (en ? 'Sharing stopped' : 'Đã ngừng chia sẻ');
+  const statusLabel = active ? (en ? 'Active' : 'Đang hiệu lực') : (en ? 'Sharing stopped' : 'Đã ngừng chia sẻ');
 
   return <>
     <FamilyCard style={styles.card}>
       <Text style={styles.direction}>{owner} → {recipient}</Text>
       <View style={[styles.statusPill, !active && styles.statusPillNeutral]}>
+        <View style={[styles.statusDot, !active && styles.statusDotNeutral]} />
         <Text style={[styles.statusText, !active && styles.statusTextNeutral]}>{statusLabel}</Text>
       </View>
       <View style={styles.permissions}>
@@ -65,10 +66,12 @@ export function ConnectionPermissionsScreen({ invite, en, children, onBackToFami
 const styles = StyleSheet.create({
   card: { padding: 18 },
   direction: { color: '#334844', fontFamily: 'LatoBold', fontSize: 17, lineHeight: 24 },
-  statusPill: { alignSelf: 'flex-start', backgroundColor: '#E6F3EC', borderRadius: 15, paddingHorizontal: 10, paddingVertical: 6, marginTop: 10, marginBottom: 8 },
-  statusPillNeutral: { backgroundColor: '#EEF1EF' },
-  statusText: { color: '#087B68', fontFamily: 'LatoBold', fontSize: 11, lineHeight: 16 },
-  statusTextNeutral: { color: '#738781' },
+  statusPill: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#E4F1E8', borderRadius: 15, paddingHorizontal: 10, paddingVertical: 6, marginTop: 10, marginBottom: 8 },
+  statusPillNeutral: { backgroundColor: '#EDF1F0' },
+  statusDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#126747' },
+  statusDotNeutral: { backgroundColor: '#4D675A' },
+  statusText: { color: '#126747', fontFamily: 'LatoBold', fontSize: 11, lineHeight: 16 },
+  statusTextNeutral: { color: '#4D675A' },
   permissions: { marginTop: 2 },
   permissionRow: { minHeight: 43, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, borderBottomWidth: 1, borderBottomColor: '#EEF2EF', paddingVertical: 9 },
   permissionLabel: { flex: 1, color: '#526D63', fontFamily: 'LatoRegular', fontSize: 13, lineHeight: 19 },
