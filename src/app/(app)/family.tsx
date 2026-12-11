@@ -215,7 +215,7 @@ export default function FamilyScreen() {
               ],
             )} embedded />
           </ConnectionPermissionsScreen>}
-          {permissionView && reduceView && invite && <View style={s.card}><AccessControls key={`reduce-${invite.scopes.join('|')}`} scopes={invite.scopes} en={en} recipient={false} embedded reduceScreen onCancel={() => setReduceView(false)} onSave={scopes => { void persistInvite({ ...invite, scopes }); setReduceView(false); }} onLeave={() => undefined} /></View>}
+          {permissionView && reduceView && invite && <AccessControls key={`reduce-${invite.scopes.join('|')}`} scopes={invite.scopes} en={en} recipient={false} embedded reduceScreen onCancel={() => setReduceView(false)} onSave={scopes => { void persistInvite({ ...invite, scopes }); setReduceView(false); }} onLeave={() => undefined} />}
           {!permissionView && sharedView && invite?.status === 'active' ? <>
             <View style={s.hero}>
               <Image source={require('../../assets/healmata-mascot.png')} style={s.mascot} resizeMode="contain" />
@@ -336,18 +336,19 @@ function AccessControls({ scopes, en, recipient, onSave, onLeave, embedded = fal
         <Text style={s.prototypeGhostText}>{en ? 'Stop all sharing' : 'Ngừng toàn bộ chia sẻ'}</Text>
       </Pressable>
     </> : <>
+      <View style={s.card}>
       <Text style={s.cardTitle}>{en ? 'Keep which permissions?' : 'Giữ lại quyền nào?'}</Text>
       <Permission label={en ? 'Medication schedules' : 'Xem lịch thuốc'} value={schedule} onChange={value => { if (!value) setSchedule(false); }} />
       <Permission label={en ? 'Medication records' : 'Xem ghi nhận thuốc'} value={medicine} onChange={value => { if (!value) { setMedicine(false); if (!health) { setWrite(false); setEdit(false); } } }} />
       <Permission label={en ? 'Health records' : 'Xem sức khỏe'} value={health} onChange={value => { if (!value) { setHealth(false); if (!medicine) { setWrite(false); setEdit(false); } } }} />
       <Permission label={en ? 'Allow entries on your behalf' : 'Cho phép nhập hộ'} value={write} onChange={value => { if (!value) setWrite(false); }} />
       <Permission label={en ? 'Allow amendments' : 'Cho phép hiệu chỉnh'} value={edit} onChange={value => { if (!value) setEdit(false); }} />
-      <Text style={s.muted}>{en ? 'You can only remove current permissions. Adding access requires a new invitation and consent.' : 'Chỉ có thể bỏ quyền đang có. Muốn cấp thêm quyền cần lời mời và sự đồng ý mới.'}</Text>
       <Pressable style={s.primary} onPress={() => {
         if (!schedule && !medicine && !health) { setWrite(false); setEdit(false); }
         setConfirmReduce(true);
       }}><Text style={s.primaryText}>{en ? 'Review impact' : 'Xem lại tác động'}</Text></Pressable>
-      
+      </View>
+      <Text style={s.muted}>{en ? 'You can only remove current permissions. Adding access requires a new invitation and consent.' : 'Chỉ bỏ quyền đang có. Muốn thêm quyền cần lời mời/đồng ý mới.'}</Text>
     </>}
     <Modal transparent visible={confirmReduce} animationType="fade" onRequestClose={() => setConfirmReduce(false)}>
       <View style={s.overlay}>
