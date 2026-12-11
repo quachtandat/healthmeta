@@ -73,7 +73,7 @@ export function FamilyConnectionsScreen({ invite, isCaregiver, en, onInvite, onO
       </Pressable>}
     </FamilyCard>
 
-    <Pressable onPress={onOpenActive} accessibilityRole="button" accessibilityLabel={en ? "Open sharing permissions" : "Mở quyền kết nối"}>
+    <Pressable onPress={active ? onOpenActive : undefined} accessibilityRole={active ? "button" : undefined} accessibilityLabel={en ? "Open sharing permissions" : "Mở quyền kết nối"}>
       <FamilyCard>
         <View style={styles.sharingHeader}>
           <FamilyCardTitle>{en ? 'Sharing' : 'Đang chia sẻ'}</FamilyCardTitle>
