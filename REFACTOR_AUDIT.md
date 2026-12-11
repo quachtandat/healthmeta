@@ -52,16 +52,26 @@ Migrated route-level static cards in:
 
 The variants preserve the different elevation and spacing behavior. Interactive `Pressable` cards remain interactive and are not replaced with a non-interactive wrapper.
 
+### Shared action and information rows
+
+Added `src/components/AppAction.tsx` with explicit `family` and `medication` style variants, plus `primary`, `secondary`, `ghost`, and `danger` action variants. Existing `FamilyAction` and `MedicationAction` wrappers now delegate to it. The medication schedule screen delegates its non-gradient actions to the same component; its gradient action remains local because it uses a screen-specific image asset.
+
+Added `src/components/AppInfoRow.tsx` with `family` and `medication` presentation variants. `FamilyInfoRow`, `MedicationInfoRow`, and the medication schedule screen's local `Info` wrapper now delegate to it. The different typography, alignment, and value widths are retained.
+
+### Shared date formatting
+
+Added `src/utils/dateFormat.ts` with `formatDateDisplay` for the identical ISO-date-to-display formatting previously duplicated in the Health and Medication Log screens. Date parsing, time formatting, prototype clocks, and platform-specific pickers remain local where their behavior differs.
+
 ## Remaining audit candidates
 
-- `medications.tsx` still owns local `Action`, `Info`, and field controls. Compare their API and exact styles with `MedicationScreenUI` before consolidating; gradient and danger actions need explicit variants.
-- `family.tsx` and `medications.tsx` have similar action/info-row behavior, but their spacing, typography, and button variants differ. A shared primitive can be introduced with explicit variants in a separate pass.
-- `health.tsx` date/time controls are platform-specific and have different interaction states; share parsing/formatting logic only after checking behavior on Android and iOS.
+- `medications.tsx` still owns its date/time `MedicationField` and clock/calendar glyphs. These controls include screen-specific parsing and formatting behavior; consolidate only if another screen needs the same contract.
+- `health.tsx` date/time pickers are platform-specific and have different interaction states. Keep the UI local; extract only pure logic when exact behavior is shared.
 - Theme tokens exist, but several route screens still use literal colors and dimensions. Migrate semantic tokens incrementally so prototype-specific colors are not accidentally changed.
+- Review the shared header patterns across main-app routes; keep their different header heights, safe-area offsets, and language-picker placements as explicit variants if consolidated.
 - Keep flow-specific business rules in feature services/hooks; do not merge similar-looking handlers if their permission or persistence behavior differs.
 
 ## Validation status
 
-- GitHub source files were re-fetched after changes; AppCard opening/closing tag counts, imports, and remaining card-style references were checked.
-- Static source checks only; no local TypeScript build, Expo bundling, emulator, or device test was run in this pass.
+- GitHub source files were re-fetched after changes; shared component imports, AppCard opening/closing tag counts, and remaining card-style references were checked. The interactive Health choice-card style was retained separately from static `AppCard` surfaces.
+- Static source checks only. A local clone/build could not be run in this environment, so no TypeScript build, Expo bundling, emulator, or device test is claimed.
 - The repository had no test, lint, or typecheck script and no GitHub Actions workflow at the time of the initial audit.
