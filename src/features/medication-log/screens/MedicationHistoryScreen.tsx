@@ -13,12 +13,12 @@ export function MedicationHistoryScreen({ schedule, events, en, date, canEdit, o
     <MedicationCard>
       <MedicationScreenTitle>{en ? 'Today' : 'Hôm nay'} · {date}</MedicationScreenTitle>
       {latest?.status === 'taken' ? <Pressable accessibilityRole="button" onPress={onDoseDetail} style={styles.summaryRow}>
-        <View style={styles.checkIcon}><LineIcon name="check" size={20} color=colors.iconBrand /></View>
+        <View style={styles.checkIcon}><LineIcon name="check" size={20} color={colors.iconBrand} /></View>
         <View style={styles.summaryContent}>
           <Text style={styles.medicine}>{schedule.medication_name}</Text>
           <Text style={styles.summaryText}>{en ? 'Confirmed' : 'Đã xác nhận'} · {latest.time} · {en ? 'Self-reported' : 'Tự báo'}</Text>
         </View>
-        <LineIcon name="chevron" size={15} color=colors.iconMuted />
+        <LineIcon name="chevron" size={15} color={colors.iconMuted} />
       </Pressable> : <Text style={styles.empty}>{en ? 'No valid entry for this dose.' : 'Chưa có ghi nhận hợp lệ cho lần dùng này.'}</Text>}
     </MedicationCard>
     <MedicationCard>
