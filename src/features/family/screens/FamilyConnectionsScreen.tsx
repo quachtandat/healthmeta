@@ -4,7 +4,7 @@ import type { FamilyInvite } from '../types/familyTypes';
 import { FamilyCard, FamilyCardTitle } from '../components/FamilyFlowUI';
 
 export function FamilyConnectionsScreen({ invite, isCaregiver, en, onInvite, onOpenSent, onOpenReceived, onOpenActive }: {
-  invite: FamilyInvite | null; isCaregiver: boolean; isInvitedRecipient: boolean; en: boolean;
+  invite: FamilyInvite | null; isCaregiver: boolean; en: boolean;
   onInvite: () => void; onOpenSent: () => void; onOpenReceived: () => void; onOpenActive: () => void;
 }) {
   const active = invite?.status === 'active';
@@ -47,28 +47,14 @@ export function FamilyConnectionsScreen({ invite, isCaregiver, en, onInvite, onO
         </View>
       </View>;
 
-  const hasReceivedInvite = Boolean(isCaregiver && invite && ['pending', 'accepted'].includes(invite.status));
-  const receivedRowContent = <>
-    <View style={styles.iconBox}><Text style={styles.mailIcon}>✉</Text></View>
+  const receivedRow = <Pressable style={styles.listRow} onPress={onOpenReceived} accessibilityRole="button">
+    <View style={styles.iconBox}><View style={styles.mailGlyph}><View style={styles.mailFoldLeft} /><View style={styles.mailFoldRight} /></View></View>
     <View style={styles.rowCopy}>
-      <Text style={styles.rowTitle}>{en ? 'Ngoc Mai shared with you' : 'Ngọc Mai chia sẻ cho bạn'}</Text>
-      <Text style={styles.rowSubtitle}>
-        {hasReceivedInvite
-          ? invite?.status === 'accepted'
-            ? (en ? 'Waiting for owner confirmation' : 'Đang chờ chủ hồ sơ xác nhận')
-            : (en ? 'Respond using the recipient account' : 'Phản hồi bằng đúng tài khoản người nhận')
-          : invite?.status === 'active'
-            ? (en ? 'Invitation confirmed; active access belongs to Flow 6' : 'Lời mời đã xác nhận · Quyền đang hiệu lực thuộc Flow 6')
-            : invite && isCaregiver && !isInvitedRecipient
-              ? (en ? `Sent to ${invite.email}; sign in with that account to respond` : `Đã gửi tới ${invite.email}; hãy đăng nhập đúng tài khoản để phản hồi`)
-              : (en ? 'No new invitation' : 'Chưa có lời mời mới')}
-      </Text>
+      <Text style={styles.rowTitle}>Ngọc Mai chia sẻ cho bạn</Text>
+      <Text style={styles.rowSubtitle}>Phản hồi bằng đúng tài khoản người nhận</Text>
     </View>
-    {hasReceivedInvite ? <LineIcon name="chevron" size={15} color="#A1B1A7" /> : null}
-  </>;
-  const receivedRow = hasReceivedInvite
-    ? <Pressable style={styles.listRow} onPress={onOpenReceived} accessibilityRole="button">{receivedRowContent}</Pressable>
-    : <View style={styles.listRow}>{receivedRowContent}</View>;
+    <LineIcon name="chevron" size={15} color="#A1B1A7" />
+  </Pressable>;
 
 
   return <>
@@ -128,11 +114,13 @@ const styles = StyleSheet.create({
   dotMuted: { backgroundColor: '#B38A38' },
   statusTextMuted: { color: '#9B742C' },
   statusText: { color: '#087B68', fontFamily: 'LatoBold', fontSize: 10, lineHeight: 14 },
-  listRow: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 11, paddingVertical: 10 },
+  listRow: { minHeight: 55, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13 },
   iconBox: { width: 40, height: 40, borderRadius: 14, backgroundColor: '#E6F6EE', alignItems: 'center', justifyContent: 'center' },
   rowCopy: { flex: 1, minWidth: 0 },
-  rowTitle: { color: '#334844', fontFamily: 'LatoBold', fontSize: 13, lineHeight: 19 },
-  rowSubtitle: { color: '#738781', fontFamily: 'LatoRegular', fontSize: 11, lineHeight: 16, marginTop: 4 },
-  mailIcon: { color: '#46AA93', fontSize: 20 },
+  rowTitle: { color: '#334844', fontFamily: 'LatoBold', fontSize: 16, lineHeight: 22 },
+  rowSubtitle: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 20, marginTop: 5 },
+  mailGlyph: { width: 22, height: 16, borderWidth: 1.5, borderColor: '#46AA93', borderRadius: 3, position: 'relative' },
+  mailFoldLeft: { position: 'absolute', width: 12, height: 1.5, backgroundColor: '#46AA93', left: 0, top: 4, transform: [{ rotate: '32deg' }] },
+  mailFoldRight: { position: 'absolute', width: 12, height: 1.5, backgroundColor: '#46AA93', right: 0, top: 4, transform: [{ rotate: '-32deg' }] },
   empty: { color: '#738781', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 19, paddingVertical: 10 },
 });
