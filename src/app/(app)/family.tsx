@@ -337,9 +337,9 @@ function AccessControls({ scopes, en, recipient, onSave, onLeave, embedded = fal
       </Pressable>
     </> : <>
       <Text style={s.cardTitle}>{en ? 'Keep which permissions?' : 'Giữ lại quyền nào?'}</Text>
-      <Permission label={en ? 'Medication schedules' : 'Lịch thuốc'} value={schedule} onChange={value => { if (!value) setSchedule(false); }} />
-      <Permission label={en ? 'Medication records' : 'Ghi nhận thuốc'} value={medicine} onChange={value => { if (!value) { setMedicine(false); if (!health) { setWrite(false); setEdit(false); } } }} />
-      <Permission label={en ? 'Health records' : 'Sức khỏe'} value={health} onChange={value => { if (!value) { setHealth(false); if (!medicine) { setWrite(false); setEdit(false); } } }} />
+      <Permission label={en ? 'Medication schedules' : 'Xem lịch thuốc'} value={schedule} onChange={value => { if (!value) setSchedule(false); }} />
+      <Permission label={en ? 'Medication records' : 'Xem ghi nhận thuốc'} value={medicine} onChange={value => { if (!value) { setMedicine(false); if (!health) { setWrite(false); setEdit(false); } } }} />
+      <Permission label={en ? 'Health records' : 'Xem sức khỏe'} value={health} onChange={value => { if (!value) { setHealth(false); if (!medicine) { setWrite(false); setEdit(false); } } }} />
       <Permission label={en ? 'Allow entries on your behalf' : 'Cho phép nhập hộ'} value={write} onChange={value => { if (!value) setWrite(false); }} />
       <Permission label={en ? 'Allow amendments' : 'Cho phép hiệu chỉnh'} value={edit} onChange={value => { if (!value) setEdit(false); }} />
       <Text style={s.muted}>{en ? 'You can only remove current permissions. Adding access requires a new invitation and consent.' : 'Chỉ có thể bỏ quyền đang có. Muốn cấp thêm quyền cần lời mời và sự đồng ý mới.'}</Text>
@@ -347,7 +347,7 @@ function AccessControls({ scopes, en, recipient, onSave, onLeave, embedded = fal
         if (!schedule && !medicine && !health) { setWrite(false); setEdit(false); }
         setConfirmReduce(true);
       }}><Text style={s.primaryText}>{en ? 'Review impact' : 'Xem lại tác động'}</Text></Pressable>
-      <Pressable style={s.link} onPress={() => { setEditing(false); setConfirmReduce(false); onCancel?.(); }}><Text style={s.linkText}>{en ? 'Cancel' : 'Hủy'}</Text></Pressable>
+      
     </>}
     <Modal transparent visible={confirmReduce} animationType="fade" onRequestClose={() => setConfirmReduce(false)}>
       <View style={s.overlay}>
