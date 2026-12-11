@@ -8,4 +8,4 @@ export type FamilyInvite = {
   status: FamilyInviteStatus;
 };
 
-export type FamilyScreenStep = 'home' | 'invite' | 'review' | 'share' | 'recipient' | 'confirm';
+export type FamilyScreenStep = 'home' | 'invite' | 'review' | 'share' | 'recipient' | 'confirm' | 'help';
