@@ -4,8 +4,8 @@ import { AppCard } from '../../../components/AppCard';
 import { AppAction } from '../../../components/AppAction';
 import { AppInfoRow } from '../../../components/AppInfoRow';
 
-const ink = 'colors.textHeading';
-const green = 'colors.brand';
+const ink = colors.textHeading;
+const green = colors.brand;
 
 export function MedicationInfoRow({ label, value }: { label: string; value: string }) {
   return <AppInfoRow label={label} value={value} variant="medication" />;
