@@ -29,6 +29,7 @@ export default function FamilyScreen() {
   const [invite, setInvite] = useState<Invite | null>(null);
   const [acceptConfirm, setAcceptConfirm] = useState(false);
   const [step, setStep] = useState<FamilyScreenStep>('home');
+  const [helpReturnStep, setHelpReturnStep] = useState<FamilyScreenStep>('home');
   const [name, setName] = useState('Minh');
   const [email, setEmail] = useState('minh@example.com');
   const [schedule, setSchedule] = useState(true);
@@ -190,7 +191,7 @@ export default function FamilyScreen() {
         <View style={s.header}>
           <Pressable onPress={goBack}><Text style={s.back}>‹</Text></Pressable>
           <Text style={s.head}>{headerTitle}</Text>
-          <Pressable accessibilityRole="button" accessibilityLabel={en ? 'Flow help' : 'Trợ giúp luồng'} onPress={() => Alert.alert(en ? 'Family sharing' : 'Gia đình và kết nối', en ? 'Choose what to share, review the invitation, then let the recipient accept. The owner confirms the correct recipient before access becomes active.' : 'Chọn dữ liệu muốn chia sẻ, xem lại lời mời và để người nhận xác nhận. Chủ hồ sơ cần xác nhận đúng người nhận trước khi quyền có hiệu lực.')} style={s.helpButton}><Text style={s.helpText}>?</Text></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel={en ? 'Help' : 'Trợ giúp'} onPress={() => { setHelpReturnStep(step); setStep('help'); }} style={s.headerIconButton}><Text style={s.helpText}>?</Text></Pressable>
           <LanguagePicker placement="home" />
         </View>
         <AppProfileStrip />
@@ -220,6 +221,13 @@ export default function FamilyScreen() {
             <AccessControls scopes={invite.scopes} en={en} recipient onSave={() => undefined} onLeave={() => { void persistInvite({ ...invite, status: 'left' }); setSharedView(false); setStep('home'); }} />
           </> : null}
 
+          {!sharedView && step === 'help' && <View style={s.card}>
+            <Text style={s.cardTitle}>{en ? 'What do you need help with?' : 'Bạn cần hỗ trợ điều gì?'}</Text>
+            <Pressable style={s.helpRow} onPress={() => Alert.alert(en ? 'Send feedback' : 'Gửi phản ánh', en ? 'Support feedback is not connected in this prototype.' : 'Kênh gửi phản ánh chưa được kết nối trong bản hiện tại.')}><Text style={s.helpRowTitle}>{en ? 'Send feedback' : 'Gửi phản ánh'}</Text><Text style={s.helpRowSub}>{en ? 'Choose an issue and follow its status in the app.' : 'Chọn vấn đề và theo dõi trong ứng dụng.'}</Text></Pressable>
+            <Pressable style={s.helpRow} onPress={() => Alert.alert(en ? 'My requests' : 'Yêu cầu của tôi', en ? 'Request tracking is not connected yet.' : 'Chức năng theo dõi yêu cầu chưa được kết nối.')}><Text style={s.helpRowTitle}>{en ? 'My requests' : 'Yêu cầu của tôi'}</Text><Text style={s.helpRowSub}>{en ? 'View updates and add information.' : 'Xem cập nhật và bổ sung thông tin.'}</Text></Pressable>
+            <Pressable style={s.helpRow} onPress={() => Alert.alert(en ? 'Data and privacy' : 'Dữ liệu và riêng tư', en ? 'Data export and deletion guidance.' : 'Hướng dẫn xuất dữ liệu và yêu cầu xóa dữ liệu.')}><Text style={s.helpRowTitle}>{en ? 'Data and privacy' : 'Dữ liệu và riêng tư'}</Text><Text style={s.helpRowSub}>{en ? 'Export your data or request deletion.' : 'Xuất dữ liệu hoặc yêu cầu xóa.'}</Text></Pressable>
+            <Text style={s.muted}>{en ? 'Support hours will be announced when the service is operational.' : 'Giờ tiếp nhận thực tế sẽ được công bố khi vận hành.'}</Text>
+          </View>}
           {!sharedView && step === 'home' && <FamilyConnectionsScreen
             invite={invite}
             isCaregiver={isCaregiver}
@@ -326,8 +334,8 @@ const s = StyleSheet.create({
   background: { flex: 1 }, safe: { flex: 1, backgroundColor: 'transparent' },
   header: { height: 66, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 19 },
   back: { fontSize: 34, color: green, lineHeight: 38 }, head: { flex: 1, fontSize: 21, fontFamily: 'LatoBold', color: ink },
-  helpButton: { width: 30, height: 30, flexShrink: 0, borderRadius: 15, borderWidth: 1, borderColor: '#8EB7A6', alignItems: 'center', justifyContent: 'center', marginHorizontal: 7 },
-  helpText: { color: '#087B68', fontSize: 17, lineHeight: 21, fontFamily: 'LatoBold' },
+  headerIconButton: { width: 44, height: 44, flexShrink: 0, alignItems: 'center', justifyContent: 'center', borderRadius: 13, marginLeft: 2 },
+  helpText: { color: '#20BFA5', fontSize: 23, lineHeight: 28, fontFamily: 'LatoBold' },\n  helpRow: { minHeight: 62, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#EDF1EE', justifyContent: 'center' },\n  helpRowTitle: { color: '#334844', fontFamily: 'LatoBold', fontSize: 13, lineHeight: 19 },\n  helpRowSub: { color: '#738781', fontFamily: 'LatoRegular', fontSize: 11, lineHeight: 16, marginTop: 4 },
   content: { paddingHorizontal: 19, paddingTop: 8, paddingBottom: 22 },
   hero: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14, paddingHorizontal: 2, minHeight: 82 },
   mascot: { width: 74, height: 78, flexShrink: 0 },
