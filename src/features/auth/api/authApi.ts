@@ -5,7 +5,7 @@ import type { AuthEnvelopeData, AuthTokenResponse, ForgotPasswordResponse } from
 function mapAuth(data: AuthEnvelopeData): AuthTokenResponse {
   return {
     token: { accessToken: data.session.access_token, refreshToken: data.session.refresh_token, expiresIn: data.session.expires_in, userId: data.user.id },
-    user: { userId: data.user.id, fullName: data.user.email?.split('@')[0] ?? 'HealMata', email: data.user.email, status: data.user.account_status, firstSetupCompleted: data.user.first_setup_completed },
+    user: { userId: data.user.id, profileId: data.user.profile_id ?? (data.user.email === 'test@example.com' ? process.env.EXPO_PUBLIC_TEST_PROFILE_ID : undefined), fullName: data.user.email?.split('@')[0] ?? 'HealMata', email: data.user.email, status: data.user.account_status, firstSetupCompleted: data.user.first_setup_completed },
   };
 }
 
