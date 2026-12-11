@@ -169,7 +169,7 @@ const goBack=()=>{if(mode==='list')router.back();else if(mode==='profile')setMod
   const analysisSymptomDays=new Set(analysisEntries.filter(entry=>entry.answers?.symptom&&entry.answers.symptom!=='none').map(entry=>entry.date)).size;
   const analysisFatigueDays=new Set(analysisEntries.filter(entry=>entry.answers?.symptom==='fatigue').map(entry=>entry.date)).size;
   return <ImageBackground source={require('../../assets/background-mint.png')} resizeMode="stretch" style={s.background}><SafeAreaView style={s.safe} edges={[]}><AppScreenHeader variant="standard"><Pressable onPress={goBack} style={s.backButton}><LineIcon name="chevron" size={20} color={green} style={{ transform: [{ rotate: "180deg" }] }} /></Pressable><Text style={s.head}>{modeTitle}</Text><Pressable accessibilityRole="button" onPress={()=>router.push('/help' as never)} style={s.help}><Text style={s.helpText}>?</Text></Pressable><LanguagePicker placement="home" /></AppScreenHeader>
-  <View style={s.contextStrip}><Pressable accessibilityRole="button" onPress={()=>setMode('profile')} style={s.profileSwitch}><View style={{flex:1,minWidth:0}}><Text numberOfLines={1} style={s.profileName}>{profileName}</Text><Text numberOfLines={1} style={s.profileSubtitle}>{en?'Switch profile · '+actorName:'Đổi hồ sơ · '+actorName}</Text></View><LineIcon name="chevron" size={16} color=colors.textMuted /></Pressable></View>
+  <View style={s.contextStrip}><Pressable accessibilityRole="button" onPress={()=>setMode('profile')} style={s.profileSwitch}><View style={{flex:1,minWidth:0}}><Text numberOfLines={1} style={s.profileName}>{profileName}</Text><Text numberOfLines={1} style={s.profileSubtitle}>{en?'Switch profile · '+actorName:'Đổi hồ sơ · '+actorName}</Text></View><LineIcon name="chevron" size={16} color={colors.textMuted} /></Pressable></View>
   <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
     {mode === 'profile' && <AppCard variant="soft"><Text style={s.cardTitle}>{en?'Who are you viewing?':'Bạn đang xem ai?'}</Text><Pressable style={s.secondary} onPress={()=>{setActiveProfileId(user?.userId||'local');setMode('list')}}><Text style={s.secondaryText}>{en?'My profile':'Hồ sơ của tôi'}</Text></Pressable>{isCaregiver?<Pressable style={s.secondary} onPress={()=>{setActiveProfileId('prototype-mai');setMode('list')}}><Text style={s.secondaryText}>{en?'Ngoc Mai':'Ngọc Mai'}</Text></Pressable>:null}<Text style={s.muted}>{en?'Records and drafts remain separate for each profile.':'Dữ liệu và bản nháp được giữ riêng theo từng hồ sơ.'}</Text></AppCard>}
     {mode === 'list' && <>
@@ -177,8 +177,8 @@ const goBack=()=>{if(mode==='list')router.back();else if(mode==='profile')setMod
       <Pressable style={s.secondary} onPress={()=>selectMetric(en?'Blood pressure':'Huyết áp','mmHg')}><Text style={s.secondaryText}>{en?'Enter an existing measurement':'Nhập số đo đã có'}</Text></Pressable>
       <View style={s.sectionHeading}><Text style={s.section}>{en?'Recent health entries':'Các ghi nhận gần đây'}</Text></View>
       {entries.length ? <View style={s.historyCard}>{(showAllEntries?entries:entries.slice(0,8)).map((e,index,visible) => <Pressable key={e.id} style={[s.historyRow,index===visible.length-1&&{borderBottomWidth:0}]} onPress={()=>{setSelectedEntry(e);setMode('detail')}}>
-        <View style={s.historyIcon}><LineIcon name="heart" size={20} color=colors.iconBrand /></View>
-        <View style={{flex:1,minWidth:0}}><Text style={s.historyTitle}>{e.metric}</Text><Text style={s.historyMeta}>{e.date} · {e.time}</Text><Text style={s.historyMeta}>{e.answers?answerLabel('feeling',e.answers.feeling):e.value+(e.unit?' '+e.unit:'')}</Text></View><LineIcon name="chevron" size={15} color=colors.iconMuted />
+        <View style={s.historyIcon}><LineIcon name="heart" size={20} color={colors.iconBrand} /></View>
+        <View style={{flex:1,minWidth:0}}><Text style={s.historyTitle}>{e.metric}</Text><Text style={s.historyMeta}>{e.date} · {e.time}</Text><Text style={s.historyMeta}>{e.answers?answerLabel('feeling',e.answers.feeling):e.value+(e.unit?' '+e.unit:'')}</Text></View><LineIcon name="chevron" size={15} color={colors.iconMuted} />
       </Pressable>)}</View> : <AppCard variant="soft"><Text style={s.cardTitle}>{en?'No entries in this period':'Chưa có ghi nhận trong kỳ này'}</Text></AppCard>}
       {entries.length>8&&<Pressable style={s.link} onPress={()=>setShowAllEntries(!showAllEntries)}><Text style={s.linkText}>{showAllEntries?(en?'Show less history':'Thu gọn lịch sử'):(en?'Show all '+entries.length+' records':'Xem tất cả '+entries.length+' ghi nhận')}</Text></Pressable>}
       <Pressable style={s.secondary} onPress={()=>setMode('chart')}><Text style={s.secondaryText}>{en?'View basic chart':'Xem biểu đồ cơ bản'}</Text></Pressable>
@@ -208,7 +208,7 @@ const goBack=()=>{if(mode==='list')router.back();else if(mode==='profile')setMod
             <Text style={s.rowTitle}>{en?'Enter an existing measurement':'Nhập số đo đã có'}</Text>
             <Text style={s.rowSubtitle}>{en?'Value, unit and source are recorded':'Giá trị, đơn vị và nguồn rõ ràng'}</Text>
           </View>
-          <LineIcon name="chevron" size={16} color=colors.iconMuted />
+          <LineIcon name="chevron" size={16} color={colors.iconMuted} />
         </Pressable>
       </AppCard>
       <Text style={s.disclaimer}>{en?'Sample questions branch based on your answers. You can skip any question.':'Câu hỏi mẫu có nhánh theo câu trả lời. Bạn có thể bỏ qua từng câu.'}</Text>
