@@ -25,7 +25,7 @@ export function InviteFamilyScreen({ name, email, schedule, medicine, health, wr
 }
 const styles = StyleSheet.create({
   label: { color: '#657C70', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 17, marginTop: 14, marginBottom: 7 },
-  input: { minHeight: 47, borderWidth: 1, borderColor: 'colors.fieldBorder', borderRadius: 13, paddingHorizontal: 13, color: 'colors.textPrimary', backgroundColor: 'colors.surface', fontFamily: 'LatoRegular', fontSize: 14 },
+  input: { minHeight: 47, borderWidth: 1, borderColor: colors.fieldBorder, borderRadius: 13, paddingHorizontal: 13, color: colors.textPrimary, backgroundColor: colors.surface, fontFamily: 'LatoRegular', fontSize: 14 },
   permissions: { marginTop: 14 },
-  note: { color: 'colors.textSecondary', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 19, marginTop: 12 },
+  note: { color: colors.textSecondary, fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 19, marginTop: 12 },
 });
