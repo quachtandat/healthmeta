@@ -218,13 +218,13 @@ export default function FamilyScreen() {
               <View style={{ flex: 1 }}><Text style={s.heroTitle}>{en ? 'Ngoc Mai' : 'Ngọc Mai'}</Text><Text style={s.muted}>{en ? 'You are helping your mother · 27/10' : 'Bạn đang hỗ trợ mẹ · 27/10'}</Text></View>
             </View>
             <View style={s.notice}><Text style={s.muted}>{en ? 'You are viewing shared data. Operator: Minh.' : 'Đang xem dữ liệu được chia sẻ. Người thao tác: Minh.'}</Text></View>
-            <AppCard>
+            <AppCard variant="soft">
               <Text style={s.cardTitle}>{en ? 'Medication' : 'Thuốc'}</Text>
               {hasScope(en ? 'Medication records' : 'Ghi nhận thuốc') ? <Pressable style={s.historyAction} onPress={() => router.push('/medication-log?profileId=prototype-mai')}>
                 <View style={{flex:1}}><Text style={s.rowTitle}>{en ? 'Medicine A' : 'Thuốc A'}</Text><Text style={s.rowSubtitle}>{en ? '08:00 · Open medication record' : '08:00 · Mở lần dùng thuốc'}</Text></View><Text style={s.chevron}>›</Text>
               </Pressable> : <Text style={s.muted}>{en ? 'This data group is not shared.' : 'Nhóm dữ liệu này không được chia sẻ.'}</Text>}
             </AppCard>
-            <AppCard>
+            <AppCard variant="soft">
               <Text style={s.cardTitle}>{en ? 'Health' : 'Sức khỏe'}</Text>
               {hasScope(en ? 'Health records' : 'sức khỏe') ? <>
                 <Pressable style={s.historyAction} onPress={() => router.push('/health?profileId=prototype-mai')}>
@@ -331,7 +331,7 @@ function AccessControls({ scopes, en, recipient, onSave, onLeave, embedded = fal
   const [write, setWrite] = useState(lower.some(x => x.includes('on your behalf') || x.includes('nhập hộ')));
   const [edit, setEdit] = useState(lower.some(x => x.includes('amend') || x.includes('hiệu chỉnh')));
   const next = [schedule && (en ? 'Medication schedules' : 'Lịch thuốc'), medicine && (en ? 'Medication records' : 'Ghi nhận thuốc'), health && (en ? 'Health records' : 'Dữ liệu sức khỏe'), write && (en ? 'Can enter on your behalf' : 'Được phép nhập hộ'), edit && (en ? 'Can amend records' : 'Được phép hiệu chỉnh')].filter((x): x is string => Boolean(x));
-  const wrap = (children: ReactNode) => embedded ? children : <AppCard>{children}</AppCard>;
+  const wrap = (children: ReactNode) => embedded ? children : <AppCard variant="soft">{children}</AppCard>;
 
   // HM-SCR-17 / Flow 07: remove existing permissions, review the impact,
   // then explicitly apply the reduction.
@@ -348,7 +348,7 @@ function AccessControls({ scopes, en, recipient, onSave, onLeave, embedded = fal
         <Text style={s.prototypeGhostText}>{en ? 'Stop all sharing' : 'Ngừng toàn bộ chia sẻ'}</Text>
       </Pressable>
     </> : <>
-      <AppCard>
+      <AppCard variant="soft">
       <Text style={s.cardTitle}>{en ? 'Keep which permissions?' : 'Giữ lại quyền nào?'}</Text>
       <Permission label={en ? 'Medication schedules' : 'Xem lịch thuốc'} value={schedule} onChange={value => { if (!value) setSchedule(false); }} />
       <Permission label={en ? 'Medication records' : 'Xem ghi nhận thuốc'} value={medicine} onChange={value => { if (!value) { setMedicine(false); if (!health) { setWrite(false); setEdit(false); } } }} />
