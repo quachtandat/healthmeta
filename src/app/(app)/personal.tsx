@@ -12,7 +12,7 @@ import { discardPendingOperation, discardPendingOperations, listPendingOperation
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 
-const green = '#167C70'; const ink = 'colors.textPrimary';
+const green = '#167C70'; const ink = colors.textPrimary;
 
 export default function PersonalScreen() {
   const user = useAuthStore((state) => state.currentUser);
@@ -126,7 +126,7 @@ networkRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 
 networkDot: { width: 9, height: 9, borderRadius: 5, backgroundColor: '#9EAA9F' },
 online: { backgroundColor: '#1FA879' },
 offline: { backgroundColor: '#D69437' },
-networkText: { color: 'colors.textMuted', fontFamily: 'LatoRegular', fontSize: 14 },
+networkText: { color: colors.textMuted, fontFamily: 'LatoRegular', fontSize: 14 },
 queueHeading: { color: '#39594B', fontFamily: 'LatoBold', fontSize: 14, marginBottom: 8 },
 empty: { color: '#71837A', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21 },
 pendingRow: { flexDirection: 'row', alignItems: 'center', borderTopWidth: 1, borderTopColor: '#EFF3F0', paddingVertical: 11, gap: 10 },
