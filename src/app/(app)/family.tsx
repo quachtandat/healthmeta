@@ -3,6 +3,8 @@ import * as SecureStore from 'expo-secure-store';
 import { router, useFocusEffect } from 'expo-router';
 import { Alert, Image, ImageBackground, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { LineIcon } from '../../components/LineIcon';
+import { AppProfileStrip } from '../../components/AppProfileStrip';
+import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuthStore } from '../../features/auth/stores/authStore';
 import { useLanguage } from '../../i18n/LanguageProvider';
@@ -183,12 +185,9 @@ export default function FamilyScreen() {
           <Pressable onPress={goBack} accessibilityRole="button" accessibilityLabel={en ? 'Back' : 'Quay lại'} style={s.backButton}><LineIcon name="chevron" size={20} color="#20BFA5" style={{ transform: [{ rotate: '180deg' }] }} /></Pressable>
           <Text numberOfLines={1} style={s.head}>{headerTitle}</Text>
           <Pressable accessibilityRole="button" accessibilityLabel={en ? 'Help' : 'Trợ giúp'} onPress={() => router.push('/help')} style={s.headerIconButton}><View style={s.helpCircle}><Text style={s.helpGlyph}>?</Text></View></Pressable>
+          <View style={s.languagePickerAnchor}><LanguagePicker placement="home" /></View>
         </View>
-        <View style={s.contextStrip}>
-          <Text style={s.contextText} numberOfLines={1}>{isCaregiver
-            ? (en ? `Viewing: ${invite?.ownerName || 'Shared profile'} · Acting: ${user?.fullName || 'Caregiver'}` : `Đang xem: ${invite?.ownerName || 'Hồ sơ được chia sẻ'} · Thao tác: ${user?.fullName || 'Người thân'}`)
-            : (en ? `Profile: ${user?.fullName || 'My profile'}` : `Hồ sơ: ${user?.fullName || 'Hồ sơ của tôi'}`)}</Text>
-        </View>
+        <AppProfileStrip />
         <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
           {sharedView && invite?.status === 'active' ? <>
             <View style={s.hero}>
@@ -238,7 +237,7 @@ export default function FamilyScreen() {
           />}
 
           {!sharedView && !isCaregiver && step === 'review' && <ReviewFamilyInviteScreen
-            name={name || 'Minh'} email={email || 'minh@example.com'}
+            name={name || 'Minh'} email={email || 'minh@example.com'} ownerName={user?.fullName || 'Ngọc Mai'}
             scopes={selectedScopes()}
             en={en} onCreate={() => void createInvite()} onBack={() => setStep('invite')}
           />}
