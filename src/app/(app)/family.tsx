@@ -16,6 +16,7 @@ import { ReviewFamilyInviteScreen } from '../../features/family/screens/ReviewFa
 import { CreatedFamilyInviteScreen } from '../../features/family/screens/CreatedFamilyInviteScreen';
 import { ReceivedFamilyInviteScreen } from '../../features/family/screens/ReceivedFamilyInviteScreen';
 import { ConfirmFamilyRecipientScreen } from '../../features/family/screens/ConfirmFamilyRecipientScreen';
+import { ConnectionPermissionsScreen } from '../../features/family/screens/ConnectionPermissionsScreen';
 
 type HealthEntry = { id: string; metric: string; value: string; unit: string; date: string; time: string; source: string; actor: string };
 const ink = '#334844';
@@ -38,6 +39,7 @@ export default function FamilyScreen() {
   const [write, setWrite] = useState(false);
   const [edit, setEdit] = useState(false);
   const [sharedView, setSharedView] = useState(false);
+  const [permissionView, setPermissionView] = useState(false);
   const [sharedEntries, setSharedEntries] = useState<HealthEntry[]>([]);
   const isInvitedRecipient = isCaregiver && Boolean(user?.email && invite?.email && user.email.trim().toLocaleLowerCase() === invite.email.trim().toLocaleLowerCase());
 
@@ -47,10 +49,12 @@ export default function FamilyScreen() {
       setInvite(next);
       setSharedView(false);
       setStep('home');
+      setPermissionView(false);
     } catch {
       setInvite(null);
       setSharedView(false);
       setStep('home');
+      setPermissionView(false);
     }
   }, []);
   useFocusEffect(useCallback(() => { void load(); }, [load]));
@@ -159,7 +163,9 @@ export default function FamilyScreen() {
     setStep('home');
   };
 
-  const headerTitle = sharedView
+  const headerTitle = permissionView
+    ? (en ? 'Connection permissions' : 'Quyền kết nối')
+    : sharedView
     ? (isCaregiver ? (en ? "Mother's today" : 'Hôm nay của mẹ') : (en ? 'Shared profile' : 'Hồ sơ được chia sẻ'))
     : step === 'home' ? (en ? 'Family & sharing' : 'Gia đình và kết nối')
     : step === 'invite' ? (en ? 'Invite family member' : 'Mời người thân')
@@ -170,6 +176,7 @@ export default function FamilyScreen() {
     : (en ? 'Family & sharing' : 'Gia đình và kết nối');
 
   const goBack = () => {
+    if (permissionView) { setPermissionView(false); return; }
     if (sharedView) { setSharedView(false); setStep('home'); return; }
     if (step === 'review') setStep('invite');
     else if (step === 'invite' || step === 'share') setStep('home');
@@ -189,7 +196,11 @@ export default function FamilyScreen() {
         </View>
         <AppProfileStrip />
         <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
-          {sharedView && invite?.status === 'active' ? <>
+          {permissionView && invite?.status === 'active' && <>
+            <ConnectionPermissionsScreen invite={invite} en={en} isCaregiver={isCaregiver} />
+            <AccessControls key={`permissions-${invite.scopes.join('|')}`} scopes={invite.scopes} en={en} recipient={isCaregiver} onSave={scopes => void persistInvite({ ...invite, scopes })} onLeave={() => { void persistInvite({ ...invite, status: isCaregiver ? 'left' : 'revoked' }); setPermissionView(false); }} />
+          </>}
+          {!permissionView && sharedView && invite?.status === 'active' ? <>
             <View style={s.hero}>
               <Image source={require('../../assets/healmata-mascot.png')} style={s.mascot} resizeMode="contain" />
               <View style={{ flex: 1 }}><Text style={s.heroTitle}>{en ? 'Ngoc Mai' : 'Ngọc Mai'}</Text><Text style={s.muted}>{en ? 'You are helping your mother · 27/10' : 'Bạn đang hỗ trợ mẹ · 27/10'}</Text></View>
@@ -214,7 +225,7 @@ export default function FamilyScreen() {
             <AccessControls scopes={invite.scopes} en={en} recipient onSave={() => undefined} onLeave={() => { void persistInvite({ ...invite, status: 'left' }); setSharedView(false); setStep('home'); }} />
           </> : null}
 
-          {!sharedView && step === 'home' && <FamilyConnectionsScreen
+          {!permissionView && !sharedView && step === 'home' && <FamilyConnectionsScreen
             invite={invite}
             isCaregiver={isCaregiver}
             en={en}
@@ -227,40 +238,39 @@ export default function FamilyScreen() {
               }
               setStep('recipient');
             }}
-            onOpenActive={() => { void openSharedProfile(); }}
+            onOpenActive={() => { setSharedView(false); setPermissionView(true); }}
           />}
 
-          {!sharedView && !isCaregiver && step === 'invite' && <InviteFamilyScreen
+          {!permissionView && !sharedView && !isCaregiver && step === 'invite' && <InviteFamilyScreen
             name={name} email={email} schedule={schedule} medicine={medicine} health={health} write={write} edit={edit} en={en}
             onName={setName} onEmail={setEmail} onSchedule={setSchedule} onMedicine={setMedicine} onHealth={setHealth} onWrite={setWrite} onEdit={setEdit}
             onReview={create}
           />}
 
-          {!sharedView && !isCaregiver && step === 'review' && <ReviewFamilyInviteScreen
+          {!permissionView && !sharedView && !isCaregiver && step === 'review' && <ReviewFamilyInviteScreen
             name={name || 'Minh'} email={email || 'minh@example.com'} ownerName={user?.fullName || 'Ngọc Mai'}
             scopes={selectedScopes()}
             en={en} onCreate={() => void createInvite()} onBack={() => setStep('invite')}
           />}
 
-          {!sharedView && !isCaregiver && step === 'share' && invite && <CreatedFamilyInviteScreen
+          {!permissionView && !sharedView && !isCaregiver && step === 'share' && invite && <CreatedFamilyInviteScreen
             invite={invite} en={en}
             onCopy={() => void Share.share({ message: `${en ? 'HealMata invitation code' : 'Mã lời mời HealMata'}: ${invite.code}` })}
             onCancel={() => void cancelInvite()}
           />}
 
-          {!sharedView && step === 'recipient' && invite && ['pending', 'accepted'].includes(invite.status) && <ReceivedFamilyInviteScreen
+          {!permissionView && !sharedView && step === 'recipient' && invite && ['pending', 'accepted'].includes(invite.status) && <ReceivedFamilyInviteScreen
             invite={invite} en={en}
             onAccept={() => setAcceptConfirm(true)}
             onDecline={() => void declineInvite()}
           />}
 
-          {!sharedView && !isCaregiver && step === 'confirm' && invite?.status === 'accepted' && <ConfirmFamilyRecipientScreen
+          {!permissionView && !sharedView && !isCaregiver && step === 'confirm' && invite?.status === 'accepted' && <ConfirmFamilyRecipientScreen
             invite={invite} ownerName={user?.fullName || 'Ngọc Mai'} en={en}
             onConfirm={() => void activateInvite()}
             onCancel={() => void cancelInvite()}
           />}
 
-          {!sharedView && !isCaregiver && invite?.status === 'active' && step === 'home' && <AccessControls key={invite.scopes.join('|')} scopes={invite.scopes} en={en} recipient={false} onSave={scopes => void persistInvite({ ...invite, scopes })} onLeave={() => { void persistInvite({ ...invite, status: 'revoked' }); }} />}
         </ScrollView>
         {acceptConfirm && invite && <View style={s.overlay}><View style={s.dialog}>
           <View style={s.sheetHandle} />
