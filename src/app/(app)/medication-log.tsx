@@ -1,3 +1,4 @@
+import { colors } from '../../theme';
 import { AppScreenHeader } from '../../components/AppScreenHeader';
 import { useCallback, useMemo, useState } from 'react';
 import { AppProfileStrip } from '../../components/AppProfileStrip';
@@ -18,8 +19,8 @@ import { MedicationAmendmentScreen } from '../../features/medication-log/screens
 import { MedicationReviewSheet } from '../../features/medication-log/components/MedicationReviewSheet';
 
 type Stage = 'detail' | 'history' | 'amend' | 'empty' | 'denied';
-const ink = '#29483E';
-const green = '#087B68';
+const ink = 'colors.textHeading';
+const green = 'colors.brand';
 const storageKey = (id: string) => `HEALMATA_MEDICATION_RECEIPTS_${id}`;
 const dateKey = () => '2026-10-28';
 const clockNow = () => '08:05';
@@ -284,19 +285,19 @@ const styles = StyleSheet.create({
   language: { minWidth: 70, height: 40, paddingHorizontal: 10, borderWidth: 1, borderColor: '#DCE9E0', borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF' },
   languageText: { color: green, fontFamily: 'LatoBold', fontSize: 12 },
   profileStrip: { minHeight: 23, marginHorizontal: 19, marginBottom: 4, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  profileName: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 16 },
+  profileName: { color: 'colors.textMuted', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 16 },
   profileCaption: { display: 'none' },
   profileChevron: { color: '#34584A', fontSize: 26 },
   content: { paddingHorizontal: 19, paddingTop: 8, paddingBottom: 22, flexGrow: 1 },
   emptyCard: { backgroundColor: '#FFFFFF', borderRadius: 24, borderWidth: 1, borderColor: '#E5EEE8', padding: 20, marginTop: 10 },
   emptyTitle: { color: ink, fontFamily: 'LatoBold', fontSize: 17 },
-  emptyText: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21, marginTop: 8 },
+  emptyText: { color: 'colors.textMuted', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21, marginTop: 8 },
   emptyAction: { minHeight: 48, backgroundColor: green, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginTop: 16 },
   emptyActionText: { color: '#FFFFFF', fontFamily: 'LatoBold', fontSize: 14 },
   tabBar: { height: 68, flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', borderTopWidth: 1, borderTopColor: '#E5ECE7', paddingHorizontal: 7, paddingTop: 5 },
   tabItem: { flex: 1, minWidth: 0, height: 56, alignItems: 'center', justifyContent: 'center', gap: 3 },
-  tabIcon: { color: '#526B61', fontSize: 23, lineHeight: 26 },
-  tabLabel: { color: '#526B61', fontFamily: 'LatoRegular', fontSize: 10, lineHeight: 14 },
+  tabIcon: { color: 'colors.textNavigation', fontSize: 23, lineHeight: 26 },
+  tabLabel: { color: 'colors.textNavigation', fontFamily: 'LatoRegular', fontSize: 10, lineHeight: 14 },
   tabActive: { color: green },
   error: { color: '#9E281D', backgroundColor: '#FBECE9', padding: 12, borderRadius: 12, fontFamily: 'LatoRegular', marginBottom: 10 },
 });
