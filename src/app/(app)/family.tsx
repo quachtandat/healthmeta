@@ -160,12 +160,6 @@ export default function FamilyScreen() {
     setStep('home');
   };
 
-  const dataScopeSummary = () => {
-    const values = selectedScopes();
-    if (!values.length) return en ? 'No permissions selected' : 'Chưa chọn quyền chia sẻ';
-    return values.join(' · ');
-  };
-
   const headerTitle = sharedView
     ? (isCaregiver ? (en ? "Mother's today" : 'Hôm nay của mẹ') : (en ? 'Shared profile' : 'Hồ sơ được chia sẻ'))
     : step === 'home' ? (en ? 'Family & sharing' : 'Gia đình và kết nối')
