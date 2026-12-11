@@ -7,35 +7,84 @@ import { AuthField, AuthPrimaryButton, isValidEmail } from '../components/AuthFl
 import { authStore } from '../stores/authStore';
 import { authFlowDraft } from '../services/authFlowDraft';
 import { showAppToast } from '../../../components/AppToast';
+import { isGoogleSignInCancelled, signInWithGoogle } from '../services/googleSignInService';
 
 const mascot = require('../../../assets/healmata-mascot.png');
 const logo = require('../../../assets/healmata-logo.png');
 
-export function LoginScreen() {
-  const [email, setEmail] = useState('mai@example.com');
-  const [password, setPassword] = useState('healmata-demo');
+function errorMessage(error: unknown) {
+  const code = error && typeof error === 'object' && 'code' in error
+    ? String((error as { code?: string }).code ?? '')
+    : '';
+  if (code === 'INVALID_CREDENTIALS') return 'Email hoặc mật khẩu chưa chính xác.';
+  if (code === 'ACCOUNT_DISABLED') return 'Tài khoản đã bị vô hiệu hóa. Vui lòng liên hệ hỗ trợ.';
+  if (code === 'RATE_LIMITED') return 'Bạn đã thử đăng nhập quá nhiều lần. Vui lòng đợi rồi thử lại.';
+  if (code === 'NETWORK_ERROR' || code === 'TIMEOUT_ERROR') return 'Không thể kết nối máy chủ. Nếu đây là lần đầu mở app, hãy đợi máy chủ Render khởi động rồi thử lại.';
+  if (error instanceof Error) return error.message;
+  return 'Không thể đăng nhập. Vui lòng thử lại.';
+}
 
-  const login = () => {
+export function LoginScreen() {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const finishLogin = () => {
+    const user = authStore.getState().currentUser;
+    if (!user) return;
+    router.replace(user.firstSetupCompleted ? '/home' : '/first-setup');
+  };
+
+  const login = async () => {
     const normalizedEmail = email.trim().toLowerCase();
     if (!normalizedEmail || !password) { showAppToast('Vui lòng nhập email và mật khẩu.'); return; }
     if (!isValidEmail(normalizedEmail)) { showAppToast('Email chưa hợp lệ.'); return; }
-    const isMinh = normalizedEmail.startsWith('minh');
-    authFlowDraft.email = normalizedEmail;
-    authStore.setCurrentUser({
-      userId: isMinh ? 'prototype-minh' : 'prototype-mai',
-      role: isMinh ? 'caregiver' : 'owner',
-      fullName: isMinh ? 'Minh' : 'Ngọc Mai',
-      email: normalizedEmail,
-      status: 'active',
-      firstSetupCompleted: true,
-    });
-    router.replace('/home');
+
+    setBusy(true);
+    try {
+      await authStore.login({ email: normalizedEmail, password });
+      const state = authStore.getState();
+      if (state.currentUser) finishLogin();
+      else showAppToast(errorMessage(state.error));
+    } catch (error) {
+      showAppToast(errorMessage(error));
+    } finally {
+      setBusy(false);
+    }
   };
 
-  const socialLogin = (provider: 'Google' | 'Facebook') => {
-    authFlowDraft.provider = provider;
-    authFlowDraft.identityToken = undefined;
-    router.push('/account-link');
+  const googleLogin = async () => {
+    setBusy(true);
+    try {
+      const identityToken = await signInWithGoogle();
+      if (!identityToken) return;
+
+      authFlowDraft.provider = 'google';
+      authFlowDraft.identityToken = identityToken;
+      try {
+        await authStore.socialLogin('google', identityToken);
+        authFlowDraft.identityToken = undefined;
+        authFlowDraft.provider = '';
+        finishLogin();
+      } catch (error) {
+        const code = error && typeof error === 'object' && 'code' in error
+          ? String((error as { code?: string }).code ?? '')
+          : '';
+        if (code === 'ACCOUNT_LINK_REQUIRED') {
+          // Keep the Google ID Token in memory only while the user signs in
+          // to the existing HealMata account and confirms provider linking.
+          router.push('/account-link');
+        } else {
+          authFlowDraft.identityToken = undefined;
+          authFlowDraft.provider = '';
+          showAppToast(errorMessage(error));
+        }
+      }
+    } catch (error) {
+      if (!isGoogleSignInCancelled(error)) showAppToast(errorMessage(error));
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -45,16 +94,16 @@ export function LoginScreen() {
         <Image source={mascot} resizeMode="contain" style={styles.mascot} accessibilityLabel="Mascot mầm cây" />
         <AuthText accessibilityRole="header" style={styles.title}>Chào bạn trở lại</AuthText>
         <AuthText style={styles.subtitle}>Cùng chăm sóc sức khỏe mỗi ngày.</AuthText>
-        <AuthField label="Email" value={email} onChangeText={setEmail} placeholder="mai@example.com" keyboardType="email-address" autoCapitalize="none" autoComplete="email" />
-        <AuthField label="Mật khẩu" value={password} onChangeText={setPassword} placeholder="Mật khẩu" secureTextEntry autoCapitalize="none" autoComplete="current-password" onSubmitEditing={login} />
-        <AuthPrimaryButton label="Đăng nhập" onPress={login} />
-        <AuthPrimaryButton label="Quên mật khẩu?" variant="link" onPress={() => router.push('/forgot-password')} />
+        <AuthField label="Email" value={email} onChangeText={setEmail} placeholder="Email của bạn" keyboardType="email-address" autoCapitalize="none" autoComplete="email" editable={!busy} />
+        <AuthField label="Mật khẩu" value={password} onChangeText={setPassword} placeholder="Mật khẩu" secureTextEntry autoCapitalize="none" autoComplete="current-password" onSubmitEditing={login} editable={!busy} />
+        <AuthPrimaryButton label={busy ? 'Đang đăng nhập…' : 'Đăng nhập'} onPress={() => void login()} disabled={busy} />
+        <AuthPrimaryButton label="Quên mật khẩu?" variant="link" onPress={() => router.push('/forgot-password')} disabled={busy} />
         <View style={styles.divider} />
         <View style={styles.socialRow}>
-          <View style={styles.socialButton}><AuthPrimaryButton label="Google" variant="secondary" onPress={() => socialLogin('Google')} /></View>
-          <View style={styles.socialButton}><AuthPrimaryButton label="Facebook" variant="secondary" onPress={() => socialLogin('Facebook')} /></View>
+          <View style={styles.socialButton}><AuthPrimaryButton label={busy ? 'Đang kết nối…' : 'Tiếp tục với Google'} variant="secondary" onPress={() => void googleLogin()} disabled={busy} /></View>
         </View>
-        <AuthPrimaryButton label="Tạo tài khoản bằng email" variant="link" onPress={() => router.push('/signup')} />
+        <AuthPrimaryButton label="Facebook (chưa hỗ trợ)" variant="link" onPress={() => showAppToast('Đăng nhập Facebook chưa nằm trong phạm vi tích hợp hiện tại.')} disabled={busy} />
+        <AuthPrimaryButton label="Tạo tài khoản bằng email" variant="link" onPress={() => showAppToast('Backend hiện chưa cung cấp API đăng ký email trong API_HANDOFF_FRONTEND.md.')} disabled={busy} />
         <View style={styles.footerRow}>
           <Pressable accessibilityRole="button" onPress={() => router.push('/help')}><Text style={styles.helpLink}>Trợ giúp</Text></Pressable>
           <Text style={styles.footerText}>Bằng việc tiếp tục, bạn đã đọc các điều khoản.</Text>
