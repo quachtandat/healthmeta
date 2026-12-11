@@ -23,7 +23,7 @@ export default function FamilyScreen() {
   const { language } = useLanguage();
   const en = language === 'en';
   const user = useAuthStore(state => state.currentUser);
-  const isCaregiver = user?.role === 'caregiver' || user?.userId === 'prototype-minh';
+  const isCaregiver = user?.role === 'caregiver';
   const ownerId = 'prototype-mai';
   const [invite, setInvite] = useState<Invite | null>(null);
   const [acceptConfirm, setAcceptConfirm] = useState(false);
@@ -37,9 +37,7 @@ export default function FamilyScreen() {
   const [edit, setEdit] = useState(false);
   const [sharedView, setSharedView] = useState(false);
   const [sharedEntries, setSharedEntries] = useState<HealthEntry[]>([]);
-  const isInvitedRecipient = isCaregiver && (user?.email && invite?.email
-    ? user.email.trim().toLocaleLowerCase() === invite.email.trim().toLocaleLowerCase()
-    : user?.userId === 'prototype-minh');
+  const isInvitedRecipient = isCaregiver && Boolean(user?.email && invite?.email && user.email.trim().toLocaleLowerCase() === invite.email.trim().toLocaleLowerCase());
 
   const load = useCallback(async () => {
     try {
@@ -113,7 +111,7 @@ export default function FamilyScreen() {
     setStep('review');
   };
   const createInvite = async () => {
-    const next: Invite = { name: name.trim(), email: email.trim().toLocaleLowerCase(), code: 'HM-INV-13', scopes: selectedScopes(), status: 'pending' };
+    const next: Invite = { ownerName: user?.fullName || 'Ngọc Mai', name: name.trim(), email: email.trim().toLocaleLowerCase(), code: 'HM-INV-13', scopes: selectedScopes(), status: 'pending' };
     await persistInvite(next);
     setStep('share');
   };
@@ -188,8 +186,8 @@ export default function FamilyScreen() {
         </View>
         <View style={s.contextStrip}>
           <Text style={s.contextText} numberOfLines={1}>{isCaregiver
-            ? (en ? `Viewing: Ngoc Mai · Acting: ${user?.fullName || 'Minh'}` : `Đang xem: Ngọc Mai · Thao tác: ${user?.fullName || 'Minh'}`)
-            : (en ? `Profile: ${user?.fullName || 'Ngoc Mai'}` : `Hồ sơ: ${user?.fullName || 'Ngọc Mai'}`)}</Text>
+            ? (en ? `Viewing: ${invite?.ownerName || 'Shared profile'} · Acting: ${user?.fullName || 'Caregiver'}` : `Đang xem: ${invite?.ownerName || 'Hồ sơ được chia sẻ'} · Thao tác: ${user?.fullName || 'Người thân'}`)
+            : (en ? `Profile: ${user?.fullName || 'My profile'}` : `Hồ sơ: ${user?.fullName || 'Hồ sơ của tôi'}`)}</Text>
         </View>
         <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
           {sharedView && invite?.status === 'active' ? <>
