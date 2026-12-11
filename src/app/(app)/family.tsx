@@ -1,4 +1,4 @@
-import { createElement, useCallback, useState, type ReactNode } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import * as SecureStore from 'expo-secure-store';
 import { router, useFocusEffect } from 'expo-router';
 import { Alert, Image, ImageBackground, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
@@ -218,7 +218,7 @@ export default function FamilyScreen() {
               <View style={{ flex: 1 }}><Text style={s.heroTitle}>{en ? 'Ngoc Mai' : 'Ngọc Mai'}</Text><Text style={s.muted}>{en ? 'You are helping your mother · 27/10' : 'Bạn đang hỗ trợ mẹ · 27/10'}</Text></View>
             </View>
             <View style={s.notice}><Text style={s.muted}>{en ? 'You are viewing shared data. Operator: Minh.' : 'Đang xem dữ liệu được chia sẻ. Người thao tác: Minh.'}</Text></View>
-            <AppCard style={s.card}>
+            <AppCard>
               <Text style={s.cardTitle}>{en ? 'Medication' : 'Thuốc'}</Text>
               {hasScope(en ? 'Medication records' : 'Ghi nhận thuốc') ? <Pressable style={s.historyAction} onPress={() => router.push('/medication-log?profileId=prototype-mai')}>
                 <View style={{flex:1}}><Text style={s.rowTitle}>{en ? 'Medicine A' : 'Thuốc A'}</Text><Text style={s.rowSubtitle}>{en ? '08:00 · Open medication record' : '08:00 · Mở lần dùng thuốc'}</Text></View><Text style={s.chevron}>›</Text>
@@ -331,7 +331,7 @@ function AccessControls({ scopes, en, recipient, onSave, onLeave, embedded = fal
   const [write, setWrite] = useState(lower.some(x => x.includes('on your behalf') || x.includes('nhập hộ')));
   const [edit, setEdit] = useState(lower.some(x => x.includes('amend') || x.includes('hiệu chỉnh')));
   const next = [schedule && (en ? 'Medication schedules' : 'Lịch thuốc'), medicine && (en ? 'Medication records' : 'Ghi nhận thuốc'), health && (en ? 'Health records' : 'Dữ liệu sức khỏe'), write && (en ? 'Can enter on your behalf' : 'Được phép nhập hộ'), edit && (en ? 'Can amend records' : 'Được phép hiệu chỉnh')].filter((x): x is string => Boolean(x));
-  const wrap = (children: ReactNode) => embedded ? children : createElement(View, { style: s.card }, children);
+  const wrap = (children: ReactNode) => embedded ? children : <AppCard>{children}</AppCard>;
 
   // HM-SCR-17 / Flow 07: remove existing permissions, review the impact,
   // then explicitly apply the reduction.
