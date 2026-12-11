@@ -31,7 +31,7 @@ export type SaveScheduleInput = {
   medication_name: string;
   instructions?: string;
   recurrence: Recurrence;
-  timezone?: string;
+  timezone: string;
 };
 export type MedicationOperationResult = {
   operation_id: string;
