@@ -89,8 +89,8 @@ export function AuthHeading({ children }: { children: ReactNode }) {
 }
 
 export const authPalette = {
-  ink: 'colors.textHeading', muted: 'colors.textMuted', brand: 'colors.brand', brandDark: 'colors.brandDark',
-  mint: '#DFF4ED', line: '#E4ECE8', white: '#FFFFFF', fieldBorder: 'colors.fieldBorder', error: '#BD5D52',
+  ink: colors.textHeading, muted: colors.textMuted, brand: colors.brand, brandDark: colors.brandDark,
+  mint: '#DFF4ED', line: '#E4ECE8', white: '#FFFFFF', fieldBorder: colors.fieldBorder, error: '#BD5D52',
 } as const;
 
 const styles = StyleSheet.create({
@@ -101,18 +101,18 @@ const styles = StyleSheet.create({
   flowHeader: { height: 66, zIndex: 20, position: 'relative', flexDirection: 'row', alignItems: 'center', marginHorizontal: 19 },
   welcomeFlowHeader: { height: 68 },
   emptyFlowHeader: { height: 0, marginHorizontal: 0 },
-  contextLine: { minHeight: 23, marginHorizontal: 19, marginBottom: 4, color: 'colors.textNavigation', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 18, paddingTop: 2 },
+  contextLine: { minHeight: 23, marginHorizontal: 19, marginBottom: 4, color: colors.textNavigation, fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 18, paddingTop: 2 },
   logo: { width: 157, height: 37, alignSelf: 'center' },
-  welcomeLine: { color: 'colors.textMuted', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 17, marginTop: 50 },
+  welcomeLine: { color: colors.textMuted, fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 17, marginTop: 50 },
   languagePill: { height: 44, minWidth: 72, paddingHorizontal: 12, gap: 6, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFFCC', borderWidth: 1, borderColor: '#D8E8DF', borderRadius: 13 },
   languagePicker: { position: 'absolute', top: 3, right: 0, zIndex: 30, elevation: 8 },
   homeLanguagePicker: { top: 11, right: 19 },
   languageText: { color: authPalette.muted, fontFamily: 'LatoRegular', fontSize: 12 },
   languageChevron: { transform: [{ rotate: '90deg' }] },
-  languageMenu: { position: 'absolute', top: 50, right: 0, width: 184, padding: 7, borderRadius: 18, borderWidth: 1, borderColor: '#E4ECE8', backgroundColor: '#FFFFFF', shadowColor: 'colors.shadowColor', shadowOffset: { width: 0, height: 7 }, shadowOpacity: 0.12, shadowRadius: 18, elevation: 12 },
+  languageMenu: { position: 'absolute', top: 50, right: 0, width: 184, padding: 7, borderRadius: 18, borderWidth: 1, borderColor: '#E4ECE8', backgroundColor: '#FFFFFF', shadowColor: colors.shadowColor, shadowOffset: { width: 0, height: 7 }, shadowOpacity: 0.12, shadowRadius: 18, elevation: 12 },
   languageOption: { minHeight: 44, paddingHorizontal: 12, borderRadius: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   languageOptionSelected: { backgroundColor: '#E5F7EE' },
-  languageOptionText: { color: 'colors.textNavigation', fontFamily: 'LatoRegular', fontSize: 13 },
+  languageOptionText: { color: colors.textNavigation, fontFamily: 'LatoRegular', fontSize: 13 },
   languageOptionTextSelected: { color: '#167C70', fontFamily: 'LatoBold' },
   languageCode: { color: '#8AA197', fontFamily: 'LatoRegular', fontSize: 10 },
   heading: { color: authPalette.ink, fontFamily: 'LatoBold', fontSize: 18, lineHeight: 25, marginBottom: 13 },
