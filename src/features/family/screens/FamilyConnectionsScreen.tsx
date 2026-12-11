@@ -56,7 +56,6 @@ export function FamilyConnectionsScreen({ invite, isCaregiver, en, onInvite, onO
     <LineIcon name="chevron" size={15} color="#A1B1A7" />
   </Pressable>;
 
-
   return <>
     <FamilyCard style={styles.heroCard}>
       <View style={styles.hero}>
@@ -77,13 +76,15 @@ export function FamilyConnectionsScreen({ invite, isCaregiver, en, onInvite, onO
       <FamilyCard>
         <View style={styles.sharingHeader}>
           <FamilyCardTitle>{en ? 'Sharing' : 'Đang chia sẻ'}</FamilyCardTitle>
-          <LineIcon name="chevron" size={17} color="#A1B1A7" />
         </View>
         <View style={[styles.statusPill, statusStyle]}>
           <View style={[styles.dot, active ? styles.dotActive : styles.dotMuted]} />
           <Text style={[styles.statusText, !active && styles.statusTextMuted]}>{status}</Text>
         </View>
-        {connectionRow}
+        <View style={styles.connectionRow}>
+          <View style={styles.connectionContent}>{connectionRow}</View>
+          <LineIcon name="chevron" size={15} color="#A1B1A7" />
+        </View>
         {!isCaregiver && invite?.status === 'accepted' ? (
           <Pressable onPress={onOpenSent} accessibilityRole="button">
             <ImageBackground source={require('../../../assets/cta-gradient.png')} resizeMode="stretch" style={styles.gradientButton}>
@@ -104,6 +105,8 @@ export function FamilyConnectionsScreen({ invite, isCaregiver, en, onInvite, onO
 const styles = StyleSheet.create({
   heroCard: { padding: 18 },
   sharingHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  connectionRow: { flexDirection: 'row', alignItems: 'center' },
+  connectionContent: { flex: 1, minWidth: 0 },
   hero: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 12 },
   mascot: { width: 74, height: 78, flexShrink: 0 },
   heroTitle: { color: '#334844', fontFamily: 'LatoBold', fontSize: 16, lineHeight: 23, marginBottom: 6 },
