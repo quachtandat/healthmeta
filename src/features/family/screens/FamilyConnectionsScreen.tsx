@@ -43,7 +43,7 @@ export function FamilyConnectionsScreen({ invite, isCaregiver, en, onInvite, onO
               ? `${invite.name} · ${invite.email}`
               : `${invite?.name || 'Minh'} · ${en ? 'Son' : 'Con trai'}`}
           </Text>
-          <Text style={styles.rowSubtitle}>{active ? (en ? 'Access is active; management belongs to Flow 6' : 'Quyền đang hiệu lực · Quản lý tại Flow 6') : (en ? 'No health data access yet' : 'Chưa có quyền truy cập sức khỏe')}</Text>
+          <Text style={styles.rowSubtitle}>{active ? (en ? 'View data within the granted scope' : 'Xem dữ liệu trong phạm vi đã cấp') : (en ? 'No health data access yet' : 'Chưa có quyền truy cập sức khỏe')}</Text>
         </View>
       </View>;
 
