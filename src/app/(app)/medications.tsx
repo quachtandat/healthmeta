@@ -319,7 +319,7 @@ function CalendarGlyph() {
 }
 function Action({ label, onPress, variant = 'primary', disabled }: { label: string; onPress: () => void; variant?: 'primary' | 'gradient' | 'secondary' | 'ghost' | 'danger'; disabled?: boolean }) {
   if (variant === 'gradient') return <Pressable disabled={disabled} onPress={onPress} style={[styles.gradientActionButton, disabled && styles.disabledAction]}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={styles.gradientImage} style={styles.gradientActionImage}><Text style={styles.gradientButtonText}>{label}</Text></ImageBackground></Pressable>;
-  return <AppAction label={label} onPress={onPress} variant={variant === 'gradient' ? 'primary' : variant} styleVariant="medication" disabled={disabled} />;
+  return <AppAction label={label} onPress={onPress} variant={variant} styleVariant="medication" disabled={disabled} />;
 }
 function Info({ label, value }: { label: string; value: string }) { return <AppInfoRow label={label} value={value} variant="medication" />; }
 
@@ -395,7 +395,7 @@ error:{color:'#AE3434',backgroundColor:'#FFF0EE',padding:12,borderRadius:11,font
 notice:{backgroundColor:'#E8F5EF',padding:13,borderRadius:12,marginBottom:10},
 noticeText:{color:green,fontFamily:'LatoRegular',lineHeight:20},
 modalLayer:{flex:1,justifyContent:'flex-end',backgroundColor:'#183C355C'},
-modalBackdrop:{...StyleSheet.absoluteFillObject},
+modalBackdrop:{...StyleSheet.absoluteFill},
 dialog:{backgroundColor:'#FFFFFF',borderTopLeftRadius:26,borderTopRightRadius:26,paddingHorizontal:20,paddingTop:22,paddingBottom:28,maxHeight:'82%'},
 dialogGrip:{width:40,height:4,borderRadius:3,backgroundColor:'#DFE8E1',alignSelf:'center',marginTop:-9,marginBottom:18},
 dialogTag:{fontSize:12,color:'#496B58',fontFamily:'LatoBold',letterSpacing:0.6,marginBottom:8},
