@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AppCard } from '../../components/AppCard';
+import { formatDateDisplay } from '../../utils/dateFormat';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import * as SecureStore from 'expo-secure-store';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -18,7 +19,7 @@ const mascot = require('../../assets/healmata-mascot.png');
 const PROTOTYPE_DATE = '2026-10-27';
 const healthDate = () => PROTOTYPE_DATE;
 const clockNow=()=> '20:45';
-const displayDate=(date:string)=>date.split('-').reverse().join('/');
+
 const dateOffset=(date:string,offset:number)=>{const value=new Date(date+'T12:00:00Z');value.setUTCDate(value.getUTCDate()+offset);return value.toISOString().slice(0,10)};
 
 const createPrototypeAIRecords=(actor:string):Entry[]=>{
@@ -238,7 +239,7 @@ const goBack=()=>{if(mode==='list')router.back();else if(mode==='profile')setMod
       <Text style={s.cardTitle}>{en?'AI health check-in':'AI hỏi thăm sức khỏe'}</Text>
       <View style={s.recordBadge}><View style={s.pillDot}/><Text style={s.recordBadgeText}>{selectedEntry.sample?(en?'AI simulation · Sample data':'AI mô phỏng · Dữ liệu mẫu'):(en?`Answered ${Object.values(selectedEntry.answers).filter(answer=>answer!==null).length} questions`:`Đã trả lời ${Object.values(selectedEntry.answers).filter(answer=>answer!==null).length} câu`)}</Text></View>
       <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Record ID':'Mã bản ghi'}</Text><Text style={s.answerText}>{selectedEntry.id}</Text></View>
-      <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Date and time':'Ngày và giờ'}</Text><Text style={s.answerText}>{displayDate(selectedEntry.date)} · {selectedEntry.time}</Text></View>
+      <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Date and time':'Ngày và giờ'}</Text><Text style={s.answerText}>{formatDateDisplay(selectedEntry.date)} · {selectedEntry.time}</Text></View>
       {answerLabels(selectedEntry)}
       <Pressable style={s.secondary} onPress={()=>setMode('list')}><Text style={s.secondaryText}>{en?'Health history':'Lịch sử sức khỏe'}</Text></Pressable>
     </AppCard> : <AppCard>
@@ -274,7 +275,7 @@ const goBack=()=>{if(mode==='list')router.back();else if(mode==='profile')setMod
           </View>
         </View>
         <Text style={s.chartNote}>{en?'Green markers: systolic. Brown markers: diastolic. Missing dates remain empty; they are not replaced with zero.':'Dấu xanh: thành phần thứ nhất. Dấu nâu: thành phần thứ hai. Ngày không có bản ghi được giữ trống; không bù bằng 0.'}</Text>
-        {chartRows.length?<View style={s.table}><View style={s.tableHeader}><Text style={s.tableHeaderText}>{en?'Date / time':'Ngày / Giờ'}</Text><Text style={s.tableHeaderText}>{en?'Blood pressure':'Huyết áp'}</Text></View>{chartRows.map(entry=><Pressable key={entry.id} style={s.tableRow} onPress={()=>{setSelectedEntry(entry);setMode('detail')}}><Text style={s.tableCell}>{displayDate(entry.date)} · {entry.time}</Text><Text style={s.tableCell}>{entry.value} mmHg</Text></Pressable>)}</View>:<Text style={s.muted}>{en?'No measurements in this period.':'Chưa có ghi nhận trong kỳ này.'}</Text>}
+        {chartRows.length?<View style={s.table}><View style={s.tableHeader}><Text style={s.tableHeaderText}>{en?'Date / time':'Ngày / Giờ'}</Text><Text style={s.tableHeaderText}>{en?'Blood pressure':'Huyết áp'}</Text></View>{chartRows.map(entry=><Pressable key={entry.id} style={s.tableRow} onPress={()=>{setSelectedEntry(entry);setMode('detail')}}><Text style={s.tableCell}>{formatDateDisplay(entry.date)} · {entry.time}</Text><Text style={s.tableCell}>{entry.value} mmHg</Text></Pressable>)}</View>:<Text style={s.muted}>{en?'No measurements in this period.':'Chưa có ghi nhận trong kỳ này.'}</Text>}
       </AppCard>
       <ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={s.gradientImage} style={s.gradientAction}><Text style={s.gradientActionText}>{en?'Multi-period analysis and reports':'Phân tích nhiều kỳ và báo cáo'}</Text></ImageBackground>
     </>}
