@@ -41,10 +41,10 @@ export function AppConfirmDialog({
           <Text style={styles.title}>{title}</Text>
           {description ? <Text style={styles.description}>{description}</Text> : null}
           {children}
-          <Pressable accessibilityRole="button" disabled={confirmDisabled} onPress={onConfirm} style={[styles.confirm, tone === 'danger' && styles.danger, confirmDisabled && styles.disabled]>
+          <Pressable accessibilityRole="button" disabled={confirmDisabled} onPress={onConfirm} style={[styles.confirm, tone === 'danger' && styles.danger, confirmDisabled && styles.disabled]}>
             <Text style={styles.confirmText}>{confirmLabel}</Text>
           </Pressable>
-          <Pressable accessibilityRole="button" disabled={cancelDisabled} onPress={onCancel} style={[styles.cancel, cancelDisabled && styles.disabled]>
+          <Pressable accessibilityRole="button" disabled={cancelDisabled} onPress={onCancel} style={[styles.cancel, cancelDisabled && styles.disabled]}>
             <Text style={styles.cancelText}>{cancelLabel}</Text>
           </Pressable>
         </View>
