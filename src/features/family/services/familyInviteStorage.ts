@@ -8,6 +8,7 @@ export async function getFamilyInvite(): Promise<FamilyInvite | null> {
   if (!raw) return null;
   const saved = JSON.parse(raw) as Partial<FamilyInvite>;
   return {
+    ownerName: saved.ownerName || 'Ngọc Mai',
     name: saved.name || 'Minh',
     email: saved.email || 'minh@example.com',
     code: 'HM-INV-13',
