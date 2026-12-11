@@ -1,12 +1,11 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { LineIcon } from '../../../components/LineIcon';
 import { FamilyAction, FamilyCard, FamilyInfoRow } from '../components/FamilyFlowUI';
 import type { FamilyInvite } from '../types/familyTypes';
 
 export function CreatedFamilyInviteScreen({ invite, en, onCopy, onCancel }: { invite: FamilyInvite; en: boolean; onCopy: () => void; onCancel: () => void }) {
   return <>
     <FamilyCard>
-      <View style={styles.largeIcon}><LineIcon name="mail" size={28} color="#32A78C" /></View>
+      <View style={styles.largeIcon}><Text style={styles.mailGlyph}>✉</Text></View>
       <Text style={styles.title}>{en ? 'Invitation created' : 'Đã tạo lời mời'}</Text>
       <View style={styles.status}>
         <View style={styles.statusDot} />
@@ -23,6 +22,7 @@ export function CreatedFamilyInviteScreen({ invite, en, onCopy, onCancel }: { in
 }
 const styles = StyleSheet.create({
   largeIcon: { width: 65, height: 65, borderRadius: 22, alignSelf: 'center', alignItems: 'center', justifyContent: 'center', backgroundColor: '#E5F7EE', marginTop: 2, marginBottom: 18 },
+  mailGlyph: { color: '#32A78C', fontSize: 28, lineHeight: 34 },
   title: { color: '#334844', fontFamily: 'LatoBold', fontSize: 17, lineHeight: 24, textAlign: 'center', marginBottom: 10 },
   status: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#FFF3D6', paddingHorizontal: 9, paddingVertical: 5, borderRadius: 20, marginBottom: 8 },
   statusDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#9B742C' },
