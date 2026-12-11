@@ -23,21 +23,21 @@ export function FamilyConnectionsScreen({ invite, isCaregiver, en, onInvite, onO
       ? <Text style={styles.empty}>{en ? 'No connection yet.' : 'Chưa có kết nối.'}</Text>
       : active || waiting
         ? <View style={styles.listRow}>
-            <View style={styles.iconBox}><LineIcon name="family" size={21} color=colors.iconBrand /></View>
+            <View style={styles.iconBox}><LineIcon name="family" size={21} color={colors.iconBrand} /></View>
             <View style={styles.rowCopy}>
               <Text style={styles.rowTitle}>Ngọc Mai · {en ? 'Mother' : 'Mẹ'}</Text>
               <Text style={styles.rowSubtitle}>{active ? (en ? 'Access is active; management belongs to Flow 6' : 'Quyền đang hiệu lực · Quản lý tại Flow 6') : (en ? 'Invitation awaiting your response' : 'Lời mời đang chờ bạn phản hồi')}</Text>
             </View>
           </View>
         : <View style={styles.listRow}>
-            <View style={styles.iconBox}><LineIcon name="family" size={21} color=colors.iconBrand /></View>
+            <View style={styles.iconBox}><LineIcon name="family" size={21} color={colors.iconBrand} /></View>
             <View style={styles.rowCopy}>
               <Text style={styles.rowTitle}>Ngọc Mai · {en ? 'Mother' : 'Mẹ'}</Text>
               <Text style={styles.rowSubtitle}>{invite.status === 'declined' ? (en ? 'Invitation declined' : 'Bạn đã từ chối lời mời') : (en ? 'Connection has ended' : 'Kết nối đã kết thúc')}</Text>
             </View>
           </View>
     : <View style={styles.listRow}>
-        <View style={styles.iconBox}><LineIcon name="family" size={21} color=colors.iconBrand /></View>
+        <View style={styles.iconBox}><LineIcon name="family" size={21} color={colors.iconBrand} /></View>
         <View style={styles.rowCopy}>
           <Text style={styles.rowTitle}>
             {invite?.email
@@ -54,7 +54,7 @@ export function FamilyConnectionsScreen({ invite, isCaregiver, en, onInvite, onO
       <Text style={styles.rowTitle}>Ngọc Mai chia sẻ cho bạn</Text>
       <Text style={styles.rowSubtitle}>Phản hồi bằng đúng tài khoản người nhận</Text>
     </View>
-    <LineIcon name="chevron" size={15} color=colors.iconMuted />
+    <LineIcon name="chevron" size={15} color={colors.iconMuted} />
   </Pressable>;
 
   return <>
@@ -84,7 +84,7 @@ export function FamilyConnectionsScreen({ invite, isCaregiver, en, onInvite, onO
         </View>
         <View style={styles.connectionRow}>
           <View style={styles.connectionContent}>{connectionRow}</View>
-          <LineIcon name="chevron" size={15} color=colors.iconMuted />
+          <LineIcon name="chevron" size={15} color={colors.iconMuted} />
         </View>
         {!isCaregiver && invite?.status === 'accepted' ? (
           <Pressable onPress={onOpenSent} accessibilityRole="button">
