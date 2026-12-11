@@ -21,6 +21,7 @@ import { CreatedFamilyInviteScreen } from '../../features/family/screens/Created
 import { ReceivedFamilyInviteScreen } from '../../features/family/screens/ReceivedFamilyInviteScreen';
 import { ConfirmFamilyRecipientScreen } from '../../features/family/screens/ConfirmFamilyRecipientScreen';
 import { ConnectionPermissionsScreen } from '../../features/family/screens/ConnectionPermissionsScreen';
+import { FamilyPermission } from '../../features/family/components/FamilyFlowUI';
 
 type HealthEntry = { id: string; metric: string; value: string; unit: string; date: string; time: string; source: string; actor: string };
 const ink = colors.textPrimary;
@@ -316,10 +317,7 @@ export default function FamilyScreen() {
 }
 
 function Permission({ label, value, onChange }: { label: string; value: boolean; onChange: (value: boolean) => void }) {
-  return <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: value }} onPress={() => onChange(!value)} style={s.permission}>
-    <Text style={s.permissionText}>{label}</Text>
-    <View style={[s.checkbox, value && s.checkboxOn]}>{value ? <Text style={s.checkmark}>✓</Text> : null}</View>
-  </Pressable>;
+  return <FamilyPermission label={label} value={value} onChange={onChange} variant="owner" />;
 }
 
 function AccessControls({ scopes, en, recipient, onSave, onLeave, embedded = false, reduceScreen = false, onReduce, onCancel }: { scopes: string[]; en: boolean; recipient: boolean; onSave: (scopes: string[]) => void; onLeave: () => void; embedded?: boolean; reduceScreen?: boolean; onReduce?: () => void; onCancel?: () => void }) {
@@ -455,11 +453,6 @@ revokeDanger: { minHeight: 46, backgroundColor: '#B94B45', borderRadius: 15, ali
 revokeDangerText: { color: '#FFFFFF', fontFamily: 'LatoBold', fontSize: 13 },
 label: { fontSize: 12, color: '#657C70', fontFamily: 'LatoRegular', marginTop: 14, marginBottom: 7 },
 input: { minHeight: 47, borderWidth: 1, borderColor: colors.fieldBorder, borderRadius: 13, paddingHorizontal: 13, color: ink, backgroundColor: '#FFFFFF', fontSize: 14 },
-permission: { minHeight: 45, borderBottomWidth: 1, borderBottomColor: '#EEF2EF', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 7 },
-permissionText: { fontSize: 13, color: colors.textMuted, flex: 1, paddingRight: 10 },
-checkbox: { width: 20, height: 20, borderRadius: 5, borderWidth: 1.5, borderColor: '#B8CBC0', alignItems: 'center', justifyContent: 'center' },
-checkboxOn: { backgroundColor: green, borderColor: green },
-checkmark: { color: '#FFFFFF', fontSize: 13, fontFamily: 'LatoBold' },
 link: { alignItems: 'center', padding: 10 },
 linkText: { color: green, fontFamily: 'LatoBold', fontSize: 13 },
 overlay: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 50, backgroundColor: '#183C3575', justifyContent: 'flex-end', paddingHorizontal: 10, paddingBottom: 26 },
