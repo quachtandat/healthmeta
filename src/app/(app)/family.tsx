@@ -202,7 +202,14 @@ export default function FamilyScreen() {
             isCaregiver={isCaregiver}
             onBackToFamily={() => setPermissionView(false)}
           >
-            <AccessControls key={`permissions-${invite.scopes.join('|')}`} scopes={invite.scopes} en={en} recipient={isCaregiver} onSave={scopes => void persistInvite({ ...invite, scopes })} onLeave={() => { void persistInvite({ ...invite, status: isCaregiver ? 'left' : 'revoked' }); setPermissionView(false); }} embedded />
+            <AccessControls key={`permissions-${invite.scopes.join('|')}`} scopes={invite.scopes} en={en} recipient={isCaregiver} onSave={scopes => void persistInvite({ ...invite, scopes })} onLeave={() => Alert.alert(
+              en ? (isCaregiver ? 'Leave received access?' : 'Stop sharing with Minh?') : (isCaregiver ? 'Rời quyền đang nhận?' : 'Ngừng chia sẻ cho Minh?'),
+              en ? 'Access in the Ngoc Mai → Minh direction will stop. Saved records keep their authors; copies downloaded outside the app may not be retractable.' : 'Quyền truy cập chiều Ngọc Mai → Minh sẽ dừng. Các ghi nhận đã lưu vẫn giữ tác giả; bản sao đã tải ngoài app có giới hạn thu hồi.',
+              [
+                { text: en ? 'Go back' : 'Quay lại', style: 'cancel' },
+                { text: en ? (isCaregiver ? 'Confirm leave' : 'Stop sharing') : (isCaregiver ? 'Xác nhận rời' : 'Ngừng chia sẻ'), style: 'destructive', onPress: () => { void persistInvite({ ...invite, status: isCaregiver ? 'left' : 'revoked' }); setPermissionView(false); } },
+              ],
+            )} embedded />
           </ConnectionPermissionsScreen>}
           {!permissionView && sharedView && invite?.status === 'active' ? <>
             <View style={s.hero}>
@@ -307,13 +314,11 @@ function AccessControls({ scopes, en, recipient, onSave, onLeave, embedded = fal
   const [edit, setEdit] = useState(lower.some(x => x.includes('amend') || x.includes('hiệu chỉnh')));
   const next = [schedule && (en ? 'Medication schedules' : 'Lịch thuốc'), medicine && (en ? 'Medication records' : 'Ghi nhận thuốc'), health && (en ? 'Health records' : 'Sức khỏe'), write && (en ? 'Can enter on your behalf' : 'Được phép nhập hộ'), edit && (en ? 'Can amend records' : 'Được phép hiệu chỉnh')].filter((x): x is string => Boolean(x));
   const wrap = (children: ReactNode) => embedded ? children : createElement(View, { style: s.card }, children);
-  if (recipient) return wrap(<>
-    <Text style={s.cardTitle}>{en ? 'Connection access' : 'Quyền đang nhận'}</Text>
-    <Text style={s.muted}>{en ? 'You can leave this connection at any time.' : 'Bạn có thể rời kết nối này bất cứ lúc nào.'}</Text>
-    <Pressable style={s.secondary} onPress={onLeave}><Text style={s.secondaryText}>{en ? 'Leave connection' : 'Rời kết nối'}</Text></Pressable>
-  </>);
+  if (recipient) return wrap(
+    <Pressable style={s.danger} onPress={onLeave}><Text style={s.dangerText}>{en ? 'Leave received access' : 'Rời quyền đang nhận'}</Text></Pressable>
+  );
   if (!editing) return wrap(<>
-    <Pressable style={s.secondary} onPress={() => setEditing(true)}><Text style={s.secondaryText}>{en ? 'Adjust permissions' : 'Điều chỉnh giảm quyền'}</Text></Pressable>
+    <Pressable style={s.secondary} onPress={() => setEditing(true)}><Text style={s.secondaryText}>{en ? 'Reduce permissions' : 'Điều chỉnh giảm quyền'}</Text></Pressable>
     <Pressable style={s.danger} onPress={onLeave}><Text style={s.dangerText}>{en ? 'Stop all sharing' : 'Ngừng toàn bộ chia sẻ'}</Text></Pressable>
   </>);
   return wrap(<>
