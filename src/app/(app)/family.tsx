@@ -1,3 +1,4 @@
+import { AppScreenHeader } from '../../components/AppScreenHeader';
 import { useCallback, useState, type ReactNode } from 'react';
 import * as SecureStore from 'expo-secure-store';
 import { router, useFocusEffect } from 'expo-router';
@@ -195,12 +196,12 @@ export default function FamilyScreen() {
   return (
     <ImageBackground source={require('../../assets/background-mint.png')} resizeMode="stretch" style={s.background}>
       <SafeAreaView style={s.safe} edges={[]}>
-        <View style={s.header}>
+        <AppScreenHeader variant="standard">
           <Pressable onPress={goBack} accessibilityRole="button" accessibilityLabel={en ? 'Back' : 'Quay lại'} style={s.backButton}><LineIcon name="chevron" size={20} color="#087B68" style={{ transform: [{ rotate: '180deg' }] }} /></Pressable>
           <Text numberOfLines={1} style={s.head}>{headerTitle}</Text>
           <Pressable accessibilityRole="button" accessibilityLabel={en ? 'Help' : 'Trợ giúp'} onPress={() => router.push('/help')} style={s.headerIconButton}><View style={s.helpCircle}><Text style={s.helpGlyph}>?</Text></View></Pressable>
           <LanguagePicker placement="home" />
-        </View>
+        </AppScreenHeader>
         <AppProfileStrip />
         <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
           {permissionView && invite && !reduceView && <ConnectionPermissionsScreen
