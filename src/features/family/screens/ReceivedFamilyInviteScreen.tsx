@@ -22,7 +22,7 @@ export function ReceivedFamilyInviteScreen({ invite, en, onAccept, onDecline }: 
   </FamilyCard>;
 }
 const styles = StyleSheet.create({
-  title: { color: '#334844', fontFamily: 'LatoBold', fontSize: 17, lineHeight: 24, marginBottom: 8 },
-  recipientNote: { color: '#738781', fontFamily: 'LatoRegular', fontSize: 11, lineHeight: 17, marginBottom: 6 },
+  title: { color: '#334844', fontFamily: 'LatoBold', fontSize: 17, lineHeight: 24, marginBottom: 13 },
+  recipientNote: { color: '#738781', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 18, marginBottom: 8 },
   banner: { color: '#5D7B6B', backgroundColor: '#EEF7F1', borderRadius: 13, padding: 11, marginTop: 13, marginBottom: 3, fontFamily: 'LatoRegular', fontSize: 11, lineHeight: 17 },
 });
