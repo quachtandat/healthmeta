@@ -255,6 +255,7 @@ export default function MedicationsScreen() {
   </Modal>
   <AppConfirmDialog
       visible={!!stopTarget}
+      presentation="edge"
       eyebrow="HM-POP-04 · XÁC NHẬN DỪNG LỊCH"
       title="Dừng lịch trong app?"
       description="Các ghi nhận trước đây vẫn được giữ. Đây là thao tác quản lý lịch trong app."
