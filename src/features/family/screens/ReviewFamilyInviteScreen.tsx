@@ -1,3 +1,4 @@
+import { colors } from '../../../theme';
 import { Text } from 'react-native';
 import type { ReactNode } from 'react';
 import { FamilyAction, FamilyCard, FamilyInfoRow } from '../components/FamilyFlowUI';
@@ -42,7 +43,7 @@ export function ReviewFamilyInviteScreen({ name, email, ownerName, scopes, en, o
 
 function TextTitle({ children }: { children: ReactNode }) {
   return (
-    <Text style={{ color: '#334844', fontFamily: 'LatoBold', fontSize: 17, lineHeight: 24, marginBottom: 13 }}>
+    <Text style={{ color: colors.textPrimary, fontFamily: 'LatoBold', fontSize: 17, lineHeight: 24, marginBottom: 13 }}>
       {children}
     </Text>
   );

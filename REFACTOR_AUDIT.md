@@ -36,27 +36,56 @@ The medication version-conflict dialog remains separate because it has condition
 
 ### Shared card
 
-Added `src/components/AppCard.tsx`.
+Added `src/components/AppCard.tsx` and extended it with `default`, `auth`, `elevated`, `flat`, and `soft` presentation variants.
 
-Existing feature-level wrappers now delegate to it:
+Existing feature-level wrappers delegate to it:
 - `FamilyCard` in `FamilyFlowUI.tsx`.
 - `MedicationCard` in `MedicationScreenUI.tsx`.
 - `AuthCard` in `AuthFlowLayout.tsx` (using the auth elevation variant).
 
-This centralizes the shared card surface while preserving feature-level APIs.
+Migrated route-level static cards in:
+- `src/app/(app)/family.tsx` (3 cards).
+- `src/app/(app)/health.tsx` (15 cards).
+- `src/app/(app)/medications.tsx` (5 cards; interactive schedule rows retain their `Pressable` surface style).
+- `src/app/(app)/personal.tsx` (2 flat cards).
+- `src/app/(app)/help.tsx` (1 elevated card).
+
+The variants preserve the different elevation, shadow-offset, and spacing behavior. `soft` keeps the original zero-height shadow offset used by the Family, Health, and Medication route cards. Interactive `Pressable` cards remain interactive and are not replaced with a non-interactive wrapper.
+
+### Shared action and information rows
+
+Added `src/components/AppAction.tsx` with explicit `family` and `medication` style variants, plus `primary`, `secondary`, `ghost`, and `danger` action variants. Existing `FamilyAction` and `MedicationAction` wrappers now delegate to it. The medication schedule screen delegates its non-gradient actions to the same component; its gradient action remains local because it uses a screen-specific image asset.
+
+Added `src/components/AppInfoRow.tsx` with `family` and `medication` presentation variants. `FamilyInfoRow`, `MedicationInfoRow`, and the medication schedule screen's local `Info` wrapper now delegate to it. The different typography, alignment, and value widths are retained.
+
+### Shared date formatting
+
+Added `src/utils/dateFormat.ts` with `formatDateDisplay` for the identical ISO-date-to-display formatting previously duplicated in the Health and Medication Log screens. Date parsing, time formatting, prototype clocks, and platform-specific pickers remain local where their behavior differs. Medication schedule input uses a distinct `MM/DD/YYYY` and `AM/PM` contract, so it is not forced into the `DD/MM/YYYY` display helper.
+
+### Shared main-app headers
+
+Added `src/components/AppScreenHeader.tsx` with explicit `standard`, `compact`, `home`, and `medicationLog` variants. Migrated the main-app route headers in Home, Health, Family, Medications, Medication Log, Personal, and Help. Each route keeps its original child controls, title, back action, help action, and language picker; only the common header shell and its dimensions/padding are centralized. The authentication `FlowHeader` remains separate because its logo/welcome-line layout and auth-specific language picker placement are a different pattern.
+
+### Semantic theme tokens
+
+Expanded `src/theme/colors.ts` with semantic aliases for the existing prototype palette (brand shades, heading/body/navigation text, card and field borders, icon colors, mint/success surfaces, dialog overlays, action colors, and shadow color). Adopted these tokens across the seven main-app routes, bottom navigation, profile strip, auth controls/screens, Family feature screens, Medication Log feature screens, and shared UI primitives (`AppAction`, `AppInfoRow`, `AppCard`, `AppConfirmDialog`). Values are aliases to the existing hex colors; this pass does not intentionally recolor the UI. Existing typography, spacing, radius, size, and shadow tokens remain available for gradual adoption where exact values match.
+
+### Shared Family permission row
+
+Extended `FamilyPermission` with an `owner` variant matching the trailing-checkbox layout used by the owner-side permission editor in `family.tsx`. The route now delegates the checkbox interaction and presentation to the feature component while preserving its trailing checkbox, dimensions, border, and text spacing.
 
 ## Remaining audit candidates
 
-These are candidates for a later controlled pass; they have not been bulk-replaced because their current variants need visual/behavior comparison first.
-
-- Route-level card styles and action helpers remain in `family.tsx`, `medications.tsx`, `health.tsx`, `personal.tsx`, and `help.tsx`. Some share the same surface, while others have different spacing, elevation, or interaction behavior.
-- `medications.tsx` still owns a local `Action`, `Info`, and field controls. Compare with `MedicationScreenUI` before consolidating.
-- Health date/time controls are platform-specific and have different interaction states; share the parsing/formatting logic only after checking behavior on Android and iOS.
-- Theme tokens exist, but several route screens still use literal colors and dimensions. Migrate semantic tokens incrementally so prototype-specific colors are not accidentally changed.
+- `medications.tsx` still owns its date/time `MedicationField` and clock/calendar glyphs. The field has its own US-style date and AM/PM editing contract; keep it separate unless another feature adopts the exact same contract.
+- `FamilyPermission` now covers both the recipient-side and owner-side checkbox rows. Other feature-specific status pills, timeline markers, and confirmation flows remain local where their state/interaction contract differs.
+- `health.tsx` date/time pickers are platform-specific and have different interaction states. Keep the UI local; extract only pure logic when exact behavior is shared.
+- `PrimaryButton` and `AuthPrimaryButton`/`AuthFlowControls` have different visual contracts (global component vs. auth gradient/field controls); do not merge them without a prototype comparison.
+- Several one-off status pills, timeline markers, and feature-specific permission rows remain local because their states and layout differ. Continue extracting only when a second real use appears.
 - Keep flow-specific business rules in feature services/hooks; do not merge similar-looking handlers if their permission or persistence behavior differs.
 
 ## Validation status
 
-- GitHub source files were re-fetched after changes and component references/import paths were reviewed.
-- No test, lint, or typecheck script and no GitHub Actions workflow were present in the repository at audit time.
-- No local TypeScript build, Expo bundling, emulator, or device test was run in this pass.
+- GitHub source files were re-fetched after changes; AppCard and AppScreenHeader opening/closing tag counts, theme-token references, and imports were checked. The interactive Health choice-card style and medication schedule-row Pressable styles remain local and intact.
+- Added `npm run typecheck` (`tsc --noEmit`) and `.github/workflows/quality.yml` to run the TypeScript check for pull requests targeting `main`.
+- GitHub Actions checks passed on commit `aa4cb96`: `npm run typecheck` and `npx expo export --platform android`. The checks also surfaced and allowed correction of existing type issues: the missing `caregiver2` role in `AuthUser`, the incorrect `SafeAreaView` import in Help, and the unsupported `StyleSheet.absoluteFillObject` reference in Medication.
+- No APK/EAS build, emulator, or physical-device test was run.

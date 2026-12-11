@@ -1,3 +1,4 @@
+import { colors } from '../../../theme';
 import { useState } from 'react';
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
@@ -47,6 +48,6 @@ export function AccountLinkScreen() {
 }
 const styles = StyleSheet.create({
   content: { paddingTop: 7 },
-  description: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 22, marginBottom: 15 },
+  description: { color: colors.textMuted, fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 22, marginBottom: 15 },
 });
 export default AccountLinkScreen;

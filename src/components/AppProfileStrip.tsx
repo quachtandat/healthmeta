@@ -1,3 +1,4 @@
+import { colors } from '../theme';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import { useAuthStore } from '../features/auth/stores/authStore';
@@ -26,7 +27,7 @@ export function AppProfileStrip() {
         <Text numberOfLines={1} style={styles.name}>{profileName}</Text>
         <Text numberOfLines={1} style={styles.subtitle}>{subtitle}</Text>
       </View>
-      <LineIcon name="chevron" size={16} color="#526D63" />
+      <LineIcon name="chevron" size={16} color={colors.textMuted} />
     </Pressable>
   );
 }
@@ -35,6 +36,6 @@ const styles = StyleSheet.create({
   container: { minHeight: 44, marginHorizontal: 19, marginBottom: 4, paddingVertical: 5, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   copy: { flex: 1, minWidth: 0 },
   name: { color: '#34584A', fontFamily: 'LatoBold', fontSize: 14, lineHeight: 20 },
-  subtitle: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 17 },
+  subtitle: { color: colors.textMuted, fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 17 },
   pressed: { opacity: 0.7 },
 });

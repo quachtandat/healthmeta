@@ -1,3 +1,5 @@
+import { colors } from '../../theme';
+import { AppScreenHeader } from '../../components/AppScreenHeader';
 import { useCallback, useState } from 'react';
 import { Alert, Image, ImageBackground, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -75,13 +77,13 @@ export default function HomeScreen() {
   return (
     <View style={styles.background}>
       <SafeAreaView style={styles.safeArea} edges={[]}>
-        <View style={styles.header}>
+        <AppScreenHeader variant="home">
           <Image source={logo} resizeMode="contain" style={styles.logo} accessibilityLabel="HealMata" />
           <Pressable accessibilityRole="button" accessibilityLabel={t('notifications')} style={styles.iconButton} onPress={() => Alert.alert(t('notifications'), t('noNewNotifications'))}>
             <LineIcon name="bell" color={authPalette.brand} />
           </Pressable>
           <LanguagePicker placement="home" />
-        </View>
+        </AppScreenHeader>
         <AppProfileStrip />
         <ScrollView style={styles.mainScroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           
@@ -104,12 +106,12 @@ export default function HomeScreen() {
             return <Pressable key={schedule.schedule_id} style={styles.scheduleCard} onPress={() => router.push({ pathname: '/medication-log', params: { scheduleId: schedule.schedule_id, profileId: healthAccount } } as Href)}>
               <View style={[styles.pendingPill, confirmed && styles.confirmedPill]}><View style={[styles.pendingDot, confirmed && styles.confirmedDot]} /><Text style={[styles.pendingText, confirmed && styles.confirmedText]}>{confirmed ? 'Đã xác nhận' : 'Chưa xác nhận'}</Text></View>
               <View style={styles.scheduleRow}>
-                <View style={styles.pillIcon}><LineIcon name="pill" size={20} color="#46AA93" /></View>
+                <View style={styles.pillIcon}><LineIcon name="pill" size={20} color={colors.iconBrand} /></View>
                 <View style={styles.scheduleCopy}>
                   <Text style={styles.scheduleName}>{schedule.medication_name}</Text>
                   <Text style={styles.scheduleDetails}>{schedule.recurrence.local_times.join(', ')} · {schedule.instructions || 'Theo hướng dẫn đã nhập'}</Text>
                 </View>
-                <LineIcon name="chevron" size={17} color="#A1B1A7" />
+                <LineIcon name="chevron" size={17} color={colors.iconMuted} />
               </View>
             </Pressable>;
           }) : <View style={styles.scheduleEmpty}><Text style={styles.scheduleEmptyText}>Không có lần dùng thuốc trong ngày này.</Text><Pressable onPress={() => router.push('/medications' as Href)}><Text style={styles.seeAll}>Xem lịch thuốc</Text></Pressable></View>}
@@ -141,64 +143,63 @@ function StatCard({ icon, label, onPress }: { icon: LineIconName | string; label
 function CareRow({ icon, title, description, onPress, showDivider = true }: { icon: LineIconName; title: string; description: string; onPress: () => void; showDivider?: boolean }) {
   return (
     <Pressable style={[styles.careRow, !showDivider && styles.careRowLast]} onPress={onPress}>
-      <View style={styles.careIcon}><LineIcon name={icon} size={21} color="#46AA93" /></View>
+      <View style={styles.careIcon}><LineIcon name={icon} size={21} color={colors.iconBrand} /></View>
       <View style={styles.careCopy}><Text style={styles.careTitle}>{title}</Text><Text style={styles.careDescription}>{description}</Text></View>
-      <LineIcon name="chevron" size={17} color="#A1B1A7" />
+      <LineIcon name="chevron" size={17} color={colors.iconMuted} />
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  background: { flex: 1, position: 'relative', backgroundColor: 'transparent' },
-  safeArea: { flex: 1 },
-  header: { height: 66, position: 'relative', flexDirection: 'row', alignItems: 'center', paddingLeft: 19, paddingRight: 105, gap: 7 },
-  logo: { width: 157, height: 37, flexShrink: 0, alignSelf: 'center' },
-  iconButton: { width: 44, height: 44, marginLeft: 'auto', justifyContent: 'center', alignItems: 'center', backgroundColor: 'transparent' },
-  mainScroll: { flex: 1 },
-  content: { paddingHorizontal: 19, paddingTop: 0, paddingBottom: 20 },
-  heroCard: { minHeight: 178, padding: 18, borderRadius: 23, borderWidth: 1, borderColor: '#EDF1ED', backgroundColor: '#FFFFFF', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', shadowColor: '#25483A', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.06, shadowRadius: 14, elevation: 2 },
-  heroMascot: { width: 74, height: 78, marginRight: 12 },
-  heroCopy: { flex: 1, minWidth: 190 },
-  heroTitle: { color: authPalette.ink, fontFamily: 'LatoBold', fontSize: 16, lineHeight: 22 },
-  heroDescription: { color: authPalette.muted, fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 22, marginTop: 6 },
-  healthButton: { height: 46, width: '100%', marginTop: 10, borderRadius: 15, overflow: 'hidden' },
-  healthGradient: { flex: 1, overflow: 'hidden', borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
-  healthGradientImage: { borderRadius: 15 },
-  gradientBands: { flexDirection: 'row' },
-  gradientBand: { flex: 1 },
-  healthButtonText: { color: '#24675E', fontFamily: 'LatoBold', fontSize: 13, lineHeight: 18 },
-  pressed: { opacity: 0.8 },
-  sectionHeading: { marginTop: 20, marginBottom: 12, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  sectionTitle: { color: '#385748', fontFamily: 'LatoBold', fontSize: 16, lineHeight: 22 },
-  seeAll: { color: authPalette.brandDark, fontFamily: 'LatoRegular', fontSize: 11, lineHeight: 16 },
-  scheduleCard: { padding: 18, minHeight: 142, borderRadius: 23, borderWidth: 1, borderColor: '#EDF1ED', backgroundColor: '#FFFFFF', shadowColor: '#25483A', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.05, shadowRadius: 14, elevation: 2 },
-  pendingPill: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#FFF0CD', borderRadius: 20, paddingHorizontal: 9, paddingVertical: 5 },
-  pendingDot: { width: 6, height: 6, borderRadius: 5, backgroundColor: '#805500' },
-  pendingText: { color: '#805500', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 16 },
-  confirmedPill: { backgroundColor: '#E4F1E8' },
-  confirmedDot: { backgroundColor: '#21845F' },
-  confirmedText: { color: '#126747' },
-  scheduleEmpty: { padding: 18, borderRadius: 20, borderWidth: 1, borderColor: '#EDF1ED', backgroundColor: '#FFFFFF', alignItems: 'center', gap: 8 },
-  scheduleEmptyText: { color: '#738781', fontFamily: 'LatoRegular', fontSize: 13, textAlign: 'center' },
-  scheduleRow: { flexDirection: 'row', alignItems: 'center', marginTop: 12, gap: 12 },
-  pillIcon: { width: 40, height: 40, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: '#E6F6EE' },
-  scheduleCopy: { flex: 1 },
-  scheduleName: { color: authPalette.ink, fontFamily: 'LatoBold', fontSize: 16, lineHeight: 22 },
-  scheduleDetails: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21, marginTop: 5 },
-  scheduleChevron: { color: '#879B91', fontSize: 25 },
-  logDoseLink: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, marginTop: 7, borderRadius: 14, backgroundColor: '#FFFFFFC9', borderWidth: 1, borderColor: '#E7EFEA' },
-  logDoseText: { flex: 1, color: authPalette.brandDark, fontFamily: 'LatoRegular', fontSize: 12 },
-  trackingTitle: { marginTop: 20, marginBottom: 12 },
-  statsRow: { flexDirection: 'row', gap: 8 },
-  statCard: { flex: 1, minHeight: 78, paddingVertical: 13, paddingHorizontal: 7, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#CAE9DE', borderRadius: 16, backgroundColor: '#E8F9F2', overflow: 'hidden' },
-  statGradientLayer: { flexDirection: 'row', borderRadius: 16, overflow: 'hidden' },
-  statNumber: { color: authPalette.brand, fontFamily: 'LatoRegular', fontSize: 23, lineHeight: 28, marginBottom: 6 },
-  statLabel: { color: '#6C8376', fontFamily: 'LatoRegular', fontSize: 10, lineHeight: 14, textAlign: 'center' },
-  careCard: { marginTop: 2, paddingHorizontal: 17, paddingVertical: 8, borderRadius: 22, borderWidth: 1, borderColor: '#EDF1ED', backgroundColor: '#FFFFFF', shadowColor: '#25483A', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.05, shadowRadius: 14, elevation: 2 },
-  careRow: { minHeight: 76, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: '#EDF1EE' },
-  careRowLast: { borderBottomWidth: 0 },
-  careIcon: { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#E6F6EE' },
-  careCopy: { flex: 1, minWidth: 0 },
-  careTitle: { color: authPalette.ink, fontFamily: 'LatoBold', fontSize: 16, lineHeight: 24 },
-  careDescription: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21, marginTop: 5 },
+background: { flex: 1, position: 'relative', backgroundColor: 'transparent' },
+safeArea: { flex: 1 },
+logo: { width: 157, height: 37, flexShrink: 0, alignSelf: 'center' },
+iconButton: { width: 44, height: 44, marginLeft: 'auto', justifyContent: 'center', alignItems: 'center', backgroundColor: 'transparent' },
+mainScroll: { flex: 1 },
+content: { paddingHorizontal: 19, paddingTop: 0, paddingBottom: 20 },
+heroCard: { minHeight: 178, padding: 18, borderRadius: 23, borderWidth: 1, borderColor: colors.borderCard, backgroundColor: '#FFFFFF', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', shadowColor: colors.shadowColor, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.06, shadowRadius: 14, elevation: 2 },
+heroMascot: { width: 74, height: 78, marginRight: 12 },
+heroCopy: { flex: 1, minWidth: 190 },
+heroTitle: { color: authPalette.ink, fontFamily: 'LatoBold', fontSize: 16, lineHeight: 22 },
+heroDescription: { color: authPalette.muted, fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 22, marginTop: 6 },
+healthButton: { height: 46, width: '100%', marginTop: 10, borderRadius: 15, overflow: 'hidden' },
+healthGradient: { flex: 1, overflow: 'hidden', borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+healthGradientImage: { borderRadius: 15 },
+gradientBands: { flexDirection: 'row' },
+gradientBand: { flex: 1 },
+healthButtonText: { color: '#24675E', fontFamily: 'LatoBold', fontSize: 13, lineHeight: 18 },
+pressed: { opacity: 0.8 },
+sectionHeading: { marginTop: 20, marginBottom: 12, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+sectionTitle: { color: colors.textSection, fontFamily: 'LatoBold', fontSize: 16, lineHeight: 22 },
+seeAll: { color: authPalette.brandDark, fontFamily: 'LatoRegular', fontSize: 11, lineHeight: 16 },
+scheduleCard: { padding: 18, minHeight: 142, borderRadius: 23, borderWidth: 1, borderColor: colors.borderCard, backgroundColor: '#FFFFFF', shadowColor: colors.shadowColor, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.05, shadowRadius: 14, elevation: 2 },
+pendingPill: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#FFF0CD', borderRadius: 20, paddingHorizontal: 9, paddingVertical: 5 },
+pendingDot: { width: 6, height: 6, borderRadius: 5, backgroundColor: '#805500' },
+pendingText: { color: '#805500', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 16 },
+confirmedPill: { backgroundColor: colors.surfaceSuccess },
+confirmedDot: { backgroundColor: '#21845F' },
+confirmedText: { color: '#126747' },
+scheduleEmpty: { padding: 18, borderRadius: 20, borderWidth: 1, borderColor: colors.borderCard, backgroundColor: '#FFFFFF', alignItems: 'center', gap: 8 },
+scheduleEmptyText: { color: '#738781', fontFamily: 'LatoRegular', fontSize: 13, textAlign: 'center' },
+scheduleRow: { flexDirection: 'row', alignItems: 'center', marginTop: 12, gap: 12 },
+pillIcon: { width: 40, height: 40, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceMint },
+scheduleCopy: { flex: 1 },
+scheduleName: { color: authPalette.ink, fontFamily: 'LatoBold', fontSize: 16, lineHeight: 22 },
+scheduleDetails: { color: colors.textMuted, fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21, marginTop: 5 },
+scheduleChevron: { color: '#879B91', fontSize: 25 },
+logDoseLink: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, marginTop: 7, borderRadius: 14, backgroundColor: '#FFFFFFC9', borderWidth: 1, borderColor: '#E7EFEA' },
+logDoseText: { flex: 1, color: authPalette.brandDark, fontFamily: 'LatoRegular', fontSize: 12 },
+trackingTitle: { marginTop: 20, marginBottom: 12 },
+statsRow: { flexDirection: 'row', gap: 8 },
+statCard: { flex: 1, minHeight: 78, paddingVertical: 13, paddingHorizontal: 7, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#CAE9DE', borderRadius: 16, backgroundColor: '#E8F9F2', overflow: 'hidden' },
+statGradientLayer: { flexDirection: 'row', borderRadius: 16, overflow: 'hidden' },
+statNumber: { color: authPalette.brand, fontFamily: 'LatoRegular', fontSize: 23, lineHeight: 28, marginBottom: 6 },
+statLabel: { color: '#6C8376', fontFamily: 'LatoRegular', fontSize: 10, lineHeight: 14, textAlign: 'center' },
+careCard: { marginTop: 2, paddingHorizontal: 17, paddingVertical: 8, borderRadius: 22, borderWidth: 1, borderColor: colors.borderCard, backgroundColor: '#FFFFFF', shadowColor: colors.shadowColor, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.05, shadowRadius: 14, elevation: 2 },
+careRow: { minHeight: 76, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: colors.borderSoft },
+careRowLast: { borderBottomWidth: 0 },
+careIcon: { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceMint },
+careCopy: { flex: 1, minWidth: 0 },
+careTitle: { color: authPalette.ink, fontFamily: 'LatoBold', fontSize: 16, lineHeight: 24 },
+careDescription: { color: colors.textMuted, fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21, marginTop: 5 }
 });

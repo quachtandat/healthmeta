@@ -1,5 +1,8 @@
+import { colors } from '../../theme';
+import { AppScreenHeader } from '../../components/AppScreenHeader';
 import { useCallback, useMemo, useState } from 'react';
 import { AppProfileStrip } from '../../components/AppProfileStrip';
+import { formatDateDisplay } from '../../utils/dateFormat';
 import * as SecureStore from 'expo-secure-store';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, Alert, ImageBackground, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -16,12 +19,12 @@ import { MedicationAmendmentScreen } from '../../features/medication-log/screens
 import { MedicationReviewSheet } from '../../features/medication-log/components/MedicationReviewSheet';
 
 type Stage = 'detail' | 'history' | 'amend' | 'empty' | 'denied';
-const ink = '#29483E';
-const green = '#087B68';
+const ink = colors.textHeading;
+const green = colors.brand;
 const storageKey = (id: string) => `HEALMATA_MEDICATION_RECEIPTS_${id}`;
 const dateKey = () => '2026-10-28';
 const clockNow = () => '08:05';
-const displayDate = (value: string) => value.split('-').reverse().join('/');
+
 const displayTime = (value: string) => {
   const [hourText, minute] = value.split(':');
   const hour = Number(hourText);
@@ -201,14 +204,14 @@ export default function MedicationLogScreen() {
     : `${displayTime(reportedAt)} · ${en ? 'Not confirmed' : 'Chưa xác nhận'}`;
 
   return <ImageBackground source={require('../../assets/background-mint.png')} resizeMode="stretch" style={styles.background}><SafeAreaView style={styles.safe} edges={[]}>
-    <View style={[styles.header,{paddingRight:105}]}>
+    <AppScreenHeader variant="medicationLog">
       <Pressable accessibilityRole="button" onPress={back} style={styles.backButton}><LineIcon name="chevron" size={20} color={green} style={{ transform: [{ rotate: '180deg' }] }} /></Pressable>
       <Text numberOfLines={1} style={styles.title}>{title}</Text>
       <Pressable accessibilityRole="button" accessibilityLabel={en ? 'Help' : 'Trợ giúp'} onPress={() => router.push('/help' as never)} style={styles.helpButton}>
         <View style={styles.help}><Text style={styles.helpText}>?</Text></View>
       </Pressable>
       <LanguagePicker placement="home" />
-    </View>
+    </AppScreenHeader>
     <AppProfileStrip />
 
     {loading ? <ActivityIndicator color={green} style={{ marginTop: 20 }} /> : null}
@@ -223,7 +226,7 @@ export default function MedicationLogScreen() {
         onSchedule={() => router.push(`/medications?profileId=${account}`)}
       /> : null}
       {stage === 'history' && selected ? <MedicationHistoryScreen
-        schedule={selected} events={events} en={en} date={displayDate(dateKey())} canEdit={canEdit} onAmend={openAmendment} onDoseDetail={() => { setDoseDetailReturnToHistory(true); setStage('detail'); }}
+        schedule={selected} events={events} en={en} date={formatDateDisplay(dateKey())} canEdit={canEdit} onAmend={openAmendment} onDoseDetail={() => { setDoseDetailReturnToHistory(true); setStage('detail'); }}
       /> : null}
       {stage === 'amend' ? <MedicationAmendmentScreen
         en={en} time={proposedTime} status={proposedStatus} reason={reason}
@@ -271,30 +274,30 @@ export default function MedicationLogScreen() {
 }
 
 const styles = StyleSheet.create({
-  background: { flex: 1 }, safe: { flex: 1, backgroundColor: 'transparent' },
-  header: { height: 66, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, gap: 10 },
-  backButton: { width: 24, justifyContent: 'center' },
-  back: { color: green, fontSize: 32, lineHeight: 36 },
-  title: { color: ink, fontFamily: 'LatoBold', fontSize: 21, flex: 1 },
-  helpButton: { position: 'absolute', right: 105, top: 11, width: 44, height: 44, alignItems: 'center', justifyContent: 'center', zIndex: 10 },
-  help: { width: 18, height: 18, borderWidth: 1.5, borderColor: green, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
-  helpText: { color: green, fontFamily: 'LatoBold', fontSize: 12, lineHeight: 15 },
-  language: { minWidth: 70, height: 40, paddingHorizontal: 10, borderWidth: 1, borderColor: '#DCE9E0', borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF' },
-  languageText: { color: green, fontFamily: 'LatoBold', fontSize: 12 },
-  profileStrip: { minHeight: 23, marginHorizontal: 19, marginBottom: 4, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  profileName: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 16 },
-  profileCaption: { display: 'none' },
-  profileChevron: { color: '#34584A', fontSize: 26 },
-  content: { paddingHorizontal: 19, paddingTop: 8, paddingBottom: 22, flexGrow: 1 },
-  emptyCard: { backgroundColor: '#FFFFFF', borderRadius: 24, borderWidth: 1, borderColor: '#E5EEE8', padding: 20, marginTop: 10 },
-  emptyTitle: { color: ink, fontFamily: 'LatoBold', fontSize: 17 },
-  emptyText: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21, marginTop: 8 },
-  emptyAction: { minHeight: 48, backgroundColor: green, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginTop: 16 },
-  emptyActionText: { color: '#FFFFFF', fontFamily: 'LatoBold', fontSize: 14 },
-  tabBar: { height: 68, flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', borderTopWidth: 1, borderTopColor: '#E5ECE7', paddingHorizontal: 7, paddingTop: 5 },
-  tabItem: { flex: 1, minWidth: 0, height: 56, alignItems: 'center', justifyContent: 'center', gap: 3 },
-  tabIcon: { color: '#526B61', fontSize: 23, lineHeight: 26 },
-  tabLabel: { color: '#526B61', fontFamily: 'LatoRegular', fontSize: 10, lineHeight: 14 },
-  tabActive: { color: green },
-  error: { color: '#9E281D', backgroundColor: '#FBECE9', padding: 12, borderRadius: 12, fontFamily: 'LatoRegular', marginBottom: 10 },
+background: { flex: 1 },
+safe: { flex: 1, backgroundColor: 'transparent' },
+backButton: { width: 24, justifyContent: 'center' },
+back: { color: green, fontSize: 32, lineHeight: 36 },
+title: { color: ink, fontFamily: 'LatoBold', fontSize: 21, flex: 1 },
+helpButton: { position: 'absolute', right: 105, top: 11, width: 44, height: 44, alignItems: 'center', justifyContent: 'center', zIndex: 10 },
+help: { width: 18, height: 18, borderWidth: 1.5, borderColor: green, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
+helpText: { color: green, fontFamily: 'LatoBold', fontSize: 12, lineHeight: 15 },
+language: { minWidth: 70, height: 40, paddingHorizontal: 10, borderWidth: 1, borderColor: '#DCE9E0', borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF' },
+languageText: { color: green, fontFamily: 'LatoBold', fontSize: 12 },
+profileStrip: { minHeight: 23, marginHorizontal: 19, marginBottom: 4, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+profileName: { color: colors.textMuted, fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 16 },
+profileCaption: { display: 'none' },
+profileChevron: { color: '#34584A', fontSize: 26 },
+content: { paddingHorizontal: 19, paddingTop: 8, paddingBottom: 22, flexGrow: 1 },
+emptyCard: { backgroundColor: '#FFFFFF', borderRadius: 24, borderWidth: 1, borderColor: '#E5EEE8', padding: 20, marginTop: 10 },
+emptyTitle: { color: ink, fontFamily: 'LatoBold', fontSize: 17 },
+emptyText: { color: colors.textMuted, fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21, marginTop: 8 },
+emptyAction: { minHeight: 48, backgroundColor: green, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginTop: 16 },
+emptyActionText: { color: '#FFFFFF', fontFamily: 'LatoBold', fontSize: 14 },
+tabBar: { height: 68, flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', borderTopWidth: 1, borderTopColor: '#E5ECE7', paddingHorizontal: 7, paddingTop: 5 },
+tabItem: { flex: 1, minWidth: 0, height: 56, alignItems: 'center', justifyContent: 'center', gap: 3 },
+tabIcon: { color: colors.textNavigation, fontSize: 23, lineHeight: 26 },
+tabLabel: { color: colors.textNavigation, fontFamily: 'LatoRegular', fontSize: 10, lineHeight: 14 },
+tabActive: { color: green },
+error: { color: '#9E281D', backgroundColor: '#FBECE9', padding: 12, borderRadius: 12, fontFamily: 'LatoRegular', marginBottom: 10 }
 });

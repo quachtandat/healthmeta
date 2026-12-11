@@ -1,3 +1,4 @@
+import { colors } from '../../../theme';
 import { useState } from 'react';
 import { StyleSheet, Text, TextInput, View, Pressable } from 'react-native';
 import { MedicationCard, MedicationScreenTitle, MedicationAction } from '../components/MedicationScreenUI';
@@ -51,16 +52,16 @@ export function MedicationAmendmentScreen({ en, time, status, reason, onTimeChan
   </MedicationCard>;
 }
 const styles = StyleSheet.create({
-  description: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 22, marginBottom: 1 },
+  description: { color: colors.textMuted, fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 22, marginBottom: 1 },
   label: { color: '#657C70', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21, marginTop: 15, marginBottom: 7 },
   inputWrap: { position: 'relative', justifyContent: 'center' },
-  input: { minHeight: 47, borderWidth: 1, borderColor: '#DFE9E3', borderRadius: 13, paddingHorizontal: 13, paddingRight: 42, color: '#29483E', backgroundColor: '#FFFFFF', fontFamily: 'LatoRegular', fontSize: 16 },
-  clock: { position: 'absolute', right: 15, color: '#29483E', fontSize: 21 },
-  selectBox: { minHeight: 47, borderWidth: 1, borderColor: '#DFE9E3', borderRadius: 13, paddingHorizontal: 13, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: '#FFFFFF' },
-  selectText: { color: '#29483E', fontFamily: 'LatoRegular', fontSize: 16 },
-  chevron: { color: '#29483E', fontSize: 20 },
+  input: { minHeight: 47, borderWidth: 1, borderColor: colors.fieldBorder, borderRadius: 13, paddingHorizontal: 13, paddingRight: 42, color: colors.textHeading, backgroundColor: colors.surface, fontFamily: 'LatoRegular', fontSize: 16 },
+  clock: { position: 'absolute', right: 15, color: colors.textHeading, fontSize: 21 },
+  selectBox: { minHeight: 47, borderWidth: 1, borderColor: colors.fieldBorder, borderRadius: 13, paddingHorizontal: 13, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.surface },
+  selectText: { color: colors.textHeading, fontFamily: 'LatoRegular', fontSize: 16 },
+  chevron: { color: colors.textHeading, fontSize: 20 },
   options: { gap: 6, marginTop: 7 },
   option: { minHeight: 42, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: '#E4EAE4' },
   optionSelected: { backgroundColor: '#DEF4E9', borderColor: '#9ED9C3' },
-  optionText: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 14 },
+  optionText: { color: colors.textMuted, fontFamily: 'LatoRegular', fontSize: 14 },
 });

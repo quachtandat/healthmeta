@@ -1,8 +1,11 @@
-import { createElement, useCallback, useState, type ReactNode } from 'react';
+import { colors } from '../../theme';
+import { AppScreenHeader } from '../../components/AppScreenHeader';
+import { useCallback, useState, type ReactNode } from 'react';
 import * as SecureStore from 'expo-secure-store';
 import { router, useFocusEffect } from 'expo-router';
 import { Alert, Image, ImageBackground, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { LineIcon } from '../../components/LineIcon';
+import { AppCard } from '../../components/AppCard';
 import { AppConfirmDialog, AppDialogRow } from '../../components/AppConfirmDialog';
 import { AppProfileStrip } from '../../components/AppProfileStrip';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
@@ -18,10 +21,11 @@ import { CreatedFamilyInviteScreen } from '../../features/family/screens/Created
 import { ReceivedFamilyInviteScreen } from '../../features/family/screens/ReceivedFamilyInviteScreen';
 import { ConfirmFamilyRecipientScreen } from '../../features/family/screens/ConfirmFamilyRecipientScreen';
 import { ConnectionPermissionsScreen } from '../../features/family/screens/ConnectionPermissionsScreen';
+import { FamilyPermission } from '../../features/family/components/FamilyFlowUI';
 
 type HealthEntry = { id: string; metric: string; value: string; unit: string; date: string; time: string; source: string; actor: string };
-const ink = '#334844';
-const green = '#087B68';
+const ink = colors.textPrimary;
+const green = colors.brand;
 
 export default function FamilyScreen() {
   const { language } = useLanguage();
@@ -194,12 +198,12 @@ export default function FamilyScreen() {
   return (
     <ImageBackground source={require('../../assets/background-mint.png')} resizeMode="stretch" style={s.background}>
       <SafeAreaView style={s.safe} edges={[]}>
-        <View style={s.header}>
-          <Pressable onPress={goBack} accessibilityRole="button" accessibilityLabel={en ? 'Back' : 'Quay lại'} style={s.backButton}><LineIcon name="chevron" size={20} color="#087B68" style={{ transform: [{ rotate: '180deg' }] }} /></Pressable>
+        <AppScreenHeader variant="standard">
+          <Pressable onPress={goBack} accessibilityRole="button" accessibilityLabel={en ? 'Back' : 'Quay lại'} style={s.backButton}><LineIcon name="chevron" size={20} color={colors.brand} style={{ transform: [{ rotate: '180deg' }] }} /></Pressable>
           <Text numberOfLines={1} style={s.head}>{headerTitle}</Text>
           <Pressable accessibilityRole="button" accessibilityLabel={en ? 'Help' : 'Trợ giúp'} onPress={() => router.push('/help')} style={s.headerIconButton}><View style={s.helpCircle}><Text style={s.helpGlyph}>?</Text></View></Pressable>
           <LanguagePicker placement="home" />
-        </View>
+        </AppScreenHeader>
         <AppProfileStrip />
         <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
           {permissionView && invite && !reduceView && <ConnectionPermissionsScreen
@@ -217,13 +221,13 @@ export default function FamilyScreen() {
               <View style={{ flex: 1 }}><Text style={s.heroTitle}>{en ? 'Ngoc Mai' : 'Ngọc Mai'}</Text><Text style={s.muted}>{en ? 'You are helping your mother · 27/10' : 'Bạn đang hỗ trợ mẹ · 27/10'}</Text></View>
             </View>
             <View style={s.notice}><Text style={s.muted}>{en ? 'You are viewing shared data. Operator: Minh.' : 'Đang xem dữ liệu được chia sẻ. Người thao tác: Minh.'}</Text></View>
-            <View style={s.card}>
+            <AppCard variant="soft">
               <Text style={s.cardTitle}>{en ? 'Medication' : 'Thuốc'}</Text>
               {hasScope(en ? 'Medication records' : 'Ghi nhận thuốc') ? <Pressable style={s.historyAction} onPress={() => router.push('/medication-log?profileId=prototype-mai')}>
                 <View style={{flex:1}}><Text style={s.rowTitle}>{en ? 'Medicine A' : 'Thuốc A'}</Text><Text style={s.rowSubtitle}>{en ? '08:00 · Open medication record' : '08:00 · Mở lần dùng thuốc'}</Text></View><Text style={s.chevron}>›</Text>
               </Pressable> : <Text style={s.muted}>{en ? 'This data group is not shared.' : 'Nhóm dữ liệu này không được chia sẻ.'}</Text>}
-            </View>
-            <View style={s.card}>
+            </AppCard>
+            <AppCard variant="soft">
               <Text style={s.cardTitle}>{en ? 'Health' : 'Sức khỏe'}</Text>
               {hasScope(en ? 'Health records' : 'sức khỏe') ? <>
                 <Pressable style={s.historyAction} onPress={() => router.push('/health?profileId=prototype-mai')}>
@@ -232,7 +236,7 @@ export default function FamilyScreen() {
                 {hasScope(en ? 'on your behalf' : 'nhập hộ') ? <Pressable style={s.primary} onPress={() => router.push('/health?mode=measure&profileId=prototype-mai&proxy=1')}><Text style={s.primaryText}>{en ? 'Enter a measurement for her' : 'Nhập số đo hộ'}</Text></Pressable> : <Text style={s.muted}>{en ? 'You can view data but cannot add entries.' : 'Bạn có quyền xem; chưa được cấp quyền nhập hộ.'}</Text>}
               </> : <Text style={s.muted}>{en ? 'This data group is not shared.' : 'Nhóm dữ liệu này không được chia sẻ.'}</Text>}
               {sharedEntries.slice(0, 3).map((entry, index) => <View key={entry.id || index} style={s.sharedRow}><Text style={s.rowTitle}>{entry.metric}</Text><Text style={s.muted}>{entry.value} {entry.unit} · {entry.date} · {entry.time}</Text></View>)}
-            </View>
+            </AppCard>
             <AccessControls scopes={invite.scopes} en={en} recipient onSave={() => undefined} onLeave={() => { void persistInvite({ ...invite, status: 'left' }); setSharedView(false); setStep('home'); }} />
           </> : null}
 
@@ -313,10 +317,7 @@ export default function FamilyScreen() {
 }
 
 function Permission({ label, value, onChange }: { label: string; value: boolean; onChange: (value: boolean) => void }) {
-  return <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: value }} onPress={() => onChange(!value)} style={s.permission}>
-    <Text style={s.permissionText}>{label}</Text>
-    <View style={[s.checkbox, value && s.checkboxOn]}>{value ? <Text style={s.checkmark}>✓</Text> : null}</View>
-  </Pressable>;
+  return <FamilyPermission label={label} value={value} onChange={onChange} variant="owner" />;
 }
 
 function AccessControls({ scopes, en, recipient, onSave, onLeave, embedded = false, reduceScreen = false, onReduce, onCancel }: { scopes: string[]; en: boolean; recipient: boolean; onSave: (scopes: string[]) => void; onLeave: () => void; embedded?: boolean; reduceScreen?: boolean; onReduce?: () => void; onCancel?: () => void }) {
@@ -330,7 +331,7 @@ function AccessControls({ scopes, en, recipient, onSave, onLeave, embedded = fal
   const [write, setWrite] = useState(lower.some(x => x.includes('on your behalf') || x.includes('nhập hộ')));
   const [edit, setEdit] = useState(lower.some(x => x.includes('amend') || x.includes('hiệu chỉnh')));
   const next = [schedule && (en ? 'Medication schedules' : 'Lịch thuốc'), medicine && (en ? 'Medication records' : 'Ghi nhận thuốc'), health && (en ? 'Health records' : 'Dữ liệu sức khỏe'), write && (en ? 'Can enter on your behalf' : 'Được phép nhập hộ'), edit && (en ? 'Can amend records' : 'Được phép hiệu chỉnh')].filter((x): x is string => Boolean(x));
-  const wrap = (children: ReactNode) => embedded ? children : createElement(View, { style: s.card }, children);
+  const wrap = (children: ReactNode) => embedded ? children : <AppCard variant="soft">{children}</AppCard>;
 
   // HM-SCR-17 / Flow 07: remove existing permissions, review the impact,
   // then explicitly apply the reduction.
@@ -347,7 +348,7 @@ function AccessControls({ scopes, en, recipient, onSave, onLeave, embedded = fal
         <Text style={s.prototypeGhostText}>{en ? 'Stop all sharing' : 'Ngừng toàn bộ chia sẻ'}</Text>
       </Pressable>
     </> : <>
-      <View style={s.card}>
+      <AppCard variant="soft">
       <Text style={s.cardTitle}>{en ? 'Keep which permissions?' : 'Giữ lại quyền nào?'}</Text>
       <Permission label={en ? 'Medication schedules' : 'Xem lịch thuốc'} value={schedule} onChange={value => { if (!value) setSchedule(false); }} />
       <Permission label={en ? 'Medication records' : 'Xem ghi nhận thuốc'} value={medicine} onChange={value => { if (!value) { setMedicine(false); if (!health) { setWrite(false); setEdit(false); } } }} />
@@ -358,7 +359,7 @@ function AccessControls({ scopes, en, recipient, onSave, onLeave, embedded = fal
         if (!schedule && !medicine && !health) { setWrite(false); setEdit(false); }
         setConfirmReduce(true);
       }}><Text style={s.primaryText}>{en ? 'Review impact' : 'Xem lại tác động'}</Text></Pressable>
-      </View>
+      </AppCard>
       <Text style={s.muted}>{en ? 'You can only remove current permissions. Adding access requires a new invitation and consent.' : 'Chỉ bỏ quyền đang có. Muốn thêm quyền cần lời mời/đồng ý mới.'}</Text>
     </>}
     <AppConfirmDialog
@@ -407,44 +408,70 @@ function AccessControls({ scopes, en, recipient, onSave, onLeave, embedded = fal
 }
 
 const s = StyleSheet.create({
-  background: { flex: 1 }, safe: { flex: 1, backgroundColor: 'transparent' },
-  header: { height: 66, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 19, paddingRight: 105, gap: 7 },
-  backButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  back: { fontSize: 32, color: '#20BFA5', lineHeight: 36 }, head: { flex: 1, minWidth: 0, fontSize: 18, lineHeight: 23, fontFamily: 'LatoBold', color: ink },
-  headerIconButton: { position: 'absolute', right: 105, top: 11, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  helpCircle: { width: 18, height: 18, borderWidth: 1.5, borderColor: green, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
-  helpGlyph: { fontSize: 12, lineHeight: 15, color: green, fontFamily: 'LatoBold' },
-  contextStrip: { minHeight: 23, marginHorizontal: 19, marginBottom: 4, justifyContent: 'center' },
-  contextText: { color: '#779087', fontSize: 11, lineHeight: 16, fontFamily: 'LatoRegular' },
-  helpRow: { minHeight: 62, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#EDF1EE', justifyContent: 'center' },
-  helpRowTitle: { color: '#334844', fontFamily: 'LatoBold', fontSize: 13, lineHeight: 19 },
-  helpRowSub: { color: '#738781', fontFamily: 'LatoRegular', fontSize: 11, lineHeight: 16, marginTop: 4 },
-  content: { paddingHorizontal: 19, paddingTop: 8, paddingBottom: 22 },
-  hero: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14, paddingHorizontal: 2, minHeight: 82 },
-  mascot: { width: 74, height: 78, flexShrink: 0 },
-  heroTitle: { fontSize: 16, lineHeight: 23, fontFamily: 'LatoBold', color: ink, marginBottom: 6 },
-  muted: { fontSize: 13, lineHeight: 20, color: '#738781', fontFamily: 'LatoRegular', marginTop: 5 },
-  primary: { minHeight: 46, backgroundColor: '#087B68', borderRadius: 15, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 12, marginTop: 10 },
-  gradientButton: { minHeight: 46, borderRadius: 15, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 12, marginTop: 2 },
-  gradientButtonText: { color: '#24675E', fontSize: 13, fontFamily: 'LatoBold', textAlign: 'center' },
-  primaryText: { color: '#FFFFFF', fontSize: 13, fontFamily: 'LatoBold', textAlign: 'center' },
-  section: { fontSize: 17, color: '#385748', fontFamily: 'LatoBold', marginTop: 20, marginBottom: 12 },
-  sectionSmall: { fontSize: 13, color: ink, fontFamily: 'LatoBold', marginTop: 16, marginBottom: 7 },
-  card: { backgroundColor: '#FFFFFF', borderRadius: 23, padding: 18, borderWidth: 1, borderColor: '#EDF1ED', marginBottom: 14, shadowColor: '#25483A', shadowOpacity: 0.05, shadowRadius: 18, elevation: 1 },
-  cardTitle: { fontSize: 17, lineHeight: 24, fontFamily: 'LatoBold', color: ink, marginBottom: 8 },
-  row: { flexDirection: 'row', alignItems: 'center' }, badge: { backgroundColor: '#FFF3D6', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 15 }, badgeOn: { backgroundColor: '#E5F5EE' }, badgeText: { fontSize: 10, color: green, fontFamily: 'LatoBold' },
-  scope: { fontSize: 12, color: '#526D63', lineHeight: 22 }, answerRow: { paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: '#EFF3EF' }, answerQuestion: { fontSize: 12, color: '#738781', lineHeight: 17 }, answerText: { fontSize: 12, color: ink, fontFamily: 'LatoBold', marginTop: 3 },
-  secondary: { borderWidth: 1, borderColor: '#DCE9E2', backgroundColor: '#FFFFFF', borderRadius: 15, minHeight: 46, alignItems: 'center', justifyContent: 'center', marginTop: 10, paddingHorizontal: 14 }, secondaryText: { color: green, fontFamily: 'LatoBold', fontSize: 13 },
-  prototypeSecondary: { minHeight: 48, borderRadius: 15, backgroundColor: '#EDF5EF', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, marginTop: 10 }, prototypeSecondaryText: { color: '#285E4C', fontFamily: 'LatoBold', fontSize: 16, lineHeight: 23, textAlign: 'center' }, prototypeGhost: { minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, marginTop: 4 }, prototypeGhostText: { color: '#096957', fontFamily: 'LatoBold', fontSize: 15, lineHeight: 22, textAlign: 'center' },
-  danger: { borderWidth: 1, borderColor: '#E4CBC8', backgroundColor: '#FFFFFF', borderRadius: 15, minHeight: 46, alignItems: 'center', justifyContent: 'center', marginTop: 10, paddingHorizontal: 14 }, dangerText: { color: '#A63D3D', fontFamily: 'LatoBold', fontSize: 13 },
-  revokeDanger: { minHeight: 46, backgroundColor: '#B94B45', borderRadius: 15, alignItems: 'center', justifyContent: 'center', marginTop: 10, paddingHorizontal: 14 }, revokeDangerText: { color: '#FFFFFF', fontFamily: 'LatoBold', fontSize: 13 },
-  label: { fontSize: 12, color: '#657C70', fontFamily: 'LatoRegular', marginTop: 14, marginBottom: 7 }, input: { minHeight: 47, borderWidth: 1, borderColor: '#DFE9E3', borderRadius: 13, paddingHorizontal: 13, color: ink, backgroundColor: '#FFFFFF', fontSize: 14 },
-  permission: { minHeight: 45, borderBottomWidth: 1, borderBottomColor: '#EEF2EF', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 7 },
-  permissionText: { fontSize: 13, color: '#526D63', flex: 1, paddingRight: 10 }, checkbox: { width: 20, height: 20, borderRadius: 5, borderWidth: 1.5, borderColor: '#B8CBC0', alignItems: 'center', justifyContent: 'center' }, checkboxOn: { backgroundColor: green, borderColor: green }, checkmark: { color: '#FFFFFF', fontSize: 13, fontFamily: 'LatoBold' },
-  link: { alignItems: 'center', padding: 10 }, linkText: { color: green, fontFamily: 'LatoBold', fontSize: 13 },
-  overlay: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 50, backgroundColor: '#183C3575', justifyContent: 'flex-end', paddingHorizontal: 10, paddingBottom: 26 }, dialog: { backgroundColor: '#FFFFFF', borderRadius: 26, padding: 20, borderWidth: 1, borderColor: '#EDF1ED' }, dialogTitle: { fontSize: 19, lineHeight: 27, color: ink, fontFamily: 'LatoBold', marginBottom: 12 }, sheetHandle: { width: 40, height: 5, borderRadius: 5, backgroundColor: '#DCE8E1', alignSelf: 'center', marginBottom: 20 }, popupEyebrow: { color: '#496B58', fontSize: 12, letterSpacing: 1, fontFamily: 'LatoBold', marginBottom: 8, textTransform: 'uppercase' }, popupRow: { minHeight: 40, borderBottomWidth: 1, borderBottomColor: '#EFF3EF', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }, popupLabel: { color: '#738781', fontSize: 12 }, popupValue: { color: ink, fontSize: 12, fontFamily: 'LatoBold' },
-  historyAction: { backgroundColor: 'transparent', borderRadius: 0, borderBottomWidth: 1, borderBottomColor: '#EDF1EE', paddingVertical: 13, flexDirection: 'row', alignItems: 'center', gap: 12 }, rowTitle: { fontSize: 13, color: ink, fontFamily: 'LatoBold' }, rowSubtitle: { fontSize: 11, color: '#738781', fontFamily: 'LatoRegular', marginTop: 3 }, chevron: { fontSize: 22, color: '#A1B1A7' },
-  largeIcon: { width: 58, height: 58, borderRadius: 29, alignSelf: 'center', alignItems: 'center', justifyContent: 'center', backgroundColor: '#E5F7EE', marginBottom: 14 }, mailGlyph: { fontSize: 26, color: green },
-  notice: { backgroundColor: '#F4F8F5', borderRadius: 12, padding: 12, marginTop: 12 }, inviteCode: { backgroundColor: '#F4FAF6', padding: 12, borderRadius: 12, marginTop: 13 }, code: { fontSize: 16, color: green, fontFamily: 'LatoBold', letterSpacing: 1, marginTop: 4 },
-  sharedRow: { paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#EEF2EF' }, metricSelected: { backgroundColor: '#E5F5EE', borderRadius: 10, paddingHorizontal: 8 },
+background: { flex: 1 },
+safe: { flex: 1, backgroundColor: 'transparent' },
+backButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+back: { fontSize: 32, color: '#20BFA5', lineHeight: 36 },
+head: { flex: 1, minWidth: 0, fontSize: 18, lineHeight: 23, fontFamily: 'LatoBold', color: ink },
+headerIconButton: { position: 'absolute', right: 105, top: 11, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+helpCircle: { width: 18, height: 18, borderWidth: 1.5, borderColor: green, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
+helpGlyph: { fontSize: 12, lineHeight: 15, color: green, fontFamily: 'LatoBold' },
+contextStrip: { minHeight: 23, marginHorizontal: 19, marginBottom: 4, justifyContent: 'center' },
+contextText: { color: '#779087', fontSize: 11, lineHeight: 16, fontFamily: 'LatoRegular' },
+helpRow: { minHeight: 62, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.borderSoft, justifyContent: 'center' },
+helpRowTitle: { color: colors.textPrimary, fontFamily: 'LatoBold', fontSize: 13, lineHeight: 19 },
+helpRowSub: { color: '#738781', fontFamily: 'LatoRegular', fontSize: 11, lineHeight: 16, marginTop: 4 },
+content: { paddingHorizontal: 19, paddingTop: 8, paddingBottom: 22 },
+hero: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14, paddingHorizontal: 2, minHeight: 82 },
+mascot: { width: 74, height: 78, flexShrink: 0 },
+heroTitle: { fontSize: 16, lineHeight: 23, fontFamily: 'LatoBold', color: ink, marginBottom: 6 },
+muted: { fontSize: 13, lineHeight: 20, color: '#738781', fontFamily: 'LatoRegular', marginTop: 5 },
+primary: { minHeight: 46, backgroundColor: colors.brand, borderRadius: 15, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 12, marginTop: 10 },
+gradientButton: { minHeight: 46, borderRadius: 15, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 12, marginTop: 2 },
+gradientButtonText: { color: '#24675E', fontSize: 13, fontFamily: 'LatoBold', textAlign: 'center' },
+primaryText: { color: '#FFFFFF', fontSize: 13, fontFamily: 'LatoBold', textAlign: 'center' },
+section: { fontSize: 17, color: colors.textSection, fontFamily: 'LatoBold', marginTop: 20, marginBottom: 12 },
+sectionSmall: { fontSize: 13, color: ink, fontFamily: 'LatoBold', marginTop: 16, marginBottom: 7 },
+cardTitle: { fontSize: 17, lineHeight: 24, fontFamily: 'LatoBold', color: ink, marginBottom: 8 },
+row: { flexDirection: 'row', alignItems: 'center' },
+badge: { backgroundColor: '#FFF3D6', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 15 },
+badgeOn: { backgroundColor: '#E5F5EE' },
+badgeText: { fontSize: 10, color: green, fontFamily: 'LatoBold' },
+scope: { fontSize: 12, color: colors.textMuted, lineHeight: 22 },
+answerRow: { paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: colors.borderDivider },
+answerQuestion: { fontSize: 12, color: '#738781', lineHeight: 17 },
+answerText: { fontSize: 12, color: ink, fontFamily: 'LatoBold', marginTop: 3 },
+secondary: { borderWidth: 1, borderColor: '#DCE9E2', backgroundColor: '#FFFFFF', borderRadius: 15, minHeight: 46, alignItems: 'center', justifyContent: 'center', marginTop: 10, paddingHorizontal: 14 },
+secondaryText: { color: green, fontFamily: 'LatoBold', fontSize: 13 },
+prototypeSecondary: { minHeight: 48, borderRadius: 15, backgroundColor: colors.surfaceSoft, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, marginTop: 10 },
+prototypeSecondaryText: { color: '#285E4C', fontFamily: 'LatoBold', fontSize: 16, lineHeight: 23, textAlign: 'center' },
+prototypeGhost: { minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, marginTop: 4 },
+prototypeGhostText: { color: colors.brandDark, fontFamily: 'LatoBold', fontSize: 15, lineHeight: 22, textAlign: 'center' },
+danger: { borderWidth: 1, borderColor: '#E4CBC8', backgroundColor: '#FFFFFF', borderRadius: 15, minHeight: 46, alignItems: 'center', justifyContent: 'center', marginTop: 10, paddingHorizontal: 14 },
+dangerText: { color: '#A63D3D', fontFamily: 'LatoBold', fontSize: 13 },
+revokeDanger: { minHeight: 46, backgroundColor: '#B94B45', borderRadius: 15, alignItems: 'center', justifyContent: 'center', marginTop: 10, paddingHorizontal: 14 },
+revokeDangerText: { color: '#FFFFFF', fontFamily: 'LatoBold', fontSize: 13 },
+label: { fontSize: 12, color: '#657C70', fontFamily: 'LatoRegular', marginTop: 14, marginBottom: 7 },
+input: { minHeight: 47, borderWidth: 1, borderColor: colors.fieldBorder, borderRadius: 13, paddingHorizontal: 13, color: ink, backgroundColor: '#FFFFFF', fontSize: 14 },
+link: { alignItems: 'center', padding: 10 },
+linkText: { color: green, fontFamily: 'LatoBold', fontSize: 13 },
+overlay: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 50, backgroundColor: '#183C3575', justifyContent: 'flex-end', paddingHorizontal: 10, paddingBottom: 26 },
+dialog: { backgroundColor: '#FFFFFF', borderRadius: 26, padding: 20, borderWidth: 1, borderColor: colors.borderCard },
+dialogTitle: { fontSize: 19, lineHeight: 27, color: ink, fontFamily: 'LatoBold', marginBottom: 12 },
+sheetHandle: { width: 40, height: 5, borderRadius: 5, backgroundColor: '#DCE8E1', alignSelf: 'center', marginBottom: 20 },
+popupEyebrow: { color: '#496B58', fontSize: 12, letterSpacing: 1, fontFamily: 'LatoBold', marginBottom: 8, textTransform: 'uppercase' },
+popupRow: { minHeight: 40, borderBottomWidth: 1, borderBottomColor: colors.borderDivider, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+popupLabel: { color: '#738781', fontSize: 12 },
+popupValue: { color: ink, fontSize: 12, fontFamily: 'LatoBold' },
+historyAction: { backgroundColor: 'transparent', borderRadius: 0, borderBottomWidth: 1, borderBottomColor: colors.borderSoft, paddingVertical: 13, flexDirection: 'row', alignItems: 'center', gap: 12 },
+rowTitle: { fontSize: 13, color: ink, fontFamily: 'LatoBold' },
+rowSubtitle: { fontSize: 11, color: '#738781', fontFamily: 'LatoRegular', marginTop: 3 },
+chevron: { fontSize: 22, color: colors.iconMuted },
+largeIcon: { width: 58, height: 58, borderRadius: 29, alignSelf: 'center', alignItems: 'center', justifyContent: 'center', backgroundColor: '#E5F7EE', marginBottom: 14 },
+mailGlyph: { fontSize: 26, color: green },
+notice: { backgroundColor: '#F4F8F5', borderRadius: 12, padding: 12, marginTop: 12 },
+inviteCode: { backgroundColor: '#F4FAF6', padding: 12, borderRadius: 12, marginTop: 13 },
+code: { fontSize: 16, color: green, fontFamily: 'LatoBold', letterSpacing: 1, marginTop: 4 },
+sharedRow: { paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#EEF2EF' },
+metricSelected: { backgroundColor: '#E5F5EE', borderRadius: 10, paddingHorizontal: 8 }
 });

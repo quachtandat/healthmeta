@@ -1,3 +1,4 @@
+import { colors } from '../../../theme';
 import { useState } from 'react';
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
@@ -33,6 +34,6 @@ export function ForgotPasswordScreen() {
 }
 const styles = StyleSheet.create({
   content: { paddingTop: 7 },
-  description: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 22, marginBottom: 16 },
+  description: { color: colors.textMuted, fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 22, marginBottom: 16 },
 });
 export default ForgotPasswordScreen;
