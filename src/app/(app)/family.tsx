@@ -314,11 +314,29 @@ function AccessControls({ scopes, en, recipient, onSave, onLeave, embedded = fal
   const [edit, setEdit] = useState(lower.some(x => x.includes('amend') || x.includes('hiệu chỉnh')));
   const next = [schedule && (en ? 'Medication schedules' : 'Lịch thuốc'), medicine && (en ? 'Medication records' : 'Ghi nhận thuốc'), health && (en ? 'Health records' : 'Sức khỏe'), write && (en ? 'Can enter on your behalf' : 'Được phép nhập hộ'), edit && (en ? 'Can amend records' : 'Được phép hiệu chỉnh')].filter((x): x is string => Boolean(x));
   const wrap = (children: ReactNode) => embedded ? children : createElement(View, { style: s.card }, children);
-  if (recipient) return wrap(
-    <Pressable style={s.danger} onPress={onLeave}><Text style={s.dangerText}>{en ? 'Leave received access' : 'Rời quyền đang nhận'}</Text></Pressable>
-  );
+
+  // HM-SCR-17: keep the prototype actions visible, but they are intentionally
+  // presentation-only until the Flow 07 actions are implemented.
+  if (embedded) return wrap(recipient ? <>
+    <Pressable accessibilityRole="button" style={s.prototypeGhost}>
+      <Text style={s.prototypeGhostText}>{en ? 'Leave received access' : 'Rời quyền đang nhận'}</Text>
+    </Pressable>
+  </> : <>
+    <Pressable accessibilityRole="button" style={s.prototypeSecondary}>
+      <Text style={s.prototypeSecondaryText}>{en ? 'Reduce permissions' : 'Điều chỉnh giảm quyền'}</Text>
+    </Pressable>
+    <Pressable accessibilityRole="button" style={s.prototypeGhost}>
+      <Text style={s.prototypeGhostText}>{en ? 'Stop all sharing' : 'Ngừng toàn bộ chia sẻ'}</Text>
+    </Pressable>
+  </>);
+
+  if (recipient) return wrap(<>
+    <Text style={s.cardTitle}>{en ? 'Connection access' : 'Quyền đang nhận'}</Text>
+    <Text style={s.muted}>{en ? 'You can leave this connection at any time.' : 'Bạn có thể rời kết nối này bất cứ lúc nào.'}</Text>
+    <Pressable style={s.secondary} onPress={onLeave}><Text style={s.secondaryText}>{en ? 'Leave connection' : 'Rời kết nối'}</Text></Pressable>
+  </>);
   if (!editing) return wrap(<>
-    <Pressable style={s.secondary} onPress={() => setEditing(true)}><Text style={s.secondaryText}>{en ? 'Reduce permissions' : 'Điều chỉnh giảm quyền'}</Text></Pressable>
+    <Pressable style={s.secondary} onPress={() => setEditing(true)}><Text style={s.secondaryText}>{en ? 'Adjust permissions' : 'Điều chỉnh giảm quyền'}</Text></Pressable>
     <Pressable style={s.danger} onPress={onLeave}><Text style={s.dangerText}>{en ? 'Stop all sharing' : 'Ngừng toàn bộ chia sẻ'}</Text></Pressable>
   </>);
   return wrap(<>
@@ -365,6 +383,7 @@ const s = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' }, badge: { backgroundColor: '#FFF3D6', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 15 }, badgeOn: { backgroundColor: '#E5F5EE' }, badgeText: { fontSize: 10, color: green, fontFamily: 'LatoBold' },
   scope: { fontSize: 12, color: '#526D63', lineHeight: 22 }, answerRow: { paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: '#EFF3EF' }, answerQuestion: { fontSize: 12, color: '#738781', lineHeight: 17 }, answerText: { fontSize: 12, color: ink, fontFamily: 'LatoBold', marginTop: 3 },
   secondary: { borderWidth: 1, borderColor: '#DCE9E2', backgroundColor: '#FFFFFF', borderRadius: 15, minHeight: 46, alignItems: 'center', justifyContent: 'center', marginTop: 10, paddingHorizontal: 14 }, secondaryText: { color: green, fontFamily: 'LatoBold', fontSize: 13 },
+  prototypeSecondary: { minHeight: 48, borderRadius: 15, backgroundColor: '#EDF5EF', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, marginTop: 10 }, prototypeSecondaryText: { color: '#285E4C', fontFamily: 'LatoBold', fontSize: 16, lineHeight: 23, textAlign: 'center' }, prototypeGhost: { minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, marginTop: 4 }, prototypeGhostText: { color: '#096957', fontFamily: 'LatoBold', fontSize: 15, lineHeight: 22, textAlign: 'center' },
   danger: { borderWidth: 1, borderColor: '#E4CBC8', backgroundColor: '#FFFFFF', borderRadius: 15, minHeight: 46, alignItems: 'center', justifyContent: 'center', marginTop: 10, paddingHorizontal: 14 }, dangerText: { color: '#A63D3D', fontFamily: 'LatoBold', fontSize: 13 },
   label: { fontSize: 12, color: '#657C70', fontFamily: 'LatoRegular', marginTop: 14, marginBottom: 7 }, input: { minHeight: 47, borderWidth: 1, borderColor: '#DFE9E3', borderRadius: 13, paddingHorizontal: 13, color: ink, backgroundColor: '#FFFFFF', fontSize: 14 },
   permission: { minHeight: 45, borderBottomWidth: 1, borderBottomColor: '#EEF2EF', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 7 },
