@@ -174,9 +174,11 @@ export default function FamilyScreen() {
     : step === 'review' ? (en ? 'Review invitation' : 'Xem lại lời mời')
     : step === 'share' ? (en ? 'Your invitation' : 'Lời mời của bạn')
     : step === 'recipient' ? (en ? 'Connection invitation' : 'Lời mời kết nối')
-    : (en ? 'Confirm recipient' : 'Xác nhận người nhận');
+    : step === 'confirm' ? (en ? 'Confirm recipient' : 'Xác nhận người nhận')
+    : (en ? 'Help' : 'Trợ giúp');
 
   const goBack = () => {
+    if (step === 'help') { setStep(helpReturnStep); return; }
     if (sharedView) { setSharedView(false); setStep('home'); return; }
     if (step === 'review') setStep('invite');
     else if (step === 'invite' || step === 'share') setStep('home');
@@ -189,10 +191,9 @@ export default function FamilyScreen() {
     <ImageBackground source={require('../../assets/background-mint.png')} resizeMode="stretch" style={s.background}>
       <SafeAreaView style={s.safe} edges={[]}>
         <View style={s.header}>
-          <Pressable onPress={goBack}><Text style={s.back}>‹</Text></Pressable>
+          <Pressable onPress={goBack} accessibilityRole="button" accessibilityLabel={en ? "Back" : "Quay lại"} style={s.backButton}><Text style={s.back}>←</Text></Pressable>
           <Text style={s.head}>{headerTitle}</Text>
           <Pressable accessibilityRole="button" accessibilityLabel={en ? 'Help' : 'Trợ giúp'} onPress={() => { setHelpReturnStep(step); setStep('help'); }} style={s.headerIconButton}><Text style={s.helpText}>?</Text></Pressable>
-          <LanguagePicker placement="home" />
         </View>
         <AppProfileStrip />
         <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
@@ -333,7 +334,7 @@ function AccessControls({ scopes, en, recipient, onSave, onLeave }: { scopes: st
 const s = StyleSheet.create({
   background: { flex: 1 }, safe: { flex: 1, backgroundColor: 'transparent' },
   header: { height: 66, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 19 },
-  back: { fontSize: 34, color: green, lineHeight: 38 }, head: { flex: 1, fontSize: 21, fontFamily: 'LatoBold', color: ink },
+  backButton: { width: 44, height: 44, alignItems: 'flex-start', justifyContent: 'center', flexShrink: 0 },\n  back: { fontSize: 27, color: '#20BFA5', lineHeight: 32 }, head: { flex: 1, fontSize: 21, fontFamily: 'LatoBold', color: ink },
   headerIconButton: { width: 44, height: 44, flexShrink: 0, alignItems: 'center', justifyContent: 'center', borderRadius: 13, marginLeft: 2 },
   helpText: { color: '#20BFA5', fontSize: 23, lineHeight: 28, fontFamily: 'LatoBold' },\n  helpRow: { minHeight: 62, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#EDF1EE', justifyContent: 'center' },\n  helpRowTitle: { color: '#334844', fontFamily: 'LatoBold', fontSize: 13, lineHeight: 19 },\n  helpRowSub: { color: '#738781', fontFamily: 'LatoRegular', fontSize: 11, lineHeight: 16, marginTop: 4 },
   content: { paddingHorizontal: 19, paddingTop: 8, paddingBottom: 22 },
