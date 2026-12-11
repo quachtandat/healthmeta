@@ -47,7 +47,7 @@ export function FamilyConnectionsScreen({ invite, isCaregiver, en, onInvite, onO
         </View>
       </View>;
 
-  const hasReceivedInvite = Boolean(isCaregiver && isInvitedRecipient && invite && ['pending', 'accepted'].includes(invite.status));
+  const hasReceivedInvite = Boolean(isCaregiver && invite && ['pending', 'accepted'].includes(invite.status));
   const receivedRowContent = <>
     <View style={styles.iconBox}><Text style={styles.mailIcon}>✉</Text></View>
     <View style={styles.rowCopy}>
