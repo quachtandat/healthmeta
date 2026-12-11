@@ -36,7 +36,7 @@ The medication version-conflict dialog remains separate because it has condition
 
 ### Shared card
 
-Added `src/components/AppCard.tsx` and extended it with `default`, `auth`, `elevated`, and `flat` presentation variants.
+Added `src/components/AppCard.tsx` and extended it with `default`, `auth`, `elevated`, `flat`, and `soft` presentation variants.
 
 Existing feature-level wrappers delegate to it:
 - `FamilyCard` in `FamilyFlowUI.tsx`.
@@ -50,7 +50,7 @@ Migrated route-level static cards in:
 - `src/app/(app)/personal.tsx` (2 flat cards).
 - `src/app/(app)/help.tsx` (1 elevated card).
 
-The variants preserve the different elevation and spacing behavior. Interactive `Pressable` cards remain interactive and are not replaced with a non-interactive wrapper.
+The variants preserve the different elevation, shadow-offset, and spacing behavior. `soft` keeps the original zero-height shadow offset used by the Family, Health, and Medication route cards. Interactive `Pressable` cards remain interactive and are not replaced with a non-interactive wrapper.
 
 ### Shared action and information rows
 
