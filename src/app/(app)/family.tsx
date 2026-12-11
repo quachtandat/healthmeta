@@ -285,6 +285,7 @@ export default function FamilyScreen() {
         {revokeConfirm && invite && <View style={s.overlay}>
           <View style={s.dialog}>
             <View style={s.sheetHandle} />
+            <Text style={s.popupEyebrow}>{en ? 'REVIEW BEFORE CONTINUING' : 'Xem lại trước khi tiếp tục'}</Text>
             <Text style={s.dialogTitle}>{en ? 'Stop sharing with Minh?' : 'Ngừng chia sẻ cho Minh?'}</Text>
             <Text style={s.muted}>{en ? 'Access in the Ngoc Mai → Minh direction will stop. Saved records keep their authors; copies downloaded outside the app may not be retractable.' : 'Quyền truy cập chiều Ngọc Mai → Minh sẽ dừng. Các ghi nhận đã lưu vẫn giữ tác giả; bản sao đã tải ngoài app có giới hạn thu hồi.'}</Text>
             <Pressable style={s.revokeDanger} onPress={() => {
