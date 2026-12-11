@@ -35,6 +35,6 @@ const styles = StyleSheet.create({
   logo: { alignSelf: 'center', width: 194, height: 49, marginTop: 12, marginBottom: 22 },
   spinner: { marginTop: 18, marginBottom: 18 },
   heading: { textAlign: 'center', color: authPalette.ink, fontFamily: 'LatoBold', fontSize: 25, lineHeight: 34, marginBottom: 8 },
-  description: { color: 'colors.textMuted', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 22, textAlign: 'center' },
+  description: { color: colors.textMuted, fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 22, textAlign: 'center' },
 });
 export default SplashScreen;
