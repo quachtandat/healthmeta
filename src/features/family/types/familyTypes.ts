@@ -1,6 +1,7 @@
 export type FamilyInviteStatus = 'pending' | 'accepted' | 'active' | 'declined' | 'canceled' | 'revoked' | 'left';
 
 export type FamilyInvite = {
+  ownerName?: string;
   name: string;
   email: string;
   code: string;
