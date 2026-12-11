@@ -185,7 +185,7 @@ export default function FamilyScreen() {
           <Pressable onPress={goBack} accessibilityRole="button" accessibilityLabel={en ? 'Back' : 'Quay lại'} style={s.backButton}><LineIcon name="chevron" size={20} color="#20BFA5" style={{ transform: [{ rotate: '180deg' }] }} /></Pressable>
           <Text numberOfLines={1} style={s.head}>{headerTitle}</Text>
           <Pressable accessibilityRole="button" accessibilityLabel={en ? 'Help' : 'Trợ giúp'} onPress={() => router.push('/help')} style={s.headerIconButton}><View style={s.helpCircle}><Text style={s.helpGlyph}>?</Text></View></Pressable>
-          <View style={s.languagePickerAnchor}><LanguagePicker placement="home" /></View>
+          <View style={s.languagePickerAnchor}><LanguagePicker placement="auth" /></View>
         </View>
         <AppProfileStrip />
         <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
@@ -311,9 +311,9 @@ function AccessControls({ scopes, en, recipient, onSave, onLeave }: { scopes: st
 
 const s = StyleSheet.create({
   background: { flex: 1 }, safe: { flex: 1, backgroundColor: 'transparent' },
-  header: { height: 66, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 19, gap: 7 },
+  header: { height: 66, flexDirection: 'row', alignItems: 'center', paddingLeft: 19, paddingRight: 110, gap: 7 },
   backButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  back: { fontSize: 32, color: '#20BFA5', lineHeight: 36 }, head: { flex: 1, minWidth: 0, fontSize: 21, lineHeight: 25, fontFamily: 'LatoBold', color: ink },
+  back: { fontSize: 32, color: '#20BFA5', lineHeight: 36 }, head: { flex: 1, minWidth: 0, fontSize: 18, lineHeight: 23, fontFamily: 'LatoBold', color: ink },
   headerIconButton: { width: 44, height: 44, flexShrink: 0, alignItems: 'center', justifyContent: 'center', borderRadius: 13, padding: 8 },
   helpCircle: { width: 19, height: 19, borderRadius: 10, borderWidth: 1.6, borderColor: '#20BFA5', alignItems: 'center', justifyContent: 'center' },
   helpGlyph: { color: '#20BFA5', fontSize: 12, lineHeight: 15, fontFamily: 'LatoRegular' },
