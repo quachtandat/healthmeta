@@ -25,7 +25,7 @@ export function FamilyAction({ label, onPress, variant = 'primary', disabled = f
 }) {
   return <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress}
     style={[styles.action, variant === 'primary' && styles.primary, variant === 'secondary' && styles.secondary, variant === 'ghost' && styles.ghost, disabled && styles.disabled]}>
-    <Text style={[styles.actionText, variant !== 'primary' && styles.ghostText]}>{label}</Text>
+    <Text style={[styles.actionText, variant === 'secondary' && styles.secondaryText, variant === 'ghost' && styles.ghostText]}>{label}</Text>
   </Pressable>;
 }
 
@@ -48,9 +48,10 @@ const styles = StyleSheet.create({
   primary: { backgroundColor: '#20BFA5' },
   secondary: { minHeight: 46, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#DFE9E3' },
   ghost: { minHeight: 40, paddingHorizontal: 9, paddingVertical: 9, backgroundColor: 'transparent' },
-  actionText: { fontFamily: 'LatoBold', fontSize: 14, lineHeight: 20, textAlign: 'center', color: '#FFFFFF' },
-  ghostText: { color: green, fontFamily: 'LatoRegular' },
-  disabled: { opacity: 0.5 },
+  actionText: { fontFamily: 'LatoBold', fontSize: 13, lineHeight: 18, textAlign: 'center', color: '#FFFFFF' },
+  secondaryText: { color: '#526B61' },
+  ghostText: { color: brandDark, fontFamily: 'LatoRegular', fontWeight: '400' },
+  disabled: { opacity: 0.48 },
   permission: { minHeight: 45, flexDirection: 'row', alignItems: 'center', gap: 11, paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: '#EEF2EF' },
   permissionText: { flex: 1, color: '#526D63', fontFamily: 'LatoRegular', fontSize: 13, lineHeight: 19 },
   checkbox: { width: 18, height: 18, borderWidth: 1, borderColor: '#AABBB2', borderRadius: 2, alignItems: 'center', justifyContent: 'center' },
