@@ -215,7 +215,7 @@ export default function FamilyScreen() {
               ],
             )} embedded />
           </ConnectionPermissionsScreen>}
-          {permissionView && reduceView && invite && <AccessControls key={`reduce-${invite.scopes.join('|')}`} scopes={invite.scopes} en={en} recipient={false} reduceScreen onCancel={() => setReduceView(false)} onSave={scopes => { void persistInvite({ ...invite, scopes }); setReduceView(false); }} onLeave={() => undefined} />}
+          {permissionView && reduceView && invite && <View style={s.card}><AccessControls key={`reduce-${invite.scopes.join('|')}`} scopes={invite.scopes} en={en} recipient={false} embedded reduceScreen onCancel={() => setReduceView(false)} onSave={scopes => { void persistInvite({ ...invite, scopes }); setReduceView(false); }} onLeave={() => undefined} /></View>}
           {!permissionView && sharedView && invite?.status === 'active' ? <>
             <View style={s.hero}>
               <Image source={require('../../assets/healmata-mascot.png')} style={s.mascot} resizeMode="contain" />
@@ -353,7 +353,7 @@ function AccessControls({ scopes, en, recipient, onSave, onLeave, embedded = fal
       <View style={s.overlay}>
         <View style={s.dialog}>
           <View style={s.sheetHandle} />
-          <Text style={s.popupEyebrow}>{en ? 'REVIEW BEFORE CONTINUING' : 'XEM LẠI TRƯỚC KHI TIẾP TỤC'}</Text>
+          <Text style={s.popupEyebrow}>{en ? 'REVIEW BEFORE CONTINUING' : 'Xem lại trước khi tiếp tục'}</Text>
           <Text style={s.dialogTitle}>{en ? 'Confirm reduced access?' : 'Xác nhận giảm quyền?'}</Text>
           <Text style={s.muted}>{en ? 'Minh will lose the permissions you removed. The remaining permissions stay active.' : 'Minh sẽ mất các quyền được bỏ chọn; quyền còn lại tiếp tục có hiệu lực.'}</Text>
           <View style={s.popupRow}><Text style={s.popupLabel}>{en ? 'Direction' : 'Chiều'}</Text><Text style={s.popupValue}>{en ? 'Ngoc Mai → Minh' : 'Ngọc Mai → Minh'}</Text></View>
