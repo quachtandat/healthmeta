@@ -1,3 +1,4 @@
+import { colors } from '../../../theme';
 import { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { authPalette } from './AuthFlowLayout';
@@ -106,7 +107,7 @@ const styles = StyleSheet.create({
     borderRadius: 13,
     borderWidth: 1,
     borderColor: authPalette.fieldBorder,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: 'colors.surface',
     color: authPalette.ink,
     fontFamily: 'LatoRegular',
     fontSize: 16,
@@ -120,13 +121,13 @@ const styles = StyleSheet.create({
     marginTop: 10,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#087B68',
+    backgroundColor: 'colors.brand',
   },
-  buttonText: { color: '#FFFFFF', fontFamily: 'LatoBold', fontSize: 16, lineHeight: 22, textAlign: 'center' },
-  secondaryButton: { borderWidth: 1, borderColor: '#DFE9E3', backgroundColor: '#EDF5EF' },
+  buttonText: { color: 'colors.surface', fontFamily: 'LatoBold', fontSize: 16, lineHeight: 22, textAlign: 'center' },
+  secondaryButton: { borderWidth: 1, borderColor: 'colors.fieldBorder', backgroundColor: '#EDF5EF' },
   secondaryText: { color: '#285E4C' },
   linkButton: { minHeight: 40, marginTop: 10, backgroundColor: 'transparent' },
-  linkText: { color: '#096957', fontFamily: 'LatoRegular', fontWeight: '400' },
+  linkText: { color: 'colors.brandDark', fontFamily: 'LatoRegular', fontWeight: '400' },
   gradientButton: { backgroundColor: 'transparent' },
   gradientText: { color: '#254F3C' },
   gradientImage: { borderRadius: 15 },
@@ -135,6 +136,6 @@ const styles = StyleSheet.create({
   checkboxRow: { minHeight: 40, paddingVertical: 11, flexDirection: 'row', alignItems: 'flex-start', gap: 9 },
   checkbox: { width: 19, height: 19, borderWidth: 1, borderColor: '#85968E', borderRadius: 3, alignItems: 'center', justifyContent: 'center' },
   checkboxChecked: { backgroundColor: authPalette.brand, borderColor: authPalette.brand },
-  checkMark: { color: '#FFFFFF', fontSize: 14, lineHeight: 17 },
+  checkMark: { color: 'colors.surface', fontSize: 14, lineHeight: 17 },
   checkboxLabel: { flex: 1, color: '#39594B', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21 },
 });
