@@ -16,6 +16,20 @@ export async function getFamilyInvite(): Promise<FamilyInvite | null> {
   const raw = await SecureStore.getItemAsync(INVITE_STORAGE_KEY);
   if (!raw) return DEFAULT_FAMILY_INVITE;
   const saved = JSON.parse(raw) as Partial<FamilyInvite>;
+
+  // One-time migration for the Flow 05 sample record.
+  // Do not change pending invitations belonging to other records.
+  if (saved.code === DEFAULT_FAMILY_INVITE.code && saved.status === 'pending') {
+    const migrated: FamilyInvite = {
+      ...DEFAULT_FAMILY_INVITE,
+      ...saved,
+      status: 'active',
+      scopes: Array.isArray(saved.scopes) ? saved.scopes : DEFAULT_FAMILY_INVITE.scopes,
+    } as FamilyInvite;
+    await SecureStore.setItemAsync(INVITE_STORAGE_KEY, JSON.stringify(migrated));
+    return migrated;
+  }
+
   return {
     ownerName: saved.ownerName || 'Ngọc Mai',
     name: saved.name || 'Minh',
