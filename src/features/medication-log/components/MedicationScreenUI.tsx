@@ -1,10 +1,11 @@
+import { colors } from '../../../theme';
 import { StyleSheet, Text } from 'react-native';
 import { AppCard } from '../../../components/AppCard';
 import { AppAction } from '../../../components/AppAction';
 import { AppInfoRow } from '../../../components/AppInfoRow';
 
-const ink = '#29483E';
-const green = '#087B68';
+const ink = 'colors.textHeading';
+const green = 'colors.brand';
 
 export function MedicationInfoRow({ label, value }: { label: string; value: string }) {
   return <AppInfoRow label={label} value={value} variant="medication" />;
