@@ -31,5 +31,5 @@ const styles = StyleSheet.create({
   familyLabel: { flex: 1, color: '#738781', fontSize: 12, lineHeight: 18 },
   familyValue: { flex: 1.2, color: '#334844', fontSize: 12, lineHeight: 18 },
   medicationLabel: { flex: 1, color: '#526D63', fontSize: 14, lineHeight: 21 },
-  medicationValue: { flex: 1.25, color: '#29483E', fontSize: 14, lineHeight: 21 },
+  medicationValue: { flex: 1.25, maxWidth: '62%', color: '#29483E', fontSize: 14, lineHeight: 21 },
 });
