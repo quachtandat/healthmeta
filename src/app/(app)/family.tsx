@@ -327,7 +327,7 @@ const s = StyleSheet.create({
   backButton: { width: 44, height: 44, alignItems: 'flex-start', justifyContent: 'center', flexShrink: 0 },
   back: { fontSize: 27, color: '#20BFA5', lineHeight: 32 }, head: { flex: 1, fontSize: 21, fontFamily: 'LatoBold', color: ink },
   headerIconButton: { width: 44, height: 44, flexShrink: 0, alignItems: 'center', justifyContent: 'center', borderRadius: 13, marginLeft: 2 },
-  helpText: { color: '#20BFA5', fontSize: 23, lineHeight: 28, fontFamily: 'LatoBold' },
+  helpText: { color: '#20BFA5', fontSize: 15, lineHeight: 19, fontFamily: 'LatoRegular', textAlign: 'center', width: 20, height: 20, borderWidth: 1, borderColor: '#20BFA5', borderRadius: 10, overflow: 'hidden' },
   helpRow: { minHeight: 62, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#EDF1EE', justifyContent: 'center' },
   helpRowTitle: { color: '#334844', fontFamily: 'LatoBold', fontSize: 13, lineHeight: 19 },
   helpRowSub: { color: '#738781', fontFamily: 'LatoRegular', fontSize: 11, lineHeight: 16, marginTop: 4 },
