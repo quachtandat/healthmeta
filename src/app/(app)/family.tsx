@@ -18,6 +18,15 @@ type HealthEntry = { id: string; metric: string; value: string; unit: string; da
 const ink = '#334844';
 const green = '#087B68';
 
+function HeaderGlyph({ name }: { name: 'back' | 'help' }) {
+  if (name === 'help') return <View style={s.helpCircle}><Text style={s.helpGlyph}>?</Text></View>;
+  return <View style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+    <View style={[s.glyphLine, s.glyphArrowStem]} />
+    <View style={[s.glyphLine, s.glyphArrowTop]} />
+    <View style={[s.glyphLine, s.glyphArrowBottom]} />
+  </View>;
+}
+
 export default function FamilyScreen() {
   const { language } = useLanguage();
   const en = language === 'en';
@@ -183,9 +192,9 @@ export default function FamilyScreen() {
     <ImageBackground source={require('../../assets/background-mint.png')} resizeMode="stretch" style={s.background}>
       <SafeAreaView style={s.safe} edges={[]}>
         <View style={s.header}>
-          <Pressable onPress={goBack} accessibilityRole="button" accessibilityLabel={en ? 'Back' : 'Quay lại'} style={s.backButton}><Text style={s.back}>‹</Text></Pressable>
+          <Pressable onPress={goBack} accessibilityRole="button" accessibilityLabel={en ? 'Back' : 'Quay lại'} style={s.backButton}><HeaderGlyph name="back" /></Pressable>
           <Text numberOfLines={1} style={s.head}>{headerTitle}</Text>
-          <Pressable accessibilityRole="button" accessibilityLabel={en ? 'Help' : 'Trợ giúp'} onPress={() => { setHelpReturnStep(step); setStep('help'); }} style={s.headerIconButton}><Text style={s.helpText}>?</Text></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel={en ? 'Help' : 'Trợ giúp'} onPress={() => { setHelpReturnStep(step); setStep('help'); }} style={s.headerIconButton}><HeaderGlyph name="help" /></Pressable>
         </View>
         <View style={s.contextStrip}>
           <Text style={s.contextText} numberOfLines={1}>{isCaregiver
@@ -237,8 +246,8 @@ export default function FamilyScreen() {
                 Alert.alert(en ? 'No received invitation' : 'Chưa có lời mời nhận được', en ? 'There is no active invitation for this account.' : 'Tài khoản này hiện chưa có lời mời đang chờ hoặc đã được chấp nhận.');
                 return;
               }
-              if (!isInvitedRecipient) {
-                Alert.alert(en ? 'Wrong recipient account' : 'Không đúng tài khoản người nhận', en ? 'Sign in with the invited recipient account to respond.' : 'Đăng nhập bằng tài khoản người nhận trong lời mời để phản hồi.');
+              if (!isCaregiver) {
+                Alert.alert(en ? 'Recipient account required' : 'Cần tài khoản người nhận', en ? 'Switch to the invited recipient account to respond.' : 'Chuyển sang tài khoản người nhận để phản hồi lời mời.');
                 return;
               }
               setStep('recipient');
@@ -264,7 +273,7 @@ export default function FamilyScreen() {
             onCancel={() => void cancelInvite()}
           />}
 
-          {!sharedView && isInvitedRecipient && step === 'recipient' && invite && ['pending', 'accepted'].includes(invite.status) && <ReceivedFamilyInviteScreen
+          {!sharedView && isCaregiver && step === 'recipient' && invite && ['pending', 'accepted'].includes(invite.status) && <ReceivedFamilyInviteScreen
             invite={invite} en={en}
             onAccept={() => setAcceptConfirm(true)}
             onDecline={() => void declineInvite()}
@@ -332,6 +341,12 @@ const s = StyleSheet.create({
   back: { fontSize: 32, color: '#20BFA5', lineHeight: 36 }, head: { flex: 1, minWidth: 0, fontSize: 21, lineHeight: 25, fontFamily: 'LatoBold', color: ink },
   headerIconButton: { width: 44, height: 44, flexShrink: 0, alignItems: 'center', justifyContent: 'center', borderRadius: 13, padding: 8 },
   helpText: { color: '#20BFA5', fontSize: 20, lineHeight: 24, fontFamily: 'LatoRegular' },
+  glyphLine: { position: 'absolute', height: 2, width: 12, borderRadius: 2, backgroundColor: '#20BFA5' },
+  glyphArrowTop: { left: 13, top: 15, transform: [{ rotate: '-45deg' }] },
+  glyphArrowBottom: { left: 13, top: 23, transform: [{ rotate: '45deg' }] },
+  glyphArrowStem: { left: 13, top: 19, width: 17 },
+  helpCircle: { width: 19, height: 19, borderRadius: 10, borderWidth: 1.6, borderColor: '#20BFA5', alignItems: 'center', justifyContent: 'center' },
+  helpGlyph: { color: '#20BFA5', fontSize: 12, lineHeight: 15, fontFamily: 'LatoRegular' },
   contextStrip: { minHeight: 23, marginHorizontal: 19, marginBottom: 4, justifyContent: 'center' },
   contextText: { color: '#779087', fontSize: 11, lineHeight: 16, fontFamily: 'LatoRegular' },
   helpRow: { minHeight: 62, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#EDF1EE', justifyContent: 'center' },
