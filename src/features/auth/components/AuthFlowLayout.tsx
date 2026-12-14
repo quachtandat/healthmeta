@@ -89,7 +89,7 @@ export function AuthHeading({ children }: { children: ReactNode }) {
 }
 
 export const authPalette = {
-  ink: '#334844', muted: '#738781', brand: '#20BFA5', brandDark: '#167C70',
+  ink: '#29483E', muted: '#526D63', brand: '#087B68', brandDark: '#096957',
   mint: '#DFF4ED', line: '#E4ECE8', white: '#FFFFFF', fieldBorder: '#DFE9E3', error: '#BD5D52',
 } as const;
 
