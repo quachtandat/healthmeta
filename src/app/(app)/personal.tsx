@@ -12,7 +12,7 @@ import { profileApi, type PatientProfile } from '../../features/auth/api/profile
 import { discardPendingOperations, listPendingOperations, syncPendingOperations, type PendingOperation } from '../../features/medications/pendingOperations';
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
-import { LineIcon } from '../../components/LineIcon';
+import { LineIcon, type LineIconName } from '../../components/LineIcon';
 import { showAppToast } from '../../components/AppToast';
 
 const green = '#087B68';
@@ -212,10 +212,10 @@ export default function PersonalScreen() {
         <AppCard variant="flat" style={styles.menuCard}>
           <MenuRow icon="bell" title="Lời nhắc" subtitle="Thông báo và thiết bị" onPress={() => router.push('/medications' as Href)} scaleFont={scaleFont} />
           <MenuRow icon="family" title="Gia đình và quyền" subtitle="Kết nối và ngừng chia sẻ" onPress={() => router.push('/family' as Href)} scaleFont={scaleFont} />
-          <MenuRow icon="wifi" title="Đồng bộ" subtitle="Thao tác đang chờ trên thiết bị" onPress={openSync} scaleFont={scaleFont} />
-          <MenuRow icon="shield" title="Dữ liệu và tài khoản" subtitle="Xuất dữ liệu / Yêu cầu xóa" onPress={() => showAppToast('Mục quản lý dữ liệu đang được hoàn thiện.')} scaleFont={scaleFont} />
-          <MenuRow icon="star" title="Family Plus" subtitle="Quyền lợi và khôi phục" onPress={() => showAppToast('Family Plus chưa được tích hợp trong phiên bản hiện tại.')} scaleFont={scaleFont} />
-          <MenuRow icon="help" title="Trợ giúp" subtitle="Theo dõi yêu cầu và phản ánh" onPress={() => router.push('/help' as Href)} scaleFont={scaleFont} last />
+          <MenuRow icon="globe" title="Đồng bộ" subtitle="Thao tác đang chờ trên thiết bị" onPress={openSync} scaleFont={scaleFont} />
+          <MenuRow icon="user" title="Dữ liệu và tài khoản" subtitle="Xuất dữ liệu / Yêu cầu xóa" onPress={() => showAppToast('Mục quản lý dữ liệu đang được hoàn thiện.')} scaleFont={scaleFont} />
+          <MenuRow icon="heart" title="Family Plus" subtitle="Quyền lợi và khôi phục" onPress={() => showAppToast('Family Plus chưa được tích hợp trong phiên bản hiện tại.')} scaleFont={scaleFont} />
+          <MenuRow icon="check" title="Trợ giúp" subtitle="Theo dõi yêu cầu và phản ánh" onPress={() => router.push('/help' as Href)} scaleFont={scaleFont} last />
         </AppCard>
 
         {notice ? <Text accessibilityRole="status" style={styles.notice}>{notice}</Text> : null}
@@ -230,7 +230,7 @@ export default function PersonalScreen() {
 }
 
 function MenuRow({ icon, title, subtitle, onPress, scaleFont, last = false }: {
-  icon: string; title: string; subtitle: string; onPress: () => void; scaleFont: (size: number) => number; last?: boolean;
+  icon: LineIconName; title: string; subtitle: string; onPress: () => void; scaleFont: (size: number) => number; last?: boolean;
 }) {
   return <Pressable accessibilityRole="button" onPress={onPress} style={[styles.menuRow, last && styles.menuRowLast]}>
     <View style={styles.menuIcon}><LineIcon name={icon} size={20} color="#19A98D" /></View>
