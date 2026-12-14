@@ -55,10 +55,15 @@ async function clearPersistedToken() {
   try { await dependencies.tokenStorage.clearToken(); } catch { /* Keep in-memory auth state safe. */ }
 }
 async function resolveProfile(user: AuthUser): Promise<AuthUser> {
-  const { items } = await profileApi.list();
-  const profile = items[0];
-  return profile ? { ...user, profileId: profile.profile_id, fullName: profile.display_name || user.fullName }
-    : { ...user, profileId: undefined };
+  try {
+    const { items } = await profileApi.list();
+    const profile = items[0];
+    return profile ? { ...user, profileId: profile.profile_id, fullName: profile.display_name || user.fullName }
+      : { ...user, profileId: undefined };
+  } catch {
+    // Authentication remains valid if the profile endpoint is temporarily unavailable.
+    return user;
+  }
 }
 function applyAuthenticated(token: AuthToken, user: AuthUser) {
   update({ authState: 'AUTHENTICATED', currentUser: user, accessToken: token.accessToken,
