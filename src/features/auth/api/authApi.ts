@@ -35,5 +35,7 @@ export const linkProvider = (request: LinkProviderRequest) => apiClient.request<
 export const recovery = (request: RecoveryRequest) => apiClient.request<ForgotPasswordResponse>('/auth/recovery', { method: 'POST', body: request });
 export const confirmRecovery = (request: ConfirmRecoveryRequest) =>
   apiClient.request<ConfirmRecoveryResponse>('/auth/recoveries/confirm', { method: 'POST', body: request });
+export const logout = (request: { refresh_token: string; all_devices: boolean }) =>
+  apiClient.request<{ logged_out_at: string }>('/auth/session', { method: 'DELETE', body: request, requiresAuth: true });
 export const authHealth = () => apiClient.request<{ status: string }>('/auth/health');
-export const authApi = { register, sendEmailVerification, confirmEmailVerification, login, socialLogin, checkSession, restore, linkProvider, recovery, confirmRecovery, authHealth };
+export const authApi = { register, sendEmailVerification, confirmEmailVerification, login, socialLogin, checkSession, restore, linkProvider, recovery, confirmRecovery, logout, authHealth };
