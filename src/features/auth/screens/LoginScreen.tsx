@@ -65,7 +65,7 @@ export function LoginScreen() {
   };
 
   return (
-    <AuthFlowLayout showContextLine={false}>
+    <AuthFlowLayout showContextLine={false} showLogo={false}>
       <View style={styles.content}>
         <Image source={logo} resizeMode="contain" style={styles.logo} accessibilityLabel="HealMata" />
         <Image source={mascot} resizeMode="contain" style={styles.mascot} accessibilityLabel="Mascot mầm cây" />
