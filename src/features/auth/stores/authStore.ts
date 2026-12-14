@@ -163,8 +163,8 @@ const actions: AuthStoreActions = {
     } catch {
       // Logout is fail-safe: clear local credentials even when the device is offline or the API fails.
     } finally {
-      await clearAccountDataCache();
-      await dependencies.tokenStorage.clearSession();
+      await clearAccountDataCache().catch(() => undefined);
+      await dependencies.tokenStorage.clearSession().catch(() => undefined);
       update({ ...initialState, authState: 'UNAUTHENTICATED' });
     }
   },
