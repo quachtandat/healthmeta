@@ -153,9 +153,10 @@ const actions: AuthStoreActions = {
       authState: 'AUTHENTICATED', isAuthenticated: true, error: null });
   },
   async logout() {
-    const refreshToken = state.refreshToken;
     try {
-      if (state.accessToken && refreshToken) {
+      const saved = await dependencies.tokenStorage.getToken().catch(() => null);
+      const refreshToken = saved?.refreshToken ?? state.refreshToken;
+      if ((saved?.accessToken || state.accessToken) && refreshToken) {
         await authApi.logout({ refresh_token: refreshToken, all_devices: false });
       }
     } catch {
