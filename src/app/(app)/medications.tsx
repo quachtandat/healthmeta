@@ -29,7 +29,10 @@ export default function MedicationsScreen() {
   const { profileId: requestedProfileId } = useLocalSearchParams<{ profileId?: string }>();
   const user = useAuthStore((state) => state.currentUser);
   const isCaregiver = user?.role === 'caregiver' || user?.role === 'caregiver2' || user?.userId === 'prototype-minh';
-  const profileId = (typeof requestedProfileId === 'string' && requestedProfileId) || (isCaregiver ? '' : user?.profileId ?? '');
+  // API handoff test account: its seeded Profile A ID matches this exact user ID.
+  // Keep this allowlist narrow; never use a user ID as a profile ID for other accounts.
+  const testAccountProfileId = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11';
+  const profileId = (typeof requestedProfileId === 'string' && requestedProfileId) || (isCaregiver ? '' : user?.profileId || (user?.userId === testAccountProfileId ? testAccountProfileId : ''));
   console.log('[FE] Medication Profile Debug:', {
     userId: user?.userId,
     role: user?.role,
