@@ -5,13 +5,14 @@ import { AppBottomNavigation } from '../../components/AppBottomNavigation';
 import { useAuth } from '../../features/auth/stores/AuthProvider';
 
 export default function AppLayout() {
-  const { status, requiresFirstSetup } = useAuth();
+  const { status, requiresFirstSetup, requiresEmailVerification } = useAuth();
   const pathname = usePathname();
   const route = pathname.split('/').filter(Boolean).at(-1);
   const activeTab: 'today' | 'medicine' | 'health' | 'family' | 'personal' | null = route === 'help' ? null : route === 'medications' || route === 'medication-log' ? 'medicine' : route === 'health' ? 'health' : route === 'family' ? 'family' : route === 'personal' ? 'personal' : 'today';
 
   if (status === 'loading') return null;
   if (status === 'guest') return <Redirect href="/login" />;
+  if (requiresEmailVerification) return <Redirect href="/verify-email" />;
   if (requiresFirstSetup && route !== 'first-setup') return <Redirect href="/first-setup" />;
   if (!requiresFirstSetup && route === 'first-setup') return <Redirect href="/home" />;
 
