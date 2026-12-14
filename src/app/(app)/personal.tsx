@@ -2,7 +2,7 @@ import { colors } from '../../theme';
 import { AppScreenHeader } from '../../components/AppScreenHeader';
 import { useCallback, useState } from 'react';
 import { AppCard } from '../../components/AppCard';
-import { ActivityIndicator, Alert, ImageBackground, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, ImageBackground, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect, type Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Network from 'expo-network';
@@ -118,13 +118,14 @@ export default function PersonalScreen() {
       <Text style={styles.title}>{t('personalTitle')}</Text><View style={{ width: 34 }} /><LanguagePicker placement="home" />
     </AppScreenHeader>
     <ScrollView contentContainerStyle={styles.content}>
-      <View style={styles.intro}>
-        <View style={styles.avatar}><LineIcon name="user" size={25} color={green} /></View>
+      <AppCard variant="soft" style={styles.profileHero}>
+        <Image source={require('../../assets/healmata-mascot.png')} resizeMode="contain" style={styles.heroMascot} accessibilityLabel="Mascot HealMata" />
         <View style={styles.introCopy}>
           <Text style={styles.name}>{user?.fullName || 'HealMata'}</Text>
           <Text style={styles.email}>{user?.email || ''}</Text>
+          <Text style={styles.secureNote}>{t('signedInSecurely')}</Text>
         </View>
-      </View>
+      </AppCard>
 
       <AppCard variant="flat">
         <View style={styles.sectionRow}>
@@ -156,8 +157,37 @@ export default function PersonalScreen() {
       </AppCard>
 
       <AppCard variant="flat">
-        <Text style={styles.section}>{t('accountSection')}</Text>
-        <Text style={styles.secureNote}>{t('signedInSecurely')}</Text>
+        <Text style={styles.section}>Cài đặt và hỗ trợ</Text>
+        <Pressable accessibilityRole="button" onPress={() => router.push('/medications' as Href)} style={styles.menuRow}>
+          <View style={styles.menuIcon}><LineIcon name="bell" size={21} color={green} /></View>
+          <View style={styles.menuCopy}><Text style={styles.menuTitle}>Lời nhắc</Text><Text style={styles.menuHint}>Thông báo và lịch thuốc</Text></View>
+          <LineIcon name="chevron" size={17} color="#A1B1A7" />
+        </Pressable>
+        <Pressable accessibilityRole="button" onPress={() => router.push('/family' as Href)} style={styles.menuRow}>
+          <View style={styles.menuIcon}><LineIcon name="family" size={21} color={green} /></View>
+          <View style={styles.menuCopy}><Text style={styles.menuTitle}>Gia đình và quyền</Text><Text style={styles.menuHint}>Kết nối và quản lý chia sẻ</Text></View>
+          <LineIcon name="chevron" size={17} color="#A1B1A7" />
+        </Pressable>
+        <Pressable accessibilityRole="button" onPress={() => { void refresh(); showAppToast('Đã cập nhật trạng thái đồng bộ.'); }} style={styles.menuRow}>
+          <View style={styles.menuIcon}><LineIcon name="globe" size={21} color={green} /></View>
+          <View style={styles.menuCopy}><Text style={styles.menuTitle}>Đồng bộ</Text><Text style={styles.menuHint}>Thao tác đang chờ trên thiết bị</Text></View>
+          <LineIcon name="chevron" size={17} color="#A1B1A7" />
+        </Pressable>
+        <Pressable accessibilityRole="button" onPress={() => showAppToast('Chức năng xuất dữ liệu và quản lý tài khoản đang được hoàn thiện.')} style={styles.menuRow}>
+          <View style={styles.menuIcon}><LineIcon name="user" size={21} color={green} /></View>
+          <View style={styles.menuCopy}><Text style={styles.menuTitle}>Dữ liệu và tài khoản</Text><Text style={styles.menuHint}>Xuất dữ liệu và quản lý tài khoản</Text></View>
+          <LineIcon name="chevron" size={17} color="#A1B1A7" />
+        </Pressable>
+        <Pressable accessibilityRole="button" onPress={() => showAppToast('Family Plus chưa được tích hợp trong phiên bản hiện tại.')} style={styles.menuRow}>
+          <View style={styles.menuIcon}><LineIcon name="heart" size={21} color={green} /></View>
+          <View style={styles.menuCopy}><Text style={styles.menuTitle}>Family Plus</Text><Text style={styles.menuHint}>Quyền lợi và khôi phục gói</Text></View>
+          <LineIcon name="chevron" size={17} color="#A1B1A7" />
+        </Pressable>
+        <Pressable accessibilityRole="button" onPress={() => router.push('/help' as Href)} style={styles.menuRow}>
+          <View style={styles.menuIcon}><LineIcon name="check" size={21} color={green} /></View>
+          <View style={styles.menuCopy}><Text style={styles.menuTitle}>Trợ giúp</Text><Text style={styles.menuHint}>Theo dõi yêu cầu và phản ánh</Text></View>
+          <LineIcon name="chevron" size={17} color="#A1B1A7" />
+        </Pressable>
       </AppCard>
 
       <AppCard variant="flat">
@@ -186,16 +216,21 @@ safe: { flex: 1, backgroundColor: 'transparent' },
 back: { color: green, fontSize: 34, lineHeight: 38 },
 title: { color: ink, fontFamily: 'LatoBold', fontSize: 19 },
 content: { padding: 18, gap: 14, paddingBottom: 36 },
-intro: { flexDirection: 'row', alignItems: 'center', gap: 13, paddingHorizontal: 4, paddingVertical: 7 },
-avatar: { width: 54, height: 54, borderRadius: 27, backgroundColor: '#E1F4EA', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#CDE9D9' },
-introCopy: { flex: 1 },
+profileHero: { flexDirection: 'row', alignItems: 'center', gap: 13, paddingVertical: 15 },
+heroMascot: { width: 74, height: 78, flexShrink: 0 },
+introCopy: { flex: 1, minWidth: 0 },
 sectionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 12 },
 sectionCopy: { flex: 1 },
 section: { color: ink, fontFamily: 'LatoBold', fontSize: 17, marginBottom: 4 },
 sectionHint: { color: '#71837A', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 17 },
 name: { color: ink, fontFamily: 'LatoBold', fontSize: 19 },
 email: { color: '#61766C', fontFamily: 'LatoRegular', fontSize: 14, marginTop: 4 },
-secureNote: { color: '#71837A', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 18 },
+secureNote: { color: '#71837A', fontFamily: 'LatoRegular', fontSize: 11, lineHeight: 17, marginTop: 5 },
+menuRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 65, paddingVertical: 9, borderTopWidth: 1, borderTopColor: '#EDF2EE' },
+menuIcon: { width: 40, height: 40, borderRadius: 14, backgroundColor: '#E6F6EE', alignItems: 'center', justifyContent: 'center' },
+menuCopy: { flex: 1, minWidth: 0 },
+menuTitle: { color: ink, fontFamily: 'LatoBold', fontSize: 14 },
+menuHint: { color: '#71837A', fontFamily: 'LatoRegular', fontSize: 11, lineHeight: 16, marginTop: 4 },
 addButton: { paddingHorizontal: 13, minHeight: 36, borderRadius: 11, backgroundColor: '#E6F5EC', alignItems: 'center', justifyContent: 'center' },
 addButtonText: { color: green, fontFamily: 'LatoBold', fontSize: 13 },
 loader: { paddingVertical: 18 },
