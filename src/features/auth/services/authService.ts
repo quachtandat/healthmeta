@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 import { authApi } from '../api/authApi';
-import type { AuthTokenResponse, RegistrationResponse, EmailVerificationResponse, ConfirmEmailVerificationResponse } from '../types/authResponseTypes';
+import type { AuthTokenResponse, RegistrationResponse, EmailVerificationResponse, ConfirmEmailVerificationResponse, RecoveryConfirmResponse } from '../types/authResponseTypes';
 import type { AuthToken } from '../types/tokenTypes';
 import type { AuthUser } from '../types/userTypes';
 
@@ -15,6 +15,7 @@ export type AuthService = {
   restore: (refreshToken: string) => Promise<AuthTokenResponse>;
   linkProvider: (provider: 'google', identityToken: string) => Promise<void>;
   recovery: (email: string) => Promise<void>;
+  confirmRecovery: (email: string, code: string, newPassword: string) => Promise<RecoveryConfirmResponse>;
 };
 
 const platform: 'ios' | 'android' | 'web' = Platform.OS === 'ios' || Platform.OS === 'android' ? Platform.OS : 'web';
@@ -28,10 +29,13 @@ export const authService: AuthService = {
   }),
   sendEmailVerification: (email) => authApi.sendEmailVerification({ email: email.trim().toLowerCase() }),
   confirmEmailVerification: (email, code) => authApi.confirmEmailVerification({ email: email.trim().toLowerCase(), code }),
-  socialLogin: (provider, identity_token) => authApi.socialLogin({ provider, identity_token, platform }),
+  socialLogin: (provider, identityToken) => authApi.socialLogin({ provider, identity_token: identityToken, platform }),
   restore: (refresh_token) => authApi.restore({ refresh_token }),
   async linkProvider(provider, identity_token) { await authApi.linkProvider({ provider, identity_token }); },
-  async recovery(email) { await authApi.recovery({ email }); },
+  async recovery(email) { await authApi.recovery({ email: email.trim().toLowerCase() }); },
+  confirmRecovery: (email, code, newPassword) => authApi.confirmRecovery({
+    email: email.trim().toLowerCase(), code, new_password: newPassword,
+  }),
 };
 
 export function toAuthUser(result: AuthTokenResponse): AuthUser { return result.user; }
