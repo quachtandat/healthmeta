@@ -28,7 +28,7 @@ export function AuthFlowLayout({
       <Image pointerEvents="none" source={mintBackground} resizeMode="stretch" style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]} />
       <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
         <KeyboardAvoidingView style={styles.keyboard} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <FlowHeader showWelcomeLine={showWelcomeLine} showLogo={showLogo} />
+          <FlowHeader showWelcomeLine={showWelcomeLine} showLogo={showLogo} reserveSpace={showContextLine} />
           {showContextLine ? <Text style={styles.contextLine}>Chào mừng đến với HealMata</Text> : null}
           {scroll ? (
             <ScrollView style={styles.scrollView} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scrollContent}>
@@ -43,10 +43,10 @@ export function AuthFlowLayout({
   );
 }
 
-export function FlowHeader({ showWelcomeLine = false, showLogo = true }: { showWelcomeLine?: boolean; showLogo?: boolean }) {
+export function FlowHeader({ showWelcomeLine = false, showLogo = true, reserveSpace = false }: { showWelcomeLine?: boolean; showLogo?: boolean; reserveSpace?: boolean }) {
   const { t } = useLanguage();
   return (
-    <View style={[styles.flowHeader, !showLogo && !showWelcomeLine && styles.emptyFlowHeader, showWelcomeLine && styles.welcomeFlowHeader]}>
+    <View style={[styles.flowHeader, !showLogo && !showWelcomeLine && !reserveSpace && styles.emptyFlowHeader, showWelcomeLine && styles.welcomeFlowHeader]}>
       {showLogo ? <Image source={logo} resizeMode="contain" style={styles.logo} accessibilityLabel="HealMata" /> : null}
       {showWelcomeLine ? <Text style={styles.welcomeLine}>{t('welcome')}</Text> : null}
       <LanguagePicker placement="auth" />
