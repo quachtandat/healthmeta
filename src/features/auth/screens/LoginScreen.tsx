@@ -5,6 +5,7 @@ import { router } from 'expo-router';
 import { AuthFlowLayout, AuthText, authPalette } from '../components/AuthFlowLayout';
 import { AuthField, AuthPrimaryButton, isValidEmail } from '../components/AuthFlowControls';
 import { authStore } from '../stores/authStore';
+import { authService } from '../services/authService';
 import { signInWithGoogle, isGoogleSignInCancelled } from '../services/googleSignInService';
 import { authFlowDraft } from '../services/authFlowDraft';
 import { showAppToast } from '../../../components/AppToast';
@@ -71,7 +72,15 @@ export function LoginScreen() {
       if (state.currentUser) finishLogin();
       else showAppToast(errorMessage(state.error));
     } catch (error) {
-      showAppToast(errorMessage(error));
+      const code = error && typeof error === 'object' && 'code' in error
+        ? String((error as { code?: string }).code ?? '') : '';
+      if (code === 'EMAIL_VERIFICATION_REQUIRED') {
+        authFlowDraft.email = normalizedEmail;
+        try { await authService.sendEmailVerification(normalizedEmail); } catch { /* Existing OTP may still be valid or cooling down. */ }
+        router.push('/verify-email');
+      } else {
+        showAppToast(errorMessage(error));
+      }
     } finally {
       setBusy(false);
     }
@@ -89,7 +98,7 @@ export function LoginScreen() {
         <AuthPrimaryButton label={busy ? 'Đang đăng nhập…' : 'Đăng nhập'} onPress={() => void login()} disabled={busy} />
         <AuthPrimaryButton label="Quên mật khẩu?" variant="link" onPress={() => router.push('/forgot-password')} disabled={busy} />
         <AuthPrimaryButton label="Google (tạm khóa khi kiểm thử Expo Go)" variant="link" onPress={() => void googleLogin()} disabled />
-        <AuthPrimaryButton label="Tạo tài khoản bằng email" variant="link" onPress={() => showAppToast('Backend hiện chưa cung cấp API đăng ký email trong API_HANDOFF_FRONTEND.md.')} disabled={busy} />
+        <AuthPrimaryButton label="Tạo tài khoản bằng email" variant="link" onPress={() => router.push('/signup')} disabled={busy} />
         <View style={styles.footerRow}>
           <Pressable accessibilityRole="button" onPress={() => router.push('/help')}><Text style={styles.helpLink}>Trợ giúp</Text></Pressable>
           <Text style={styles.footerText}>Bằng việc tiếp tục, bạn đã đọc các điều khoản.</Text>
