@@ -126,6 +126,7 @@ export const medicationApi = {
   },
 
   async create(profileId: string, input: SaveScheduleInput): Promise<MedicationOperationResult> {
+    console.log('[FE] Medication Schedule Profile ID:', profileId);
     return writeWithIdempotency<MedicationOperationResult>(profilePath(profileId), 'POST', input);
   },
 
