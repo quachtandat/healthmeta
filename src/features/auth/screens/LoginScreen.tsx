@@ -65,7 +65,7 @@ export function LoginScreen() {
   };
 
   return (
-    <AuthFlowLayout showContextLine={false} showLogo={false}>
+    <AuthFlowLayout showLogo={false}>
       <View style={styles.content}>
         <Image source={logo} resizeMode="contain" style={styles.logo} accessibilityLabel="HealMata" />
         <Image source={mascot} resizeMode="contain" style={styles.mascot} accessibilityLabel="Mascot mầm cây" />
@@ -77,15 +77,11 @@ export function LoginScreen() {
         <AuthPrimaryButton label="Quên mật khẩu?" variant="link" onPress={() => router.push('/forgot-password')} disabled={busy} />
         <View style={styles.dividerRow}><View style={styles.divider} /><Text style={styles.dividerText}>HOẶC</Text><View style={styles.divider} /></View>
         <View style={styles.providersRow}>
-          <Pressable accessibilityRole="button" accessibilityState={{ disabled: true }} disabled style={styles.providerButton}>
-            <Text style={styles.googleMark}>G</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Google" accessibilityState={{ disabled: true }} disabled style={styles.providerButton}>
             <Text style={styles.providerText}>Google</Text>
-            <Text style={styles.providerHint}>Tạm khóa khi dùng Expo Go</Text>
           </Pressable>
-          <Pressable accessibilityRole="button" onPress={() => showAppToast('Đăng nhập Facebook chưa được tích hợp.')} disabled={busy} style={styles.providerButton}>
-            <Text style={styles.facebookMark}>f</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Facebook" onPress={() => showAppToast('Đăng nhập Facebook chưa được tích hợp.')} disabled={busy} style={styles.providerButton}>
             <Text style={styles.providerText}>Facebook</Text>
-            <Text style={styles.providerHint}>Chưa hỗ trợ</Text>
           </Pressable>
         </View>
         <AuthPrimaryButton label="Tạo tài khoản bằng email" variant="link" onPress={() => router.push('/signup')} disabled={busy} />
@@ -104,17 +100,14 @@ const styles = StyleSheet.create({
   mascot: { alignSelf: 'center', width: 116, height: 124, marginTop: 8, marginBottom: 18 },
   title: { color: authPalette.ink, fontFamily: 'LatoBold', fontSize: 25, lineHeight: 34, textAlign: 'center', marginBottom: 8 },
   subtitle: { color: authPalette.muted, fontFamily: 'LatoRegular', fontSize: 13, lineHeight: 20, textAlign: 'center', marginBottom: 22 },
-  dividerRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 0, marginBottom: 12 },
+  dividerRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14, marginBottom: 14 },
   divider: { flex: 1, height: 1, backgroundColor: '#E4ECE8' },
   dividerText: { color: '#91A198', fontFamily: 'LatoBold', fontSize: 10, letterSpacing: 1 },
   providersRow: { flexDirection: 'row', alignItems: 'stretch', gap: 10, marginBottom: 6 },
-  providerButton: { flex: 1, minHeight: 58, borderWidth: 1, borderColor: '#DCE7E1', borderRadius: 14, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6, paddingVertical: 7 },
-  googleMark: { color: '#4285F4', fontFamily: 'LatoBold', fontSize: 17, lineHeight: 20 },
-  facebookMark: { color: '#1877F2', fontFamily: 'LatoBold', fontSize: 19, lineHeight: 20 },
-  providerText: { color: '#35584A', fontFamily: 'LatoBold', fontSize: 12, marginTop: 2 },
-  providerHint: { color: '#7C8D84', fontFamily: 'LatoRegular', fontSize: 9, marginTop: 2, textAlign: 'center' },
+  providerButton: { flex: 1, minHeight: 46, borderWidth: 1, borderColor: '#DFE9E3', borderRadius: 15, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 10, marginTop: 10 },
+  providerText: { color: '#526B61', fontFamily: 'LatoBold', fontSize: 13, lineHeight: 18 },
   footerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', columnGap: 6, marginTop: 18, marginBottom: 10 },
-  helpLink: { color: authPalette.brandDark, fontFamily: 'LatoRegular', fontSize: 13, lineHeight: 22 },
-  footerText: { color: colors.textMuted, fontFamily: 'LatoRegular', fontSize: 13, lineHeight: 22, textAlign: 'center' },
+  helpLink: { color: authPalette.brandDark, fontFamily: 'LatoRegular', fontSize: 10, lineHeight: 17 },
+  footerText: { color: '#9AA99E', fontFamily: 'LatoRegular', fontSize: 10, lineHeight: 17, textAlign: 'center' },
 });
 export default LoginScreen;
