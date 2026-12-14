@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
   content: { alignItems: 'stretch', paddingTop: 0, paddingBottom: 14 },
   logo: { alignSelf: 'center', width: 194, height: 49, marginTop: 12, marginBottom: 22 },
   mascot: { alignSelf: 'center', width: 116, height: 124, marginTop: 8, marginBottom: 18 },
-  title: { color: authPalette.ink, fontFamily: 'LatoBold', fontSize: 25, lineHeight: 34, textAlign: 'center', marginBottom: 8 },
+  title: { color: authPalette.ink, fontFamily: 'LatoBold', fontSize: 25, lineHeight: 30, textAlign: 'center', marginBottom: 8 },
   subtitle: { color: authPalette.muted, fontFamily: 'LatoRegular', fontSize: 13, lineHeight: 20, textAlign: 'center', marginBottom: 22 },
   dividerRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14, marginBottom: 14 },
   divider: { flex: 1, height: 1, backgroundColor: '#E4ECE8' },
