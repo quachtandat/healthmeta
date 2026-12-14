@@ -75,6 +75,7 @@ async function writeWithIdempotency<T>(path: string, method: 'POST' | 'PATCH', b
   }
 
   try {
+    console.log('[FE] Medication Schedule Request Payload:', JSON.stringify(body, null, 2));
     const result = await apiClient.request<T>(path, {
       method,
       body,
