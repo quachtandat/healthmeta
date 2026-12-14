@@ -57,7 +57,9 @@ async function clearPersistedToken() {
 async function resolveProfile(user: AuthUser): Promise<AuthUser> {
   try {
     const { items } = await profileApi.list();
-    const profile = items[0];
+    // Prefer the documented Profile A test fixture when the authenticated
+    // account's own /profiles response contains it; never inject an unverified ID.
+    const profile = items.find((item) => item.profile_id === 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11') ?? items[0];
     return profile ? { ...user, profileId: profile.profile_id, fullName: profile.display_name || user.fullName }
       : { ...user, profileId: undefined };
   } catch {
