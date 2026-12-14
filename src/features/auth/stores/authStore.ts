@@ -81,7 +81,6 @@ const actions: AuthStoreActions = {
         let token = saved;
         let user: AuthUser;
         if (saved.accessToken) {
-          // Validate the access token first. The API client rotates refresh token only for SESSION_EXPIRED.
           const session = await authApi.checkSession();
           const latestToken = await dependencies.tokenStorage.getToken();
           if (!latestToken) throw { code: 'SESSION_EXPIRED', message: 'Phiên đăng nhập đã hết hạn.' };
@@ -154,8 +153,18 @@ const actions: AuthStoreActions = {
       authState: 'AUTHENTICATED', isAuthenticated: true, error: null });
   },
   async logout() {
-    await clearAccountDataCache(); await dependencies.tokenStorage.clearSession();
-    update({ ...initialState, authState: 'UNAUTHENTICATED' });
+    const refreshToken = state.refreshToken;
+    try {
+      if (state.accessToken && refreshToken) {
+        await authApi.logout({ refresh_token: refreshToken, all_devices: false });
+      }
+    } catch {
+      // Logout must still complete locally when the device is offline or the server is unavailable.
+    } finally {
+      await clearAccountDataCache().catch(() => undefined);
+      try { await dependencies.tokenStorage.clearSession(); } catch { /* Clear in-memory state even if secure storage fails. */ }
+      update({ ...initialState, authState: 'UNAUTHENTICATED' });
+    }
   },
   async setSessionExpired() {
     await clearAccountDataCache(); update({ ...initialState, authState: 'SESSION_EXPIRED' });
