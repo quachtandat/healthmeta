@@ -1,0 +1,979 @@
+# HealMata — Backend API Documentation (For Frontend / React Native)
+
+> **Tài liệu Hướng dẫn Tích hợp & Kiểm thử API (Flow 01: Auth & Flow 02: Medication)**  
+> **Backend Environment:** Live Render Production  
+> **Base URL:** `https://healthmata-api.onrender.com/api/v1`  
+> **Author:** Backend Team  
+> **Target:** Mobile App (iOS / Android React Native) & Web Frontend  
+
+---
+
+# PHẦN 1: FLOW 01 — XÁC THỰC VÀ TÀI KHOẢN (AUTH MODULE)
+*(Đối chiếu Prototype Flow 01: HM-SCR-02)*  
+
+---
+
+## 1. Thông tin Chung & Môi trường
+
+| Mục | Thông tin |
+| :--- | :--- |
+| **Live Base URL** | `https://healthmata-api.onrender.com/api/v1` |
+| **Content-Type** | `application/json` (cho toàn bộ request có body) |
+| **Authentication Header** | `Authorization: Bearer <access_token>` (dành cho API yêu cầu xác thực) |
+| **Tracking Header (Khuyên dùng)** | `X-Correlation-ID: <UUID>` (Client tự sinh hoặc nhận từ response của server để truy vết lỗi) |
+| **CORS Policy** | **Đã kích hoạt cho mọi nguồn (`*`)** để phục vụ test đa nền tảng (Web Browser, React Native Web, Mobile Simulator). Hỗ trợ đầy đủ Preflight `OPTIONS` (trả về `204 No Content`). Khi lên production chính thức sẽ khóa lại theo domain frontend cụ thể. |
+| **Chính sách lưu Token** | Mobile **bắt buộc** lưu `access_token` và `refresh_token` trong **Secure Storage** (iOS Keychain / Android EncryptedSharedPreferences). Tuyệt đối không lưu plaintext trong `AsyncStorage`. |
+
+> [!NOTE] **Lưu ý Hiện tượng "Cold Start" (Render Cloud Free/Starter):**  
+> Server backend trên Render sẽ tự động tạm "ngủ" (spin down) nếu không nhận được request nào trong vòng 15 phút. Khi Frontend gửi request đầu tiên sau thời gian ngủ, Render sẽ mất khoảng **30 – 50 giây** để khởi động lại container. Các request tiếp theo sẽ phản hồi tức thì (< 200ms). Vui lòng kiên nhẫn ở request đầu tiên!
+
+---
+
+## 2. Bộ Test Postman Collections có sẵn trong Repository
+
+Trong thư mục [`/postman`](./postman) của mã nguồn backend đã có sẵn bộ Postman Collections, tích hợp sẵn script tự động lưu `authToken`, `refreshToken`, `profileId`, sinh `registeredEmail` và `Idempotency-Key`:
+
+| Tên File Collection | Mô tả nội dung kiểm thử |
+| :--- | :--- |
+| `HealMata_Auth_Contract.postman_collection.json` | **Trọn bộ Flow 01 (9 thư mục, 33 test cases):** Health Check (`GET`/`HEAD`), Đăng ký Email (`s23`), Gửi/Xác nhận OTP Email (`s24`), Đăng nhập Email (`s02`), Google Sign-In (`s02`), Quên mật khẩu 2 bước OTP (`s25`), Check Session `GET /auth/session` & Restore Session (`sta01`), Link Google (`s26`), Profiles & Onboarding (`s03`/`s05`), Đăng xuất (`s19`). |
+| `HealMata_Flow_02_Create_Medication_Schedule.postman_collection.json` | Flow 02: Tạo lịch uống thuốc mới (Daily, Weekdays, One-Time, Fallback Timezone) |
+| `HealMata_Flow_02_Get_Medication_Schedule.postman_collection.json` | Flow 02: Lấy chi tiết lịch (Active, Stopped, Chặn rò rỉ dữ liệu chéo profile) |
+| `HealMata_Flow_02_List_Medication_Schedules.postman_collection.json` | Flow 02: Lấy danh sách lịch thuốc có phân trang (`page`, `limit`) & lọc theo `status` |
+| `HealMata_Flow_02_Update_Medication_Schedule.postman_collection.json` | Flow 02: Cập nhật thông tin lịch thuốc (Kiểm soát xung đột OCC & Idempotency) |
+| `HealMata_Flow_02_Stop_Medication_Schedule.postman_collection.json` | Flow 02: Dừng lịch uống thuốc trong app (Popup HM-POP-04, bảo tồn lịch sử) |
+
+> [!TIP] **Cấu hình Collection Variables trong Postman (`HealMata_Auth_Contract`):**  
+> - **`baseUrl`**: `https://healthmata-api.onrender.com` *(hoặc `http://localhost:8080` khi chạy local — **KHÔNG** thêm `/api/v1` vào biến này)*.  
+> - **`apiPrefix`**: `/api/v1`  
+> - **`authToken` / `refreshToken` / `profileId`**: Tự động được script lưu khi chạy `Email Sign-In (Happy Path)` hoặc `GET/POST Profiles`.  
+> - **`otpCode`**: Sau khi chạy `Register Email` hoặc `Request Recovery OTP`, nhập mã OTP 6 số nhận từ email vào biến này để test bước `Confirm`.
+> - **`googleIdToken`**: Dán Google ID Token thực từ mobile/web SDK để test `Social Sign-In` / `Link Google Provider`.
+> - **Phân loại test trong `HealMata_Auth_Contract` (`33 requests`):** Có **29 requests** chạy hoàn toàn tự động qua Newman / Postman Runner; **4 requests** còn lại mang tính tương tác (cần điền `{{otpCode}}` từ hòm thư Brevo thật hoặc `{{googleIdToken}}` từ Google SDK): `Confirm Email Verification (Happy Path)`, `Step 2: Confirm Recovery (Happy Path)`, `Social Sign-In Google (Happy Path)` và `Link Google Provider (Happy Path)`.
+
+---
+
+## 3. Tài khoản Test có sẵn trên Render Database
+
+Hệ thống đã nạp sẵn các tài khoản mẫu trong cơ sở dữ liệu để Frontend test ngay:
+
+| Email | Mật khẩu | Trạng thái | Mục đích test |
+| :--- | :--- | :---: | :--- |
+| `test@example.com` | `CorrectPassword123!` | `active` | Tài khoản chính (`first_setup_completed: true`, có Profile A & B) test login, session check/restore, xung đột link |
+| `other_user@example.com` | `CorrectPassword123!` | `active` | Tài khoản thứ 2 test chống chiếm đoạt chéo (`PROVIDER_ALREADY_LINKED`) |
+| `disabled@example.com` | `CorrectPassword123!` | `disabled` | Test kịch bản tài khoản bị khóa (`403 ACCOUNT_DISABLED`) |
+
+> [!NOTE] **Test đăng ký mới & nhận OTP thật qua Brevo:**  
+> Email OTP hiện gửi qua **Brevo HTTPS API** (mã `6 chữ số`, hiệu lực `10 phút`, nhập sai tối đa `5 lần`, cooldown gửi lại `60 giây`). Khi test đăng ký mới (`first_setup_completed: false` để test màn `s03`) nhiều lần chỉ với 1 Gmail, FE có thể dùng Gmail `+tag` (ví dụ `yourname+test1@gmail.com`) — OTP vẫn về đúng hộp thư Gmail chính (nhớ kiểm tra thêm mục *Spam / Quảng cáo* nếu không thấy ở *Hộp thư đến*).
+
+---
+
+## 4. Khung Định dạng Response Chuẩn (Envelope Format)
+
+### 4.1. Phản hồi Thành công (Success Envelope)
+```json
+{
+  "success": true,
+  "data": { ... },
+  "message": "MESSAGE_CODE"
+}
+```
+
+### 4.2. Phản hồi Thất bại (Error Envelope)
+```json
+{
+  "success": false,
+  "error": {
+    "code": "ERROR_CODE",
+    "message": "Mô tả lỗi dễ hiểu cho người dùng"
+  }
+}
+```
+
+---
+
+## 5. Chi tiết các API Endpoints (Flow 01)
+
+### 5.1. Health Check (Kiểm tra trạng thái Server)
+- **Method:** `GET` hoặc `HEAD`
+- **Routes:**
+  - `https://healthmata-api.onrender.com/` (Root probe)
+  - `https://healthmata-api.onrender.com/api/v1/auth/health`
+- **Auth Required:** `No`
+- **Response `200 OK`:**
+  ```json
+  {
+    "success": true,
+    "data": {
+      "status": "ok"
+    },
+    "message": "AUTH_HEALTH_OK"
+  }
+  ```
+
+---
+
+### 5.2. Đăng nhập bằng Email & Mật khẩu (`s02`)
+- **Method:** `POST`
+- **Route:** `https://healthmata-api.onrender.com/api/v1/auth/sign-in/email`
+- **Auth Required:** `No`
+- **Rate Limit:** `5 requests / 1 phút` theo IP
+- **Headers:**
+  - `Content-Type: application/json`
+  - `X-Correlation-ID: <UUID>` *(tùy chọn)*
+  - `Idempotency-Key: <UUID>` *(tùy chọn)*
+- **Request Body:**
+  ```json
+  {
+    "email": "test@example.com",
+    "password": "CorrectPassword123!",
+    "device_id": "optional-device-uuid",
+    "platform": "android"
+  }
+  ```
+- **Response `200 OK`:**
+  ```json
+  {
+    "success": true,
+    "data": {
+      "session": {
+        "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+        "refresh_token": "9f83c18b76e27419842c26f04754a631bc25252873fe736b...",
+        "token_type": "Bearer",
+        "expires_in": 900
+      },
+      "user": {
+        "id": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
+        "email": "test@example.com",
+        "account_status": "active",
+        "first_setup_completed": false
+      }
+    },
+    "message": "SIGN_IN_SUCCESS"
+  }
+  ```
+- **Quy tắc điều hướng Frontend (Navigation Rule):**
+  - Nếu `first_setup_completed == false` $\rightarrow$ Điều hướng sang màn hình **Onboarding / Tạo hồ sơ (`s03`)** (`POST /api/v1/profiles`).
+  - Nếu `first_setup_completed == true` $\rightarrow$ Điều hướng thẳng vào màn hình **Home / Today (`s04`)**.
+- **Error Responses:**
+  - **403 Tài khoản chưa xác minh OTP (`AUTH-03`):** Điều hướng sang màn `s24` và gọi `POST /auth/email-verifications` nếu cần gửi lại OTP.
+    ```json
+    {
+      "success": false,
+      "error": {
+        "code": "EMAIL_VERIFICATION_REQUIRED",
+        "message": "Please verify your email address before logging in."
+      }
+    }
+    ```
+  - **401 Sai email hoặc mật khẩu (Anti-Enumeration):**
+    ```json
+    {
+      "success": false,
+      "error": {
+        "code": "INVALID_CREDENTIALS",
+        "message": "Unable to log in. Check your details or try again."
+      }
+    }
+    ```
+  - **403 `ACCOUNT_DISABLED`**: Tài khoản bị khóa/xóa.
+  - **400 `AUTH_VALIDATION_ERROR`**: Email sai định dạng (bao gồm cả dạng RFC `"Name <a@b.com>"`) hoặc thiếu trường bắt buộc.
+  - **429 `RATE_LIMITED`**: Thử sai quá `5 lần/phút` (đọc header `Retry-After`).
+
+---
+
+### 5.3. Đăng nhập qua Google (Social Sign-In — `s02`)
+Client lấy Google ID Token từ Google SDK rồi gửi lên Backend xác thực server-side (`GOOGLE_CLIENT_ID`). V1.0 chỉ hỗ trợ Google (`provider: "google"`), **đã bỏ Facebook**.
+
+> [!IMPORTANT] **Cấu hình Google SDK trên Mobile/Web:**  
+> Trường `webClientId` (React Native Google Sign-In) hoặc `client_id` (Web) **bắt buộc phải khớp** với biến `GOOGLE_CLIENT_ID` đang cấu hình trên Render Backend để Backend xác minh đúng claim `aud`, nếu lệch sẽ trả về `401 INVALID_PROVIDER_TOKEN`.
+
+- **Method:** `POST`
+- **Route:** `https://healthmata-api.onrender.com/api/v1/auth/sign-in/social`
+- **Auth Required:** `No`
+- **Rate Limit:** `10 requests / 1 phút` theo IP
+- **Request Body:**
+  ```json
+  {
+    "provider": "google",
+    "identity_token": "eyJhbGciOiJSUzI1NiIsImtpZCI6...",
+    "nonce": "optional-random-nonce",
+    "device_id": "optional-device-uuid",
+    "platform": "ios"
+  }
+  ```
+- **Response `200 OK` (Đăng nhập thành công):**
+  ```json
+  {
+    "success": true,
+    "data": {
+      "session": {
+        "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+        "refresh_token": "7c82a17a65d14308821b15e03643b520...",
+        "token_type": "Bearer",
+        "expires_in": 900
+      },
+      "user": {
+        "id": "c1aebc99-9c0b-4ef8-bb6d-6bb9bd380b22",
+        "email": "patient.google@gmail.com",
+        "account_status": "active",
+        "first_setup_completed": false
+      }
+    },
+    "message": "SOCIAL_SIGN_IN_SUCCESS"
+  }
+  ```
+- **Error Responses:**
+  - **409 `ACCOUNT_LINK_REQUIRED` (Không tự động gộp tài khoản):** Email Google trùng với một tài khoản mật khẩu có sẵn chưa liên kết. Frontend điều hướng user đăng nhập tài khoản gốc rồi gọi `POST /auth/providers/link`.
+    ```json
+    {
+      "success": false,
+      "error": {
+        "code": "ACCOUNT_LINK_REQUIRED",
+        "message": "This email is already used for a HealMata account. Log in to that account to continue linking."
+      }
+    }
+    ```
+  - **400 `AUTH_VALIDATION_ERROR`**: `provider` không phải `"google"` (ví dụ gửi `"facebook"`), trả `"Provider must be google."`.
+  - **401 `INVALID_PROVIDER_TOKEN`**: Google ID Token hết hạn, sai chữ ký hoặc sai `GOOGLE_CLIENT_ID` (`aud`).
+  - **422 `EMAIL_MISSING`**: Token Google không chứa email đã xác minh.
+
+---
+
+### 5.4. Liên kết Tài khoản Google (`s26`)
+Thực hiện sau khi người dùng đã đăng nhập vào tài khoản HealMata và muốn liên kết thêm Google vào tài khoản hiện tại.
+
+- **Method:** `POST`
+- **Route:** `https://healthmata-api.onrender.com/api/v1/auth/providers/link`
+- **Auth Required:** **`Yes` (`Authorization: Bearer <access_token>`)**
+- **Rate Limit:** `10 requests / 1 phút` theo `userID`
+- **Request Body:**
+  ```json
+  {
+    "provider": "google",
+    "identity_token": "eyJhbGciOiJSUzI1NiIsImtpZCI6..."
+  }
+  ```
+- **Response `200 OK`:**
+  ```json
+  {
+    "success": true,
+    "data": {
+      "provider": "google",
+      "linked_at": "2026-11-03T07:15:00Z"
+    },
+    "message": "PROVIDER_LINKED_SUCCESS"
+  }
+  ```
+- **Error Responses:**
+  - **401 `AUTH_UNAUTHORIZED` / `SESSION_EXPIRED`**: Thiếu hoặc hết hạn Access Token.
+  - **409 `PROVIDER_ALREADY_LINKED`**: Tài khoản Google này đã liên kết với người dùng khác.
+  - **409 `EMAIL_CONFLICT`**: Email trên Google không trùng email tài khoản đang đăng nhập.
+  - **400 `AUTH_VALIDATION_ERROR`**: `provider` khác `"google"`.
+
+---
+
+### 5.5. Kiểm tra & Làm mới Phiên Đăng nhập (`sta01` — Session Check & Token Rotation)
+
+#### Kiểm tra phiên hiện tại (không xoay vòng Refresh Token)
+Gọi khi khởi động app (`sta01`) nếu client đang còn `access_token` hợp lệ để kiểm tra nhanh trạng thái tài khoản và gate điều hướng (`next_step`):
+- **Method:** `GET`
+- **Route:** `https://healthmata-api.onrender.com/api/v1/auth/session`
+- **Auth Required:** `Yes` (`Authorization: Bearer <access_token>`)
+- **Rate Limit:** `60 requests / 1 phút` theo `userID`
+- **Response `200 OK`:**
+  ```json
+  {
+    "success": true,
+    "data": {
+      "authenticated": true,
+      "email_verified": true,
+      "next_step": "COMPLETE_PROFILE",
+      "user": {
+        "id": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
+        "email": "test@example.com",
+        "account_status": "active",
+        "first_setup_completed": false
+      }
+    },
+    "message": "SESSION_VALID"
+  }
+  ```
+- **Giá trị `next_step` để Frontend điều hướng:**
+  - `"VERIFY_EMAIL"` $\rightarrow$ Màn xác minh email (`s24`).
+  - `"COMPLETE_PROFILE"` $\rightarrow$ Màn thiết lập hồ sơ (`s03`).
+  - `"READY"` $\rightarrow$ Màn chính (`s04` / `s05`).
+- **Error Responses:** `401 AUTH_UNAUTHORIZED` (thiếu/sai token), `401 SESSION_EXPIRED` (access token hết hạn — khi đó gọi `POST /auth/session/restore`), `403 ACCOUNT_DISABLED`.
+
+#### Làm mới Phiên (Token Rotation)
+Gọi khi khởi động app hoặc khi `GET /auth/session` / API nghiệp vụ trả `401 SESSION_EXPIRED`:
+
+- **Method:** `POST`
+- **Route:** `https://healthmata-api.onrender.com/api/v1/auth/session/restore`
+- **Auth Required:** `No` (Gửi `refresh_token` trong Body)
+- **Rate Limit:** `10 requests / 1 phút` theo IP
+- **Request Body:**
+  ```json
+  {
+    "refresh_token": "9f83c18b76e27419842c26f04754a631bc25252873fe736b...",
+    "device_id": "optional-device-uuid"
+  }
+  ```
+- **Response `200 OK`:**
+  ```json
+  {
+    "success": true,
+    "data": {
+      "session": {
+        "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.new_token...",
+        "refresh_token": "4a71b29c87f38520953d37e15865b742cd36363984ef847c...",
+        "token_type": "Bearer",
+        "expires_in": 900
+      },
+      "user": {
+        "id": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
+        "email": "test@example.com",
+        "account_status": "active",
+        "first_setup_completed": true
+      }
+    },
+    "message": "SESSION_RESTORED"
+  }
+  ```
+- **Error Responses & Bảo mật (Token Reuse Detection):**
+  - **401 `SESSION_EXPIRED`**: `refresh_token` không tồn tại hoặc đã hết hạn (mặc định 7 ngày).
+  - **401 `SESSION_REVOKED`**: `refresh_token` đã bị xoay vòng/thu hồi trước đó mà vẫn gửi lại $\rightarrow$ Backend lập tức thu hồi toàn bộ phiên của user $\rightarrow$ Frontend **bắt buộc** xóa Secure Storage và điều hướng về `s02`.
+  - **403 `ACCOUNT_DISABLED`**: Tài khoản bị khóa.
+
+---
+
+### 5.6. Khôi phục Mật khẩu (`s25` — 2 bước OTP)
+**Chính sách OTP:** Mã `6 chữ số`, hiệu lực `10 phút`, nhập sai tối đa `5 lần` (lần 6 trở đi bị khóa mã, phải xin mã mới), cooldown gửi lại `60 giây`.
+
+#### Bước 1: Yêu cầu gửi mã OTP khôi phục
+- **Method:** `POST`
+- **Route:** `https://healthmata-api.onrender.com/api/v1/auth/recovery`
+- **Auth Required:** `No`
+- **Rate Limit:** `3 requests / 5 phút` theo IP *(kèm cooldown OTP 60s ở tầng service)*
+- **Request Body:**
+  ```json
+  {
+    "email": "patient@example.com"
+  }
+  ```
+- **Response `200 OK` (Anti-User Enumeration):**
+  Luôn trả về cấu trúc giống nhau dù email có tồn tại hay không:
+  ```json
+  {
+    "success": true,
+    "data": {
+      "delivery_channel": "email",
+      "resend_available_in_seconds": 60
+    },
+    "message": "RECOVERY_INSTRUCTIONS_SENT"
+  }
+  ```
+
+#### Bước 2: Xác nhận mã OTP & Đặt mật khẩu mới
+- **Method:** `POST`
+- **Route:** `https://healthmata-api.onrender.com/api/v1/auth/recoveries/confirm`
+- **Auth Required:** `No`
+- **Rate Limit:** `10 requests / 1 phút` theo IP
+- **Quy tắc mật khẩu mới (`AUTH-02`):** Độ dài **8–72 bytes**, bắt buộc có ít nhất 1 chữ hoa (`A-Z`), 1 chữ thường (`a-z`), 1 chữ số (`0-9`), và 1 ký tự đặc biệt.
+- **Request Body:**
+  ```json
+  {
+    "email": "patient@example.com",
+    "code": "123456",
+    "new_password": "NewStrongPassword1!"
+  }
+  ```
+- **Response `200 OK`:**
+  Đổi mật khẩu thành công và **thu hồi toàn bộ phiên đang đăng nhập** trên mọi thiết bị:
+  ```json
+  {
+    "success": true,
+    "data": {
+      "email": "patient@example.com",
+      "sessions_revoked": true
+    },
+    "message": "PASSWORD_RESET_SUCCESS"
+  }
+  ```
+- **Error Responses:**
+  - **400 `WEAK_PASSWORD`**: Mật khẩu mới không đạt chuẩn 8–72 bytes + hoa/thường/số/ký tự đặc biệt.
+    ```json
+    {
+      "success": false,
+      "error": {
+        "code": "WEAK_PASSWORD",
+        "message": "Password must be 8-72 characters and include uppercase, lowercase, number, and special character."
+      }
+    }
+    ```
+  - **400 `OTP_INVALID_OR_EXPIRED`**: Sai mã OTP, quá 10 phút, đã dùng hoặc vượt quá 5 lần thử sai.
+    ```json
+    {
+      "success": false,
+      "error": {
+        "code": "OTP_INVALID_OR_EXPIRED",
+        "message": "Verification code is invalid, expired, or has exceeded maximum attempts."
+      }
+    }
+    ```
+  - **400 `AUTH_VALIDATION_ERROR`**: Email sai định dạng hoặc thiếu trường bắt buộc.
+  - **403 `ACCOUNT_DISABLED`**: Tài khoản đang bị khóa/vô hiệu hóa.
+
+---
+
+### 5.7. Đăng ký Tài khoản Email & Xác minh OTP (`s23`, `s24` — 3 bước)
+
+#### Bước 1: Đăng ký tài khoản mới (`s23`)
+- **Method:** `POST`
+- **Route:** `https://healthmata-api.onrender.com/api/v1/auth/registrations`
+- **Auth Required:** `No`
+- **Rate Limit:** `5 requests / 1 phút` theo IP
+- **Ràng buộc input:**
+  - `email`: Bắt buộc, định dạng email chuẩn (từ chối dạng `"Alice <a@b.com>"`), backend tự `trim` + `lowercase`.
+  - `password`: Bắt buộc, chuẩn `AUTH-02` (8–72 bytes, có chữ hoa, chữ thường, số, ký tự đặc biệt).
+  - `full_name`: Tùy chọn, tối đa `255` ký tự (`utf8` runes).
+- **Request Body:**
+  ```json
+  {
+    "email": "patient.new@example.com",
+    "password": "StrongPassword1!",
+    "full_name": "Nguyen Van A"
+  }
+  ```
+- **Response `201 Created`:**
+  Tạo user với `email_verified_at = NULL`, gửi OTP 6 số qua email và yêu cầu xác minh tại màn `s24`:
+  ```json
+  {
+    "success": true,
+    "data": {
+      "email": "patient.new@example.com",
+      "verification_required": true
+    },
+    "message": "REGISTRATION_VERIFICATION_REQUIRED"
+  }
+  ```
+- **Error Responses:**
+  - **400 `WEAK_PASSWORD`**: Mật khẩu yếu.
+  - **400 `AUTH_VALIDATION_ERROR`**: Email sai định dạng hoặc `full_name > 255` ký tự.
+  - **409 `REGISTRATION_CONFLICT`**: Email đã tồn tại trong hệ thống.
+    ```json
+    {
+      "success": false,
+      "error": {
+        "code": "REGISTRATION_CONFLICT",
+        "message": "Unable to create account with this email. Please sign in or use account recovery."
+      }
+    }
+    ```
+
+#### Bước 2: Gửi / Gửi lại mã OTP xác minh Email (`s24`)
+- **Method:** `POST`
+- **Route:** `https://healthmata-api.onrender.com/api/v1/auth/email-verifications`
+- **Auth Required:** `No`
+- **Rate Limit:** `5 requests / 5 phút` theo IP *(cooldown OTP 60s)*
+- **Request Body:**
+  ```json
+  {
+    "email": "patient.new@example.com"
+  }
+  ```
+- **Response `200 OK`:**
+  ```json
+  {
+    "success": true,
+    "data": {
+      "delivery_channel": "email",
+      "resend_available_in_seconds": 60
+    },
+    "message": "EMAIL_VERIFICATION_SENT"
+  }
+  ```
+
+#### Bước 3: Xác nhận mã OTP Email (`s24`)
+- **Method:** `POST`
+- **Route:** `https://healthmata-api.onrender.com/api/v1/auth/email-verifications/confirm`
+- **Auth Required:** `No`
+- **Rate Limit:** `10 requests / 1 phút` theo IP
+- **Request Body:**
+  ```json
+  {
+    "email": "patient.new@example.com",
+    "code": "123456"
+  }
+  ```
+- **Response `200 OK`:**
+  ```json
+  {
+    "success": true,
+    "data": {
+      "email": "patient.new@example.com",
+      "verified": true
+    },
+    "message": "EMAIL_VERIFIED"
+  }
+  ```
+  *(Sau bước này, Frontend điều hướng về `s02` để người dùng đăng nhập và nhận `session` tokens).*
+- **Error Responses:** `400 OTP_INVALID_OR_EXPIRED`, `400 AUTH_VALIDATION_ERROR`, `403 ACCOUNT_DISABLED`, `429 RATE_LIMITED`.
+
+---
+
+### 5.8. Hồ sơ Bệnh nhân & Onboarding (`s03`, `s05`)
+
+#### Lấy danh sách hồ sơ của tài khoản đang đăng nhập
+- **Method:** `GET`
+- **Route:** `https://healthmata-api.onrender.com/api/v1/profiles`
+- **Auth Required:** `Yes` (`Authorization: Bearer <access_token>`)
+- **Rate Limit:** `60 requests / 1 phút` theo `userID`
+- **Response `200 OK`:**
+  ```json
+  {
+    "success": true,
+    "data": {
+      "items": [
+        {
+          "profile_id": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
+          "owner_account_id": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
+          "display_name": "Test Patient Mai",
+          "timezone": "Asia/Ho_Chi_Minh",
+          "created_at": "2026-11-09T07:00:00Z",
+          "updated_at": "2026-11-09T07:00:00Z"
+        }
+      ]
+    },
+    "message": "PROFILES_FOUND"
+  }
+  ```
+  *(Nếu user mới chưa tạo hồ sơ nào, `items` luôn là mảng rỗng `[]`, không bao giờ là `null`).*
+
+#### Tạo hồ sơ mới (hoàn tất Onboarding `s03`)
+- **Method:** `POST`
+- **Route:** `https://healthmata-api.onrender.com/api/v1/profiles`
+- **Auth Required:** `Yes` (`Authorization: Bearer <access_token>`)
+- **Rate Limit:** `20 requests / 1 phút` theo `userID`
+- **Request Body:**
+  ```json
+  {
+    "display_name": "Patient Mai",
+    "timezone": "Asia/Ho_Chi_Minh"
+  }
+  ```
+  - `display_name`: Bắt buộc, khác rỗng sau khi trim, tối đa `255` ký tự.
+  - `timezone`: Tùy chọn; phải là tên IANA timezone hợp lệ (nếu bỏ trống mặc định `"Asia/Ho_Chi_Minh"`).
+  - **Side effect:** Trong cùng 1 transaction, backend tạo bản ghi trong `profiles` và cập nhật `users.first_setup_completed = true`.
+- **Response `201 Created`:**
+  ```json
+  {
+    "success": true,
+    "data": {
+      "profile_id": "d2f1a8c4-3b9e-4c11-9a22-8f12c3456789",
+      "owner_account_id": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
+      "display_name": "Patient Mai",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "created_at": "2026-12-14T03:00:00Z",
+      "updated_at": "2026-12-14T03:00:00Z"
+    },
+    "message": "PROFILE_CREATED"
+  }
+  ```
+- **Error Responses (Profile Module):**
+  - **401 `AUTH_UNAUTHORIZED` / `SESSION_EXPIRED`** (từ middleware `RequireAuth`) hoặc `AUTH_REQUIRED` (nếu thiếu user context).
+  - **422 `VALIDATION_FAILED`**: `display_name` rỗng / > 255 ký tự, JSON sai hoặc `timezone` không thuộc chuẩn IANA.
+    ```json
+    {
+      "success": false,
+      "error": {
+        "code": "VALIDATION_FAILED",
+        "message": "timezone must be a valid IANA timezone name."
+      }
+    }
+    ```
+
+---
+
+### 5.9. Đăng xuất & Thu hồi Phiên (`s19` — Logout / Revoke Session)
+- **Method:** `DELETE`
+- **Route:** `https://healthmata-api.onrender.com/api/v1/auth/session`
+- **Auth Required:** `Yes` (`Authorization: Bearer <access_token>`)
+- **Rate Limit:** `10 requests / 1 phút` theo `userID`
+- **Request Body:**
+  ```json
+  {
+    "refresh_token": "9f83c18b76e27419842c26f04754a631bc25252873fe736b",
+    "all_devices": false
+  }
+  ```
+  *(Truyền `all_devices: true` để thu hồi toàn bộ phiên đăng nhập trên mọi thiết bị).*
+- **Response `200 OK`:**
+  ```json
+  {
+    "success": true,
+    "data": {
+      "logged_out_at": "2026-11-16T10:20:00Z"
+    },
+    "message": "LOGOUT_SUCCESS"
+  }
+  ```
+- **Xử lý phía Frontend/Mobile (Bắt buộc):**
+  1. Gửi `DELETE /api/v1/auth/session`.
+  2. Dù thành công hay offline, client bắt buộc xóa `access_token` và `refresh_token` khỏi Keychain / EncryptedSharedPreferences, xóa cache dữ liệu cục bộ, reset Global State và điều hướng về `s02`.
+
+---
+
+## 6. Bảng Tổng hợp Mã Lỗi Chuẩn Hóa (Flow 01: Auth & Profiles)
+
+| Error Code | HTTP Status | Nguồn | Ý nghĩa & Hướng dẫn xử lý cho Frontend |
+| :--- | :---: | :--- | :--- |
+| `AUTH_BAD_REQUEST` | 400 | Auth | Cú pháp JSON không hợp lệ. |
+| `AUTH_VALIDATION_ERROR` | 400 | Auth | Thiếu trường bắt buộc, email sai định dạng, `full_name > 255`, hoặc `provider != "google"`. |
+| `WEAK_PASSWORD` | 400 | Auth | Mật khẩu không đạt chuẩn `AUTH-02` (8–72 bytes, chữ hoa, chữ thường, số, ký tự đặc biệt). |
+| `OTP_INVALID_OR_EXPIRED` | 400 | Auth | Mã OTP sai, hết hạn (`10 phút`), đã dùng hoặc nhập sai quá `5 lần`. |
+| `AUTH_UNAUTHORIZED` | 401 | Auth / MW | Thiếu hoặc sai format `Authorization: Bearer <token>`. |
+| `AUTH_REQUIRED` | 401 | Profile | Thiếu ngữ cảnh user đã xác thực khi truy cập `/profiles`. |
+| `INVALID_CREDENTIALS` | 401 | Auth | Sai email hoặc mật khẩu (chống dò quét thông tin). |
+| `INVALID_PROVIDER_TOKEN` | 401 | Auth | Google ID Token hết hạn, giả mạo hoặc sai `GOOGLE_CLIENT_ID`. |
+| `SESSION_EXPIRED` | 401 | Auth / MW | Access Token hoặc Refresh Token đã hết hạn. Gọi `/session/restore` hoặc đăng nhập lại. |
+| `SESSION_REVOKED` | 401 | Auth | Refresh Token cũ bị tái sử dụng / thu hồi toàn phiên. Xóa token và đẩy về `s02`. |
+| `ACCOUNT_DISABLED` | 403 | Auth / MW | Tài khoản bị khóa (`disabled` hoặc `deleted`). |
+| `EMAIL_VERIFICATION_REQUIRED` | 403 | Auth | Tài khoản Email chưa xác minh OTP (`email_verified_at == NULL`). Chuyển sang `s24`. |
+| `REGISTRATION_CONFLICT` | 409 | Auth | Email đã tồn tại khi đăng ký (`s23`). Gợi ý đăng nhập hoặc khôi phục mật khẩu. |
+| `ACCOUNT_LINK_REQUIRED` | 409 | Auth | Email Google trùng tài khoản mật khẩu có sẵn. Đăng nhập mật khẩu rồi gọi `/providers/link`. |
+| `PROVIDER_ALREADY_LINKED` | 409 | Auth | Tài khoản Google đã gắn với user HealMata khác. |
+| `EMAIL_CONFLICT` | 409 | Auth | Email từ Google không khớp với email tài khoản đang đăng nhập khi link. |
+| `EMAIL_MISSING` | 422 | Auth | Tài khoản Google không cung cấp email đã xác minh. |
+| `VALIDATION_FAILED` | 422 | Profile | Thiếu/vượt quá độ dài `display_name` hoặc `timezone` không hợp lệ IANA. |
+| `RATE_LIMITED` | 429 | Auth / MW | Vượt ngưỡng giới hạn request. Đọc header `Retry-After` để hiển thị đếm ngược. |
+| `AUTH_INTERNAL_ERROR` / `INTERNAL_ERROR` | 500 | Auth / Profile | Lỗi máy chủ nội bộ. Hiển thị thông báo thử lại sau. |
+
+---
+
+## 7. Bảng Rate Limit & Checklist Kiểm thử Tích hợp FE (Flow 01)
+
+### 7.1. Ngưỡng Rate Limit đang áp dụng
+| Endpoint | Ngưỡng tối đa | Khóa giới hạn (Key) |
+| :--- | :---: | :---: |
+| `POST /auth/registrations` | `5 req / 1 phút` | Client IP |
+| `POST /auth/email-verifications` | `5 req / 5 phút` | Client IP *(kèm OTP cooldown 60s)* |
+| `POST /auth/email-verifications/confirm` | `10 req / 1 phút` | Client IP |
+| `POST /auth/sign-in/email` | `5 req / 1 phút` | Client IP |
+| `POST /auth/sign-in/social` | `10 req / 1 phút` | Client IP |
+| `POST /auth/recovery` | `3 req / 5 phút` | Client IP *(kèm OTP cooldown 60s)* |
+| `POST /auth/recoveries/confirm` | `10 req / 1 phút` | Client IP |
+| `GET /auth/session` | `60 req / 1 phút` | `userID` |
+| `POST /auth/session/restore` | `10 req / 1 phút` | Client IP |
+| `POST /auth/providers/link` | `10 req / 1 phút` | `userID` |
+| `DELETE /auth/session` | `10 req / 1 phút` | `userID` |
+| `GET /profiles` | `60 req / 1 phút` | `userID` |
+| `POST /profiles` | `20 req / 1 phút` | `userID` |
+
+### 7.2. Kịch bản E2E FE cần test trước khi bàn giao Flow 01
+1. **Đăng ký mới (`s23` $\rightarrow$ `s24` $\rightarrow$ `s02` $\rightarrow$ `s03`)**:
+   - Đăng ký mật khẩu yếu $\rightarrow$ chặn `400 WEAK_PASSWORD`.
+   - Đăng ký hợp lệ $\rightarrow$ nhận `201 REGISTRATION_VERIFICATION_REQUIRED`.
+   - Thử đăng nhập ngay trước khi nhập OTP $\rightarrow$ nhận `403 EMAIL_VERIFICATION_REQUIRED` $\rightarrow$ điều hướng `s24`.
+   - Nhập OTP 6 số từ email vào `/email-verifications/confirm` $\rightarrow$ `200 EMAIL_VERIFIED`.
+   - Đăng nhập lại (`s02`) $\rightarrow$ `200 SIGN_IN_SUCCESS` với `first_setup_completed: false` $\rightarrow$ chuyển sang `s03`.
+   - Tạo hồ sơ `POST /profiles` $\rightarrow$ `201 PROFILE_CREATED` (`first_setup_completed` tự chuyển thành `true`).
+2. **Quên mật khẩu (`s25`)**:
+   - Gọi `POST /auth/recovery` $\rightarrow$ nhận `200 RECOVERY_INSTRUCTIONS_SENT`.
+   - Gọi `POST /auth/recoveries/confirm` với OTP + `new_password` $\rightarrow$ `200 PASSWORD_RESET_SUCCESS` (`sessions_revoked: true`).
+   - Thử dùng `refresh_token` cũ gọi `/session/restore` $\rightarrow$ nhận `401 SESSION_REVOKED` (xác nhận toàn bộ phiên cũ đã bị hủy).
+3. **Google Sign-In & Account Linking (`s02` $\rightarrow$ `s26`)**:
+   - Đăng nhập Google với email đã có tài khoản mật khẩu chưa link $\rightarrow$ nhận `409 ACCOUNT_LINK_REQUIRED`.
+   - Đăng nhập mật khẩu lấy `access_token` $\rightarrow$ gọi `POST /auth/providers/link` $\rightarrow$ `200 PROVIDER_LINKED_SUCCESS`.
+   - Đăng xuất (`DELETE /auth/session`) rồi đăng nhập lại bằng Google $\rightarrow$ `200 SOCIAL_SIGN_IN_SUCCESS`.
+
+### 7.3. Quy tắc Axios / Fetch Interceptor bắt buộc phía Frontend
+1. **Single-Flight Refresh Queue (Tránh kích hoạt nhầm `401 SESSION_REVOKED`):**
+   - Backend áp dụng **Refresh Token Rotation** + **Token Reuse Detection**. Nếu màn hình gọi 2–3 API song song và cùng nhận `401 SESSION_EXPIRED`, Interceptor **chỉ được gọi `POST /auth/session/restore` đúng 1 lần** (dùng mutex / shared Promise) rồi gắn token mới cho các request đang chờ.
+   - Nếu gọi `/auth/session/restore` 2 lần đồng thời với cùng 1 `refresh_token` cũ, request thứ 2 sẽ bị coi là lộ token và trả `401 SESSION_REVOKED` (thu hồi toàn bộ phiên).
+2. **Xử lý `429 RATE_LIMITED`:**
+   - Khi nhận HTTP `429`, đọc header `Retry-After` (tính bằng giây) để hiển thị đồng hồ đếm ngược khóa nút gửi OTP / đăng nhập tương ứng.
+3. **Khởi động app (`sta01`):**
+   - Nếu có `access_token` trong Secure Storage $\rightarrow$ gọi `GET /api/v1/auth/session` để điều hướng theo `next_step` (`VERIFY_EMAIL` $\rightarrow$ `s24`, `COMPLETE_PROFILE` $\rightarrow$ `s03`, `READY` $\rightarrow$ `s04`/`s05`).
+   - Nếu `GET /auth/session` trả `401 SESSION_EXPIRED` $\rightarrow$ gọi `POST /api/v1/auth/session/restore` bằng `refresh_token`. Nếu restore cũng trả `401` (`SESSION_EXPIRED` / `SESSION_REVOKED`) $\rightarrow$ xóa Secure Storage và đưa về `s02`.
+
+---
+
+# PHẦN 2: FLOW 02 — QUẢN LÝ LỊCH UỐNG THUỐC (MEDICATION MODULE)
+*(Đối chiếu Prototype Flow 02: Màn s10, s11, s11-review, s28, s11-edit và popup HM-POP-04)*
+
+## 1. Khái niệm Cốt lõi & Quy tắc Tích hợp cho Frontend
+
+### 1.1. Header bắt buộc cho tất cả API Medication
+- **Authorization:** `Bearer <access_token>` (Bắt buộc). Backend tự động trích xuất Account ID từ token và kiểm tra quyền sở hữu đối với `profileId`. Không bao giờ tin cậy ID gửi từ client.
+- **Idempotency-Key:** Header `Idempotency-Key: <UUID>` **bắt buộc** đối với tất cả các thao tác ghi (`POST` tạo lịch, `PATCH` sửa lịch, `POST` dừng lịch).
+  - Client tự sinh một chuỗi UUID v4 trước khi gửi request.
+  - Khi gặp lỗi mạng / timeout / chưa rõ kết quả: Client gửi lại **chính xác** request với cùng `Idempotency-Key`.
+  - Backend cam kết thực thi đúng 1 lần duy nhất và trả về kết quả đã lưu mà không tạo bản ghi mới hay tăng version nhiều lần.
+
+### 1.2. Optimistic Concurrency Control (OCC)
+- Khi chỉnh sửa (`PATCH`) hoặc dừng lịch (`POST .../stop`), client **bắt buộc** gửi kèm `expected_version` (phiên bản hiện tại client đang giữ).
+- Nếu phiên bản trên server đã bị thay đổi bởi thiết bị/phiên khác $\rightarrow$ Server trả về `409 Conflict` với mã lỗi `VERSION_CONFLICT`.
+- **Xử lý trên Frontend:** Khi nhận `409 VERSION_CONFLICT`, Frontend gọi lại `GET` để tải phiên bản mới nhất, thông báo người dùng và hiển thị dữ liệu mới.
+
+### 1.3. Định dạng Quy tắc lặp lại (Recurrence Rule)
+Áp dụng trong `CreateScheduleRequest` và `UpdateScheduleRequest`:
+- `type`: `"DAILY"` (Hằng ngày), `"WEEKDAYS"` (Các ngày trong tuần), `"ONE_TIME"` (Một lần duy nhất).
+- `local_times`: Mảng các mốc giờ uống dạng `["HH:mm"]` theo định dạng 24h (ví dụ `["08:00", "20:00"]`).
+- `start_date`: Định dạng ngày bắt đầu `YYYY-MM-DD` (bắt buộc).
+- `end_date`: Định dạng ngày kết thúc `YYYY-MM-DD` (tùy chọn).
+- `days_of_week`: Mảng số nguyên `[1, 2, ..., 7]` (1=Thứ 2, ..., 7=Chủ nhật) khi `type` là `"WEEKDAYS"`.
+
+---
+
+## 2. Dữ liệu Hồ Sơ & Lịch Thuốc Mẫu có sẵn trên Render Database
+
+Hệ thống cơ sở dữ liệu trên Render đã được seed sẵn các hồ sơ và lịch thuốc mẫu để Frontend kiểm thử ngay các luồng nghiệp vụ mà không cần tự tạo dữ liệu phức tạp:
+
+| Dữ liệu | Giá trị ID (UUID) | Thuộc tài khoản | Mục đích sử dụng cho Frontend |
+| :--- | :--- | :---: | :--- |
+| **Profile ID chính (Profile A)** | `a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11` | `test@example.com` | Hồ sơ chính (*Test Patient Mai*). Sử dụng làm `{profileId}` cho các API: Tạo lịch mới, Lấy danh sách, Sửa lịch, Dừng lịch. |
+| **Profile ID phụ (Profile B)** | `a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a99` | `test@example.com` | Hồ sơ thứ 2 của cùng người dùng (*Profile B*). Dùng để test tính năng chuyển đổi hồ sơ trên app và kiểm tra lọc danh sách không bị lẫn lộn. |
+| **Profile ID của người khác** | `b0eebc99-9c0b-4ef8-bb6d-6bb9bd380a22` | `other_user@example.com` | Hồ sơ thuộc người dùng khác. Sử dụng để test bảo mật: nếu dùng token của `test@example.com` mà gọi vào ID này sẽ nhận đúng mã lỗi `403 ACCESS_DENIED`. |
+| **Schedule ID đã dừng sẵn** | `11e5b674-fa54-47ec-bec4-b07c662021c6` | `test@example.com` | Lịch thuốc mẫu đã ở trạng thái `STOPPED` (*Viên uống bổ não ngày làm việc*). Dùng để FE test giao diện màn hình s28 hiển thị lịch đã dừng và disable nút dừng. |
+
+---
+
+## 3. Chi tiết các API Endpoints (Flow 02)
+
+### 2.1. Tạo Lịch Uống Thuốc Mới
+Tạo lịch uống thuốc mới cho một hồ sơ bệnh nhân, tự động sinh các liều uống dự kiến (Dose Occurrences) trong 30 ngày tới.
+- **Màn hình trong Prototype:** `s11-review`
+- **Method:** `POST`
+- **Route:** `https://healthmata-api.onrender.com/api/v1/profiles/{profileId}/medication-schedules`
+- **Headers:**
+  - `Authorization: Bearer <access_token>`
+  - `Idempotency-Key: <UUID>`
+  - `Content-Type: application/json`
+- **Request Body:**
+  ```json
+  {
+    "medication_name": "Amlodipine 5mg",
+    "instructions": "Uống 1 viên sau bữa ăn sáng",
+    "recurrence": {
+      "type": "DAILY",
+      "local_times": ["08:00"],
+      "start_date": "2026-11-10",
+      "end_date": "2026-12-10"
+    },
+    "timezone": "Asia/Ho_Chi_Minh"
+  }
+  ```
+  *(Trường `timezone` tùy chọn; nếu bỏ trống, backend sẽ tự động lấy múi giờ của profile hoặc mặc định `Asia/Ho_Chi_Minh`)*.
+- **Response `201 Created`:**
+  ```json
+  {
+    "success": true,
+    "data": {
+      "operation_id": "c1f72740-9ec8-417c-a496-e2609fa2a884",
+      "operation_status": "SUCCEEDED",
+      "profile_id": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
+      "schedule_id": "18f99e3d-71b3-4638-b7eb-d119fcdae580",
+      "version": 1,
+      "status": "ACTIVE",
+      "effective_at": "2026-11-09T08:00:00Z",
+      "occurrences_count": 31
+    },
+    "message": "MEDICATION_SCHEDULE_CREATED"
+  }
+  ```
+
+---
+
+### 2.2. Danh Sách Lịch Thuốc của Hồ Sơ (Phân Trang & Lọc)
+Lấy danh sách các lịch thuốc đang quản lý trong hồ sơ, hỗ trợ phân trang và lọc theo trạng thái hiệu lực.
+- **Màn hình trong Prototype:** `s10` (Thuốc của tôi)
+- **Method:** `GET`
+- **Route:** `https://healthmata-api.onrender.com/api/v1/profiles/{profileId}/medication-schedules`
+- **Query Parameters:**
+  - `page`: Số thứ tự trang (mặc định: `1`, số nguyên $> 0$).
+  - `limit`: Số phần tử trên mỗi trang (mặc định: `20`, tối đa `100`).
+  - `status`: Lọc theo trạng thái: `"ACTIVE"` (Đang hiệu lực) hoặc `"STOPPED"` (Đã dừng). Bỏ trống để lấy tất cả.
+- **Ví dụ gọi:** `GET /profiles/{profileId}/medication-schedules?page=1&limit=20&status=ACTIVE`
+- **Headers:** `Authorization: Bearer <access_token>`
+- **Response `200 OK`:**
+  ```json
+  {
+    "success": true,
+    "data": {
+      "items": [
+        {
+          "schedule_id": "18f99e3d-71b3-4638-b7eb-d119fcdae580",
+          "profile_id": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
+          "status": "ACTIVE",
+          "version": 1,
+          "medication_name": "Amlodipine 5mg",
+          "instructions": "Uống 1 viên sau bữa ăn sáng",
+          "recurrence": {
+            "type": "DAILY",
+            "local_times": ["08:00"],
+            "start_date": "2026-11-10",
+            "end_date": "2026-12-10"
+          },
+          "effective_period": {
+            "start_date": "2026-11-10",
+            "end_date": "2026-12-10"
+          },
+          "timezone": "Asia/Ho_Chi_Minh",
+          "effective_at": "2026-11-09T08:00:00Z",
+          "reminder_status": {
+            "enabled": true,
+            "updated_at": "2026-11-09T08:00:00Z"
+          },
+          "created_at": "2026-11-09T08:00:00Z",
+          "updated_at": "2026-11-09T08:00:00Z"
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 20,
+        "total_items": 1,
+        "total_pages": 1,
+        "has_more": false
+      }
+    },
+    "message": "MEDICATION_SCHEDULES_FOUND"
+  }
+  ```
+  *(Khi profile chưa có lịch nào, backend luôn trả về `items: []` rỗng, tuyệt đối không trả `null`)*.
+
+---
+
+### 2.3. Chi Tiết Lịch Uống Thuốc
+Lấy thông tin snapshot phiên bản hiện tại của một lịch thuốc.
+- **Màn hình trong Prototype:** `s28` (Chi tiết lịch thuốc)
+- **Method:** `GET`
+- **Route:** `https://healthmata-api.onrender.com/api/v1/profiles/{profileId}/medication-schedules/{scheduleId}`
+- **Headers:** `Authorization: Bearer <access_token>`
+- **Response `200 OK`:**
+  ```json
+  {
+    "success": true,
+    "data": {
+      "schedule_id": "18f99e3d-71b3-4638-b7eb-d119fcdae580",
+      "profile_id": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
+      "status": "ACTIVE",
+      "version": 1,
+      "medication_name": "Amlodipine 5mg",
+      "instructions": "Uống 1 viên sau bữa ăn sáng",
+      "recurrence": {
+        "type": "DAILY",
+        "local_times": ["08:00"],
+        "start_date": "2026-11-10",
+        "end_date": "2026-12-10"
+      },
+      "effective_period": {
+        "start_date": "2026-11-10",
+        "end_date": "2026-12-10"
+      },
+      "timezone": "Asia/Ho_Chi_Minh",
+      "effective_at": "2026-11-09T08:00:00Z",
+      "created_at": "2026-11-09T08:00:00Z",
+      "updated_at": "2026-11-09T08:00:00Z"
+    },
+    "message": "MEDICATION_SCHEDULE_FOUND"
+  }
+  ```
+
+---
+
+### 2.4. Chỉnh Sửa Lịch Uống Thuốc (OCC & Idempotency)
+Cập nhật thông tin lịch thuốc (tên thuốc, giờ uống, chu kỳ lặp...). Hệ thống sẽ tăng `version`, lưu revision mới, dọn dẹp các liều tương lai chưa ghi nhận và tính toán lại liều mới.
+- **Màn hình trong Prototype:** `s11-edit` $\rightarrow$ `s11-review`
+- **Method:** `PATCH`
+- **Route:** `https://healthmata-api.onrender.com/api/v1/profiles/{profileId}/medication-schedules/{scheduleId}`
+- **Headers:**
+  - `Authorization: Bearer <access_token>`
+  - `Idempotency-Key: <UUID>`
+  - `Content-Type: application/json`
+- **Request Body:**
+  ```json
+  {
+    "expected_version": 1,
+    "medication_name": "Amlodipine 10mg",
+    "instructions": "Bác sĩ tăng liều: Uống 1 viên sau ăn sáng",
+    "recurrence": {
+      "type": "DAILY",
+      "local_times": ["08:30"],
+      "start_date": "2026-11-10"
+    }
+  }
+  ```
+- **Response `200 OK`:**
+  ```json
+  {
+    "success": true,
+    "data": {
+      "operation_id": "d9812a10-410a-4a25-92ca-49d71c4c1a89",
+      "operation_status": "SUCCEEDED",
+      "profile_id": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
+      "schedule_id": "18f99e3d-71b3-4638-b7eb-d119fcdae580",
+      "version": 2,
+      "status": "ACTIVE",
+      "effective_at": "2026-11-09T09:00:00Z",
+      "occurrences_count": 30
+    },
+    "message": "MEDICATION_SCHEDULE_UPDATED"
+  }
+  ```
+
+---
+
+### 2.5. Dừng Lịch Uống Thuốc trong App
+Dừng một lịch thuốc đang hiệu lực. Hệ thống sẽ chuyển trạng thái sang `"STOPPED"`, hủy bỏ các liều dùng tương lai chưa uống (`PENDING`), đồng thời **bảo tồn 100% dữ liệu lịch sử ghi nhận (`TAKEN`, `SKIPPED`) trước đó**.
+- **Màn hình trong Prototype:** `s28` (Nút *"Dừng lịch trong app"* $\rightarrow$ Popup `HM-POP-04`)
+- **Method:** `POST`
+- **Route:** `https://healthmata-api.onrender.com/api/v1/profiles/{profileId}/medication-schedules/{scheduleId}/stop`
+- **Headers:**
+  - `Authorization: Bearer <access_token>`
+  - `Idempotency-Key: <UUID>`
+  - `Content-Type: application/json`
+- **Request Body:**
+  ```json
+  {
+    "expected_version": 2
+  }
+  ```
+  *(Có thể truyền thêm `"stopped_at": "2026-11-09T18:00:00Z"` nếu người dùng chọn dừng từ một thời điểm cụ thể)*.
+- **Response `200 OK`:**
+  ```json
+  {
+    "success": true,
+    "data": {
+      "operation_id": "e2a1b940-19ef-4c8d-8a2b-871c50e23812",
+      "operation_status": "SUCCEEDED",
+      "profile_id": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
+      "schedule_id": "18f99e3d-71b3-4638-b7eb-d119fcdae580",
+      "version": 3,
+      "status": "STOPPED",
+      "effective_at": "2026-11-09T09:30:00Z",
+      "reminder_status": {
+        "enabled": false,
+        "updated_at": "2026-11-09T09:30:00Z"
+      }
+    },
+    "message": "MEDICATION_SCHEDULE_STOPPED"
+  }
+  ```
+- **Hành vi xử lý trên Mobile:**
+  - Khi nhận `reminder_status.enabled == false`, App gọi Native Notification Manager để hủy toàn bộ các local notifications đã lên lịch cho `schedule_id` này.
+  - Cập nhật UI màn hình `s28` hiển thị pill trạng thái `"Đã dừng"` và disable nút dừng.
+
+---
+
+## 4. Bảng Mã Lỗi Chuẩn Hóa của Module Thuốc (Medication Error Codes)
+
+| Error Code | HTTP Status | Nguyên nhân | Hướng dẫn xử lý cho Frontend |
+| :--- | :---: | :--- | :--- |
+| `AUTH_REQUIRED` | 401 | Thiếu token Bearer hoặc token hết hạn. | Gọi API `POST /auth/session/restore` để làm mới token hoặc chuyển về màn hình đăng nhập. |
+| `ACCESS_DENIED` | 403 | Tài khoản đăng nhập không phải là chủ sở hữu (owner) của `profileId`. | Hiển thị: *"Bạn không có quyền thao tác trên hồ sơ này."* |
+| `RESOURCE_NOT_FOUND` | 404 | Không tìm thấy `profileId` hoặc `scheduleId`, hoặc schedule không thuộc profile này. | Hiển thị: *"Lịch thuốc hoặc hồ sơ không tồn tại."* Quay lại danh sách. |
+| `VERSION_CONFLICT` | 409 | `expected_version` gửi lên khác với phiên bản thực tế trên server (do thiết bị khác đã sửa/dừng). | Hiển thị: *"Lịch thuốc đã được cập nhật ở nơi khác. Vui lòng tải lại dữ liệu mới nhất."* Gọi lại API GET Detail để sync. |
+| `RESOURCE_STATE_CONFLICT` | 409 | Thao tác không hợp lệ với trạng thái hiện tại (ví dụ: cố gắng sửa hoặc dừng một lịch đã `STOPPED`). | Hiển thị: *"Lịch thuốc này đã dừng, không thể thao tác tiếp."* |
+| `OPERATION_KEY_REUSED` | 409 | `Idempotency-Key` này đã từng được sử dụng trước đó nhưng với một payload nội dung khác. | Tạo một UUID mới cho `Idempotency-Key` và thử lại. |
+| `VALIDATION_FAILED` | 422 | Thiếu tên thuốc, sai định dạng ngày/giờ (`local_times`, `start_date`), `end_date < start_date`, hoặc `expected_version <= 0`. | Hiển thị thông báo chi tiết trong trường `error.message` cho người dùng sửa form. |
+| `INTERNAL_ERROR` | 500 | Lỗi xử lý cơ sở dữ liệu nội bộ. | Hiển thị: *"Hệ thống gián đoạn. Vui lòng thử lại sau giây lát."* |
