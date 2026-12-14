@@ -37,6 +37,10 @@ function medicationErrorMessage(error: unknown, fallback: string) {
       return 'Lịch thuốc hoặc hồ sơ không tồn tại. Vui lòng tải lại danh sách.';
     case 'RESOURCE_STATE_CONFLICT':
       return 'Lịch thuốc này đã dừng, không thể thao tác tiếp.';
+    case 'VERSION_CONFLICT':
+      return 'Lịch thuốc đã được cập nhật ở nơi khác. Dữ liệu mới nhất đã được tải để bạn kiểm tra.';
+    case 'OPERATION_KEY_REUSED':
+      return 'Yêu cầu này đã được gửi với nội dung khác. Vui lòng thao tác lại.';
     case 'VALIDATION_FAILED':
       return issue.message || 'Thông tin lịch thuốc chưa hợp lệ. Vui lòng kiểm tra lại.';
     default:

@@ -72,7 +72,10 @@ export function createApiClient(dependencies: ApiClientDependencies) {
           signal: controller.signal,
         });
         let response = await send(headers.Authorization?.replace(/^Bearer\s+/i, ''));
-        if (response.status === 401 && options.requiresAuth && !path.includes('/auth/session/restore')) {
+        const initialPayload = response.status === 401
+          ? await response.clone().json().catch(() => null) as { error?: { code?: string } } | null
+          : null;
+        if (response.status === 401 && options.requiresAuth && initialPayload?.error?.code === 'SESSION_EXPIRED' && !path.includes('/auth/session/restore')) {
           if (!refreshInFlight) {
             const pending = (async () => {
               const refreshToken = await getRefreshToken();

@@ -72,7 +72,7 @@ export async function createMockMedicationSchedule(profileId: string, input: Sav
     medication_name: input.medication_name,
     instructions: input.instructions,
     recurrence: { ...input.recurrence, local_times: [...input.recurrence.local_times], days_of_week: input.recurrence.days_of_week ? [...input.recurrence.days_of_week] : undefined },
-    timezone: input.timezone,
+    timezone: input.timezone ?? 'Asia/Ho_Chi_Minh',
     created_at: now,
     updated_at: now,
   };
@@ -90,7 +90,7 @@ export async function updateMockMedicationSchedule(profileId: string, scheduleId
   item.medication_name = input.medication_name;
   item.instructions = input.instructions;
   item.recurrence = { ...input.recurrence, local_times: [...input.recurrence.local_times], days_of_week: input.recurrence.days_of_week ? [...input.recurrence.days_of_week] : undefined };
-  item.timezone = input.timezone;
+  item.timezone = input.timezone ?? 'Asia/Ho_Chi_Minh';
   item.version += 1;
   item.updated_at = new Date().toISOString();
   await writeRecords(profileId, records);

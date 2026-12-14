@@ -8,9 +8,9 @@ export type LoginCredentials = { email: string; password: string };
 export type RegisterInput = { fullName: string; email?: string; password: string; confirmPassword?: string };
 export type AuthService = {
   login: (credentials: LoginCredentials) => Promise<AuthTokenResponse>;
-  socialLogin: (provider: 'google' | 'facebook', identityToken: string) => Promise<AuthTokenResponse>;
+  socialLogin: (provider: 'google', identityToken: string) => Promise<AuthTokenResponse>;
   restore: (refreshToken: string) => Promise<AuthTokenResponse>;
-  linkProvider: (provider: 'google' | 'facebook', identityToken: string) => Promise<void>;
+  linkProvider: (provider: 'google', identityToken: string) => Promise<void>;
   recovery: (email: string) => Promise<void>;
 };
 

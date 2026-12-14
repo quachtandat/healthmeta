@@ -5,6 +5,8 @@ import { router } from 'expo-router';
 import { AuthFlowLayout, AuthText, authPalette } from '../components/AuthFlowLayout';
 import { AuthField, AuthPrimaryButton, isValidEmail } from '../components/AuthFlowControls';
 import { authStore } from '../stores/authStore';
+import { signInWithGoogle, isGoogleSignInCancelled } from '../services/googleSignInService';
+import { authFlowDraft } from '../services/authFlowDraft';
 import { showAppToast } from '../../../components/AppToast';
 
 const mascot = require('../../../assets/healmata-mascot.png');
@@ -16,6 +18,9 @@ function errorMessage(error: unknown) {
     : '';
   if (code === 'INVALID_CREDENTIALS') return 'Email hoặc mật khẩu chưa chính xác.';
   if (code === 'ACCOUNT_DISABLED') return 'Tài khoản đã bị vô hiệu hóa. Vui lòng liên hệ hỗ trợ.';
+  if (code === 'EMAIL_VERIFICATION_REQUIRED') return 'Email chưa được xác minh. Vui lòng hoàn tất xác minh email.';
+  if (code === 'SESSION_EXPIRED' || code === 'AUTH_UNAUTHORIZED') return 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.';
+  if (code === 'AUTH_VALIDATION_ERROR' || code === 'VALIDATION_FAILED') return 'Thông tin đăng nhập chưa đúng định dạng.';
   if (code === 'RATE_LIMITED') return 'Bạn đã thử đăng nhập quá nhiều lần. Vui lòng đợi rồi thử lại.';
   if (code === 'NETWORK_ERROR' || code === 'TIMEOUT_ERROR') return 'Không thể kết nối máy chủ. Nếu đây là lần đầu mở app, hãy đợi máy chủ Render khởi động rồi thử lại.';
   if (error instanceof Error) return error.message;
@@ -31,6 +36,27 @@ export function LoginScreen() {
     const user = authStore.getState().currentUser;
     if (!user) return;
     router.replace(user.firstSetupCompleted ? '/home' : '/first-setup');
+  };
+
+  const googleLogin = async () => {
+    setBusy(true);
+    let identityToken: string | null = null;
+    try {
+      identityToken = await signInWithGoogle();
+      if (!identityToken) return;
+      await authStore.socialLogin('google', identityToken);
+      finishLogin();
+    } catch (error) {
+      const code = error && typeof error === 'object' && 'code' in error
+        ? String((error as { code?: string }).code ?? '') : '';
+      if (code === 'ACCOUNT_LINK_REQUIRED' && identityToken) {
+        authFlowDraft.provider = 'google';
+        authFlowDraft.identityToken = identityToken;
+        router.push('/account-link');
+      } else if (!isGoogleSignInCancelled(error)) {
+        showAppToast(errorMessage(error));
+      }
+    } finally { setBusy(false); }
   };
 
   const login = async () => {
@@ -62,7 +88,7 @@ export function LoginScreen() {
         <AuthField label="Mật khẩu" value={password} onChangeText={setPassword} placeholder="Mật khẩu" secureTextEntry autoCapitalize="none" autoComplete="current-password" onSubmitEditing={login} editable={!busy} />
         <AuthPrimaryButton label={busy ? 'Đang đăng nhập…' : 'Đăng nhập'} onPress={() => void login()} disabled={busy} />
         <AuthPrimaryButton label="Quên mật khẩu?" variant="link" onPress={() => router.push('/forgot-password')} disabled={busy} />
-        <AuthPrimaryButton label="Facebook (chưa hỗ trợ)" variant="link" onPress={() => showAppToast('Đăng nhập Facebook chưa nằm trong phạm vi tích hợp hiện tại.')} disabled={busy} />
+        <AuthPrimaryButton label="Google (tạm khóa khi kiểm thử Expo Go)" variant="link" onPress={() => void googleLogin()} disabled />
         <AuthPrimaryButton label="Tạo tài khoản bằng email" variant="link" onPress={() => showAppToast('Backend hiện chưa cung cấp API đăng ký email trong API_HANDOFF_FRONTEND.md.')} disabled={busy} />
         <View style={styles.footerRow}>
           <Pressable accessibilityRole="button" onPress={() => router.push('/help')}><Text style={styles.helpLink}>Trợ giúp</Text></Pressable>
