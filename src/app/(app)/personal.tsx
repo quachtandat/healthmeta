@@ -42,6 +42,13 @@ export default function PersonalScreen() {
     setPending(accountQueue);
   }, [accountId]);
 
+  const selectProfile = (profile: PatientProfile) => {
+    if (!user) return;
+    authStore.setCurrentUser({ ...user, profileId: profile.profile_id, fullName: profile.display_name });
+    showAppToast(`Đã chọn hồ sơ ${profile.display_name}.`);
+    router.replace('/home');
+  };
+
   const loadProfiles = useCallback(async () => {
     if (!accountId) return;
     setProfilesLoading(true);
@@ -132,14 +139,14 @@ export default function PersonalScreen() {
           <View><Text accessibilityRole="alert" style={styles.error}>{profilesError}</Text><Pressable onPress={() => void loadProfiles()}><Text style={styles.retry}>Thử tải lại</Text></Pressable></View>
         ) : profiles.length ? profiles.map((profile, index) => {
           const isCurrent = profile.profile_id === user?.profileId || (!user?.profileId && index === 0);
-          return <View key={profile.profile_id} style={styles.profileRow}>
+          return <Pressable key={profile.profile_id} accessibilityRole="button" accessibilityState={{ selected: isCurrent }} onPress={() => selectProfile(profile)} style={[styles.profileRow, isCurrent && styles.profileRowCurrent]}>
             <View style={[styles.profileAvatar, isCurrent && styles.profileAvatarCurrent]}><LineIcon name="user" size={20} color={isCurrent ? '#FFFFFF' : green} /></View>
             <View style={styles.profileCopy}>
               <Text numberOfLines={1} style={styles.profileName}>{profile.display_name}</Text>
               <Text style={styles.profileMeta}>{profile.timezone || 'Asia/Ho_Chi_Minh'}</Text>
             </View>
-            {isCurrent ? <View style={styles.currentPill}><Text style={styles.currentPillText}>Hồ sơ chính</Text></View> : null}
-          </View>;
+            {isCurrent ? <View style={styles.currentPill}><Text style={styles.currentPillText}>Đang sử dụng</Text></View> : <Text style={styles.selectHint}>Chọn ›</Text>}
+          </Pressable>;
         }) : <View style={styles.emptyProfiles}>
           <Text style={styles.emptyTitle}>Chưa có hồ sơ bệnh nhân</Text>
           <Text style={styles.empty}>Tạo hồ sơ để bắt đầu quản lý thông tin chăm sóc sức khỏe.</Text>
@@ -191,7 +198,8 @@ secureNote: { color: '#71837A', fontFamily: 'LatoRegular', fontSize: 12, lineHei
 addButton: { paddingHorizontal: 13, minHeight: 36, borderRadius: 11, backgroundColor: '#E6F5EC', alignItems: 'center', justifyContent: 'center' },
 addButtonText: { color: green, fontFamily: 'LatoBold', fontSize: 13 },
 loader: { paddingVertical: 18 },
-profileRow: { flexDirection: 'row', alignItems: 'center', gap: 11, paddingVertical: 12, borderTopWidth: 1, borderTopColor: '#EDF2EE' },
+profileRow: { flexDirection: 'row', alignItems: 'center', gap: 11, paddingVertical: 12, paddingHorizontal: 5, borderTopWidth: 1, borderTopColor: '#EDF2EE', borderRadius: 12 },
+profileRowCurrent: { backgroundColor: '#F2FAF5' },
 profileAvatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#E7F4EC', alignItems: 'center', justifyContent: 'center' },
 profileAvatarCurrent: { backgroundColor: green },
 profileCopy: { flex: 1, minWidth: 0 },
@@ -199,6 +207,7 @@ profileName: { color: ink, fontFamily: 'LatoBold', fontSize: 15 },
 profileMeta: { color: '#71837A', fontFamily: 'LatoRegular', fontSize: 11, marginTop: 4 },
 currentPill: { borderRadius: 20, backgroundColor: '#E7F5ED', paddingHorizontal: 9, paddingVertical: 5 },
 currentPillText: { color: green, fontFamily: 'LatoBold', fontSize: 10 },
+selectHint: { color: '#71837A', fontFamily: 'LatoRegular', fontSize: 12 },
 emptyProfiles: { paddingTop: 10 },
 emptyTitle: { color: ink, fontFamily: 'LatoBold', fontSize: 15, marginBottom: 5 },
 empty: { color: '#71837A', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21 },
