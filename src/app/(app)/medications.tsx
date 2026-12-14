@@ -141,7 +141,26 @@ export default function MedicationsScreen() {
         ? await medicationApi.update(profileId, selected.schedule_id, selected.version, input)
         : await medicationApi.create(profileId, input);
       const savedScheduleId = selected?.schedule_id ?? saved.schedule_id;
-      const updatedSchedule = await medicationApi.detail(profileId, savedScheduleId);
+      let updatedSchedule: MedicationSchedule;
+      try {
+        // The write is already confirmed by the operation response. A follow-up
+        // detail failure must not make the user repeat a successful create/update.
+        updatedSchedule = await medicationApi.detail(profileId, savedScheduleId);
+      } catch {
+        updatedSchedule = {
+          ...(selected ?? { schedule_id: savedScheduleId, profile_id: profileId }),
+          schedule_id: savedScheduleId,
+          profile_id: profileId,
+          status: saved.status,
+          version: saved.version,
+          medication_name: input.medication_name,
+          instructions: input.instructions,
+          recurrence: input.recurrence,
+          timezone: input.timezone ?? selected?.timezone ?? 'Asia/Ho_Chi_Minh',
+          updated_at: new Date().toISOString(),
+        };
+        setNotice('Lịch đã được lưu trên máy chủ. Chưa tải được bản chi tiết mới nhất; danh sách sẽ được đồng bộ lại khi kết nối ổn định.');
+      }
       setSelected(updatedSchedule);
       setEditing(false); setReviewing(false); await load();
     } catch (cause) {
@@ -206,8 +225,21 @@ export default function MedicationsScreen() {
     const item = stopTarget;
     setSaving(true); setError('');
     try {
-      await medicationApi.stop(profileId, item.schedule_id, item.version);
-      const updated = await medicationApi.detail(profileId, item.schedule_id);
+      const stopped = await medicationApi.stop(profileId, item.schedule_id, item.version);
+      let updated: MedicationSchedule;
+      try {
+        updated = await medicationApi.detail(profileId, item.schedule_id);
+      } catch {
+        // A successful stop response is authoritative even if the snapshot GET fails.
+        updated = {
+          ...item,
+          status: stopped.status,
+          version: stopped.version,
+          reminder_status: stopped.reminder_status ?? { enabled: false, updated_at: stopped.effective_at },
+          updated_at: stopped.effective_at ?? new Date().toISOString(),
+        };
+        setNotice('Lịch đã được dừng trên máy chủ. Chưa tải được chi tiết mới nhất; danh sách sẽ được đồng bộ lại khi kết nối ổn định.');
+      }
       setSelected(updated);
       setStopTarget(null);
       await load();
