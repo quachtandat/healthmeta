@@ -2,11 +2,10 @@ import { colors } from '../../../theme';
 import { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { AuthFlowLayout, AuthText, authPalette } from '../components/AuthFlowLayout';
+import { AuthCard, AuthFlowLayout, AuthText, authPalette } from '../components/AuthFlowLayout';
 import { AuthField, AuthPrimaryButton, isValidEmail } from '../components/AuthFlowControls';
 import { authStore } from '../stores/authStore';
 import { authService } from '../services/authService';
-import { signInWithGoogle, isGoogleSignInCancelled } from '../services/googleSignInService';
 import { authFlowDraft } from '../services/authFlowDraft';
 import { showAppToast } from '../../../components/AppToast';
 
@@ -39,27 +38,6 @@ export function LoginScreen() {
     router.replace(user.firstSetupCompleted ? '/home' : '/first-setup');
   };
 
-  const googleLogin = async () => {
-    setBusy(true);
-    let identityToken: string | null = null;
-    try {
-      identityToken = await signInWithGoogle();
-      if (!identityToken) return;
-      await authStore.socialLogin('google', identityToken);
-      finishLogin();
-    } catch (error) {
-      const code = error && typeof error === 'object' && 'code' in error
-        ? String((error as { code?: string }).code ?? '') : '';
-      if (code === 'ACCOUNT_LINK_REQUIRED' && identityToken) {
-        authFlowDraft.provider = 'google';
-        authFlowDraft.identityToken = identityToken;
-        router.push('/account-link');
-      } else if (!isGoogleSignInCancelled(error)) {
-        showAppToast(errorMessage(error));
-      }
-    } finally { setBusy(false); }
-  };
-
   const login = async () => {
     const normalizedEmail = email.trim().toLowerCase();
     if (!normalizedEmail || !password) { showAppToast('Vui lòng nhập email và mật khẩu.'); return; }
@@ -87,17 +65,24 @@ export function LoginScreen() {
   };
 
   return (
-    <AuthFlowLayout>
+    <AuthFlowLayout showContextLine={false}>
       <View style={styles.content}>
         <Image source={logo} resizeMode="contain" style={styles.logo} accessibilityLabel="HealMata" />
         <Image source={mascot} resizeMode="contain" style={styles.mascot} accessibilityLabel="Mascot mầm cây" />
         <AuthText accessibilityRole="header" style={styles.title}>Chào bạn trở lại</AuthText>
         <AuthText style={styles.subtitle}>Cùng chăm sóc sức khỏe mỗi ngày.</AuthText>
-        <AuthField label="Email" value={email} onChangeText={setEmail} placeholder="Email của bạn" keyboardType="email-address" autoCapitalize="none" autoComplete="email" editable={!busy} />
-        <AuthField label="Mật khẩu" value={password} onChangeText={setPassword} placeholder="Mật khẩu" secureTextEntry autoCapitalize="none" autoComplete="current-password" onSubmitEditing={login} editable={!busy} />
-        <AuthPrimaryButton label={busy ? 'Đang đăng nhập…' : 'Đăng nhập'} onPress={() => void login()} disabled={busy} />
-        <AuthPrimaryButton label="Quên mật khẩu?" variant="link" onPress={() => router.push('/forgot-password')} disabled={busy} />
-        <AuthPrimaryButton label="Google (tạm khóa khi kiểm thử Expo Go)" variant="link" onPress={() => void googleLogin()} disabled />
+        <AuthCard>
+          <AuthField label="Email" value={email} onChangeText={setEmail} placeholder="Email của bạn" keyboardType="email-address" autoCapitalize="none" autoComplete="email" editable={!busy} />
+          <AuthField label="Mật khẩu" value={password} onChangeText={setPassword} placeholder="Mật khẩu" secureTextEntry autoCapitalize="none" autoComplete="current-password" onSubmitEditing={login} editable={!busy} />
+          <AuthPrimaryButton label={busy ? 'Đang đăng nhập…' : 'Đăng nhập'} onPress={() => void login()} disabled={busy} />
+          <AuthPrimaryButton label="Quên mật khẩu?" variant="link" onPress={() => router.push('/forgot-password')} disabled={busy} />
+          <View style={styles.dividerRow}><View style={styles.divider} /><Text style={styles.dividerText}>HOẶC</Text><View style={styles.divider} /></View>
+          <Pressable accessibilityRole="button" accessibilityState={{ disabled: true }} disabled style={styles.googleButton}>
+            <Text style={styles.googleMark}>G</Text>
+            <Text style={styles.googleText}>Tiếp tục với Google</Text>
+            <Text style={styles.comingSoon}>Tạm khóa khi dùng Expo Go</Text>
+          </Pressable>
+        </AuthCard>
         <AuthPrimaryButton label="Tạo tài khoản bằng email" variant="link" onPress={() => router.push('/signup')} disabled={busy} />
         <View style={styles.footerRow}>
           <Pressable accessibilityRole="button" onPress={() => router.push('/help')}><Text style={styles.helpLink}>Trợ giúp</Text></Pressable>
@@ -110,11 +95,18 @@ export function LoginScreen() {
 
 const styles = StyleSheet.create({
   content: { alignItems: 'stretch', paddingTop: 0, paddingBottom: 14 },
-  logo: { alignSelf: 'center', width: 194, height: 49, marginTop: 12, marginBottom: 22 },
-  mascot: { alignSelf: 'center', width: 116, height: 124, marginTop: 8, marginBottom: 18 },
-  title: { color: authPalette.ink, fontFamily: 'LatoBold', fontSize: 25, lineHeight: 34, textAlign: 'center', marginBottom: 8 },
-  subtitle: { color: authPalette.muted, fontFamily: 'LatoRegular', fontSize: 13, lineHeight: 20, textAlign: 'center', marginBottom: 22 },
-  footerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', columnGap: 6, marginTop: 18, marginBottom: 10 },
+  logo: { alignSelf: 'center', width: 194, height: 49, marginTop: 3, marginBottom: 7 },
+  mascot: { alignSelf: 'center', width: 116, height: 112, marginTop: 0, marginBottom: 7 },
+  title: { color: authPalette.ink, fontFamily: 'LatoBold', fontSize: 25, lineHeight: 34, textAlign: 'center', marginBottom: 5 },
+  subtitle: { color: authPalette.muted, fontFamily: 'LatoRegular', fontSize: 13, lineHeight: 20, textAlign: 'center', marginBottom: 15 },
+  dividerRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 15, marginBottom: 7 },
+  divider: { flex: 1, height: 1, backgroundColor: '#E4ECE8' },
+  dividerText: { color: '#91A198', fontFamily: 'LatoBold', fontSize: 10, letterSpacing: 1 },
+  googleButton: { minHeight: 48, borderWidth: 1, borderColor: '#DCE7E1', borderRadius: 14, backgroundColor: '#FFFFFF', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, marginTop: 8, opacity: 0.58 },
+  googleMark: { color: '#4285F4', fontFamily: 'LatoBold', fontSize: 18 },
+  googleText: { color: '#35584A', fontFamily: 'LatoBold', fontSize: 14 },
+  comingSoon: { color: '#7C8D84', fontFamily: 'LatoRegular', fontSize: 10 },
+  footerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', columnGap: 6, marginTop: 15, marginBottom: 8 },
   helpLink: { color: authPalette.brandDark, fontFamily: 'LatoRegular', fontSize: 13, lineHeight: 22 },
   footerText: { color: colors.textMuted, fontFamily: 'LatoRegular', fontSize: 13, lineHeight: 22, textAlign: 'center' },
 });
