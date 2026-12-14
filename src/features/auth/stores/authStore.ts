@@ -89,7 +89,8 @@ const actions: AuthStoreActions = {
           user = {
             userId: session.user.id, email: session.user.email,
             fullName: session.user.email?.split('@')[0] ?? 'HealMata',
-            status: session.user.account_status, firstSetupCompleted: session.user.first_setup_completed,
+            status: session.user.account_status, firstSetupCompleted: session.next_step === 'READY',
+            emailVerified: session.email_verified && session.next_step !== 'VERIFY_EMAIL',
           };
         } else {
           const restored = await dependencies.authService.restore(saved.refreshToken);
@@ -154,8 +155,18 @@ const actions: AuthStoreActions = {
       authState: 'AUTHENTICATED', isAuthenticated: true, error: null });
   },
   async logout() {
-    await clearAccountDataCache(); await dependencies.tokenStorage.clearSession();
-    update({ ...initialState, authState: 'UNAUTHENTICATED' });
+    const saved = await dependencies.tokenStorage.getToken().catch(() => null);
+    try {
+      if (saved?.refreshToken && state.accessToken) {
+        await authApi.logout({ refresh_token: saved.refreshToken, all_devices: false });
+      }
+    } catch {
+      // Logout is fail-safe: clear local credentials even when the device is offline or the API fails.
+    } finally {
+      await clearAccountDataCache();
+      await dependencies.tokenStorage.clearSession();
+      update({ ...initialState, authState: 'UNAUTHENTICATED' });
+    }
   },
   async setSessionExpired() {
     await clearAccountDataCache(); update({ ...initialState, authState: 'SESSION_EXPIRED' });
