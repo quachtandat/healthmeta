@@ -125,7 +125,10 @@ const actions: AuthStoreActions = {
   async socialLogin(provider, identityToken) {
     update({ authState: 'AUTHENTICATING', isLoading: true, error: null });
     try {
+      const previousToken = await dependencies.tokenStorage.getToken();
+      const previousAccountId = state.currentUser?.userId ?? previousToken?.userId;
       const result = await dependencies.authService.socialLogin(provider, identityToken);
+      if (previousAccountId && previousAccountId !== result.user.userId) await clearAccountDataCache();
       await dependencies.tokenStorage.saveToken(getToken(result));
       applyAuthenticated(result.token, await resolveProfile(result.user));
     } catch (error) {
