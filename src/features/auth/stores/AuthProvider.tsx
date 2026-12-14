@@ -16,7 +16,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const currentUser = useAuthStore((store) => store.currentUser);
 
   useEffect(() => {
-    // Restore and rotate the backend refresh token when the app starts.
+    // Validate the saved access token with GET /auth/session; rotate refresh token only when it is expired.
     void authStore.checkSession();
   }, []);
 
