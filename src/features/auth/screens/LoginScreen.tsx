@@ -16,6 +16,9 @@ function errorMessage(error: unknown) {
     : '';
   if (code === 'INVALID_CREDENTIALS') return 'Email hoặc mật khẩu chưa chính xác.';
   if (code === 'ACCOUNT_DISABLED') return 'Tài khoản đã bị vô hiệu hóa. Vui lòng liên hệ hỗ trợ.';
+  if (code === 'EMAIL_VERIFICATION_REQUIRED') return 'Email chưa được xác minh. Vui lòng hoàn tất xác minh email.';
+  if (code === 'SESSION_EXPIRED' || code === 'AUTH_UNAUTHORIZED') return 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.';
+  if (code === 'AUTH_VALIDATION_ERROR' || code === 'VALIDATION_FAILED') return 'Thông tin đăng nhập chưa đúng định dạng.';
   if (code === 'RATE_LIMITED') return 'Bạn đã thử đăng nhập quá nhiều lần. Vui lòng đợi rồi thử lại.';
   if (code === 'NETWORK_ERROR' || code === 'TIMEOUT_ERROR') return 'Không thể kết nối máy chủ. Nếu đây là lần đầu mở app, hãy đợi máy chủ Render khởi động rồi thử lại.';
   if (error instanceof Error) return error.message;
