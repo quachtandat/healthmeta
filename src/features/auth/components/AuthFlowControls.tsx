@@ -100,7 +100,7 @@ export function isValidEmail(email: string) {
 
 const styles = StyleSheet.create({
   field: { gap: 7, marginBottom: 16 },
-  label: { color: '#657C70', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 17 },
+  label: { color: '#39594B', fontFamily: 'LatoRegular', fontSize: 14, lineHeight: 21 },
   input: {
     height: 47,
     paddingHorizontal: 12,
@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     color: authPalette.ink,
     fontFamily: 'LatoRegular',
-    fontSize: 14,
+    fontSize: 16,
   },
   inputError: { borderColor: authPalette.error },
   error: { marginTop: 3, color: authPalette.error, fontFamily: 'LatoRegular', fontSize: 13, lineHeight: 18 },
@@ -126,8 +126,8 @@ const styles = StyleSheet.create({
   buttonText: { color: colors.surface, fontFamily: 'LatoBold', fontSize: 16, lineHeight: 22, textAlign: 'center' },
   secondaryButton: { borderWidth: 1, borderColor: '#DFE9E3', backgroundColor: '#EDF5EF' },
   secondaryText: { color: '#285E4C' },
-  linkButton: { minHeight: 40, marginTop: 10, backgroundColor: 'transparent' },
-  linkText: { color: authPalette.brandDark, fontFamily: 'LatoRegular', fontWeight: '400', fontSize: 14 },
+  linkButton: { minHeight: 48, marginTop: 10, backgroundColor: 'transparent' },
+  linkText: { color: authPalette.brandDark, fontFamily: 'LatoRegular', fontWeight: '400', fontSize: 16, lineHeight: 23 },
   gradientButton: { backgroundColor: 'transparent' },
   gradientText: { color: '#254F3C' },
   gradientImage: { borderRadius: 15 },
