@@ -30,6 +30,14 @@ export default function MedicationsScreen() {
   const user = useAuthStore((state) => state.currentUser);
   const isCaregiver = user?.role === 'caregiver' || user?.role === 'caregiver2' || user?.userId === 'prototype-minh';
   const profileId = (typeof requestedProfileId === 'string' && requestedProfileId) || (isCaregiver ? '' : user?.profileId ?? '');
+  console.log('[FE] Medication Profile Debug:', {
+    userId: user?.userId,
+    role: user?.role,
+    userProfileId: user?.profileId,
+    requestedProfileId,
+    isCaregiver,
+    finalProfileId: profileId,
+  });
   const subjectName = isCaregiver ? 'Mẹ · Ngọc Mai' : 'Của tôi';
   const [canViewSchedules, setCanViewSchedules] = useState(!isCaregiver);
   const [canManageSchedules, setCanManageSchedules] = useState(!isCaregiver);
