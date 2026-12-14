@@ -1,6 +1,6 @@
 import { apiClient } from '../../../services/apiClient';
-import type { LoginRequest, LinkProviderRequest, RecoveryRequest, RefreshTokenRequest, SocialLoginRequest, RegisterRequest, EmailVerificationRequest, ConfirmEmailVerificationRequest } from '../types/authRequestTypes';
-import type { AuthEnvelopeData, AuthTokenResponse, BackendUser, ForgotPasswordResponse, RegistrationResponse, EmailVerificationResponse, ConfirmEmailVerificationResponse } from '../types/authResponseTypes';
+import type { LoginRequest, LinkProviderRequest, RecoveryRequest, RecoveryConfirmRequest, LogoutRequest, RefreshTokenRequest, SocialLoginRequest, RegisterRequest, EmailVerificationRequest, ConfirmEmailVerificationRequest } from '../types/authRequestTypes';
+import type { AuthEnvelopeData, AuthTokenResponse, BackendUser, ForgotPasswordResponse, RecoveryConfirmResponse, LogoutResponse, RegistrationResponse, EmailVerificationResponse, ConfirmEmailVerificationResponse } from '../types/authResponseTypes';
 
 function mapAuth(data: AuthEnvelopeData): AuthTokenResponse {
   return {
@@ -33,5 +33,7 @@ export const checkSession = () => apiClient.request<SessionCheckData>('/auth/ses
 export const restore = async (request: RefreshTokenRequest) => mapAuth(await apiClient.request<AuthEnvelopeData>('/auth/session/restore', { method: 'POST', body: request }));
 export const linkProvider = (request: LinkProviderRequest) => apiClient.request<{ provider: string; linked_at: string }>('/auth/providers/link', { method: 'POST', body: request, requiresAuth: true });
 export const recovery = (request: RecoveryRequest) => apiClient.request<ForgotPasswordResponse>('/auth/recovery', { method: 'POST', body: request });
+export const confirmRecovery = (request: RecoveryConfirmRequest) => apiClient.request<RecoveryConfirmResponse>('/auth/recoveries/confirm', { method: 'POST', body: request });
+export const logout = (request: LogoutRequest) => apiClient.request<LogoutResponse>('/auth/session', { method: 'DELETE', body: request, requiresAuth: true });
 export const authHealth = () => apiClient.request<{ status: string }>('/auth/health');
-export const authApi = { register, sendEmailVerification, confirmEmailVerification, login, socialLogin, checkSession, restore, linkProvider, recovery, authHealth };
+export const authApi = { register, sendEmailVerification, confirmEmailVerification, login, socialLogin, checkSession, restore, linkProvider, recovery, confirmRecovery, logout, authHealth };

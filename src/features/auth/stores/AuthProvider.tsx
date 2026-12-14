@@ -6,6 +6,7 @@ type NavigationAuthStatus = 'loading' | 'authenticating' | 'guest' | 'authentica
 type AuthContextValue = {
   status: NavigationAuthStatus;
   requiresFirstSetup: boolean;
+  requiresEmailVerification: boolean;
   expireSession: () => Promise<void>;
 };
 
@@ -24,13 +25,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     ? 'loading'
     : authState === 'AUTHENTICATING' ? 'authenticating'
     : authState === 'AUTHENTICATED' ? 'authenticated' : 'guest';
-  const requiresFirstSetup = Boolean(currentUser && !currentUser.firstSetupCompleted);
+  const requiresEmailVerification = Boolean(currentUser && currentUser.emailVerified === false);
+  const requiresFirstSetup = Boolean(currentUser && !currentUser.firstSetupCompleted && !requiresEmailVerification);
 
   const value = useMemo<AuthContextValue>(() => ({
     status,
     requiresFirstSetup,
+    requiresEmailVerification,
     expireSession: () => authStore.setSessionExpired(),
-  }), [requiresFirstSetup, status]);
+  }), [requiresFirstSetup, requiresEmailVerification, status]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

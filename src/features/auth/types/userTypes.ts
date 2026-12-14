@@ -9,4 +9,6 @@ export type AuthUser = {
   avatarUrl?: string | null;
   status: 'active' | 'disabled';
   firstSetupCompleted: boolean;
+  /** Set by GET /auth/session to gate the email verification step. */
+  emailVerified?: boolean;
 };

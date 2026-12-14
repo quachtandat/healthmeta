@@ -48,7 +48,7 @@ export function SignUpScreen() {
     if (!isValidEmail(normalizedEmail)) { showAppToast('Email chưa hợp lệ.'); return; }
     if (!isStrongPassword(password)) { showAppToast('Mật khẩu cần có 8–72 byte, gồm chữ hoa, chữ thường, số và ký tự đặc biệt.'); return; }
     if (password !== confirmPassword) { showAppToast('Hai mật khẩu chưa khớp.'); return; }
-    if (fullName.trim().length > 255) { showAppToast('Họ tên không được vượt quá 255 ký tự.'); return; }
+    if (Array.from(fullName.trim()).length > 255) { showAppToast('Họ tên không được vượt quá 255 ký tự.'); return; }
     if (!termsAccepted) { showAppToast('Hãy đọc và chọn xác nhận điều khoản.'); return; }
 
     setBusy(true);

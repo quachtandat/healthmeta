@@ -6,6 +6,7 @@ import { AuthCard, AuthFlowLayout, AuthHeading, AuthText } from '../components/A
 import { AuthField, AuthPrimaryButton } from '../components/AuthFlowControls';
 import { authFlowDraft } from '../services/authFlowDraft';
 import { authService } from '../services/authService';
+import { authStore } from '../stores/authStore';
 import { showAppToast } from '../../../components/AppToast';
 
 function verificationErrorMessage(error: unknown) {
@@ -20,7 +21,7 @@ function verificationErrorMessage(error: unknown) {
 }
 
 export function EmailVerificationScreen() {
-  const email = authFlowDraft.email;
+  const email = authFlowDraft.email || authStore.getState().currentUser?.email || '';
   const [code, setCode] = useState('');
   const [secondsLeft, setSecondsLeft] = useState(60);
   const [verifying, setVerifying] = useState(false);
@@ -42,6 +43,7 @@ export function EmailVerificationScreen() {
       const result = await authService.confirmEmailVerification(email, normalizedCode);
       if (!result.verified) { showAppToast('Email chưa được xác minh. Vui lòng thử lại.'); return; }
       showAppToast('Xác minh email thành công. Vui lòng đăng nhập.');
+      if (authStore.getState().isAuthenticated) await authStore.clearAuthState();
       router.replace('/login');
     } catch (error) {
       showAppToast(verificationErrorMessage(error));
