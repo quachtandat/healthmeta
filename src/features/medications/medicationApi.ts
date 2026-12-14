@@ -31,7 +31,7 @@ export type SaveScheduleInput = {
   medication_name: string;
   instructions?: string;
   recurrence: Recurrence;
-  timezone: string;
+  timezone?: string;
 };
 export type MedicationOperationResult = {
   operation_id: string;
@@ -53,12 +53,17 @@ function createUuidV4() {
 }
 
 function hashKey(value: string) {
-  let hash = 2166136261;
-  for (let index = 0; index < value.length; index += 1) {
-    hash ^= value.charCodeAt(index);
-    hash = Math.imul(hash, 16777619);
-  }
-  return (hash >>> 0).toString(16).padStart(8, '0');
+  // Four independent 32-bit FNV-1a lanes reduce accidental key collisions
+  // when persisting idempotency keys for different write payloads.
+  const seeds = [2166136261, 2246822519, 3266489917, 668265263];
+  return seeds.map((seed) => {
+    let hash = seed;
+    for (let index = 0; index < value.length; index += 1) {
+      hash ^= value.charCodeAt(index);
+      hash = Math.imul(hash, 16777619);
+    }
+    return (hash >>> 0).toString(16).padStart(8, '0');
+  }).join('');
 }
 
 /**
@@ -75,7 +80,6 @@ async function writeWithIdempotency<T>(path: string, method: 'POST' | 'PATCH', b
   }
 
   try {
-    console.log('[FE] Medication Schedule Request Payload:', JSON.stringify(body, null, 2));
     const result = await apiClient.request<T>(path, {
       method,
       body,
@@ -98,7 +102,13 @@ async function writeWithIdempotency<T>(path: string, method: 'POST' | 'PATCH', b
   }
 }
 
-const profilePath = (profileId: string) => `/profiles/${encodeURIComponent(profileId)}/medication-schedules`;
+function profilePath(profileId: string) {
+  const normalizedProfileId = profileId.trim();
+  if (!normalizedProfileId) {
+    throw new Error('Thiếu Profile ID. Không thể gọi API lịch thuốc khi chưa xác định hồ sơ.');
+  }
+  return `/profiles/${encodeURIComponent(normalizedProfileId)}/medication-schedules`;
+}
 
 export const isMedicationMockModeActive = () => false;
 export function clearPendingWriteKeys() {
@@ -126,7 +136,6 @@ export const medicationApi = {
   },
 
   async create(profileId: string, input: SaveScheduleInput): Promise<MedicationOperationResult> {
-    console.log('[FE] Medication Schedule Profile ID:', profileId);
     return writeWithIdempotency<MedicationOperationResult>(profilePath(profileId), 'POST', input);
   },
 
