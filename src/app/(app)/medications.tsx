@@ -29,18 +29,9 @@ export default function MedicationsScreen() {
   const { profileId: requestedProfileId } = useLocalSearchParams<{ profileId?: string }>();
   const user = useAuthStore((state) => state.currentUser);
   const isCaregiver = user?.role === 'caregiver' || user?.role === 'caregiver2' || user?.userId === 'prototype-minh';
-  // API handoff test account: its seeded Profile A ID matches this exact user ID.
-  // Keep this allowlist narrow; never use a user ID as a profile ID for other accounts.
-  const testAccountProfileId = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11';
-  const profileId = (typeof requestedProfileId === 'string' && requestedProfileId) || (isCaregiver ? '' : user?.profileId || (user?.userId === testAccountProfileId ? testAccountProfileId : ''));
-  console.log('[FE] Medication Profile Debug:', {
-    userId: user?.userId,
-    role: user?.role,
-    userProfileId: user?.profileId,
-    requestedProfileId,
-    isCaregiver,
-    finalProfileId: profileId,
-  });
+  // profileId comes from the backend auth/profile response or an explicit
+  // profile route parameter. Never infer it from the account/user ID.
+  const profileId = (typeof requestedProfileId === 'string' && requestedProfileId) || user?.profileId || '';
   const subjectName = isCaregiver ? 'Mẹ · Ngọc Mai' : 'Của tôi';
   const [canViewSchedules, setCanViewSchedules] = useState(!isCaregiver);
   const [canManageSchedules, setCanManageSchedules] = useState(!isCaregiver);
@@ -65,7 +56,7 @@ export default function MedicationsScreen() {
   const [repeat, setRepeat] = useState<Recurrence['type']>('DAILY');
   
   const load = useCallback(async () => {
-    if (!profileId) { setLoading(false); setError('Tài khoản chưa có mã hồ sơ để tải lịch thuốc. API handoff hiện chỉ cung cấp Profile ID mẫu cho tài khoản test@example.com.'); return; }
+    if (!profileId) { setLoading(false); setError('Tài khoản chưa có mã hồ sơ. Vui lòng đăng nhập lại hoặc kiểm tra dữ liệu hồ sơ do máy chủ trả về.'); return; }
     setLoading(true); setError('');
     try {
       if (isCaregiver) {
