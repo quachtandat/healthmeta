@@ -1,13 +1,16 @@
 import { Platform } from 'react-native';
 import { authApi } from '../api/authApi';
-import type { AuthTokenResponse } from '../types/authResponseTypes';
+import type { AuthTokenResponse, RegistrationResponse, EmailVerificationResponse, ConfirmEmailVerificationResponse } from '../types/authResponseTypes';
 import type { AuthToken } from '../types/tokenTypes';
 import type { AuthUser } from '../types/userTypes';
 
 export type LoginCredentials = { email: string; password: string };
-export type RegisterInput = { fullName: string; email?: string; password: string; confirmPassword?: string };
+export type RegisterInput = { fullName?: string; email: string; password: string };
 export type AuthService = {
   login: (credentials: LoginCredentials) => Promise<AuthTokenResponse>;
+  register: (input: RegisterInput) => Promise<RegistrationResponse>;
+  sendEmailVerification: (email: string) => Promise<EmailVerificationResponse>;
+  confirmEmailVerification: (email: string, code: string) => Promise<ConfirmEmailVerificationResponse>;
   socialLogin: (provider: 'google', identityToken: string) => Promise<AuthTokenResponse>;
   restore: (refreshToken: string) => Promise<AuthTokenResponse>;
   linkProvider: (provider: 'google', identityToken: string) => Promise<void>;
@@ -18,6 +21,13 @@ const platform: 'ios' | 'android' | 'web' = Platform.OS === 'ios' || Platform.OS
 
 export const authService: AuthService = {
   login: (credentials) => authApi.login({ ...credentials, platform }),
+  register: ({ fullName, email, password }) => authApi.register({
+    email: email.trim().toLowerCase(),
+    password,
+    ...(fullName?.trim() ? { full_name: fullName.trim() } : {}),
+  }),
+  sendEmailVerification: (email) => authApi.sendEmailVerification({ email: email.trim().toLowerCase() }),
+  confirmEmailVerification: (email, code) => authApi.confirmEmailVerification({ email: email.trim().toLowerCase(), code }),
   socialLogin: (provider, identity_token) => authApi.socialLogin({ provider, identity_token, platform }),
   restore: (refresh_token) => authApi.restore({ refresh_token }),
   async linkProvider(provider, identity_token) { await authApi.linkProvider({ provider, identity_token }); },
