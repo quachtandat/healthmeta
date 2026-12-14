@@ -82,10 +82,10 @@ export default function PersonalScreen() {
   }, [refresh, loadProfiles]));
 
   const chooseScale = () => {
-    Alert.alert('Chọn cỡ chữ', 'Cỡ chữ áp dụng trong ứng dụng', scaleOptions.map((value) => ({
-      text: value,
-      onPress: () => setSelectedScale(value),
-    })).concat([{ text: 'Hủy', style: 'cancel' }]));
+    Alert.alert('Chọn cỡ chữ', 'Cỡ chữ áp dụng trong ứng dụng', [
+      ...scaleOptions.map((value) => ({ text: value, onPress: () => setSelectedScale(value) })),
+      { text: 'Hủy', style: 'cancel' },
+    ]);
   };
 
   const applyScale = async () => {
