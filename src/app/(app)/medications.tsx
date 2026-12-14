@@ -43,6 +43,11 @@ function medicationErrorMessage(error: unknown, fallback: string) {
       return 'Yêu cầu này đã được gửi với nội dung khác. Vui lòng thao tác lại.';
     case 'VALIDATION_FAILED':
       return issue.message || 'Thông tin lịch thuốc chưa hợp lệ. Vui lòng kiểm tra lại.';
+    case 'INTERNAL_ERROR':
+      return 'Hệ thống đang gián đoạn. Vui lòng thử lại sau giây lát.';
+    case 'NETWORK_ERROR':
+    case 'TIMEOUT_ERROR':
+      return 'Không thể kết nối máy chủ. Kiểm tra mạng rồi thử lại; nếu chưa rõ kết quả thao tác, ứng dụng sẽ giữ khóa yêu cầu để gửi lại an toàn.';
     default:
       return issue?.message || fallback;
   }
