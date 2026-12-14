@@ -13,12 +13,19 @@ export default function FirstSetupScreen() {
   const [timezone, setTimezone] = useState(authFlowDraft.timezone || 'Asia/Ho_Chi_Minh');
   const [showTimezones, setShowTimezones] = useState(false);
 
-  const finish = () => {
-    const user = authStore.getState().currentUser;
-    if (!fullName.trim() || !user) { showAppToast('Vui lòng nhập tên hiển thị.'); return; }
-    authFlowDraft.timezone = timezone;
-    authStore.setCurrentUser({ ...user, fullName: fullName.trim(), firstSetupCompleted: true });
-    router.replace('/home');
+  const [saving, setSaving] = useState(false);
+  const finish = async () => {
+    if (!fullName.trim() || fullName.trim().length > 255 || !authStore.getState().currentUser) {
+      showAppToast('Vui lòng nhập tên hiển thị (tối đa 255 ký tự).'); return;
+    }
+    setSaving(true);
+    try {
+      authFlowDraft.timezone = timezone;
+      await authStore.createProfile(fullName.trim(), timezone);
+      router.replace('/home');
+    } catch (error) {
+      showAppToast(error instanceof Error ? error.message : 'Không thể lưu hồ sơ. Vui lòng thử lại.');
+    } finally { setSaving(false); }
   };
 
   return (
@@ -37,7 +44,7 @@ export default function FirstSetupScreen() {
               <Pressable onPress={() => { setTimezone('Asia/Singapore'); authFlowDraft.timezone = 'Asia/Singapore'; setShowTimezones(false); }} style={styles.option}><Text style={styles.selectText}>Singapore · UTC+08:00</Text></Pressable>
             </View>
           ) : null}
-          <AuthPrimaryButton label="Lưu và tiếp tục" onPress={finish} />
+          <AuthPrimaryButton label={saving ? "Đang lưu..." : "Lưu và tiếp tục"} onPress={() => void finish()} disabled={saving} />
         </AuthCard>
       </View>
     </AuthFlowLayout>
