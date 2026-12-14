@@ -5,6 +5,8 @@ import { router } from 'expo-router';
 import { AuthFlowLayout, AuthText, authPalette } from '../components/AuthFlowLayout';
 import { AuthField, AuthPrimaryButton, isValidEmail } from '../components/AuthFlowControls';
 import { authStore } from '../stores/authStore';
+import { signInWithGoogle, isGoogleSignInCancelled } from '../services/googleSignInService';
+import { authFlowDraft } from '../services/authFlowDraft';
 import { showAppToast } from '../../../components/AppToast';
 
 const mascot = require('../../../assets/healmata-mascot.png');
@@ -36,6 +38,27 @@ export function LoginScreen() {
     router.replace(user.firstSetupCompleted ? '/home' : '/first-setup');
   };
 
+  const googleLogin = async () => {
+    setBusy(true);
+    let identityToken: string | null = null;
+    try {
+      identityToken = await signInWithGoogle();
+      if (!identityToken) return;
+      await authStore.socialLogin('google', identityToken);
+      finishLogin();
+    } catch (error) {
+      const code = error && typeof error === 'object' && 'code' in error
+        ? String((error as { code?: string }).code ?? '') : '';
+      if (code === 'ACCOUNT_LINK_REQUIRED' && identityToken) {
+        authFlowDraft.provider = 'google';
+        authFlowDraft.identityToken = identityToken;
+        router.push('/account-link');
+      } else if (!isGoogleSignInCancelled(error)) {
+        showAppToast(errorMessage(error));
+      }
+    } finally { setBusy(false); }
+  };
+
   const login = async () => {
     const normalizedEmail = email.trim().toLowerCase();
     if (!normalizedEmail || !password) { showAppToast('Vui lòng nhập email và mật khẩu.'); return; }
@@ -65,7 +88,7 @@ export function LoginScreen() {
         <AuthField label="Mật khẩu" value={password} onChangeText={setPassword} placeholder="Mật khẩu" secureTextEntry autoCapitalize="none" autoComplete="current-password" onSubmitEditing={login} editable={!busy} />
         <AuthPrimaryButton label={busy ? 'Đang đăng nhập…' : 'Đăng nhập'} onPress={() => void login()} disabled={busy} />
         <AuthPrimaryButton label="Quên mật khẩu?" variant="link" onPress={() => router.push('/forgot-password')} disabled={busy} />
-        <AuthPrimaryButton label="Google (tạm khóa khi kiểm thử Expo Go)" variant="link" onPress={() => undefined} disabled />
+        <AuthPrimaryButton label="Google (tạm khóa khi kiểm thử Expo Go)" variant="link" onPress={() => void googleLogin()} disabled />
         <AuthPrimaryButton label="Tạo tài khoản bằng email" variant="link" onPress={() => showAppToast('Backend hiện chưa cung cấp API đăng ký email trong API_HANDOFF_FRONTEND.md.')} disabled={busy} />
         <View style={styles.footerRow}>
           <Pressable accessibilityRole="button" onPress={() => router.push('/help')}><Text style={styles.helpLink}>Trợ giúp</Text></Pressable>
