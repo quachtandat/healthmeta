@@ -62,7 +62,7 @@ export function LoginScreen() {
         <AuthField label="Mật khẩu" value={password} onChangeText={setPassword} placeholder="Mật khẩu" secureTextEntry autoCapitalize="none" autoComplete="current-password" onSubmitEditing={login} editable={!busy} />
         <AuthPrimaryButton label={busy ? 'Đang đăng nhập…' : 'Đăng nhập'} onPress={() => void login()} disabled={busy} />
         <AuthPrimaryButton label="Quên mật khẩu?" variant="link" onPress={() => router.push('/forgot-password')} disabled={busy} />
-        <AuthPrimaryButton label="Facebook (chưa hỗ trợ)" variant="link" onPress={() => showAppToast('Đăng nhập Facebook chưa nằm trong phạm vi tích hợp hiện tại.')} disabled={busy} />
+        <AuthPrimaryButton label="Google (tạm khóa khi kiểm thử Expo Go)" variant="link" disabled />
         <AuthPrimaryButton label="Tạo tài khoản bằng email" variant="link" onPress={() => showAppToast('Backend hiện chưa cung cấp API đăng ký email trong API_HANDOFF_FRONTEND.md.')} disabled={busy} />
         <View style={styles.footerRow}>
           <Pressable accessibilityRole="button" onPress={() => router.push('/help')}><Text style={styles.helpLink}>Trợ giúp</Text></Pressable>
