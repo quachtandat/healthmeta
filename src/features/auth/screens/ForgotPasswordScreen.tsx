@@ -22,6 +22,7 @@ export function ForgotPasswordScreen() {
       await authService.recovery(normalizedEmail);
       authFlowDraft.recoveryEmail = normalizedEmail;
       showAppToast('Nếu thông tin hợp lệ, hướng dẫn khôi phục đã được gửi qua email.');
+      router.push('/reset-password');
     } catch (error) {
       showAppToast(error instanceof Error ? error.message : 'Không thể gửi yêu cầu khôi phục.');
     } finally {
