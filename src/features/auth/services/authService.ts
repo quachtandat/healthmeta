@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 import { authApi } from '../api/authApi';
-import type { AuthTokenResponse, RegistrationResponse, EmailVerificationResponse, ConfirmEmailVerificationResponse } from '../types/authResponseTypes';
+import type { AuthTokenResponse, RegistrationResponse, EmailVerificationResponse, ConfirmEmailVerificationResponse, ConfirmRecoveryResponse } from '../types/authResponseTypes';
 import type { AuthToken } from '../types/tokenTypes';
 import type { AuthUser } from '../types/userTypes';
 
@@ -15,6 +15,7 @@ export type AuthService = {
   restore: (refreshToken: string) => Promise<AuthTokenResponse>;
   linkProvider: (provider: 'google', identityToken: string) => Promise<void>;
   recovery: (email: string) => Promise<void>;
+  confirmRecovery: (email: string, code: string, newPassword: string) => Promise<ConfirmRecoveryResponse>;
 };
 
 const platform: 'ios' | 'android' | 'web' = Platform.OS === 'ios' || Platform.OS === 'android' ? Platform.OS : 'web';
@@ -32,6 +33,7 @@ export const authService: AuthService = {
   restore: (refresh_token) => authApi.restore({ refresh_token }),
   async linkProvider(provider, identity_token) { await authApi.linkProvider({ provider, identity_token }); },
   async recovery(email) { await authApi.recovery({ email }); },
+  confirmRecovery: (email, code, new_password) => authApi.confirmRecovery({ email: email.trim().toLowerCase(), code, new_password }),
 };
 
 export function toAuthUser(result: AuthTokenResponse): AuthUser { return result.user; }
