@@ -25,6 +25,25 @@ const isValidDate = (value: string) => {
   return parsed.getUTCFullYear() === year && parsed.getUTCMonth() === month - 1 && parsed.getUTCDate() === day;
 };
 
+function medicationErrorMessage(error: unknown, fallback: string) {
+  const issue = error as { code?: string; message?: string };
+  switch (issue?.code) {
+    case 'AUTH_REQUIRED':
+    case 'SESSION_EXPIRED':
+      return 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.';
+    case 'ACCESS_DENIED':
+      return 'Bạn không có quyền thao tác trên hồ sơ này.';
+    case 'RESOURCE_NOT_FOUND':
+      return 'Lịch thuốc hoặc hồ sơ không tồn tại. Vui lòng tải lại danh sách.';
+    case 'RESOURCE_STATE_CONFLICT':
+      return 'Lịch thuốc này đã dừng, không thể thao tác tiếp.';
+    case 'VALIDATION_FAILED':
+      return issue.message || 'Thông tin lịch thuốc chưa hợp lệ. Vui lòng kiểm tra lại.';
+    default:
+      return issue?.message || fallback;
+  }
+}
+
 export default function MedicationsScreen() {
   const { profileId: requestedProfileId } = useLocalSearchParams<{ profileId?: string }>();
   const user = useAuthStore((state) => state.currentUser);
@@ -73,7 +92,7 @@ export default function MedicationsScreen() {
       const result = await medicationApi.list(profileId);
       setItems(result.items);
     }
-    catch (cause) { setError((cause as Error).message || 'Không tải được lịch thuốc.'); }
+    catch (cause) { setError(medicationErrorMessage(cause, 'Không tải được lịch thuốc.')); }
     finally { setLoading(false); }
   }, [profileId, isCaregiver]);
   useEffect(() => {
@@ -92,7 +111,7 @@ export default function MedicationsScreen() {
   const openSchedule = async (item: MedicationSchedule) => {
     setLoading(true); setError('');
     try { const latest = await medicationApi.detail(profileId, item.schedule_id); setSelected(latest); setEditing(false); }
-    catch (cause) { setError((cause as Error).message || 'Không tải được chi tiết lịch.'); }
+    catch (cause) { setError(medicationErrorMessage(cause, 'Không tải được chi tiết lịch.')); }
     finally { setLoading(false); }
   };
 
@@ -128,7 +147,7 @@ export default function MedicationsScreen() {
           setError('Lịch đã thay đổi nhưng hiện không thể tải bản mới. Hãy kiểm tra kết nối và quyền truy cập trước khi tiếp tục.');
         }
       }
-      else setError(issue.message || 'Không thể lưu lịch thuốc.');
+      else setError(medicationErrorMessage(cause, 'Không thể lưu lịch thuốc.'));
     } finally { setSaving(false); }
   };
   const stop = (item: MedicationSchedule) => setStopTarget(item);
@@ -194,7 +213,7 @@ export default function MedicationsScreen() {
         } catch {
           setError('Lịch đã thay đổi nhưng hiện không thể tải trạng thái mới. Hãy kiểm tra quyền truy cập trước khi tiếp tục.');
         }
-      } else setError(issue.message || 'Không thể dừng lịch.');
+      } else setError(medicationErrorMessage(cause, 'Không thể dừng lịch.'));
     } finally { setSaving(false); }
   };
 
