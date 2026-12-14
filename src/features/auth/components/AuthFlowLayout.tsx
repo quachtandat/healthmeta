@@ -89,19 +89,19 @@ export function AuthHeading({ children }: { children: ReactNode }) {
 }
 
 export const authPalette = {
-  ink: colors.textHeading, muted: colors.textMuted, brand: colors.brand, brandDark: colors.brandDark,
-  mint: '#DFF4ED', line: '#E4ECE8', white: '#FFFFFF', fieldBorder: colors.fieldBorder, error: '#BD5D52',
+  ink: '#334844', muted: '#738781', brand: '#20BFA5', brandDark: '#167C70',
+  mint: '#DFF4ED', line: '#E4ECE8', white: '#FFFFFF', fieldBorder: '#DFE9E3', error: '#BD5D52',
 } as const;
 
 const styles = StyleSheet.create({
   background: { flex: 1, position: 'relative', backgroundColor: '#FCFEFC' },
   safeArea: { flex: 1 }, keyboard: { flex: 1 },
-  scrollContent: { flexGrow: 1, paddingHorizontal: 20, paddingBottom: spacing.xl },
+  scrollContent: { flexGrow: 1, paddingHorizontal: 19, paddingBottom: spacing.xl },
   scrollView: { flex: 1 }, nonScrollContent: { flex: 1 },
   flowHeader: { height: 66, zIndex: 20, position: 'relative', flexDirection: 'row', alignItems: 'center', marginHorizontal: 19 },
   welcomeFlowHeader: { height: 68 },
   emptyFlowHeader: { height: 0, marginHorizontal: 0 },
-  contextLine: { minHeight: 23, marginHorizontal: 19, marginBottom: 4, color: colors.textNavigation, fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 18, paddingTop: 2 },
+  contextLine: { minHeight: 23, marginHorizontal: 19, marginBottom: 4, color: '#779087', fontFamily: 'LatoRegular', fontSize: 11, lineHeight: 17, paddingTop: 2 },
   logo: { width: 157, height: 37, alignSelf: 'center' },
   welcomeLine: { color: colors.textMuted, fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 17, marginTop: 50 },
   languagePill: { height: 44, minWidth: 72, paddingHorizontal: 12, gap: 6, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFFCC', borderWidth: 1, borderColor: '#D8E8DF', borderRadius: 13 },
