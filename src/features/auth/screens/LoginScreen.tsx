@@ -5,9 +5,7 @@ import { router } from 'expo-router';
 import { AuthFlowLayout, AuthText, authPalette } from '../components/AuthFlowLayout';
 import { AuthField, AuthPrimaryButton, isValidEmail } from '../components/AuthFlowControls';
 import { authStore } from '../stores/authStore';
-import { authFlowDraft } from '../services/authFlowDraft';
 import { showAppToast } from '../../../components/AppToast';
-import { isGoogleSignInCancelled, signInWithGoogle } from '../services/googleSignInService';
 
 const mascot = require('../../../assets/healmata-mascot.png');
 const logo = require('../../../assets/healmata-logo.png');
@@ -53,40 +51,6 @@ export function LoginScreen() {
     }
   };
 
-  const googleLogin = async () => {
-    setBusy(true);
-    try {
-      const identityToken = await signInWithGoogle();
-      if (!identityToken) return;
-
-      authFlowDraft.provider = 'google';
-      authFlowDraft.identityToken = identityToken;
-      try {
-        await authStore.socialLogin('google', identityToken);
-        authFlowDraft.identityToken = undefined;
-        authFlowDraft.provider = '';
-        finishLogin();
-      } catch (error) {
-        const code = error && typeof error === 'object' && 'code' in error
-          ? String((error as { code?: string }).code ?? '')
-          : '';
-        if (code === 'ACCOUNT_LINK_REQUIRED') {
-          // Keep the Google ID Token in memory only while the user signs in
-          // to the existing HealMata account and confirms provider linking.
-          router.push('/account-link');
-        } else {
-          authFlowDraft.identityToken = undefined;
-          authFlowDraft.provider = '';
-          showAppToast(errorMessage(error));
-        }
-      }
-    } catch (error) {
-      if (!isGoogleSignInCancelled(error)) showAppToast(errorMessage(error));
-    } finally {
-      setBusy(false);
-    }
-  };
-
   return (
     <AuthFlowLayout>
       <View style={styles.content}>
@@ -98,10 +62,6 @@ export function LoginScreen() {
         <AuthField label="Mật khẩu" value={password} onChangeText={setPassword} placeholder="Mật khẩu" secureTextEntry autoCapitalize="none" autoComplete="current-password" onSubmitEditing={login} editable={!busy} />
         <AuthPrimaryButton label={busy ? 'Đang đăng nhập…' : 'Đăng nhập'} onPress={() => void login()} disabled={busy} />
         <AuthPrimaryButton label="Quên mật khẩu?" variant="link" onPress={() => router.push('/forgot-password')} disabled={busy} />
-        <View style={styles.divider} />
-        <View style={styles.socialRow}>
-          <View style={styles.socialButton}><AuthPrimaryButton label={busy ? 'Đang kết nối…' : 'Tiếp tục với Google'} variant="secondary" onPress={() => void googleLogin()} disabled={busy} /></View>
-        </View>
         <AuthPrimaryButton label="Facebook (chưa hỗ trợ)" variant="link" onPress={() => showAppToast('Đăng nhập Facebook chưa nằm trong phạm vi tích hợp hiện tại.')} disabled={busy} />
         <AuthPrimaryButton label="Tạo tài khoản bằng email" variant="link" onPress={() => showAppToast('Backend hiện chưa cung cấp API đăng ký email trong API_HANDOFF_FRONTEND.md.')} disabled={busy} />
         <View style={styles.footerRow}>
@@ -119,9 +79,6 @@ const styles = StyleSheet.create({
   mascot: { alignSelf: 'center', width: 116, height: 124, marginTop: 8, marginBottom: 18 },
   title: { color: authPalette.ink, fontFamily: 'LatoBold', fontSize: 25, lineHeight: 34, textAlign: 'center', marginBottom: 8 },
   subtitle: { color: authPalette.muted, fontFamily: 'LatoRegular', fontSize: 13, lineHeight: 20, textAlign: 'center', marginBottom: 22 },
-  divider: { height: 1, backgroundColor: authPalette.line, marginVertical: 14 },
-  socialRow: { flexDirection: 'row', gap: 10 },
-  socialButton: { flex: 1 },
   footerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', columnGap: 6, marginTop: 18, marginBottom: 10 },
   helpLink: { color: authPalette.brandDark, fontFamily: 'LatoRegular', fontSize: 13, lineHeight: 22 },
   footerText: { color: colors.textMuted, fontFamily: 'LatoRegular', fontSize: 13, lineHeight: 22, textAlign: 'center' },
