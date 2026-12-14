@@ -9,13 +9,13 @@ import { showAppToast } from '../../components/AppToast';
 
 export default function FirstSetupScreen() {
   const currentUser = authStore.getState().currentUser;
-  const [fullName, setFullName] = useState(currentUser?.fullName ?? 'Ngọc Mai');
+  const [fullName, setFullName] = useState('');
   const [timezone, setTimezone] = useState(authFlowDraft.timezone || 'Asia/Ho_Chi_Minh');
   const [showTimezones, setShowTimezones] = useState(false);
-
   const [saving, setSaving] = useState(false);
+
   const finish = async () => {
-    if (!fullName.trim() || fullName.trim().length > 255 || !authStore.getState().currentUser) {
+    if (!fullName.trim() || fullName.trim().length > 255 || !currentUser) {
       showAppToast('Vui lòng nhập tên hiển thị (tối đa 255 ký tự).'); return;
     }
     setSaving(true);
@@ -33,9 +33,9 @@ export default function FirstSetupScreen() {
       <View style={styles.content}>
         <AuthCard>
           <AuthHeading>Để HealMata gọi đúng tên bạn</AuthHeading>
-          <AuthField label="Tên hiển thị" value={fullName} onChangeText={setFullName} placeholder="Ngọc Mai" autoCapitalize="words" />
+          <AuthField label="Tên hiển thị" value={fullName} onChangeText={setFullName} placeholder="Nhập tên của bạn" autoCapitalize="words" editable={!saving} />
           <Text style={styles.label}>Múi giờ chăm sóc</Text>
-          <Pressable style={styles.select} onPress={() => setShowTimezones((visible) => !visible)}>
+          <Pressable disabled={saving} style={styles.select} onPress={() => setShowTimezones((visible) => !visible)}>
             <Text style={styles.selectText}>{timezone === 'Asia/Ho_Chi_Minh' ? 'Việt Nam · UTC+07:00' : 'Singapore · UTC+08:00'}<Text style={styles.chevron}>   ⌄</Text></Text>
           </Pressable>
           {showTimezones ? (
@@ -44,7 +44,7 @@ export default function FirstSetupScreen() {
               <Pressable onPress={() => { setTimezone('Asia/Singapore'); authFlowDraft.timezone = 'Asia/Singapore'; setShowTimezones(false); }} style={styles.option}><Text style={styles.selectText}>Singapore · UTC+08:00</Text></Pressable>
             </View>
           ) : null}
-          <AuthPrimaryButton label={saving ? "Đang lưu..." : "Lưu và tiếp tục"} onPress={() => void finish()} disabled={saving} />
+          <AuthPrimaryButton label={saving ? 'Đang lưu...' : 'Lưu và tiếp tục'} onPress={() => void finish()} disabled={saving} />
         </AuthCard>
       </View>
     </AuthFlowLayout>
