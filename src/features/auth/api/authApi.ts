@@ -34,6 +34,6 @@ export const restore = async (request: RefreshTokenRequest) => mapAuth(await api
 export const linkProvider = (request: LinkProviderRequest) => apiClient.request<{ provider: string; linked_at: string }>('/auth/providers/link', { method: 'POST', body: request, requiresAuth: true });
 export const recovery = (request: RecoveryRequest) => apiClient.request<ForgotPasswordResponse>('/auth/recovery', { method: 'POST', body: request });
 export const confirmRecovery = (request: RecoveryConfirmRequest) => apiClient.request<RecoveryConfirmResponse>('/auth/recoveries/confirm', { method: 'POST', body: request });
-export const logout = (request: LogoutRequest) => apiClient.request<LogoutResponse>('/auth/session', { method: 'DELETE, body: request, requiresAuth: true });
+export const logout = (request: LogoutRequest) => apiClient.request<LogoutResponse>('/auth/session', { method: 'DELETE', body: request, requiresAuth: true });
 export const authHealth = () => apiClient.request<{ status: string }>('/auth/health');
 export const authApi = { register, sendEmailVerification, confirmEmailVerification, login, socialLogin, checkSession, restore, linkProvider, recovery, confirmRecovery, logout, authHealth };
