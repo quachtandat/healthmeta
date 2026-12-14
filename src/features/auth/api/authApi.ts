@@ -1,6 +1,6 @@
 import { apiClient } from '../../../services/apiClient';
-import type { LoginRequest, LinkProviderRequest, RecoveryRequest, RefreshTokenRequest, SocialLoginRequest } from '../types/authRequestTypes';
-import type { AuthEnvelopeData, AuthTokenResponse, BackendUser, ForgotPasswordResponse } from '../types/authResponseTypes';
+import type { LoginRequest, LinkProviderRequest, RecoveryRequest, RefreshTokenRequest, SocialLoginRequest, RegisterRequest, EmailVerificationRequest, ConfirmEmailVerificationRequest } from '../types/authRequestTypes';
+import type { AuthEnvelopeData, AuthTokenResponse, BackendUser, ForgotPasswordResponse, RegistrationResponse, EmailVerificationResponse, ConfirmEmailVerificationResponse } from '../types/authResponseTypes';
 
 function mapAuth(data: AuthEnvelopeData): AuthTokenResponse {
   return {
@@ -21,6 +21,12 @@ export type SessionCheckData = {
   next_step: 'VERIFY_EMAIL' | 'COMPLETE_PROFILE' | 'READY';
   user: BackendUser;
 };
+export const register = (request: RegisterRequest) =>
+  apiClient.request<RegistrationResponse>('/auth/registrations', { method: 'POST', body: request });
+export const sendEmailVerification = (request: EmailVerificationRequest) =>
+  apiClient.request<EmailVerificationResponse>('/auth/email-verifications', { method: 'POST', body: request });
+export const confirmEmailVerification = (request: ConfirmEmailVerificationRequest) =>
+  apiClient.request<ConfirmEmailVerificationResponse>('/auth/email-verifications/confirm', { method: 'POST', body: request });
 export const login = async (request: LoginRequest) => mapAuth(await apiClient.request<AuthEnvelopeData>('/auth/sign-in/email', { method: 'POST', body: request }));
 export const socialLogin = async (request: SocialLoginRequest) => mapAuth(await apiClient.request<AuthEnvelopeData>('/auth/sign-in/social', { method: 'POST', body: request }));
 export const checkSession = () => apiClient.request<SessionCheckData>('/auth/session', { requiresAuth: true });
@@ -28,4 +34,4 @@ export const restore = async (request: RefreshTokenRequest) => mapAuth(await api
 export const linkProvider = (request: LinkProviderRequest) => apiClient.request<{ provider: string; linked_at: string }>('/auth/providers/link', { method: 'POST', body: request, requiresAuth: true });
 export const recovery = (request: RecoveryRequest) => apiClient.request<ForgotPasswordResponse>('/auth/recovery', { method: 'POST', body: request });
 export const authHealth = () => apiClient.request<{ status: string }>('/auth/health');
-export const authApi = { login, socialLogin, checkSession, restore, linkProvider, recovery, authHealth };
+export const authApi = { register, sendEmailVerification, confirmEmailVerification, login, socialLogin, checkSession, restore, linkProvider, recovery, authHealth };

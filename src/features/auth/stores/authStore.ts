@@ -136,8 +136,15 @@ const actions: AuthStoreActions = {
     }
   },
   async register(input) {
-    void input;
-    update({ ...initialState, authState: 'UNAUTHENTICATED', error: { code: 'API_NOT_AVAILABLE', message: 'API đăng ký chưa được tích hợp trong luồng hiện tại.' } });
+    update({ authState: 'UNAUTHENTICATED', isLoading: true, error: null });
+    try {
+      await dependencies.authService.register(input);
+      update({ authState: 'UNAUTHENTICATED', currentUser: null, accessToken: null, refreshToken: null,
+        isAuthenticated: false, isLoading: false, error: null });
+    } catch (error) {
+      update({ ...initialState, authState: 'UNAUTHENTICATED', error: detailsFromError(error) });
+      throw error;
+    }
   },
   async createProfile(displayName, timezone) {
     const profile = await profileApi.create({ display_name: displayName, timezone });
