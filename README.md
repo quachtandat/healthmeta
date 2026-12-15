@@ -163,6 +163,31 @@ Danh sách dưới đây mô tả chức năng có màn hình hoặc phần xử
 - `src/i18n/`
 - `src/theme/`
 
+### 3.8. Tổng hợp các Flow đã triển khai và tình trạng tích hợp Backend API
+
+Bảng dưới đây phân biệt rõ **đã có giao diện/xử lý Frontend** và **đã gọi API Backend**. Trạng thái được ghi nhận theo source code trên nhánh `main`, không đồng nghĩa toàn bộ nghiệp vụ đã được Backend nghiệm thu.
+
+| Flow / nghiệp vụ | Nội dung Frontend đã triển khai | Tình trạng Backend API |
+|---|---|---|
+| Xác thực và tài khoản | Các màn hình xác thực, quản lý phiên đăng nhập, khôi phục phiên và trạng thái người dùng; có tích hợp thư viện Google Sign-In | **Có API.** Module `authApi.ts` gọi các endpoint đăng ký, đăng nhập email/social, xác minh email, kiểm tra/khôi phục phiên, liên kết nhà cung cấp và khôi phục tài khoản. Việc Google Sign-In chạy hoàn chỉnh còn phụ thuộc cấu hình OAuth/native và Backend. |
+| Hồ sơ sức khỏe | Tạo và chọn hồ sơ; hiển thị danh sách hồ sơ ở các màn hình liên quan | **Có API một phần.** `profileApi.ts` gọi `GET /profiles` và `POST /profiles`; màn hình trang cá nhân tải danh sách hồ sơ từ Backend. |
+| Trang chủ và lịch thuốc hôm nay | Tải lịch thuốc, lọc lịch cần uống theo ngày hiện tại, loại lặp và trạng thái; tải lại khi quay lại màn hình | **Có API.** Trang chủ gọi API danh sách lịch thuốc qua `medicationApi.list()`, sử dụng `profileId` để truy vấn. |
+| Flow 02 – Quản lý lịch uống thuốc | Danh sách, xem chi tiết, tạo mới, chỉnh sửa và dừng lịch; hỗ trợ lịch một lần, hằng ngày và theo ngày trong tuần; xử lý lỗi và thao tác chờ đồng bộ | **Có API Backend.** `medicationApi.ts` triển khai `GET` danh sách/chi tiết, `POST` tạo mới, `PATCH` cập nhật và `POST` dừng lịch tại nhóm endpoint `/profiles/{profileId}/medication-schedules`. Có gửi `Idempotency-Key` cho các thao tác ghi. |
+| Nhật ký uống thuốc | Màn hình chi tiết lần uống, lịch sử và luồng hiệu chỉnh/đánh giá ghi nhận | **Tích hợp một phần.** Có sử dụng API lịch thuốc để lấy thông tin lịch; dữ liệu xác nhận lần uống/biên nhận hiện được lưu cục bộ bằng Expo SecureStore (khóa `HEALMATA_MEDICATION_RECEIPTS_{profileId}`). Chưa thể hiện API Backend riêng để lưu/đọc nhật ký uống thuốc trong phần mã đã kiểm tra. |
+| Ghi nhận sức khỏe | Màn hình nhập, xem và quản lý các chỉ số/ghi nhận sức khỏe; có dữ liệu mẫu phục vụ giao diện | **Chưa tích hợp API Backend trong màn hình hiện tại.** Dữ liệu và bản nháp đang được lưu cục bộ bằng Expo SecureStore (các khóa `HEALMATA_HEALTH_*`). |
+| Gia đình và chia sẻ quyền | Giao diện tạo/nhận lời mời, chấp nhận/từ chối, quản lý kết nối và quyền chia sẻ | **Chưa tích hợp API Backend trong màn hình hiện tại.** Dữ liệu lời mời đang đi qua `familyInviteStorage` và lưu cục bộ trên thiết bị. |
+| Trang cá nhân và thiết lập | Hiển thị thông tin tài khoản, tải danh sách hồ sơ, trạng thái mạng, cỡ chữ và thao tác đồng bộ các lịch thuốc đang chờ | **Có API một phần.** Danh sách hồ sơ lấy từ `profileApi.list()`; thiết lập cỡ chữ lưu cục bộ. Phần đồng bộ thao tác chờ sử dụng module `pendingOperations` của nghiệp vụ lịch thuốc. |
+
+### 3.9. Các module API Backend hiện có
+
+| Module | Endpoint / chức năng chính |
+|---|---|
+| `src/features/auth/api/authApi.ts` | `/auth/registrations`, `/auth/sign-in/email`, `/auth/sign-in/social`, `/auth/email-verifications`, `/auth/session`, `/auth/session/restore`, `/auth/recovery` và các endpoint xác minh/khôi phục/liên kết tài khoản |
+| `src/features/auth/api/profileApi.ts` | `GET /profiles`, `POST /profiles` |
+| `src/features/medications/medicationApi.ts` | `GET /profiles/{profileId}/medication-schedules`, lấy chi tiết lịch, tạo, cập nhật và dừng lịch thuốc |
+
+**Lưu ý khi Mentor kiểm tra:** Frontend hiện đã gọi Backend rõ ràng ở các phần xác thực, hồ sơ và lịch thuốc. Các phần ghi nhận sức khỏe, nhật ký uống thuốc (dữ liệu xác nhận), và gia đình hiện vẫn có xử lý/lưu trữ cục bộ; cần Backend cung cấp hoặc xác nhận endpoint tương ứng trước khi có thể xem là tích hợp Backend hoàn chỉnh. Không nên hiểu việc có màn hình hoặc module nghiệp vụ là đã kết nối API.
+
 ## 4. Cách chạy dự án để kiểm tra
 
 Yêu cầu: Node.js, npm và môi trường chạy Expo phù hợp.
