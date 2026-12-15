@@ -1,4 +1,5 @@
-import { ImageBackground, StyleSheet, View } from 'react-native';
+import { BackgroundImage, StyleSheet, View } from 'react-native';
+import { BackgroundImage } from '../../components/BackgroundImage';
 import { Redirect, Stack, usePathname } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppBottomNavigation } from '../../components/AppBottomNavigation';
@@ -18,7 +19,7 @@ export default function AppLayout() {
   if (route === 'first-setup') return <Stack screenOptions={{ headerShown: false }} />;
 
   return (
-    <ImageBackground
+    <BackgroundImage
       source={require('../../assets/background-mint.png')}
       resizeMode="stretch"
       style={styles.shell}
@@ -29,7 +30,7 @@ export default function AppLayout() {
         </View>
         <AppBottomNavigation active={activeTab} />
       </SafeAreaView>
-    </ImageBackground>
+    </BackgroundImage>
   );
 }
 
