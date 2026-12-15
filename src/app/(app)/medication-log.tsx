@@ -5,7 +5,7 @@ import { AppProfileStrip } from '../../components/AppProfileStrip';
 import { formatDateDisplay } from '../../utils/dateFormat';
 import * as SecureStore from 'expo-secure-store';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { ActivityIndicator, Alert, ImageBackground, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LineIcon } from '../../components/LineIcon';
 import { useAuthStore } from '../../features/auth/stores/authStore';
@@ -222,7 +222,9 @@ export default function MedicationLogScreen() {
     ? `${displayTime(latest.time)} · ${latest.status === 'taken' ? (en ? 'Confirmed' : 'Đã xác nhận') : (en ? 'Not confirmed' : 'Chưa xác nhận')}`
     : `${displayTime(reportedAt)} · ${en ? 'Not confirmed' : 'Chưa xác nhận'}`;
 
-  return <ImageBackground source={require('../../assets/background-mint.png')} resizeMode="stretch" style={styles.background}><SafeAreaView style={styles.safe} edges={[]}>
+  return <View style={styles.background}>
+    <Image source={require('../../assets/background-mint.png')} resizeMode="stretch" style={StyleSheet.absoluteFillObject} pointerEvents="none" />
+    <SafeAreaView style={styles.safe} edges={[]}>
     <AppScreenHeader variant="medicationLog">
       <Pressable accessibilityRole="button" onPress={back} style={styles.backButton}><LineIcon name="chevron" size={20} color={green} style={{ transform: [{ rotate: '180deg' }] }} /></Pressable>
       <Text numberOfLines={1} style={styles.title}>{title}</Text>
@@ -289,7 +291,8 @@ export default function MedicationLogScreen() {
       backLabel={en ? 'Back' : 'Quay lại'} busy={busy}
       onConfirm={() => void saveAmendment()} onBack={() => setShowAmendReview(false)}
     />
-  </SafeAreaView></ImageBackground>;
+  </SafeAreaView>
+  </View>;
 }
 
 const styles = StyleSheet.create({
