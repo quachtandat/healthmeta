@@ -174,9 +174,11 @@ export default function PersonalScreen() {
   return <ImageBackground source={require('../../assets/background-mint.png')} resizeMode="stretch" style={styles.background}>
     <SafeAreaView style={styles.safe} edges={[]}>
       <AppScreenHeader variant="compact">
-        <Pressable accessibilityRole="button" accessibilityLabel={t('back')} onPress={() => router.back()}><Text style={styles.back}>‹</Text></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('back')} onPress={() => router.back()} style={styles.backButton}><Text style={styles.back}>‹</Text></Pressable>
         <Text style={styles.title}>{t('personalTitle')}</Text>
-        <Pressable accessibilityRole="button" accessibilityLabel="Trợ giúp" onPress={() => router.push('/help' as Href)} style={styles.helpButton}><LineIcon name="help" size={19} color={green} /></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Trợ giúp" onPress={() => router.push('/help' as Href)} style={styles.helpButton}>
+          <View style={styles.helpIcon}><Text style={styles.helpIconText}>?</Text></View>
+        </Pressable>
         <LanguagePicker placement="home" />
       </AppScreenHeader>
 
@@ -245,9 +247,12 @@ function MenuRow({ icon, title, subtitle, onPress, scaleFont, last = false }: {
 const styles = StyleSheet.create({
   background: { flex: 1 },
   safe: { flex: 1, backgroundColor: 'transparent' },
+  backButton: { width: 34, height: 44, alignItems: 'flex-start', justifyContent: 'center' },
   back: { color: green, fontSize: 34, lineHeight: 38 },
-  title: { color: ink, fontFamily: 'LatoBold', fontSize: 19 },
-  helpButton: { width: 34, height: 38, alignItems: 'center', justifyContent: 'center' },
+  title: { flex: 1, color: ink, fontFamily: 'LatoBold', fontSize: 19 },
+  helpButton: { width: 36, height: 42, marginRight: 88, alignItems: 'center', justifyContent: 'center' },
+  helpIcon: { width: 21, height: 21, borderRadius: 11, borderWidth: 1.7, borderColor: green, alignItems: 'center', justifyContent: 'center' },
+  helpIconText: { color: green, fontFamily: 'LatoBold', fontSize: 14, lineHeight: 17 },
   content: { paddingHorizontal: 19, paddingTop: 2, gap: 14, paddingBottom: 28 },
   profileSwitch: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18, paddingVertical: 4 },
   profileSwitchCopy: { flex: 1, minWidth: 0 },
