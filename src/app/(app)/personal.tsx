@@ -2,7 +2,8 @@ import { colors } from '../../theme';
 import { AppScreenHeader } from '../../components/AppScreenHeader';
 import { useCallback, useEffect, useState } from 'react';
 import { AppCard } from '../../components/AppCard';
-import { ActivityIndicator, Alert, Image, ImageBackground, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, BackgroundImage, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { BackgroundImage } from '../../components/BackgroundImage';
 import { router, useFocusEffect, type Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Network from 'expo-network';
@@ -171,7 +172,7 @@ export default function PersonalScreen() {
 
   const scaleFont = (size: number) => size * appliedScale;
 
-  return <ImageBackground source={require('../../assets/background-mint.png')} resizeMode="stretch" style={styles.background}>
+  return <BackgroundImage source={require('../../assets/background-mint.png')} resizeMode="stretch" style={styles.background}>
     <SafeAreaView style={styles.safe} edges={[]}>
       <AppScreenHeader variant="compact">
         <Pressable accessibilityRole="button" accessibilityLabel={t('back')} onPress={() => router.back()}><Text style={styles.back}>‹</Text></Pressable>
@@ -226,7 +227,7 @@ export default function PersonalScreen() {
         </Pressable>
       </ScrollView>
     </SafeAreaView>
-  </ImageBackground>;
+  </BackgroundImage>;
 }
 
 function MenuRow({ icon, title, subtitle, onPress, scaleFont, last = false }: {
