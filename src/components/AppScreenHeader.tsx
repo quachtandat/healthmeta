@@ -13,7 +13,7 @@ export function AppScreenHeader({ children, variant = 'standard' }: AppScreenHea
 const styles = StyleSheet.create({
   base: { flexDirection: 'row', alignItems: 'center' },
   standard: { height: 66, paddingHorizontal: 19, paddingRight: 105, gap: 7 },
-  compact: { height: 58, paddingHorizontal: 20, justifyContent: 'space-between' },
+  compact: { height: 58, paddingHorizontal: 20, justifyContent: 'flex-start' },
   home: { height: 66, position: 'relative', paddingLeft: 19, paddingRight: 105, gap: 7 },
   medicationLog: { height: 66, paddingHorizontal: 20, paddingRight: 105, gap: 10 },
 });
