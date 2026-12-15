@@ -1,8 +1,8 @@
 import { colors } from '../../theme';
 import { AppScreenHeader } from '../../components/AppScreenHeader';
+import { BackgroundImage } from '../../components/BackgroundImage';
 import { useCallback, useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { BackgroundImage } from '../../components/BackgroundImage';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useFocusEffect, type Href } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
@@ -24,56 +24,117 @@ const makeGradientColors = (start: [number, number, number], end: [number, numbe
 
 const statGradientColors = makeGradientColors([232, 249, 242], [255, 255, 255]);
 
+/** Calendar date in the product's operating timezone, independent of device timezone. */
+function getTodayInVietnam() {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date());
+  const value = (type: string) => parts.find((part) => part.type === type)?.value ?? '';
+  return `${value('year')}-${value('month')}-${value('day')}`;
+}
+
+async function listAllMedicationSchedules(profileId: string) {
+  const items: MedicationSchedule[] = [];
+  let page = 1;
+  let hasMore = true;
+
+  // The API currently defaults to 20 items per page. Keep requesting pages
+  // until the server says there are no more results.
+  while (hasMore && page <= 100) {
+    const result = await medicationApi.list(profileId, undefined, page, 20);
+    items.push(...result.items);
+    hasMore = result.pagination?.has_more === true;
+    page += 1;
+  }
+
+  return items;
+}
+
 export default function HomeScreen() {
   const { t } = useLanguage();
   const currentUser = useAuthStore((store) => store.currentUser);
   const name = currentUser?.fullName || 'Ngọc Mai';
-  const isCaregiver = currentUser?.role === 'caregiver' || currentUser?.role === 'caregiver2' || currentUser?.userId === 'prototype-minh';
-  const healthAccount = isCaregiver ? 'prototype-mai' : currentUser?.userId ?? 'local';
+  // Medication endpoints require a health profile ID, never the login account ID.
+  const profileId = currentUser?.profileId || '';
+  const healthAccount = currentUser?.userId || 'local';
   const [healthEntryCount, setHealthEntryCount] = useState(168);
   const [todaySchedules, setTodaySchedules] = useState<MedicationSchedule[]>([]);
   const [confirmedDoses, setConfirmedDoses] = useState<Record<string, boolean>>({});
+  const [loadingSchedules, setLoadingSchedules] = useState(true);
+  const [scheduleError, setScheduleError] = useState('');
 
-  // Match the prototype's live count instead of showing a hard-coded number.
+  // Reload whenever this screen regains focus so newly created schedules appear.
   useFocusEffect(useCallback(() => {
     let active = true;
     const loadTodaySchedules = async () => {
+      setLoadingSchedules(true);
+      setScheduleError('');
       try {
-        const [result, rawReceipts, rawHealth] = await Promise.all([
-          medicationApi.list(healthAccount),
-          SecureStore.getItemAsync(`HEALMATA_MEDICATION_RECEIPTS_${healthAccount}`),
+        if (!profileId) {
+          throw new Error('Tài khoản chưa có hồ sơ sức khỏe (Profile ID). Vui lòng hoàn tất hồ sơ hoặc đăng nhập lại.');
+        }
+
+        const [allSchedules, rawReceipts, rawHealth] = await Promise.all([
+          listAllMedicationSchedules(profileId),
+          SecureStore.getItemAsync(`HEALMATA_MEDICATION_RECEIPTS_${profileId}`),
           SecureStore.getItemAsync(`HEALMATA_HEALTH_${healthAccount}`),
         ]);
-        const targetDate = '2026-10-28';
-        const weekday = new Date(`${targetDate}T12:00:00Z`).getUTCDay();
-        const due = result.items.filter((schedule) => {
+
+        const targetDate = getTodayInVietnam();
+        // The API stores weekdays as ISO values: Monday=1 ... Sunday=7.
+        const jsWeekday = new Date(`${targetDate}T12:00:00.000Z`).getUTCDay();
+        const weekday = jsWeekday === 0 ? 7 : jsWeekday;
+        const due = allSchedules.filter((schedule) => {
           if (schedule.status !== 'ACTIVE') return false;
           const recurrence = schedule.recurrence;
           if (recurrence.start_date > targetDate || (recurrence.end_date && recurrence.end_date < targetDate)) return false;
-          if (recurrence.type === 'ONE_TIME') return recurrence.start_date === targetDate;
-          if (recurrence.type === 'WEEKDAYS') return (recurrence.days_of_week ?? []).includes(weekday);
-          return true;
+
+          switch (recurrence.type) {
+            case 'ONE_TIME':
+              return recurrence.start_date === targetDate;
+            case 'WEEKDAYS':
+              return (recurrence.days_of_week ?? []).includes(weekday);
+            case 'DAILY':
+              return true;
+            default:
+              return false;
+          }
         });
-        const savedReceipts: Array<{ scheduleId?: string; date?: string; events?: Array<{ status?: string }> }> = rawReceipts ? JSON.parse(rawReceipts) : [];
+
+        const savedReceipts: Array<{ scheduleId?: string; date?: string; events?: Array<{ status?: string }> }> =
+          rawReceipts ? JSON.parse(rawReceipts) : [];
         const status: Record<string, boolean> = {};
         due.forEach((schedule) => {
-          const receipt = savedReceipts.find((entry) => entry.scheduleId === schedule.schedule_id && entry.date === targetDate);
+          const receipt = savedReceipts.find((entry) =>
+            entry.scheduleId === schedule.schedule_id && entry.date === targetDate
+          );
           const latest = receipt?.events?.[receipt.events.length - 1];
           status[schedule.schedule_id] = latest?.status === 'taken';
         });
+
         const savedHealth = rawHealth ? JSON.parse(rawHealth) : null;
         if (active) {
           setTodaySchedules(due);
           setConfirmedDoses(status);
           setHealthEntryCount(Array.isArray(savedHealth) ? savedHealth.length : 168);
         }
-      } catch {
-        if (active) { setTodaySchedules([]); setConfirmedDoses({}); setHealthEntryCount(168); }
+      } catch (error) {
+        if (active) {
+          setTodaySchedules([]);
+          setConfirmedDoses({});
+          setScheduleError(error instanceof Error ? error.message : 'Không thể tải lịch thuốc. Vui lòng thử lại.');
+        }
+      } finally {
+        if (active) setLoadingSchedules(false);
       }
     };
+
     void loadTodaySchedules();
     return () => { active = false; };
-  }, [healthAccount]));
+  }, [profileId, healthAccount]));
 
   return (
     <View style={styles.background}>
@@ -102,9 +163,11 @@ export default function HomeScreen() {
           </View>
 
           <View style={styles.sectionHeading}><Text style={styles.sectionTitle}>{t('todaySchedule')}</Text><Pressable onPress={() => router.push('/medications' as Href)}><Text style={styles.seeAll}>{t('seeAll')}</Text></Pressable></View>
-          {todaySchedules.length ? todaySchedules.map((schedule) => {
+          {loadingSchedules ? <ActivityIndicator color={authPalette.brand} style={{ marginVertical: 18 }} /> : null}
+          {scheduleError ? <View style={styles.scheduleError}><Text accessibilityRole="alert" style={styles.scheduleErrorText}>{scheduleError}</Text></View> : null}
+          {!loadingSchedules && !scheduleError && todaySchedules.length ? todaySchedules.map((schedule) => {
             const confirmed = confirmedDoses[schedule.schedule_id] === true;
-            return <Pressable key={schedule.schedule_id} style={styles.scheduleCard} onPress={() => router.push({ pathname: '/medication-log', params: { scheduleId: schedule.schedule_id, profileId: healthAccount } } as Href)}>
+            return <Pressable key={schedule.schedule_id} style={styles.scheduleCard} onPress={() => router.push({ pathname: '/medication-log', params: { scheduleId: schedule.schedule_id, profileId } } as Href)}>
               <View style={[styles.pendingPill, confirmed && styles.confirmedPill]}><View style={[styles.pendingDot, confirmed && styles.confirmedDot]} /><Text style={[styles.pendingText, confirmed && styles.confirmedText]}>{confirmed ? 'Đã xác nhận' : 'Chưa xác nhận'}</Text></View>
               <View style={styles.scheduleRow}>
                 <View style={styles.pillIcon}><LineIcon name="pill" size={20} color={colors.iconBrand} /></View>
@@ -115,7 +178,8 @@ export default function HomeScreen() {
                 <LineIcon name="chevron" size={17} color={colors.iconMuted} />
               </View>
             </Pressable>;
-          }) : <View style={styles.scheduleEmpty}><Text style={styles.scheduleEmptyText}>Không có lần dùng thuốc trong ngày này.</Text><Pressable onPress={() => router.push('/medications' as Href)}><Text style={styles.seeAll}>Xem lịch thuốc</Text></Pressable></View>}
+          }) : null}
+          {!loadingSchedules && !scheduleError && todaySchedules.length === 0 ? <View style={styles.scheduleEmpty}><Text style={styles.scheduleEmptyText}>Không có lần dùng thuốc trong ngày này.</Text><Pressable onPress={() => router.push('/medications' as Href)}><Text style={styles.seeAll}>Xem lịch thuốc</Text></Pressable></View> : null}
 
           <Text style={[styles.sectionTitle, styles.trackingTitle]}>{t('yourTracking')}</Text>
           <View style={styles.statsRow}>
@@ -181,6 +245,8 @@ confirmedPill: { backgroundColor: colors.surfaceSuccess },
 confirmedDot: { backgroundColor: '#21845F' },
 confirmedText: { color: '#126747' },
 scheduleEmpty: { padding: 18, borderRadius: 20, borderWidth: 1, borderColor: colors.borderCard, backgroundColor: '#FFFFFF', alignItems: 'center', gap: 8 },
+scheduleError: { padding: 14, borderRadius: 14, borderWidth: 1, borderColor: '#F1C7C2', backgroundColor: '#FFF0EE' },
+scheduleErrorText: { color: '#9E281D', fontFamily: 'LatoRegular', fontSize: 13, lineHeight: 20 },
 scheduleEmptyText: { color: '#738781', fontFamily: 'LatoRegular', fontSize: 13, textAlign: 'center' },
 scheduleRow: { flexDirection: 'row', alignItems: 'center', marginTop: 12, gap: 12 },
 pillIcon: { width: 40, height: 40, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceMint },
