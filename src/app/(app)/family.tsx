@@ -3,7 +3,7 @@ import { AppScreenHeader } from '../../components/AppScreenHeader';
 import { useCallback, useState, type ReactNode } from 'react';
 import * as SecureStore from 'expo-secure-store';
 import { router, useFocusEffect } from 'expo-router';
-import { Alert, Image, BackgroundImage, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { Alert, Image, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { BackgroundImage } from '../../components/BackgroundImage';
 import { LineIcon } from '../../components/LineIcon';
 import { AppCard } from '../../components/AppCard';
