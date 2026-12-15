@@ -1,10 +1,5 @@
 # HealMata – Frontend Mobile
 
-Tài liệu này dùng để Mentor xem xét và đánh giá phần công việc Frontend Mobile của dự án HealMata. Nội dung tập trung vào **công nghệ sử dụng, cấu trúc mã nguồn và các chức năng đã được triển khai trong repository**.
-
-Repository: https://github.com/quachtandat/healthmeta  
-Nhánh kiểm tra: `main`
-
 ## 1. Công nghệ sử dụng
 
 | Công nghệ / thư viện | Vai trò |
@@ -188,55 +183,3 @@ Bảng dưới đây phân biệt rõ **đã có giao diện/xử lý Frontend**
 
 **Lưu ý khi Mentor kiểm tra:** Frontend hiện đã gọi Backend rõ ràng ở các phần xác thực, hồ sơ và lịch thuốc. Các phần ghi nhận sức khỏe, nhật ký uống thuốc (dữ liệu xác nhận), và gia đình hiện vẫn có xử lý/lưu trữ cục bộ; cần Backend cung cấp hoặc xác nhận endpoint tương ứng trước khi có thể xem là tích hợp Backend hoàn chỉnh. Không nên hiểu việc có màn hình hoặc module nghiệp vụ là đã kết nối API.
 
-## 4. Cách chạy dự án để kiểm tra
-
-Yêu cầu: Node.js, npm và môi trường chạy Expo phù hợp.
-
-Clone repository:
-
-```bash
-git clone https://github.com/quachtandat/healthmeta.git
-cd healthmeta
-```
-
-Cài đặt thư viện:
-
-```bash
-npm install
-```
-
-Chạy ứng dụng:
-
-```bash
-npx expo start
-```
-
-Nếu cần xóa cache Metro khi gặp lỗi bundling:
-
-```bash
-npx expo start -c
-```
-
-Kiểm tra TypeScript:
-
-```bash
-npm run typecheck
-```
-
-Một số chức năng cần Backend hoạt động và cấu hình xác thực phù hợp mới có thể kiểm tra đầy đủ. Google Sign-In cũng có thể yêu cầu cấu hình native/client ID và Development Build tùy môi trường.
-
-## 5. Nội dung nhờ Mentor kiểm tra
-
-Mong Mentor xem xét và góp ý các nội dung sau:
-
-1. **Công nghệ:** Bộ công nghệ và thư viện hiện tại có phù hợp với yêu cầu dự án không?
-2. **Cấu trúc Frontend:** Cách chia thư mục theo `features`, `components`, `api` và `stores` đã hợp lý chưa?
-3. **Tích hợp Backend:** Cách sử dụng API, phân biệt `userId` và `profileId`, xử lý lỗi và đồng bộ dữ liệu đã đúng quy ước Backend chưa?
-4. **Chức năng:** Các luồng trang chủ, lịch uống thuốc, nhật ký uống thuốc, hồ sơ sức khỏe, gia đình và trang cá nhân đã đáp ứng đúng yêu cầu chưa?
-5. **Phần cần điều chỉnh:** Những điểm cần sửa, bổ sung hoặc hoàn thiện trước khi tiếp tục phát triển.
-
----
-
-**Người thực hiện:** Quách Tấn Đạt  
-**Phạm vi tài liệu:** Frontend Mobile – HealMata  
-**Mục đích:** Tài liệu giới thiệu source code và hỗ trợ Mentor review.
