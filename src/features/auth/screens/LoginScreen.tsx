@@ -120,9 +120,8 @@ export function LoginScreen() {
         <AuthPrimaryButton label="Quên mật khẩu?" variant="link" onPress={() => router.push('/forgot-password')} disabled={busy} />
         <View style={styles.dividerRow}><View style={styles.divider} /><Text style={styles.dividerText}>HOẶC</Text><View style={styles.divider} /></View>
         <View style={styles.providersRow}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Đăng nhập bằng Google" accessibilityState={{ disabled: busy }} onPress={() => void loginWithGoogle()} disabled={busy} style={({ pressed }) => [styles.providerButton, pressed && styles.providerPressed, busy && styles.providerDisabled]}>
-            <Text style={styles.googleMark}>G</Text>
-            <Text style={styles.providerText}>{busy ? 'Đang xử lý…' : 'Tiếp tục với Google'}</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Google" accessibilityState={{ disabled: busy }} onPress={() => void loginWithGoogle()} disabled={busy} style={styles.providerButton}>
+            <Text style={styles.providerText}>Google</Text>
           </Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel="Facebook" onPress={() => showAppToast('Đăng nhập Facebook chưa được tích hợp.')} disabled={busy} style={styles.providerButton}>
             <Text style={styles.providerText}>Facebook</Text>
@@ -148,11 +147,8 @@ const styles = StyleSheet.create({
   divider: { flex: 1, height: 1, backgroundColor: '#E4ECE8' },
   dividerText: { color: '#91A198', fontFamily: 'LatoBold', fontSize: 10, letterSpacing: 1 },
   providersRow: { flexDirection: 'row', alignItems: 'stretch', gap: 10, marginBottom: 6 },
-  providerButton: { flex: 1, minHeight: 48, flexDirection: 'row', gap: 8, borderWidth: 1, borderColor: '#DFE9E3', borderRadius: 15, backgroundColor: '#EDF5EF', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10, paddingVertical: 10, marginTop: 10 },
-  providerPressed: { opacity: 0.8 },
-  providerDisabled: { opacity: 0.5 },
-  googleMark: { color: '#4285F4', fontFamily: 'LatoBold', fontSize: 18, lineHeight: 23 },
-  providerText: { color: '#285E4C', fontFamily: 'LatoBold', fontSize: 14, lineHeight: 23 },
+  providerButton: { flex: 1, minHeight: 48, borderWidth: 1, borderColor: '#DFE9E3', borderRadius: 15, backgroundColor: '#EDF5EF', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 10, marginTop: 10 },
+  providerText: { color: '#285E4C', fontFamily: 'LatoBold', fontSize: 16, lineHeight: 23 },
   footerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', columnGap: 6, marginTop: 18, marginBottom: 10 },
   helpLink: { color: authPalette.brandDark, fontFamily: 'LatoRegular', fontSize: 16, lineHeight: 23 },
   footerText: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 13, lineHeight: 21, textAlign: 'center' },
