@@ -6,7 +6,8 @@ import { formatDateDisplay } from '../../utils/dateFormat';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import * as SecureStore from 'expo-secure-store';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { Alert, Image, ImageBackground, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Image, BackgroundImage, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { BackgroundImage } from '../../components/BackgroundImage';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuthStore } from '../../features/auth/stores/authStore';
 import { LineIcon } from '../../components/LineIcon';
@@ -168,12 +169,12 @@ const goBack=()=>{if(mode==='list')router.back();else if(mode==='profile')setMod
   const analysisAverage=(key:string)=>{const values=analysisEntries.map(entry=>Number(entry.answers?.[key])).filter(value=>Number.isFinite(value));return values.length?values.reduce((sum,value)=>sum+value,0)/values.length:null};
   const analysisSymptomDays=new Set(analysisEntries.filter(entry=>entry.answers?.symptom&&entry.answers.symptom!=='none').map(entry=>entry.date)).size;
   const analysisFatigueDays=new Set(analysisEntries.filter(entry=>entry.answers?.symptom==='fatigue').map(entry=>entry.date)).size;
-  return <ImageBackground source={require('../../assets/background-mint.png')} resizeMode="stretch" style={s.background}><SafeAreaView style={s.safe} edges={[]}><AppScreenHeader variant="standard"><Pressable onPress={goBack} style={s.backButton}><LineIcon name="chevron" size={20} color={green} style={{ transform: [{ rotate: "180deg" }] }} /></Pressable><Text style={s.head}>{modeTitle}</Text><Pressable accessibilityRole="button" onPress={()=>router.push('/help' as never)} style={s.help}><Text style={s.helpText}>?</Text></Pressable><LanguagePicker placement="home" /></AppScreenHeader>
+  return <BackgroundImage source={require('../../assets/background-mint.png')} resizeMode="stretch" style={s.background}><SafeAreaView style={s.safe} edges={[]}><AppScreenHeader variant="standard"><Pressable onPress={goBack} style={s.backButton}><LineIcon name="chevron" size={20} color={green} style={{ transform: [{ rotate: "180deg" }] }} /></Pressable><Text style={s.head}>{modeTitle}</Text><Pressable accessibilityRole="button" onPress={()=>router.push('/help' as never)} style={s.help}><Text style={s.helpText}>?</Text></Pressable><LanguagePicker placement="home" /></AppScreenHeader>
   <View style={s.contextStrip}><Pressable accessibilityRole="button" onPress={()=>setMode('profile')} style={s.profileSwitch}><View style={{flex:1,minWidth:0}}><Text numberOfLines={1} style={s.profileName}>{profileName}</Text><Text numberOfLines={1} style={s.profileSubtitle}>{en?'Switch profile · '+actorName:'Đổi hồ sơ · '+actorName}</Text></View><LineIcon name="chevron" size={16} color={colors.textMuted} /></Pressable></View>
   <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
     {mode === 'profile' && <AppCard variant="soft"><Text style={s.cardTitle}>{en?'Who are you viewing?':'Bạn đang xem ai?'}</Text><Pressable style={s.secondary} onPress={()=>{setActiveProfileId(user?.userId||'local');setMode('list')}}><Text style={s.secondaryText}>{en?'My profile':'Hồ sơ của tôi'}</Text></Pressable>{isCaregiver?<Pressable style={s.secondary} onPress={()=>{setActiveProfileId('prototype-mai');setMode('list')}}><Text style={s.secondaryText}>{en?'Ngoc Mai':'Ngọc Mai'}</Text></Pressable>:null}<Text style={s.muted}>{en?'Records and drafts remain separate for each profile.':'Dữ liệu và bản nháp được giữ riêng theo từng hồ sơ.'}</Text></AppCard>}
     {mode === 'list' && <>
-      <Pressable onPress={startAI}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={s.gradientImage} style={s.gradientAction}><Text style={s.gradientActionText}>{en?'Start AI check-in':'Bắt đầu hỏi đáp'}</Text></ImageBackground></Pressable>
+      <Pressable onPress={startAI}><BackgroundImage source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={s.gradientImage} style={s.gradientAction}><Text style={s.gradientActionText}>{en?'Start AI check-in':'Bắt đầu hỏi đáp'}</Text></BackgroundImage></Pressable>
       <Pressable style={s.secondary} onPress={()=>selectMetric(en?'Blood pressure':'Huyết áp','mmHg')}><Text style={s.secondaryText}>{en?'Enter an existing measurement':'Nhập số đo đã có'}</Text></Pressable>
       <View style={s.sectionHeading}><Text style={s.section}>{en?'Recent health entries':'Các ghi nhận gần đây'}</Text></View>
       {entries.length ? <View style={s.historyCard}>{(showAllEntries?entries:entries.slice(0,8)).map((e,index,visible) => <Pressable key={e.id} style={[s.historyRow,index===visible.length-1&&{borderBottomWidth:0}]} onPress={()=>{setSelectedEntry(e);setMode('detail')}}>
@@ -182,7 +183,7 @@ const goBack=()=>{if(mode==='list')router.back();else if(mode==='profile')setMod
       </Pressable>)}</View> : <AppCard variant="soft"><Text style={s.cardTitle}>{en?'No entries in this period':'Chưa có ghi nhận trong kỳ này'}</Text></AppCard>}
       {entries.length>8&&<Pressable style={s.link} onPress={()=>setShowAllEntries(!showAllEntries)}><Text style={s.linkText}>{showAllEntries?(en?'Show less history':'Thu gọn lịch sử'):(en?'Show all '+entries.length+' records':'Xem tất cả '+entries.length+' ghi nhận')}</Text></Pressable>}
       <Pressable style={s.secondary} onPress={()=>setMode('chart')}><Text style={s.secondaryText}>{en?'View basic chart':'Xem biểu đồ cơ bản'}</Text></Pressable>
-      <ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={s.gradientImage} style={[s.gradientAction,{marginTop:10}]}><Text style={s.gradientActionText}>{en?'AI analysis & reports':'Phân tích & báo cáo AI'}</Text></ImageBackground>
+      <BackgroundImage source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={s.gradientImage} style={[s.gradientAction,{marginTop:10}]}><Text style={s.gradientActionText}>{en?'AI analysis & reports':'Phân tích & báo cáo AI'}</Text></BackgroundImage>
     </>}
     {mode === 'choose' && <>
       <AppCard variant="soft">
@@ -194,9 +195,9 @@ const goBack=()=>{if(mode==='list')router.back();else if(mode==='profile')setMod
           </View>
         </View>
         <Pressable onPress={startAI}>
-          <ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={s.gradientImage} style={s.gradientAction}>
+          <BackgroundImage source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={s.gradientImage} style={s.gradientAction}>
             <Text style={s.gradientActionText}>{en?'Start check-in':'Bắt đầu hỏi đáp'}</Text>
-          </ImageBackground>
+          </BackgroundImage>
         </Pressable>
       </AppCard>
       <AppCard variant="soft">
@@ -279,7 +280,7 @@ const goBack=()=>{if(mode==='list')router.back();else if(mode==='profile')setMod
         <Text style={s.chartNote}>{en?'Green markers: systolic. Brown markers: diastolic. Missing dates remain empty; they are not replaced with zero.':'Dấu xanh: thành phần thứ nhất. Dấu nâu: thành phần thứ hai. Ngày không có bản ghi được giữ trống; không bù bằng 0.'}</Text>
         {chartRows.length?<View style={s.table}><View style={s.tableHeader}><Text style={s.tableHeaderText}>{en?'Date / time':'Ngày / Giờ'}</Text><Text style={s.tableHeaderText}>{en?'Blood pressure':'Huyết áp'}</Text></View>{chartRows.map(entry=><Pressable key={entry.id} style={s.tableRow} onPress={()=>{setSelectedEntry(entry);setMode('detail')}}><Text style={s.tableCell}>{formatDateDisplay(entry.date)} · {entry.time}</Text><Text style={s.tableCell}>{entry.value} mmHg</Text></Pressable>)}</View>:<Text style={s.muted}>{en?'No measurements in this period.':'Chưa có ghi nhận trong kỳ này.'}</Text>}
       </AppCard>
-      <ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={s.gradientImage} style={s.gradientAction}><Text style={s.gradientActionText}>{en?'Multi-period analysis and reports':'Phân tích nhiều kỳ và báo cáo'}</Text></ImageBackground>
+      <BackgroundImage source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={s.gradientImage} style={s.gradientAction}><Text style={s.gradientActionText}>{en?'Multi-period analysis and reports':'Phân tích nhiều kỳ và báo cáo'}</Text></BackgroundImage>
     </>}
     {mode==='analysis'&&<>
       <AppCard variant="soft">
@@ -311,7 +312,7 @@ const goBack=()=>{if(mode==='list')router.back();else if(mode==='profile')setMod
     </>}
 
   </ScrollView>
-</SafeAreaView></ImageBackground>;
+</SafeAreaView></BackgroundImage>;
 }
 const s=StyleSheet.create({
 card:{backgroundColor:'#fff',borderRadius:23,padding:18,borderWidth:1,borderColor:colors.borderCard,marginBottom:14,shadowColor:colors.shadowColor,shadowOpacity:0.05,shadowRadius:18,elevation:1},
