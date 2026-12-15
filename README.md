@@ -52,45 +52,6 @@ Các dependency dưới đây được lấy từ `package.json` của dự án.
 | Fonts | `@expo-google-fonts/be-vietnam-pro`, `@expo-google-fonts/inter` | Font Be Vietnam Pro và Inter |
 | Development | `typescript`, `@types/react` | Kiểm tra kiểu dữ liệu TypeScript |
 
-### 2.3. Cách cài đặt dự án
-
-Clone repository và di chuyển vào thư mục dự án:
-
-```bash
-git clone https://github.com/quachtandat/healthmeta.git
-cd healthmeta
-```
-
-Cài đặt các thư viện theo lockfile:
-
-```bash
-npm ci
-```
-
-Nếu repository không có `package-lock.json`, sử dụng:
-
-```bash
-npm install
-```
-
-### 2.4. Lệnh chạy và kiểm tra
-
-```bash
-# Chạy Expo development server
-npm start
-
-# Chạy trên Android (cần Android Studio/SDK và môi trường native phù hợp)
-npm run android
-
-# Chạy trên iOS (cần macOS và Xcode)
-npm run ios
-
-# Chạy phiên bản web
-npm run web
-
-# Kiểm tra TypeScript
-npm run typecheck
-```
 
 **Lưu ý:** Google Sign-In cần cấu hình OAuth Client ID và cấu hình native tương ứng với Android/iOS. Cài package thành công không có nghĩa đăng nhập Google đã hoạt động nếu thiếu cấu hình từ dự án và Backend. Với các native module, nên chạy bằng Development Build đã được build với cấu hình hiện tại; Expo Go có thể không hỗ trợ đầy đủ.
 
