@@ -1,7 +1,8 @@
 import { colors } from '../../theme';
 import { AppScreenHeader } from '../../components/AppScreenHeader';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, Image, ImageBackground, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, BackgroundImage, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { BackgroundImage } from '../../components/BackgroundImage';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useFocusEffect, type Href } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
@@ -155,9 +156,9 @@ export default function HomeScreen() {
               <Text style={styles.heroDescription}>{t('dailyCare')}</Text>
             </View>
             <Pressable style={({ pressed }) => [styles.healthButton, pressed ? styles.pressed : null]} onPress={() => router.push({ pathname: '/health', params: { mode: 'choose' } } as Href)}>
-              <ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={styles.healthGradientImage} style={styles.healthGradient}>
+              <BackgroundImage source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={styles.healthGradientImage} style={styles.healthGradient}>
                 <Text style={styles.healthButtonText}>{t('recordHealth')}</Text>
-              </ImageBackground>
+              </BackgroundImage>
             </Pressable>
           </View>
 
