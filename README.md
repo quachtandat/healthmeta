@@ -18,7 +18,83 @@
 
 Phiên bản dependency chi tiết được khai báo trong file `package.json`. Cấu hình ứng dụng nằm trong `app.json` và `app.config.js`.
 
-## 2. Cấu trúc Frontend
+## 2. Thư viện và các công cụ cần cài đặt
+
+### 2.1. Yêu cầu môi trường
+
+| Công cụ | Mục đích |
+|---|---|
+| Node.js và npm | Cài đặt package và chạy dự án |
+| Git | Clone source code và quản lý phiên bản |
+| Android Studio + Android SDK | Chạy ứng dụng trên Android Emulator hoặc thiết bị Android |
+| Expo Go hoặc Development Build | Chạy thử ứng dụng Expo; một số chức năng native như Google Sign-In cần Development Build phù hợp |
+| Visual Studio Code (khuyến nghị) | Đọc và chỉnh sửa source code |
+
+### 2.2. Các thư viện cần cài
+
+Các dependency dưới đây được lấy từ `package.json` của dự án. Khi cài mới, nên dùng `npm ci` để cài đúng phiên bản đã khóa trong `package-lock.json`, thay vì tự cài từng package.
+
+| Nhóm | Package | Công dụng |
+|---|---|---|
+| Core | `expo` | Nền tảng Expo |
+| Core | `react`, `react-native` | Xây dựng giao diện ứng dụng |
+| Navigation | `expo-router` | Điều hướng theo cấu trúc file |
+| Native modules | `expo-constants`, `expo-linking`, `expo-status-bar` | Thông tin ứng dụng, deep link và status bar |
+| Native modules | `expo-secure-store` | Lưu dữ liệu cục bộ an toàn |
+| Native modules | `expo-network` | Kiểm tra trạng thái mạng |
+| Native modules | `expo-font` | Nạp font chữ |
+| Native modules | `expo-crypto` | Hỗ trợ chức năng mã hóa/tiện ích mật mã |
+| Native modules | `expo-dev-client` | Tạo môi trường Development Build |
+| Native modules | `@react-native-community/datetimepicker` | Chọn ngày và giờ |
+| Native modules | `@react-native-google-signin/google-signin` | Đăng nhập Google |
+| UI | `react-native-safe-area-context` | Xử lý vùng an toàn trên thiết bị |
+| UI | `react-native-screens` | Tối ưu màn hình điều hướng |
+| Fonts | `@expo-google-fonts/be-vietnam-pro`, `@expo-google-fonts/inter` | Font Be Vietnam Pro và Inter |
+| Development | `typescript`, `@types/react` | Kiểm tra kiểu dữ liệu TypeScript |
+
+### 2.3. Cách cài đặt dự án
+
+Clone repository và di chuyển vào thư mục dự án:
+
+```bash
+git clone https://github.com/quachtandat/healthmeta.git
+cd healthmeta
+```
+
+Cài đặt các thư viện theo lockfile:
+
+```bash
+npm ci
+```
+
+Nếu repository không có `package-lock.json`, sử dụng:
+
+```bash
+npm install
+```
+
+### 2.4. Lệnh chạy và kiểm tra
+
+```bash
+# Chạy Expo development server
+npm start
+
+# Chạy trên Android (cần Android Studio/SDK và môi trường native phù hợp)
+npm run android
+
+# Chạy trên iOS (cần macOS và Xcode)
+npm run ios
+
+# Chạy phiên bản web
+npm run web
+
+# Kiểm tra TypeScript
+npm run typecheck
+```
+
+**Lưu ý:** Google Sign-In cần cấu hình OAuth Client ID và cấu hình native tương ứng với Android/iOS. Cài package thành công không có nghĩa đăng nhập Google đã hoạt động nếu thiếu cấu hình từ dự án và Backend. Với các native module, nên chạy bằng Development Build đã được build với cấu hình hiện tại; Expo Go có thể không hỗ trợ đầy đủ.
+
+## 3. Cấu trúc Frontend
 
 Mã nguồn ứng dụng được tổ chức chủ yếu trong thư mục `src/`:
 
@@ -78,11 +154,11 @@ src/
 - **stores/**: quản lý trạng thái dùng chung.
 - **theme/** và **i18n/**: quản lý giao diện và ngôn ngữ.
 
-## 3. Các chức năng đã triển khai trong Frontend
+## 4. Các chức năng đã triển khai trong Frontend
 
 Danh sách dưới đây mô tả chức năng có màn hình hoặc phần xử lý tương ứng trong source code. Việc một chức năng đã có mã nguồn không đồng nghĩa toàn bộ luồng Backend/Production đã được nghiệm thu; các nội dung cần kiểm tra tích hợp được ghi chú riêng.
 
-### 3.1. Xác thực và tài khoản
+### 4.1. Xác thực và tài khoản
 
 - Xây dựng các màn hình thuộc luồng xác thực.
 - Có module API dành cho xác thực và hồ sơ người dùng.
@@ -92,7 +168,7 @@ Danh sách dưới đây mô tả chức năng có màn hình hoặc phần xử
 
 **File/module tham chiếu:** `src/features/auth/`
 
-### 3.2. Trang chủ
+### 4.2. Trang chủ
 
 - Xây dựng màn hình trang chủ.
 - Lấy thông tin người dùng và hồ sơ sức khỏe hiện tại.
@@ -103,7 +179,7 @@ Danh sách dưới đây mô tả chức năng có màn hình hoặc phần xử
 
 **File tham chiếu:** `src/app/(app)/home.tsx`
 
-### 3.3. Quản lý lịch uống thuốc
+### 4.3. Quản lý lịch uống thuốc
 
 - Xây dựng màn hình danh sách lịch uống thuốc.
 - Gọi API để lấy dữ liệu lịch thuốc theo hồ sơ sức khỏe.
@@ -117,14 +193,14 @@ Danh sách dưới đây mô tả chức năng có màn hình hoặc phần xử
 - `src/features/medications/medicationApi.ts`
 - `src/features/medications/pendingOperations.ts`
 
-### 3.4. Nhật ký uống thuốc
+### 4.4. Nhật ký uống thuốc
 
 - Có màn hình riêng cho nhật ký uống thuốc.
 - Phục vụ việc xem và theo dõi thông tin liên quan đến các lần uống thuốc.
 
 **File tham chiếu:** `src/app/(app)/medication-log.tsx`
 
-### 3.5. Hồ sơ và thông tin sức khỏe
+### 4.5. Hồ sơ và thông tin sức khỏe
 
 - Có màn hình thông tin sức khỏe.
 - Có màn hình tạo hồ sơ sức khỏe.
@@ -136,14 +212,14 @@ Danh sách dưới đây mô tả chức năng có màn hình hoặc phần xử
 - `src/app/(app)/profile-create.tsx`
 - `src/features/auth/api/profileApi.ts`
 
-### 3.6. Gia đình
+### 4.6. Gia đình
 
 - Có màn hình chức năng gia đình.
 - Tổ chức module riêng cho nghiệp vụ gia đình.
 
 **File/module tham chiếu:** `src/app/(app)/family.tsx`, `src/features/family/`
 
-### 3.7. Trang cá nhân và giao diện dùng chung
+### 4.7. Trang cá nhân và giao diện dùng chung
 
 - Xây dựng trang cá nhân.
 - Hiển thị và tải danh sách hồ sơ.
@@ -158,7 +234,7 @@ Danh sách dưới đây mô tả chức năng có màn hình hoặc phần xử
 - `src/i18n/`
 - `src/theme/`
 
-### 3.8. Tổng hợp các Flow đã triển khai và tình trạng tích hợp Backend API
+### 4.8. Tổng hợp các Flow đã triển khai và tình trạng tích hợp Backend API
 
 Bảng dưới đây phân biệt rõ **đã có giao diện/xử lý Frontend** và **đã gọi API Backend**. Trạng thái được ghi nhận theo source code trên nhánh `main`, không đồng nghĩa toàn bộ nghiệp vụ đã được Backend nghiệm thu.
 
@@ -173,7 +249,7 @@ Bảng dưới đây phân biệt rõ **đã có giao diện/xử lý Frontend**
 | Gia đình và chia sẻ quyền | Giao diện tạo/nhận lời mời, chấp nhận/từ chối, quản lý kết nối và quyền chia sẻ | **Chưa tích hợp API Backend trong màn hình hiện tại.** Dữ liệu lời mời đang đi qua `familyInviteStorage` và lưu cục bộ trên thiết bị. |
 | Trang cá nhân và thiết lập | Hiển thị thông tin tài khoản, tải danh sách hồ sơ, trạng thái mạng, cỡ chữ và thao tác đồng bộ các lịch thuốc đang chờ | **Có API một phần.** Danh sách hồ sơ lấy từ `profileApi.list()`; thiết lập cỡ chữ lưu cục bộ. Phần đồng bộ thao tác chờ sử dụng module `pendingOperations` của nghiệp vụ lịch thuốc. |
 
-### 3.9. Các module API Backend hiện có
+### 4.9. Các module API Backend hiện có
 
 | Module | Endpoint / chức năng chính |
 |---|---|
