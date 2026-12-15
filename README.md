@@ -217,6 +217,3 @@ Bảng dưới đây phân biệt rõ **đã có giao diện/xử lý Frontend**
 | `src/features/auth/api/authApi.ts` | `/auth/registrations`, `/auth/sign-in/email`, `/auth/sign-in/social`, `/auth/email-verifications`, `/auth/session`, `/auth/session/restore`, `/auth/recovery` và các endpoint xác minh/khôi phục/liên kết tài khoản |
 | `src/features/auth/api/profileApi.ts` | `GET /profiles`, `POST /profiles` |
 | `src/features/medications/medicationApi.ts` | `GET /profiles/{profileId}/medication-schedules`, lấy chi tiết lịch, tạo, cập nhật và dừng lịch thuốc |
-
-**Lưu ý khi Mentor kiểm tra:** Frontend hiện đã gọi Backend rõ ràng ở các phần xác thực, hồ sơ và lịch thuốc. Các phần ghi nhận sức khỏe, nhật ký uống thuốc (dữ liệu xác nhận), và gia đình hiện vẫn có xử lý/lưu trữ cục bộ; cần Backend cung cấp hoặc xác nhận endpoint tương ứng trước khi có thể xem là tích hợp Backend hoàn chỉnh. Không nên hiểu việc có màn hình hoặc module nghiệp vụ là đã kết nối API.
-
