@@ -2,7 +2,7 @@ import { colors } from '../../theme';
 import { AppScreenHeader } from '../../components/AppScreenHeader';
 import { BackgroundImage } from '../../components/BackgroundImage';
 import { useCallback, useState } from 'react';
-import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useFocusEffect, type Href } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
