@@ -22,26 +22,8 @@ type Stage = 'detail' | 'history' | 'amend' | 'empty' | 'denied';
 const ink = colors.textHeading;
 const green = colors.brand;
 const storageKey = (id: string) => `HEALMATA_MEDICATION_RECEIPTS_${id}`;
-const dateKey = () => {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Ho_Chi_Minh',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(new Date());
-  const value = (type: string) => parts.find((part) => part.type === type)?.value ?? '';
-  return `${value('year')}-${value('month')}-${value('day')}`;
-};
-const clockNow = () => {
-  const parts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Asia/Ho_Chi_Minh',
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-  }).formatToParts(new Date());
-  const value = (type: string) => parts.find((part) => part.type === type)?.value ?? '00';
-  return `${value('hour')}:${value('minute')}`;
-};
+const dateKey = () => '2026-10-28';
+const clockNow = () => '08:05';
 
 const displayTime = (value: string) => {
   const [hourText, minute] = value.split(':');
@@ -57,8 +39,7 @@ export default function MedicationLogScreen() {
   const en = language === 'en';
   const user = useAuthStore((x) => x.currentUser);
   const isCaregiver = user?.role === 'caregiver' || user?.userId === 'prototype-minh';
-  // Medication API and local dose receipts are scoped to a health profile, not a login account.
-  const account = (typeof requestedProfileId === 'string' && requestedProfileId) || user?.profileId || '';
+  const account = (typeof requestedProfileId === 'string' && requestedProfileId) || (isCaregiver ? 'prototype-mai' : user?.userId ?? '');
   const actor = user?.fullName || user?.email || (en ? 'User' : 'Người dùng');
   const profileName = isCaregiver ? (en ? 'Ngoc Mai' : 'Ngọc Mai') : (user?.fullName || (en ? 'My profile' : 'Của tôi'));
 
@@ -222,9 +203,7 @@ export default function MedicationLogScreen() {
     ? `${displayTime(latest.time)} · ${latest.status === 'taken' ? (en ? 'Confirmed' : 'Đã xác nhận') : (en ? 'Not confirmed' : 'Chưa xác nhận')}`
     : `${displayTime(reportedAt)} · ${en ? 'Not confirmed' : 'Chưa xác nhận'}`;
 
-  return <View style={styles.background}>
-    <Image source={require('../../assets/background-mint.png')} resizeMode="stretch" style={StyleSheet.absoluteFillObject} pointerEvents="none" />
-    <SafeAreaView style={styles.safe} edges={[]}>
+  return <View style={styles.background}><Image source={require('../../assets/background-mint.png')} resizeMode="stretch" style={StyleSheet.absoluteFillObject} pointerEvents="none" /><SafeAreaView style={styles.safe} edges={[]}>
     <AppScreenHeader variant="medicationLog">
       <Pressable accessibilityRole="button" onPress={back} style={styles.backButton}><LineIcon name="chevron" size={20} color={green} style={{ transform: [{ rotate: '180deg' }] }} /></Pressable>
       <Text numberOfLines={1} style={styles.title}>{title}</Text>
@@ -291,8 +270,7 @@ export default function MedicationLogScreen() {
       backLabel={en ? 'Back' : 'Quay lại'} busy={busy}
       onConfirm={() => void saveAmendment()} onBack={() => setShowAmendReview(false)}
     />
-  </SafeAreaView>
-  </View>;
+  </SafeAreaView></View>;
 }
 
 const styles = StyleSheet.create({
