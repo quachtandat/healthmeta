@@ -7,7 +7,8 @@ import { AppInfoRow } from '../../components/AppInfoRow';
 import { AppProfileStrip } from '../../components/AppProfileStrip';
 import { AppConfirmDialog, AppDialogRow } from '../../components/AppConfirmDialog';
 import * as SecureStore from 'expo-secure-store';
-import { ActivityIndicator, Alert, ImageBackground, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, BackgroundImage, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { BackgroundImage } from '../../components/BackgroundImage';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuthStore } from '../../features/auth/stores/authStore';
@@ -221,7 +222,7 @@ export default function MedicationsScreen() {
     } finally { setSaving(false); }
   };
 
-  return <ImageBackground source={require('../../assets/background-mint.png')} resizeMode="stretch" style={styles.background}><SafeAreaView style={styles.safe} edges={[]}>
+  return <BackgroundImage source={require('../../assets/background-mint.png')} resizeMode="stretch" style={styles.background}><SafeAreaView style={styles.safe} edges={[]}>
     <AppScreenHeader variant="standard">
       <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" onPress={handleBack} style={styles.backButton}><LineIcon name="chevron" size={20} color={green} style={{ transform: [{ rotate: '180deg' }] }} /></Pressable>
       <Text numberOfLines={1} style={styles.title}>{editing ? selected ? 'Sửa lịch thuốc' : 'Tạo lịch thuốc' : selected ? 'Chi tiết lịch thuốc' : 'Thuốc của tôi'}</Text>
@@ -259,7 +260,7 @@ export default function MedicationsScreen() {
       <Action label="Xem lần dùng hôm nay" variant="gradient" onPress={() => router.push({ pathname: '/medication-log', params: { scheduleId: selected.schedule_id, profileId } } as never)} />
       <Action label="Lịch sử ghi nhận" variant="secondary" onPress={() => router.push({ pathname: '/medication-log', params: { scheduleId: selected.schedule_id, profileId } } as never)} />
     </> : <>
-        {canManageSchedules ? <Pressable onPress={startCreate}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={styles.gradientImage} style={styles.gradientAction}><Text style={styles.gradientActionText}>+ Tạo lịch thuốc</Text></ImageBackground></Pressable> : null}
+        {canManageSchedules ? <Pressable onPress={startCreate}><BackgroundImage source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={styles.gradientImage} style={styles.gradientAction}><Text style={styles.gradientActionText}>+ Tạo lịch thuốc</Text></BackgroundImage></Pressable> : null}
         <View style={styles.sectionHeading}><Text style={styles.sectionTitle}>Lịch đang quản lý</Text></View>
         {items.length === 0 && !loading && !error ? <AppCard variant="soft"><Text style={styles.emptyTitle}>Chưa có lịch thuốc</Text><Text style={styles.info}>Tạo lịch để theo dõi giờ dùng thuốc của bạn.</Text></AppCard> : null}
         {items.map((item) => <Pressable key={item.schedule_id} onPress={() => void openSchedule(item)} style={styles.card}>
@@ -301,7 +302,7 @@ export default function MedicationsScreen() {
       <AppDialogRow label="Hồ sơ" value={subjectName} />
       <AppDialogRow label="Tác động" value="Ngừng các lần dùng tương lai" />
     </AppConfirmDialog>
-  </SafeAreaView></ImageBackground>;
+  </SafeAreaView></BackgroundImage>;
 }
 
 function formatDateForDisplay(value: string) {
@@ -345,7 +346,7 @@ function CalendarGlyph() {
   return <View pointerEvents="none" style={styles.fieldIcon}><View style={styles.calendarFace}><View style={styles.calendarTop} /><View style={styles.calendarRingLeft} /><View style={styles.calendarRingRight} /></View></View>;
 }
 function Action({ label, onPress, variant = 'primary', disabled }: { label: string; onPress: () => void; variant?: 'primary' | 'gradient' | 'secondary' | 'ghost' | 'danger'; disabled?: boolean }) {
-  if (variant === 'gradient') return <Pressable disabled={disabled} onPress={onPress} style={[styles.gradientActionButton, disabled && styles.disabledAction]}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={styles.gradientImage} style={styles.gradientActionImage}><Text style={styles.gradientButtonText}>{label}</Text></ImageBackground></Pressable>;
+  if (variant === 'gradient') return <Pressable disabled={disabled} onPress={onPress} style={[styles.gradientActionButton, disabled && styles.disabledAction]}><BackgroundImage source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={styles.gradientImage} style={styles.gradientActionImage}><Text style={styles.gradientButtonText}>{label}</Text></BackgroundImage></Pressable>;
   return <AppAction label={label} onPress={onPress} variant={variant} styleVariant="medication" disabled={disabled} />;
 }
 function Info({ label, value }: { label: string; value: string }) { return <AppInfoRow label={label} value={value} variant="medication" />; }
