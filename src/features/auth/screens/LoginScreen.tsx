@@ -2,6 +2,7 @@ import { colors } from '../../../theme';
 import { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
+import { GoogleSignin, isSuccessResponse, statusCodes } from '@react-native-google-signin/google-signin';
 import { AuthFlowLayout, AuthText, authPalette } from '../components/AuthFlowLayout';
 import { AuthField, AuthPrimaryButton, isValidEmail } from '../components/AuthFlowControls';
 import { authStore } from '../stores/authStore';
@@ -11,6 +12,14 @@ import { showAppToast } from '../../../components/AppToast';
 
 const mascot = require('../../../assets/healmata-mascot.png');
 const logo = require('../../../assets/healmata-logo.png');
+const googleWebClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ?? '';
+const googleIosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID ?? '';
+
+GoogleSignin.configure({
+  webClientId: googleWebClientId,
+  ...(googleIosClientId ? { iosClientId: googleIosClientId } : {}),
+  offlineAccess: false,
+});
 
 function errorMessage(error: unknown) {
   const code = error && typeof error === 'object' && 'code' in error
@@ -64,6 +73,40 @@ export function LoginScreen() {
     }
   };
 
+  const loginWithGoogle = async () => {
+    if (!googleWebClientId) {
+      showAppToast('Chưa cấu hình Google OAuth. Vui lòng thiết lập EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID.');
+      return;
+    }
+
+    setBusy(true);
+    try {
+      await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
+      const response = await GoogleSignin.signIn();
+      if (!isSuccessResponse(response)) return;
+      const identityToken = response.data.idToken;
+      if (!identityToken) {
+        showAppToast('Google không trả về ID token. Vui lòng kiểm tra cấu hình OAuth Client ID.');
+        return;
+      }
+      await authStore.socialLogin('google', identityToken);
+      finishLogin();
+    } catch (error) {
+      const code = error && typeof error === 'object' && 'code' in error
+        ? String((error as { code?: string }).code ?? '') : '';
+      if (code === statusCodes.SIGN_IN_CANCELLED) return;
+      if (code === statusCodes.IN_PROGRESS) {
+        showAppToast('Đang xử lý đăng nhập Google. Vui lòng đợi.');
+      } else if (code === statusCodes.PLAY_SERVICES_NOT_AVAILABLE) {
+        showAppToast('Thiết bị chưa có Google Play Services hoặc cần cập nhật.');
+      } else {
+        showAppToast(errorMessage(error));
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <AuthFlowLayout showLogo={false}>
       <View style={styles.content}>
@@ -77,8 +120,9 @@ export function LoginScreen() {
         <AuthPrimaryButton label="Quên mật khẩu?" variant="link" onPress={() => router.push('/forgot-password')} disabled={busy} />
         <View style={styles.dividerRow}><View style={styles.divider} /><Text style={styles.dividerText}>HOẶC</Text><View style={styles.divider} /></View>
         <View style={styles.providersRow}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Google" accessibilityState={{ disabled: true }} disabled style={styles.providerButton}>
-            <Text style={styles.providerText}>Google</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Đăng nhập bằng Google" accessibilityState={{ disabled: busy }} onPress={() => void loginWithGoogle()} disabled={busy} style={({ pressed }) => [styles.providerButton, pressed && styles.providerPressed, busy && styles.providerDisabled]}>
+            <Text style={styles.googleMark}>G</Text>
+            <Text style={styles.providerText}>{busy ? 'Đang xử lý…' : 'Tiếp tục với Google'}</Text>
           </Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel="Facebook" onPress={() => showAppToast('Đăng nhập Facebook chưa được tích hợp.')} disabled={busy} style={styles.providerButton}>
             <Text style={styles.providerText}>Facebook</Text>
@@ -104,8 +148,11 @@ const styles = StyleSheet.create({
   divider: { flex: 1, height: 1, backgroundColor: '#E4ECE8' },
   dividerText: { color: '#91A198', fontFamily: 'LatoBold', fontSize: 10, letterSpacing: 1 },
   providersRow: { flexDirection: 'row', alignItems: 'stretch', gap: 10, marginBottom: 6 },
-  providerButton: { flex: 1, minHeight: 48, borderWidth: 1, borderColor: '#DFE9E3', borderRadius: 15, backgroundColor: '#EDF5EF', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 10, marginTop: 10 },
-  providerText: { color: '#285E4C', fontFamily: 'LatoBold', fontSize: 16, lineHeight: 23 },
+  providerButton: { flex: 1, minHeight: 48, flexDirection: 'row', gap: 8, borderWidth: 1, borderColor: '#DFE9E3', borderRadius: 15, backgroundColor: '#EDF5EF', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10, paddingVertical: 10, marginTop: 10 },
+  providerPressed: { opacity: 0.8 },
+  providerDisabled: { opacity: 0.5 },
+  googleMark: { color: '#4285F4', fontFamily: 'LatoBold', fontSize: 18, lineHeight: 23 },
+  providerText: { color: '#285E4C', fontFamily: 'LatoBold', fontSize: 14, lineHeight: 23 },
   footerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', columnGap: 6, marginTop: 18, marginBottom: 10 },
   helpLink: { color: authPalette.brandDark, fontFamily: 'LatoRegular', fontSize: 16, lineHeight: 23 },
   footerText: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 13, lineHeight: 21, textAlign: 'center' },
