@@ -3,7 +3,8 @@ import { AppScreenHeader } from '../../components/AppScreenHeader';
 import { useCallback, useState, type ReactNode } from 'react';
 import * as SecureStore from 'expo-secure-store';
 import { router, useFocusEffect } from 'expo-router';
-import { Alert, Image, ImageBackground, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { Alert, Image, BackgroundImage, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { BackgroundImage } from '../../components/BackgroundImage';
 import { LineIcon } from '../../components/LineIcon';
 import { AppCard } from '../../components/AppCard';
 import { AppConfirmDialog, AppDialogRow } from '../../components/AppConfirmDialog';
@@ -196,7 +197,7 @@ export default function FamilyScreen() {
   };
 
   return (
-    <ImageBackground source={require('../../assets/background-mint.png')} resizeMode="stretch" style={s.background}>
+    <BackgroundImage source={require('../../assets/background-mint.png')} resizeMode="stretch" style={s.background}>
       <SafeAreaView style={s.safe} edges={[]}>
         <AppScreenHeader variant="standard">
           <Pressable onPress={goBack} accessibilityRole="button" accessibilityLabel={en ? 'Back' : 'Quay lại'} style={s.backButton}><LineIcon name="chevron" size={20} color={colors.brand} style={{ transform: [{ rotate: '180deg' }] }} /></Pressable>
@@ -312,7 +313,7 @@ export default function FamilyScreen() {
           onCancel={() => setAcceptConfirm(false)}
         />
       </SafeAreaView>
-    </ImageBackground>
+    </BackgroundImage>
   );
 }
 
