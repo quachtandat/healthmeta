@@ -204,8 +204,11 @@ Danh sách dưới đây mô tả chức năng có màn hình hoặc phần xử
 - Chọn kỳ phân tích 3, 7, 30, 60 hoặc 90 ngày.
 - Tổng hợp dữ liệu hỏi đáp sức khỏe, giấc ngủ, năng lượng, vận động, căng thẳng và biểu hiện sức khỏe.
 - Xem trước báo cáo, thiết lập phạm vi dữ liệu, tạo báo cáo và theo dõi tiến trình.
-- Lưu snapshot báo cáo trên thiết bị, xem lịch sử và mở chi tiết báo cáo.
-- Xuất báo cáo thành HTML hoặc PDF; hệ điều hành mở bảng chia sẻ để người dùng lưu tệp hoặc gửi sang ứng dụng khác.
+- Lưu snapshot báo cáo trên thiết bị, xem danh sách báo cáo đã tạo và mở chi tiết snapshot.
+- Có các bước riêng để xem báo cáo AI đầy đủ, truy xuất toàn bộ bản ghi nguồn trong snapshot và rà soát thông tin trước khi tải/chia sẻ.
+- Báo cáo đầy đủ gồm tổng quan, điểm theo dõi, biểu đồ giấc ngủ/năng lượng, biểu hiện, tín hiệu, yếu tố cùng xuất hiện, kế hoạch gợi ý và định hướng trao đổi với chuyên gia.
+- Xuất báo cáo HTML hoặc PDF với biểu đồ SVG nhúng trực tiếp và bảng dữ liệu snapshot; hệ điều hành mở bảng chia sẻ để người dùng lưu tệp hoặc gửi sang ứng dụng khác.
+- Bộ dữ liệu mẫu Flow 12 chỉ được khởi tạo một lần cho hồ sơ để phục vụ kiểm thử; khi người dùng xóa dữ liệu mẫu, màn hình không tự động tạo lại dữ liệu đã xóa.
 - Hiện tại phần phân tích dùng dữ liệu tĩnh và quy tắc tổng hợp cục bộ để kiểm thử Frontend. Chưa kết nối AI Backend thực tế vì tài liệu API bàn giao hiện chưa công bố endpoint Flow 12. Không gửi dữ liệu sức khỏe lên nhà cung cấp AI bên thứ ba.
 
 **File tham chiếu:** `src/app/(app)/health-reports.tsx`
