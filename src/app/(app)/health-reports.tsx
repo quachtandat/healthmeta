@@ -186,7 +186,7 @@ export default function HealthReportsScreen() {
       const width = 700; const height = 180; const left = 34; const right = 16; const top = 12; const bottom = 28;
       const plotWidth = width - left - right; const plotHeight = height - top - bottom;
       const coords = points.map((day, index) => ({ x: left + (points.length <= 1 ? plotWidth / 2 : index * plotWidth / (points.length - 1)), y: top + plotHeight - ((day.answers[field] as number) / max) * plotHeight, date: day.date, value: day.answers[field] as number }));
-      const paths = coords.map((point, index) => `${index ? 'L' : 'M'}${point.x.toFixed(1)} ${point.y.toFixed(1)}`).join(' ');
+      const paths = coords.map((point, index) => `${index && (Date.parse(points[index].date) - Date.parse(points[index - 1].date)) === 86400000 ? 'L' : 'M'}${point.x.toFixed(1)} ${point.y.toFixed(1)}`).join(' ');
       const circles = coords.map(point => `<circle cx="${point.x}" cy="${point.y}" r="3.5"><title>${escapeHtml(point.date)} · ${point.value}</title></circle>`).join('');
       return `<h3>${escapeHtml(label)}</h3><svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeHtml(label)}" style="width:100%;height:auto"><path d="M${left} ${top+plotHeight}H${width-right}" stroke="#dce8e2"/><path d="M${left} ${top}V${top+plotHeight}" stroke="#dce8e2"/><path d="${paths}" fill="none" stroke="#128775" stroke-width="3"/>${circles}<text x="${left}" y="${height-5}" fill="#657d75" font-size="11">${escapeHtml(points[0]?.date || '')}</text><text x="${width-right}" y="${height-5}" text-anchor="end" fill="#657d75" font-size="11">${escapeHtml(points[points.length-1]?.date || '')}</text></svg>`;
     };
@@ -319,23 +319,7 @@ export default function HealthReportsScreen() {
           <Text style={styles.bodyText}>{en ? 'Bring this report and the original records to your healthcare professional. Discuss symptom frequency, sleep changes and stress patterns.' : 'Bạn có thể mang báo cáo cùng dữ liệu ghi nhận gốc để trao đổi với nhân viên y tế về tần suất biểu hiện, thay đổi giấc ngủ và mức căng thẳng.'}</Text>
         </AppCard>
       </>}
-      {!preview && <>
-        <AppCard variant="soft">
-          <Text style={styles.cardTitle}>{en ? 'Suggested focus' : 'Nội dung nên quan tâm'}</Text>
-          <Text style={styles.bodyText}>{en ? 'Keep a consistent sleep schedule, add regular light movement, and continue recording how you feel. Review recurring symptoms with a qualified healthcare professional.' : 'Duy trì giờ ngủ ổn định, vận động nhẹ đều đặn và tiếp tục ghi nhận cảm nhận sức khỏe. Trao đổi với nhân viên y tế nếu biểu hiện lặp lại.'}</Text>
-          <Text style={styles.note}>{en ? 'These are general wellbeing suggestions generated for the prototype demonstration.' : 'Đây là gợi ý chăm sóc sức khỏe tổng quát dùng cho bản demo prototype.'}</Text>
-        </AppCard>
-        <AppCard variant="soft">
-          <Text style={styles.cardTitle}>{en ? 'Data sources' : 'Nguồn dữ liệu'}</Text>
-          {metricRow('Report ID', report.id)}
-          {metricRow(en ? 'AI template' : 'Mẫu phân tích', report.aiVersion)}
-          {metricRow(en ? 'Sample records' : 'Bản ghi mẫu', String(data.sampleCount))}
-          {metricRow(en ? 'Generated at' : 'Thời điểm tạo', new Date(report.createdAt).toLocaleString(en ? 'en-US' : 'vi-VN'))}
-          {metricRow('Timezone', report.timezone)}
-          <Text style={styles.note}>{en ? 'The report is a fixed snapshot. Editing source records does not alter this saved report.' : 'Báo cáo là bản chụp cố định. Thay đổi dữ liệu nguồn không làm thay đổi báo cáo đã lưu.'}</Text>
-          {data.daily.slice(0, 10).map(day => <View key={day.date} style={styles.sourceRow}><Text style={styles.metricValue}>{formatDate(day.date, en)}</Text><Text style={styles.metricLabel}>{en ? 'Sleep' : 'Ngủ'}: {day.answers.sleepHours ?? '—'}h · {en ? 'Stress' : 'Căng thẳng'}: {day.answers.stress ?? '—'} · {day.symptoms.join(', ') || (en ? 'No symptom' : 'Không biểu hiện')}</Text></View>)}
-        </AppCard>
-      </>}
+
     </>;
   };
 
