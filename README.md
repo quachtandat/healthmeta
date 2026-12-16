@@ -10,6 +10,9 @@
 | Expo Router | Điều hướng màn hình theo cấu trúc thư mục |
 | React Hooks | Quản lý state, side effects và vòng đời màn hình |
 | Expo SecureStore | Lưu trữ dữ liệu nhạy cảm/thiết lập cục bộ an toàn |
+| Expo FileSystem | Lưu tệp báo cáo HTML/PDF trên thiết bị |
+| Expo Print | Kết xuất báo cáo HTML thành PDF |
+| Expo Sharing | Mở bảng chia sẻ để lưu/chia sẻ tệp báo cáo |
 | Expo Network | Kiểm tra trạng thái kết nối mạng |
 | @react-native-google-signin/google-signin | Tích hợp thư viện đăng nhập Google |
 | @react-native-community/datetimepicker | Chọn ngày/giờ |
@@ -41,6 +44,7 @@ Các dependency dưới đây được lấy từ `package.json` của dự án.
 | Navigation | `expo-router` | Điều hướng theo cấu trúc file |
 | Native modules | `expo-constants`, `expo-linking`, `expo-status-bar` | Thông tin ứng dụng, deep link và status bar |
 | Native modules | `expo-secure-store` | Lưu dữ liệu cục bộ an toàn |
+| Native modules | `expo-file-system`, `expo-print`, `expo-sharing` | Ghi tệp HTML, tạo PDF và chia sẻ tệp báo cáo Flow 12 |
 | Native modules | `expo-network` | Kiểm tra trạng thái mạng |
 | Native modules | `expo-font` | Nạp font chữ |
 | Native modules | `expo-crypto` | Hỗ trợ chức năng mã hóa/tiện ích mật mã |
@@ -195,7 +199,20 @@ Danh sách dưới đây mô tả chức năng có màn hình hoặc phần xử
 - `src/i18n/`
 - `src/theme/`
 
-### 4.8. Tổng hợp các Flow đã triển khai và tình trạng tích hợp Backend API
+### 4.8. Flow 12 – Phân tích và tạo báo cáo sức khỏe
+
+- Chọn kỳ phân tích 3, 7, 30, 60 hoặc 90 ngày.
+- Tổng hợp dữ liệu hỏi đáp sức khỏe, giấc ngủ, năng lượng, vận động, căng thẳng và biểu hiện sức khỏe.
+- Xem trước báo cáo, thiết lập phạm vi dữ liệu, tạo báo cáo và theo dõi tiến trình.
+- Lưu snapshot báo cáo trên thiết bị, xem lịch sử và mở chi tiết báo cáo.
+- Xuất báo cáo thành HTML hoặc PDF; hệ điều hành mở bảng chia sẻ để người dùng lưu tệp hoặc gửi sang ứng dụng khác.
+- Hiện tại phần phân tích dùng dữ liệu tĩnh và quy tắc tổng hợp cục bộ để kiểm thử Frontend. Chưa kết nối AI Backend thực tế vì tài liệu API bàn giao hiện chưa công bố endpoint Flow 12. Không gửi dữ liệu sức khỏe lên nhà cung cấp AI bên thứ ba.
+
+**File tham chiếu:** `src/app/(app)/health-reports.tsx`
+
+**Lưu ý cài đặt:** Sau khi cập nhật nhánh, chạy `npm install` để đồng bộ `package-lock.json` với các package Expo mới. Sau đó chạy `npx expo install --check` và `npm run typecheck`.
+
+### 4.9. Tổng hợp các Flow đã triển khai và tình trạng tích hợp Backend API
 
 Bảng dưới đây phân biệt rõ **đã có giao diện/xử lý Frontend** và **đã gọi API Backend**. Trạng thái được ghi nhận theo source code trên nhánh `main`, không đồng nghĩa toàn bộ nghiệp vụ đã được Backend nghiệm thu.
 
@@ -210,7 +227,7 @@ Bảng dưới đây phân biệt rõ **đã có giao diện/xử lý Frontend**
 | Gia đình và chia sẻ quyền | Giao diện tạo/nhận lời mời, chấp nhận/từ chối, quản lý kết nối và quyền chia sẻ | **Chưa tích hợp API Backend trong màn hình hiện tại.** Dữ liệu lời mời đang đi qua `familyInviteStorage` và lưu cục bộ trên thiết bị. |
 | Trang cá nhân và thiết lập | Hiển thị thông tin tài khoản, tải danh sách hồ sơ, trạng thái mạng, cỡ chữ và thao tác đồng bộ các lịch thuốc đang chờ | **Có API một phần.** Danh sách hồ sơ lấy từ `profileApi.list()`; thiết lập cỡ chữ lưu cục bộ. Phần đồng bộ thao tác chờ sử dụng module `pendingOperations` của nghiệp vụ lịch thuốc. |
 
-### 4.9. Các module API Backend hiện có
+### 4.10. Các module API Backend hiện có
 
 | Module | Endpoint / chức năng chính |
 |---|---|
