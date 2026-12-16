@@ -35,7 +35,7 @@ Phiên bản dependency chi tiết được khai báo trong file `package.json`.
 
 ### 2.2. Các thư viện cần cài
 
-Các dependency dưới đây được lấy từ `package.json` của dự án. Khi cài mới, nên dùng `npm ci` để cài đúng phiên bản đã khóa trong `package-lock.json`, thay vì tự cài từng package.
+Các dependency dưới đây được lấy từ `package.json` của dự án. Sau khi kéo cập nhật Flow 12, chạy `npm install` để đồng bộ `package-lock.json` với các dependency mới; các lần cài tiếp theo có thể dùng `npm ci` sau khi lockfile đã được cập nhật và commit.
 
 | Nhóm | Package | Công dụng |
 |---|---|---|
