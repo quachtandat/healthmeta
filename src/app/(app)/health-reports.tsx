@@ -41,7 +41,7 @@ const dailyValues = (snapshot: HealthEntry[]): DailyPoint[] => {
   const byDate = new Map<string, DailyPoint>();
   snapshot.filter(record => record.answers).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)).forEach(record => {
     const day = byDate.get(record.date) || { date: record.date, answers: {}, symptoms: [] };
-    Object.entries(record.answers || {}).forEach(([key, value]) => { if (value !== null && value !== undefined) (day.answers as Record<string, unknown>)[key] = value; });
+    Object.entries(record.answers || {}).forEach(([key, value]) => { if (value !== null && value !== undefined) (day.answers as unknown as Record<string, unknown>)[key] = value; });
     const symptom = record.answers?.symptom;
     if (symptom && symptom !== 'none' && !day.symptoms.includes(symptom)) day.symptoms.push(symptom);
     byDate.set(record.date, day);
@@ -79,7 +79,6 @@ export default function HealthReportsScreen() {
   const [progress, setProgress] = useState(0);
   const [includeHealth, setIncludeHealth] = useState(true);
   const [includeMedication, setIncludeMedication] = useState(false);
-  const [pending, setPending] = useState<ReportSnapshot | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -130,7 +129,7 @@ export default function HealthReportsScreen() {
   const createReport = async () => {
     if (!canRead || saving) return;
     if (!includeHealth) { Alert.alert(en ? 'Select health data' : 'Chọn dữ liệu sức khỏe', en ? 'Health data is required for this report.' : 'Báo cáo Flow 12 cần có dữ liệu sức khỏe.'); return; }
-    setSaving(true); setProgress(0); setPending(buildReport()); setMode('processing');
+    setSaving(true); setProgress(0); setMode('processing');
     try {
       for (const step of [18, 38, 61, 82, 100]) {
         await new Promise(resolve => setTimeout(resolve, 420));
@@ -139,7 +138,7 @@ export default function HealthReportsScreen() {
       const report = { ...buildReport(), id: 'RPT-AI-' + Date.now().toString(36).toUpperCase() };
       const next = [report, ...reports];
       await SecureStore.setItemAsync(reportsKey(account), JSON.stringify(next));
-      setReports(next); setSelected(report); setPending(null); setMode('detail');
+      setReports(next); setSelected(report); setMode('detail');
     } catch {
       setMode('configure');
       Alert.alert(en ? 'Could not save report' : 'Không thể lưu báo cáo', en ? 'Check device storage and try again.' : 'Kiểm tra bộ nhớ thiết bị rồi thử lại.');
