@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Alert, ImageBackground, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
+import * as FileSystem from 'expo-file-system/legacy';
+import * as Print from 'expo-print';
+import * as Sharing from 'expo-sharing';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { AppScreenHeader } from '../../components/AppScreenHeader';
@@ -76,6 +79,7 @@ export default function HealthReportsScreen() {
   const [canRead, setCanRead] = useState(!isShared);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [exporting, setExporting] = useState<'html' | 'pdf' | null>(null);
   const [progress, setProgress] = useState(0);
   const [includeHealth, setIncludeHealth] = useState(true);
   const [includeMedication, setIncludeMedication] = useState(false);
@@ -158,6 +162,73 @@ export default function HealthReportsScreen() {
     ];
     try { await Share.share({ title: en ? 'Health analysis report' : 'Báo cáo phân tích sức khỏe', message: lines.join('\n') }); }
     catch { Alert.alert(en ? 'Share unavailable' : 'Không thể chia sẻ', en ? 'Please try again.' : 'Vui lòng thử lại.'); }
+  };
+
+  const escapeHtml = (value: unknown) => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char] || char));
+  const buildReportHtml = (report: ReportSnapshot) => {
+    const data = report.ai;
+    const rows = [
+      [en ? 'Average sleep' : 'Thời lượng ngủ trung bình', data.sleep === null ? '—' : `${number(data.sleep, en)} ${en ? 'hours' : 'giờ'}`],
+      [en ? 'Headache days' : 'Số ngày đau đầu', String(data.headaches)],
+      [en ? 'Fatigue days' : 'Số ngày mệt mỏi', String(data.fatigue)],
+      [en ? 'Recorded days' : 'Ngày có dữ liệu', `${data.covered}/${report.periodDays}`],
+      [en ? 'Average energy' : 'Năng lượng trung bình', number(average(data.daily.map(day => day.answers.feeling)), en) + ' / 5'],
+      [en ? 'Sleep quality' : 'Chất lượng giấc ngủ', number(average(data.daily.map(day => day.answers.sleepQuality)), en) + ' / 5'],
+      [en ? 'Stress level' : 'Mức căng thẳng', number(average(data.daily.map(day => day.answers.stress)), en) + ' / 5'],
+      [en ? 'Stress + symptom days' : 'Ngày căng thẳng kèm biểu hiện', String(data.cooccurrence)],
+      [en ? 'Wellbeing score' : 'Điểm sức khỏe tổng hợp', data.score === null ? '—' : `${data.score}/100`],
+    ];
+    const tableRows = rows.map(([label, value]) => `<tr><th>${escapeHtml(label)}</th><td>${escapeHtml(value)}</td></tr>`).join('');
+    const dailyRows = data.daily.map(day => `<tr><td>${escapeHtml(formatDate(day.date, en))}</td><td>${escapeHtml(day.answers.sleepHours ?? '—')}</td><td>${escapeHtml(day.answers.stress ?? '—')}</td><td>${escapeHtml(day.symptoms.join(', ') || (en ? 'No symptom' : 'Không biểu hiện'))}</td></tr>`).join('');
+    const scoreRows = (en ? ['Sleep quality', 'Activity', 'Energy', 'Balance'] : ['Chất lượng ngủ', 'Vận động', 'Năng lượng', 'Cân bằng']).map((label, index) => `<li>${escapeHtml(label)}: ${data.categoryScores[index] === null ? '—' : Math.round(data.categoryScores[index] as number)}/100</li>`).join('');
+    return `<!doctype html><html lang="${en ? 'en' : 'vi'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${en ? 'HealMata health report' : 'Báo cáo sức khỏe HealMata'}</title><style>
+      *{box-sizing:border-box}body{font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#24463d;background:#f7fbf8;max-width:820px;margin:0 auto;padding:28px 18px}
+      header{padding:24px;border-radius:18px;background:linear-gradient(120deg,#e8f8ed,#e5f7f7);margin-bottom:18px}h1{font-size:25px;margin:6px 0;color:#173d35}h2{font-size:18px;margin:0 0 12px;color:#1c5143}
+      .eyebrow{font-size:11px;font-weight:700;letter-spacing:1px;color:#28745e}.muted{color:#657d75;font-size:13px}.card{background:#fff;border:1px solid #dcebe3;border-radius:16px;padding:18px;margin:14px 0;page-break-inside:avoid}
+      table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 7px;border-bottom:1px solid #e6eee9;font-size:13px}th{color:#63786f;font-weight:500}td{text-align:right;font-weight:700;color:#24463d}
+      .daily td{text-align:left;font-weight:400}.notice{font-size:12px;color:#71847b;margin-top:18px}.score{font-size:28px;font-weight:800;color:#14775e}
+      @media print{body{background:#fff;padding:0}.card{break-inside:avoid}header{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+    </style></head><body>
+      <header><div class="eyebrow">HEALMATA · ${en ? 'STATIC FRONTEND DEMO' : 'DỮ LIỆU MẪU KIỂM THỬ FE'}</div><h1>${en ? 'Health analysis report' : 'Báo cáo phân tích sức khỏe'}</h1><div>${escapeHtml(report.subjectName)}</div><div class="muted">${escapeHtml(formatDate(report.from, en))} – ${escapeHtml(formatDate(report.to, en))} · ${report.periodDays} ${en ? 'days' : 'ngày'}</div></header>
+      <section class="card"><h2>${en ? 'Health overview' : 'Tổng quan sức khỏe'}</h2><p>${en ? 'The report summarizes' : 'Báo cáo tổng hợp'} ${data.records} ${en ? 'check-ins across' : 'lượt hỏi đáp trong'} ${data.covered}/${report.periodDays} ${en ? 'recorded days.' : 'ngày có dữ liệu.'}</p><table>${tableRows}</table></section>
+      <section class="card"><h2>${en ? 'Score breakdown' : 'Chi tiết chỉ số'}</h2><div class="score">${data.score === null ? '—' : data.score + '/100'}</div><ul>${scoreRows}</ul></section>
+      <section class="card"><h2>${en ? 'Daily source data' : 'Dữ liệu ghi nhận theo ngày'}</h2><table class="daily"><thead><tr><th>${en ? 'Date' : 'Ngày'}</th><th>${en ? 'Sleep' : 'Ngủ'}</th><th>${en ? 'Stress' : 'Căng thẳng'}</th><th>${en ? 'Symptoms' : 'Biểu hiện'}</th></tr></thead><tbody>${dailyRows}</tbody></table></section>
+      <p class="notice">${en ? 'Generated locally from static demo data for frontend testing. This is not a diagnosis and has not been analyzed by a live AI service.' : 'Tạo cục bộ từ dữ liệu tĩnh để kiểm thử Frontend. Đây không phải chẩn đoán và chưa được phân tích bởi dịch vụ AI thực tế.'}</p>
+      <p class="muted">${en ? 'Report ID' : 'Mã báo cáo'}: ${escapeHtml(report.id)} · ${escapeHtml(new Date(report.createdAt).toLocaleString(en ? 'en-US' : 'vi-VN'))}</p>
+    </body></html>`;
+  };
+  const exportReport = async (report: ReportSnapshot, format: 'html' | 'pdf') => {
+    if (exporting) return;
+    setExporting(format);
+    try {
+      const html = buildReportHtml(report);
+      let uri: string;
+      const safeId = report.id.replace(/[^a-zA-Z0-9-_]/g, '_');
+      if (format === 'html') {
+        if (!FileSystem.documentDirectory) throw new Error('Device document directory is unavailable.');
+        uri = FileSystem.documentDirectory + safeId + '.html';
+        await FileSystem.writeAsStringAsync(uri, html, { encoding: FileSystem.EncodingType.UTF8 });
+      } else {
+        const result = await Print.printToFileAsync({ html, base64: false });
+        uri = result.uri;
+        const target = FileSystem.documentDirectory ? FileSystem.documentDirectory + safeId + '.pdf' : null;
+        if (target) {
+          await FileSystem.copyAsync({ from: uri, to: target });
+          uri = target;
+        }
+      }
+      const available = await Sharing.isAvailableAsync();
+      if (!available) {
+        Alert.alert(en ? 'File created' : 'Đã tạo tệp', en ? `Saved to: ${uri}` : `Tệp đã được tạo tại: ${uri}`);
+        return;
+      }
+      await Sharing.shareAsync(uri, {
+        mimeType: format === 'html' ? 'text/html' : 'application/pdf',
+        dialogTitle: en ? 'Save or share health report' : 'Lưu hoặc chia sẻ báo cáo sức khỏe',
+      });
+    } catch (error) {
+      Alert.alert(en ? 'Export failed' : 'Xuất tệp thất bại', error instanceof Error ? error.message : (en ? 'Please try again.' : 'Vui lòng thử lại.'));
+    } finally { setExporting(null); }
   };
 
   const title = mode === 'analysis' ? (en ? 'AI analysis & reports' : 'Phân tích & báo cáo AI') :
@@ -303,8 +374,10 @@ export default function HealthReportsScreen() {
             </>}
             {mode === 'detail' && selected && <>
               {renderReport(selected)}
-              <Pressable style={styles.primary} onPress={() => void shareReport(selected)}><Text style={styles.primaryText}>{en ? 'Share report summary' : 'Chia sẻ báo cáo'}</Text></Pressable>
-              <Text style={styles.note}>{en ? 'The native share sheet opens after you tap. You choose the recipient.' : 'Bảng chia sẻ của hệ điều hành chỉ mở sau khi bạn nhấn. Bạn tự chọn người nhận.'}</Text>
+              <Pressable style={styles.primary} disabled={!!exporting} onPress={() => void exportReport(selected, 'pdf')}><Text style={styles.primaryText}>{exporting === 'pdf' ? (en ? 'Creating PDF…' : 'Đang tạo PDF…') : (en ? 'Export PDF report' : 'Xuất báo cáo PDF')}</Text></Pressable>
+              <Pressable style={styles.secondary} disabled={!!exporting} onPress={() => void exportReport(selected, 'html')}><Text style={styles.secondaryText}>{exporting === 'html' ? (en ? 'Creating HTML…' : 'Đang tạo HTML…') : (en ? 'Export HTML report' : 'Xuất báo cáo HTML')}</Text></Pressable>
+              <Pressable style={styles.secondary} onPress={() => void shareReport(selected)}><Text style={styles.secondaryText}>{en ? 'Share report summary' : 'Chia sẻ tóm tắt báo cáo'}</Text></Pressable>
+              <Text style={styles.note}>{en ? 'Export opens the system share sheet so you can save the generated file to your device or cloud drive.' : 'Xuất tệp sẽ mở bảng chia sẻ của hệ điều hành để bạn lưu vào thiết bị hoặc dịch vụ lưu trữ.'}</Text>
               <Pressable style={styles.secondary} onPress={() => setMode('reports')}><Text style={styles.secondaryText}>{en ? 'Back to report history' : 'Về lịch sử báo cáo'}</Text></Pressable>
             </>}
           </>}
