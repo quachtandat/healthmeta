@@ -25,6 +25,7 @@ const DEMO_DATE = '2026-10-27';
 const dateOffset = (date: string, offset: number) => { const value = new Date(date + 'T12:00:00Z'); value.setUTCDate(value.getUTCDate() + offset); return value.toISOString().slice(0, 10); };
 const entriesKey = (id: string) => `HEALMATA_HEALTH_${id}`;
 const reportsKey = (id: string) => `HEALMATA_REPORTS_${id}`;
+const demoSeedKey = (id: string) => `HEALMATA_REPORT_DEMO_SEEDED_${id}`;
 const formatDate = (value: string, en: boolean) => { const [year, month, day] = value.split('-'); return en ? `${month}/${day}/${year}` : `${day}/${month}/${year}`; };
 const average = (values: (number | null | undefined)[]) => { const valid = values.filter((value): value is number => typeof value === 'number' && Number.isFinite(value)); return valid.length ? valid.reduce((sum, value) => sum + value, 0) / valid.length : null; };
 const number = (value: number | null, en: boolean) => value === null ? '—' : value.toFixed(1).replace('.', en ? '.' : ',');
@@ -96,15 +97,26 @@ export default function HealthReportsScreen() {
       }
       setCanRead(allowed);
       if (!allowed) { setEntries([]); setReports([]); return; }
-      const [rawEntries, rawReports] = await Promise.all([SecureStore.getItemAsync(entriesKey(account)), SecureStore.getItemAsync(reportsKey(account))]);
+      const [rawEntries, rawReports, demoSeeded] = await Promise.all([
+        SecureStore.getItemAsync(entriesKey(account)),
+        SecureStore.getItemAsync(reportsKey(account)),
+        SecureStore.getItemAsync(demoSeedKey(account)),
+      ]);
       const parsedEntries = JSON.parse(rawEntries || '[]') as HealthEntry[];
       const parsedReports = JSON.parse(rawReports || '[]') as ReportSnapshot[];
-      const userEntries = Array.isArray(parsedEntries) ? parsedEntries.filter(row => !row.id.startsWith('AI-DEMO-MAI-')) : [];
-      const demo = createDemoEntries(user?.fullName || 'Ngọc Mai');
-      const merged = [...userEntries, ...demo].sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+      const existingEntries = Array.isArray(parsedEntries) ? parsedEntries : [];
+      const existingDemo = existingEntries.filter(row => row.id.startsWith('AI-DEMO-MAI-'));
+      // Seed the prototype fixture once per profile. A later deletion must not silently recreate sample health records.
+      const shouldSeedDemo = demoSeeded !== 'true' && existingDemo.length === 0 && !isShared;
+      const demo = shouldSeedDemo ? createDemoEntries(user?.fullName || 'Ngọc Mai') : existingDemo;
+      const merged = [...existingEntries.filter(row => !row.id.startsWith('AI-DEMO-MAI-')), ...demo]
+        .sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
       setEntries(merged);
-      if (!Array.isArray(parsedEntries) || parsedEntries.filter(row => row.id.startsWith('AI-DEMO-MAI-')).length !== demo.length) {
+      if (shouldSeedDemo || existingDemo.length !== demo.length) {
         await SecureStore.setItemAsync(entriesKey(account), JSON.stringify(merged));
+      }
+      if (demoSeeded !== 'true' && (demo.length > 0 || isShared)) {
+        await SecureStore.setItemAsync(demoSeedKey(account), 'true');
       }
       setReports(Array.isArray(parsedReports) ? parsedReports : []);
     } catch {
