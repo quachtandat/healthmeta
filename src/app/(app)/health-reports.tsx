@@ -254,7 +254,7 @@ export default function HealthReportsScreen() {
             {mode === 'reports' && <>
               <AppCard variant="soft"><Text style={styles.cardTitle}>{en ? 'Saved reports' : 'Báo cáo đã lưu'}</Text>
                 {reports.length ? reports.map(report => <Pressable key={report.id} style={styles.reportRow} onPress={() => { setSelected(report); setMode('detail'); }}>
-                  <View style={styles.reportIcon}><LineIcon name="file" size={19} color={colors.brand}/></View>
+                  <View style={styles.reportIcon}><LineIcon name="chart" size={19} color={colors.brand}/></View>
                   <View style={{ flex: 1 }}><Text style={styles.metricValue}>{report.id}</Text><Text style={styles.metricLabel}>{report.periodDays} {en ? 'days' : 'ngày'} · {formatDate(report.from, en)} – {formatDate(report.to, en)}</Text><Text style={styles.status}>{en ? 'Saved on this device' : 'Đã lưu trên thiết bị'}</Text></View>
                   <LineIcon name="chevron" size={17} color={colors.textMuted}/>
                 </Pressable>) : <Text style={styles.note}>{en ? 'No reports have been created yet.' : 'Chưa có báo cáo nào được tạo.'}</Text>}
