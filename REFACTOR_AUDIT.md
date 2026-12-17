@@ -151,3 +151,17 @@ Added `src/features/health/storageKeys.ts` and replaced the repeated `HEALMATA_H
 
 
 - The complete three-step pipeline passed on `55ff727`, which includes the shared storage-key cleanup. The current branch head adds documentation only.
+
+## Flow 12 – AI health reports extraction (2026-12-18)
+
+The first separation pass is in progress. The screen UI, labels, layout, navigation, report formulas, saved snapshot structure, and export content are intended to remain unchanged.
+
+Added under `src/features/health-reports/`:
+- `types/reportTypes.ts`: shared domain types for health entries, daily aggregates, saved report snapshots, and screen modes.
+- `services/reportAnalytics.ts`: pure helpers for averages, daily grouping, and report aggregation. Existing prototype scoring and co-occurrence formulas were moved without intentional formula changes.
+- `services/reportExport.ts`: HTML report template generation. The screen continues to own file creation, PDF printing, and sharing actions.
+- `services/reportStorage.ts`: report storage keys and shared JSON read/write helpers. Malformed JSON still propagates to the screen's existing error handler; empty/missing values retain the previous empty-array fallback.
+
+Migrated `src/app/(app)/health-reports.tsx` to these modules. This is not the final Flow 12 extraction: report creation orchestration, demo seeding, and export file/share orchestration still remain in the route and are candidates for a later pass after CI and prototype regression review.
+
+Validation for this incremental pass is pending the latest GitHub Actions run. No device/emulator regression is claimed.
