@@ -267,7 +267,7 @@ export default function HealthReportsScreen() {
   const renderScore=(data:Aggregate)=>(
     <AppCard><Text style={styles.reportCardTitle}>{en?'Sample tracking score':'Điểm theo dõi mẫu'}</Text>
       <View style={styles.scoreLayout}><View style={styles.scoreRing}>
-        {Array.from({length:20},(_,index)=><View key={index} style={[styles.scoreSegment,{backgroundColor:data.score!==null&&index<Math.round(data.score/5)?'#2077D5':'#DFEAF4',transform:[{rotate:String(index*18)+'deg'},{translateY:-45}]}]}/>)}
+        {Array.from({length:120},(_,index)=><View key={index} style={[styles.scoreSegment,{backgroundColor:data.score!==null&&index<Math.round(data.score*1.2)?'#2077D5':'#DFEAF4',transform:[{rotate:String(index*3)+'deg'},{translateY:-45}]}]}/>)}
         <View style={styles.scoreCenter}><Text style={styles.scoreNumber}>{data.score===null?'—':data.score}</Text><Text style={styles.scoreDenom}>/100</Text></View>
       </View>
         <View style={styles.scoreBars}>{(en?['Sleep','Activity','Well-being','Stress balance']:['Giấc ngủ','Vận động','Cảm nhận','Cân bằng căng thẳng']).map((label,index)=><View key={label} style={styles.scoreItem}>
@@ -524,7 +524,7 @@ const styles = StyleSheet.create({
   reportTitle:{fontFamily:'LatoBold',fontSize:24,lineHeight:31,color:'#29483E',marginBottom:8},
   scoreLayout:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:18},
   scoreRing:{width:112,height:112,borderRadius:56,backgroundColor:'#FFFFFF',alignItems:'center',justifyContent:'center',position:'relative'},
-  scoreSegment:{position:'absolute',top:'50%',left:'50%',width:6,height:12,borderRadius:3,marginLeft:-3,marginTop:-6},
+  scoreSegment:{position:'absolute',top:'50%',left:'50%',width:3,height:12,borderRadius:6,marginLeft:-1.5,marginTop:-6},
   scoreCenter:{width:82,height:82,borderRadius:41,backgroundColor:'#FFFFFF',alignItems:'center',justifyContent:'center'},
   scoreNumber:{fontFamily:'LatoBold',fontSize:27,lineHeight:31,color:'#2077D5'},scoreDenom:{fontFamily:'LatoRegular',fontSize:12,color:'#2077D5'},
   scoreBars:{flex:1,minWidth:130},scoreItem:{marginVertical:6},scoreLabelRow:{flexDirection:'row',justifyContent:'space-between',gap:6,marginBottom:4},
