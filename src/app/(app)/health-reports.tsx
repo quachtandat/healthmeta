@@ -18,12 +18,9 @@ import { addCalendarDays, createHealthDemoRecords } from '../../features/health/
 import { getFamilyPermissions } from '../../features/family/services/familyPermissions';
 import { healthEntriesStorageKey } from '../../features/health/storageKeys';
 
-type Answers = { feeling?: number; sleepHours?: number; sleepQuality?: number; activityMinutes?: number; stress?: number; symptom?: string; severity?: number | null };
-type HealthEntry = { id: string; metric: string; value: string; unit: string; date: string; time: string; source: string; actor: string; sample?: boolean; answers?: Answers };
-type DailyPoint = { date: string; answers: Answers; symptoms: string[] };
-type Aggregate = { from: string; to: string; days: number; records: number; covered: number; sampleCount: number; sleep: number | null; sleepCount: number; headaches: number; fatigue: number; cooccurrence: number; score: number | null; categoryScores: (number | null)[]; daily: DailyPoint[] };
-type ReportSnapshot = { id: string; createdAt: string; subjectId: string; subjectName: string; periodDays: number; from: string; to: string; timezone: string; scope: { health: boolean; medication: boolean }; snapshot: HealthEntry[]; ai: Aggregate; previous: Aggregate; aiVersion: string; status: 'ready' | 'processing'; medicineSnapshot?: { schedules: { name: string; time: string }[]; history: { date: string; status: string }[] } };
-type Mode = 'analysis' | 'preview' | 'configure' | 'reports' | 'detail' | 'share';
+import type { Aggregate, HealthEntry, ReportSnapshot, ReportMode } from '../../features/health-reports/types/reportTypes';
+import { aggregate, average } from '../../features/health-reports/services/reportAnalytics';
+type Mode = ReportMode;
 const periods = [3, 7, 30, 60, 90];
 const DEMO_DATE = '2026-10-28';
 
@@ -34,30 +31,6 @@ const average = (values: (number | null | undefined)[]) => { const valid = value
 const number = (value: number | null, en: boolean) => value === null ? '—' : value.toFixed(1).replace('.', en ? '.' : ',');
 const createDemoEntries = (actor: string): HealthEntry[] =>
   createHealthDemoRecords(actor, DEMO_DATE);
-const dailyValues = (snapshot: HealthEntry[]): DailyPoint[] => {
-  const byDate = new Map<string, DailyPoint>();
-  snapshot.filter(record => record.answers).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)).forEach(record => {
-    const day = byDate.get(record.date) || { date: record.date, answers: {}, symptoms: [] };
-    Object.entries(record.answers || {}).forEach(([key, value]) => { if (value !== null && value !== undefined) (day.answers as unknown as Record<string, unknown>)[key] = value; });
-    const symptom = record.answers?.symptom;
-    if (symptom && symptom !== 'none' && !day.symptoms.includes(symptom)) day.symptoms.push(symptom);
-    byDate.set(record.date, day);
-  });
-  return [...byDate.values()];
-};
-const aggregate = (snapshot: HealthEntry[], from: string, to: string, days: number): Aggregate => {
-  const daily = dailyValues(snapshot);
-  const answerRows = snapshot.filter(record => record.answers);
-  const avg = (key: keyof Answers) => average(daily.map(day => day.answers[key] as number | undefined));
-  const categoryScores = [
-    average(daily.map(day => typeof day.answers.sleepQuality === 'number' ? (day.answers.sleepQuality - 1) * 25 : null)),
-    average(daily.map(day => typeof day.answers.activityMinutes === 'number' ? Math.min(100, day.answers.activityMinutes / 30 * 100) : null)),
-    average(daily.map(day => typeof day.answers.feeling === 'number' ? (day.answers.feeling - 1) * 25 : null)),
-    average(daily.map(day => typeof day.answers.stress === 'number' ? (5 - day.answers.stress) * 25 : null)),
-  ];
-  return { from, to, days, daily, records: answerRows.length, covered: daily.length, sampleCount: answerRows.filter(row => row.sample).length, sleep: avg('sleepHours'), sleepCount: daily.filter(day => typeof day.answers.sleepHours === 'number').length, headaches: daily.filter(day => day.symptoms.includes('headache')).length, fatigue: daily.filter(day => day.symptoms.includes('fatigue')).length, cooccurrence: new Set(answerRows.filter(row => row.answers?.symptom && row.answers.symptom !== 'none' && (row.answers.stress || 0) >= 4).map(row => row.date)).size, categoryScores, score: categoryScores.every(value => value !== null) ? Math.round(average(categoryScores) || 0) : null };
-};
-
 export default function HealthReportsScreen() {
   const params = useLocalSearchParams<{ profileId?: string; proxy?: string }>();
   const { language } = useLanguage();
