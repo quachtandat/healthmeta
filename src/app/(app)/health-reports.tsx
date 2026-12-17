@@ -20,6 +20,7 @@ import { healthEntriesStorageKey } from '../../features/health/storageKeys';
 
 import type { Aggregate, HealthEntry, ReportSnapshot, ReportMode } from '../../features/health-reports/types/reportTypes';
 import { aggregate } from '../../features/health-reports/services/reportAnalytics';
+import { createReportSnapshot } from '../../features/health-reports/services/reportFactory';
 import { buildReportHtml } from '../../features/health-reports/services/reportExport';
 import { readStoredJson, reportDemoSeedStorageKey, reportStorageKey, writeStoredJson } from '../../features/health-reports/services/reportStorage';
 type Mode = ReportMode;
@@ -114,19 +115,6 @@ export default function HealthReportsScreen() {
   const summary = useMemo(() => aggregate(sourceRows, from, latestDate, period), [sourceRows, from, latestDate, period]);
   const subjectName = isShared ? (en ? 'Shared health profile' : 'Hồ sơ sức khỏe được chia sẻ') : (user?.fullName || (en ? 'My profile' : 'Hồ sơ của tôi'));
 
-  const buildReport = (options?: { period?: number; from?: string; to?: string; health?: boolean; medication?: boolean }): ReportSnapshot => {
-    const days=options?.period??period,start=options?.from??from,end=options?.to??latestDate;
-    const health=options?.health??includeHealth,medication=options?.medication??includeMedication;
-    const rows=health?entries.filter(row=>row.answers&&row.date>=start&&row.date<=end):[];
-    const previousStart=addCalendarDays(start,-days);
-    const previousRows=health?entries.filter(row=>row.answers&&row.date>=previousStart&&row.date<start):[];
-    return {id:'RPT-AI-'+Date.now().toString(36).toUpperCase(),createdAt:new Date().toISOString(),subjectId:account,subjectName,
-      periodDays:days,from:start,to:end,timezone:'Asia/Ho_Chi_Minh',scope:{health,medication},
-      snapshot:rows.map(row=>({...row,answers:row.answers?{...row.answers}:undefined})),
-      ai:aggregate(rows,start,end,days),previous:aggregate(previousRows,previousStart,addCalendarDays(start,-1),days),
-      aiVersion:'mock-1',status:'processing',
-      ...(medication?{medicineSnapshot:{schedules:[{name:en?'Morning medication':'Thuốc buổi sáng',time:'08:00'},{name:en?'Evening medication':'Thuốc buổi tối',time:'20:00'}],history:[{date:start,status:en?'Taken':'Đã uống'},{date:end,status:en?'Self-reported':'Tự báo'}]}}:{})};
-  };
   const openConfigure=()=>{setDraftPeriod(period);setDraftFrom(addCalendarDays(latestDate,1-period));setDraftTo(latestDate);setIncludeHealth(true);setIncludeMedication(false);setMode('configure');};
   const createReport=async()=>{
     if(!canRead||saving)return;
@@ -136,7 +124,7 @@ export default function HealthReportsScreen() {
     }
     if(!includeHealth){Alert.alert(en?'Select health data':'Chọn dữ liệu sức khỏe',en?'Select health data to create an AI report.':'Chọn dữ liệu sức khỏe để tạo báo cáo AI.');return;}
     setSaving(true);
-    try{const report=buildReport({period:draftPeriod,from:draftFrom,to:draftTo,health:includeHealth,medication:includeMedication});
+    try{const report=createReportSnapshot({entries,account,subjectName,periodDays:draftPeriod,from:draftFrom,to:draftTo,includeHealth,includeMedication,english:en});
       const next=[report,...reports];await writeStoredJson(reportStorageKey(account),next);setReports(next);setSelected(report);setMode('reports');
     }catch{Alert.alert(en?'Could not save report':'Không thể lưu báo cáo',en?'Check device storage and try again.':'Kiểm tra bộ nhớ thiết bị rồi thử lại.');}
     finally{setSaving(false);}
