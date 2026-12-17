@@ -20,7 +20,7 @@ const keyFor = (id: string) => `HEALMATA_HEALTH_${id}`;
 const draftKeyFor = (id: string) => `HEALMATA_HEALTH_DRAFT_${id}`;
 const green = colors.brand;
 const mascot = require('../../assets/healmata-mascot.png');
-const PROTOTYPE_DATE = '2026-10-27';
+const PROTOTYPE_DATE = '2026-10-28';
 const healthDate = () => PROTOTYPE_DATE;
 const clockNow=()=> '20:45';
 
