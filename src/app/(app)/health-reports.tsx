@@ -408,11 +408,11 @@ export default function HealthReportsScreen() {
                 <Text style={styles.note}>{en ? `Sample data anchor · ${DEMO_DATE}` : `Mốc dữ liệu mẫu · ${DEMO_DATE}`}</Text>
               </AppCard>
               <Pressable style={styles.secondary} onPress={() => setMode('preview')}><Text style={styles.secondaryText}>{en ? 'Preview sample report' : 'Xem trước báo cáo mẫu'}</Text></Pressable>
-              <Pressable style={styles.gradientButton} onPress={openConfigure}><View style={styles.gradientFill}><Text style={styles.gradientButtonText}>{en ? 'Create AI report' : 'Tạo báo cáo AI'}</Text></View></Pressable>
+              <Pressable style={styles.gradientButton} onPress={openConfigure}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={{ borderRadius: 15 }} style={styles.gradientFill}><Text style={styles.aiReportButtonText}>{en ? 'Create AI report' : 'Tạo báo cáo AI'}</Text></ImageBackground></Pressable>
               <Pressable style={styles.secondary} onPress={() => setMode('reports')}><Text style={styles.secondaryText}>{en ? 'Saved reports' : 'Báo cáo đã lưu'}</Text></Pressable>
               {renderReport(previewReport, true)}
             </>}
-            {mode === 'preview' && <>{renderReport(previewReport)}<Pressable style={styles.gradientButton} onPress={openConfigure}><View style={styles.gradientFill}><Text style={styles.gradientButtonText}>{en ? 'Create AI report' : 'Tạo báo cáo AI'}</Text></View></Pressable></>}
+            {mode === 'preview' && <>{renderReport(previewReport)}<Pressable style={styles.gradientButton} onPress={openConfigure}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={{ borderRadius: 15 }} style={styles.gradientFill}><Text style={styles.aiReportButtonText}>{en ? 'Create AI report' : 'Tạo báo cáo AI'}</Text></ImageBackground></Pressable></>}
             {mode === 'configure' && <>
               <AppCard><Text style={styles.cardTitle}>{en ? 'Prepare report' : 'Chuẩn bị báo cáo'}</Text>
                 <Text style={styles.fieldLabel}>{en ? 'Time period' : 'Khoảng thời gian'}</Text>
@@ -450,7 +450,7 @@ export default function HealthReportsScreen() {
               <Pressable disabled={saving} style={[styles.gradientButton, saving && styles.disabled]} onPress={() => void createReport()}><View style={styles.gradientFill}><Text style={styles.gradientButtonText}>{saving ? (en ? 'Saving…' : 'Đang lưu…') : (en ? 'Create report' : 'Tạo báo cáo')}</Text></View></Pressable>
             </>}
             {mode === 'reports' && <>
-              <Pressable style={styles.gradientButton} onPress={openConfigure}><View style={styles.gradientFill}><Text style={styles.gradientButtonText}>{en ? 'Create AI report' : 'Tạo báo cáo AI'}</Text></View></Pressable>
+              <Pressable style={styles.gradientButton} onPress={openConfigure}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={{ borderRadius: 15 }} style={styles.gradientFill}><Text style={styles.aiReportButtonText}>{en ? 'Create AI report' : 'Tạo báo cáo AI'}</Text></ImageBackground></Pressable>
               <AppCard><Text style={styles.cardTitle}>{en ? 'Saved reports' : 'Báo cáo đã lưu'}</Text>
                 {reports.length ? reports.map(report => <Pressable key={report.id} style={styles.reportRow} onPress={() => { setSelected(report); setShowSources(false); setMode('detail'); }}>
                   <View style={styles.reportIcon}><LineIcon name="file" size={20} color="#168775"/></View><View style={{ flex: 1 }}>
@@ -507,6 +507,7 @@ const styles = StyleSheet.create({
   secondaryText:{fontFamily:'LatoBold',fontSize:13,lineHeight:18,color:'#285E4C'},
   gradientButton:{alignSelf:'stretch',height:46,minHeight:46,borderRadius:15,alignItems:'stretch',justifyContent:'center',padding:0,marginTop:10,overflow:'hidden'},
   gradientButtonText:{fontFamily:'LatoBold',fontSize:14,lineHeight:20,color:'#FFFFFF',textAlign:'center'},
+  aiReportButtonText:{fontFamily:'LatoBold',fontSize:13,lineHeight:18,color:'#24675E',textAlign:'center'},
   gradientFill:{position:'absolute',top:0,right:0,bottom:0,left:0,backgroundColor:'#087B68',alignItems:'center',justifyContent:'center',paddingHorizontal:14},
   datePickerField:{minHeight:47,borderWidth:1,borderColor:'#DFE9E2',borderRadius:13,backgroundColor:'#FFFFFF',paddingHorizontal:13,flexDirection:'row',alignItems:'center',justifyContent:'space-between'},
   datePickerValue:{fontFamily:'LatoRegular',fontSize:15,lineHeight:21,color:'#334844'},
