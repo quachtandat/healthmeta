@@ -357,8 +357,12 @@ export default function HealthReportsScreen() {
           <Text style={styles.reportBodyText}>{en?'Charts use the latest valid answer to each question per day. Symptom-day counts consider all check-ins. The report retains the source entries.':'Biểu đồ dùng giá trị hợp lệ gần nhất cho từng câu trong ngày. Số ngày có biểu hiện tính trên toàn bộ lượt trả lời. Bản báo cáo giữ các lượt nguồn.'}</Text>
           <Text style={styles.reportBodyText}>{en?'The sample score averages sleep quality, well-being, relaxation and activity on a 0–100 scale. The 30-minute activity reference is an illustrative parameter.':'Điểm mẫu lấy trung bình của chất lượng ngủ, cảm nhận, mức thư giãn và mức vận động đã quy về 0–100. Mốc vận động 30 phút là tham số minh họa.'}</Text>
           {metricRow('ID',report.id)}{metricRow('AI',report.aiVersion)}{metricRow('Timezone','Asia/Ho_Chi_Minh')}{metricRow(en?'Sample check-ins':'Lượt hỏi đáp mẫu',String(data.sampleCount))}
-          <View style={styles.sourceTableHeader}><Text style={styles.sourceCell}>{en?'Date':'Ngày'}</Text><Text style={styles.sourceCell}>{en?'Sleep (hours)':'Ngủ (giờ)'}</Text><Text style={styles.sourceCell}>{en?'Stress (1–5)':'Căng thẳng (1–5)'}</Text><Text style={styles.sourceCell}>{en?'Symptom':'Biểu hiện'}</Text></View>
-          {data.daily.map(day=><View key={day.date} style={styles.sourceTableRow}><Text style={styles.sourceCell}>{day.date.slice(5)}</Text><Text style={styles.sourceCell}>{day.answers.sleepHours??'—'}</Text><Text style={styles.sourceCell}>{day.answers.stress??'—'}</Text><Text style={styles.sourceCell}>{day.symptoms.length?day.symptoms.map(symptom=>symptom==='headache'?(en?'Headache':'Đau đầu'):symptom==='fatigue'?(en?'Fatigue':'Mệt mỏi'):(en?'Other discomfort':'Khó chịu khác')).join(', '):(day.answers.symptom==='none'?(en?'None':'Không'):'—')}</Text></View>)}
+          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+            <View style={styles.sourceTable}>
+              <View style={styles.sourceTableHeader}><Text style={styles.sourceCell}>{en?'Date':'Ngày'}</Text><Text style={styles.sourceCell}>{en?'Sleep (hours)':'Ngủ (giờ)'}</Text><Text style={styles.sourceCell}>{en?'Stress (1–5)':'Căng thẳng (1–5)'}</Text><Text style={styles.sourceCell}>{en?'Symptom':'Biểu hiện'}</Text></View>
+              {data.daily.map(day=><View key={day.date} style={styles.sourceTableRow}><Text style={styles.sourceCell}>{day.date.slice(5)}</Text><Text style={styles.sourceCell}>{day.answers.sleepHours??'—'}</Text><Text style={styles.sourceCell}>{day.answers.stress??'—'}</Text><Text style={styles.sourceCell}>{day.symptoms.length?day.symptoms.map(symptom=>symptom==='headache'?(en?'Headache':'Đau đầu'):symptom==='fatigue'?(en?'Fatigue':'Mệt mỏi'):(en?'Other discomfort':'Khó chịu khác')).join(', '):(day.answers.symptom==='none'?(en?'None':'Không'):'—')}</Text></View>)}
+            </View>
+          </ScrollView>
             <Pressable style={styles.secondary} onPress={() => router.push('/health')}><Text style={styles.secondaryText}>{en?'Open source records':'Mở ghi nhận nguồn'}</Text></Pressable>
           </>}
         </AppCard>
@@ -553,7 +557,8 @@ const styles = StyleSheet.create({
   chartPoint:{position:'absolute',width:6,height:6,borderRadius:3,backgroundColor:'#128775'},
   chartDateLabel:{position:'absolute',bottom:8,fontFamily:'LatoRegular',fontSize:10,lineHeight:14,color:'#8AA18F'},
   expertAvatar:{width:48,height:48,borderRadius:24,backgroundColor:'#E6F6EE',alignItems:'center',justifyContent:'center'},expertInitial:{fontFamily:'LatoBold',fontSize:15,color:'#168775'},
-  sourceTableHeader:{flexDirection:'row',paddingVertical:9,borderBottomWidth:1,borderBottomColor:'#DCE7E0',marginTop:12},
-  sourceTableRow:{flexDirection:'row',paddingVertical:8,borderBottomWidth:1,borderBottomColor:'#EDF2EE'},
+  sourceTable:{minWidth:270},
+  sourceTableHeader:{minWidth:270,flexDirection:'row',paddingVertical:9,borderBottomWidth:1,borderBottomColor:'#DCE7E0',marginTop:12},
+  sourceTableRow:{minWidth:270,flexDirection:'row',paddingVertical:8,borderBottomWidth:1,borderBottomColor:'#EDF2EE'},
   sourceCell:{flex:1,fontFamily:'LatoRegular',fontSize:10,lineHeight:15,color:'#526D63',paddingHorizontal:2},disabled:{opacity:0.5},
 });
