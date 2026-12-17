@@ -166,3 +166,14 @@ Added under `src/features/health-reports/`:
 Migrated `src/app/(app)/health-reports.tsx` to these modules. This is not the final Flow 12 extraction: report validation/save orchestration, demo seeding, report status polling, and export file/share orchestration still remain in the route and are candidates for a later pass after CI and prototype regression review.
 
 Validation for this incremental pass is pending the latest GitHub Actions run. No device/emulator regression is claimed.
+
+### Flow 12 – report workflow extraction (second pass)
+
+Added `services/reportWorkflow.ts`:
+- Centralizes the supported report periods and the inclusive date-range validation used by the configuration screen.
+- Extracts the existing simulated status transition from `processing` to `ready`; all other statuses and report fields remain unchanged.
+
+Extended `services/reportFactory.ts`:
+- Moves first-visit sample report creation (including the two existing sample IDs, fixed creation timestamp, period, timezone, source rows, and aggregate calculations) out of the route.
+
+Updated `health-reports.tsx` to call these helpers. This pass does not alter the UI, copy, report schema, validation messages, report formulas, storage keys, or navigation. Device/emulator regression remains outstanding.
