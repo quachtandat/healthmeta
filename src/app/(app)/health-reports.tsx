@@ -21,12 +21,11 @@ import { healthEntriesStorageKey } from '../../features/health/storageKeys';
 import type { Aggregate, HealthEntry, ReportSnapshot, ReportMode } from '../../features/health-reports/types/reportTypes';
 import { aggregate } from '../../features/health-reports/services/reportAnalytics';
 import { buildReportHtml } from '../../features/health-reports/services/reportExport';
+import { readStoredJson, reportDemoSeedStorageKey, reportStorageKey, writeStoredJson } from '../../features/health-reports/services/reportStorage';
 type Mode = ReportMode;
 const periods = [3, 7, 30, 60, 90];
 const DEMO_DATE = '2026-10-28';
 
-const reportsKey = (id: string) => `HEALMATA_REPORTS_${id}`;
-const demoSeedKey = (id: string) => `HEALMATA_REPORT_DEMO_SEEDED_${id}`;
 const formatDate = (value: string, en: boolean) => { const [year, month, day] = value.split('-'); return en ? `${month}/${day}/${year}` : `${day}/${month}/${year}`; };
 const number = (value: number | null, en: boolean) => value === null ? '—' : value.toFixed(1).replace('.', en ? '.' : ',');
 const createDemoEntries = (actor: string): HealthEntry[] =>
@@ -66,13 +65,11 @@ export default function HealthReportsScreen() {
       }
       setCanRead(allowed);
       if (!allowed) { setEntries([]); setReports([]); return; }
-      const [rawEntries, rawReports, demoSeeded] = await Promise.all([
-        SecureStore.getItemAsync(healthEntriesStorageKey(account)),
-        SecureStore.getItemAsync(reportsKey(account)),
-        SecureStore.getItemAsync(demoSeedKey(account)),
+      const [parsedEntries, parsedReports, demoSeeded] = await Promise.all([
+        readStoredJson<HealthEntry[]>(healthEntriesStorageKey(account), []),
+        readStoredJson<ReportSnapshot[]>(reportStorageKey(account), []),
+        SecureStore.getItemAsync(reportDemoSeedStorageKey(account)),
       ]);
-      const parsedEntries = JSON.parse(rawEntries || '[]') as HealthEntry[];
-      const parsedReports = JSON.parse(rawReports || '[]') as ReportSnapshot[];
       const existingEntries = Array.isArray(parsedEntries) ? parsedEntries : [];
       const existingDemo = existingEntries.filter(row => row.id.startsWith('AI-DEMO-MAI-'));
       // Seed the prototype fixture once per profile. A later deletion must not silently recreate sample health records.
@@ -82,10 +79,10 @@ export default function HealthReportsScreen() {
         .sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
       setEntries(merged);
       if (shouldSeedDemo || existingDemo.length !== demo.length) {
-        await SecureStore.setItemAsync(healthEntriesStorageKey(account), JSON.stringify(merged));
+        await writeStoredJson(healthEntriesStorageKey(account), merged);
       }
       if (demoSeeded !== 'true' && (demo.length > 0 || isShared)) {
-        await SecureStore.setItemAsync(demoSeedKey(account), 'true');
+        await SecureStore.setItemAsync(reportDemoSeedStorageKey(account), 'true');
       }
       let savedReports = Array.isArray(parsedReports) ? parsedReports : [];
       if (!savedReports.length && merged.length && !isShared) {
@@ -102,7 +99,7 @@ export default function HealthReportsScreen() {
           { ...demoReport, id: 'RPT-AI-2' },
           { ...demoReport, id: 'RPT-AI-DEMO-30' },
         ];
-        await SecureStore.setItemAsync(reportsKey(account), JSON.stringify(savedReports));
+        await writeStoredJson(reportStorageKey(account), savedReports);
       }
       setReports(savedReports);
     } catch {
@@ -140,13 +137,13 @@ export default function HealthReportsScreen() {
     if(!includeHealth){Alert.alert(en?'Select health data':'Chọn dữ liệu sức khỏe',en?'Select health data to create an AI report.':'Chọn dữ liệu sức khỏe để tạo báo cáo AI.');return;}
     setSaving(true);
     try{const report=buildReport({period:draftPeriod,from:draftFrom,to:draftTo,health:includeHealth,medication:includeMedication});
-      const next=[report,...reports];await SecureStore.setItemAsync(reportsKey(account),JSON.stringify(next));setReports(next);setSelected(report);setMode('reports');
+      const next=[report,...reports];await writeStoredJson(reportStorageKey(account),next);setReports(next);setSelected(report);setMode('reports');
     }catch{Alert.alert(en?'Could not save report':'Không thể lưu báo cáo',en?'Check device storage and try again.':'Kiểm tra bộ nhớ thiết bị rồi thử lại.');}
     finally{setSaving(false);}
   };
   const pollReports=async()=>{
     const next=reports.map(report=>report.status==='processing'?{...report,status:'ready' as const}:report);
-    await SecureStore.setItemAsync(reportsKey(account),JSON.stringify(next));setReports(next);
+    await writeStoredJson(reportStorageKey(account),next);setReports(next);
     if(selected)setSelected(next.find(report=>report.id===selected.id)||selected);
   };
 
