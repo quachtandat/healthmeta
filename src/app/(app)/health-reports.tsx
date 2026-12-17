@@ -27,7 +27,6 @@ const DEMO_DATE = '2026-10-28';
 const reportsKey = (id: string) => `HEALMATA_REPORTS_${id}`;
 const demoSeedKey = (id: string) => `HEALMATA_REPORT_DEMO_SEEDED_${id}`;
 const formatDate = (value: string, en: boolean) => { const [year, month, day] = value.split('-'); return en ? `${month}/${day}/${year}` : `${day}/${month}/${year}`; };
-const average = (values: (number | null | undefined)[]) => { const valid = values.filter((value): value is number => typeof value === 'number' && Number.isFinite(value)); return valid.length ? valid.reduce((sum, value) => sum + value, 0) / valid.length : null; };
 const number = (value: number | null, en: boolean) => value === null ? '—' : value.toFixed(1).replace('.', en ? '.' : ',');
 const createDemoEntries = (actor: string): HealthEntry[] =>
   createHealthDemoRecords(actor, DEMO_DATE);
