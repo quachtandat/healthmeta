@@ -293,7 +293,8 @@ export default function HealthReportsScreen() {
         if (gap !== 1) return null;
         const dx = point.x - previous.x;
         const dy = point.y - previous.y;
-        return <View key={point.date} style={[styles.chartLine, { left: previous.x, top: previous.y, width: Math.sqrt(dx * dx + dy * dy), transform: [{ rotate: `${Math.atan2(dy, dx)}rad` }] }]} />;
+        const length = Math.sqrt(dx * dx + dy * dy);
+        return <View key={point.date} style={[styles.chartLine, { left: previous.x + dx / 2 - length / 2, top: previous.y + dy / 2 - 1, width: length, transform: [{ rotate: `${Math.atan2(dy, dx)}rad` }] }]} />;
       });
       return <View style={styles.chartBlock}>
         <Text style={styles.chartTitle}>{label}</Text>
@@ -428,7 +429,7 @@ export default function HealthReportsScreen() {
             {mode === 'reports' && <>
               <Pressable style={styles.gradientButton} onPress={openConfigure}><Text style={styles.gradientButtonText}>{en ? 'Create AI report' : 'Tạo báo cáo AI'}</Text></Pressable>
               <AppCard><Text style={styles.cardTitle}>{en ? 'Saved reports' : 'Báo cáo đã lưu'}</Text>
-                {reports.length ? reports.map(report => <Pressable key={report.id} style={styles.reportRow} onPress={() => { setSelected(report); setMode('detail'); }}>
+                {reports.length ? reports.map(report => <Pressable key={report.id} style={styles.reportRow} onPress={() => { setSelected(report); setShowSources(false); setMode('detail'); }}>
                   <View style={styles.reportIcon}><LineIcon name="file" size={20} color="#168775"/></View><View style={{ flex: 1 }}>
                     <Text style={styles.reportId}>{report.id}</Text><Text style={styles.metricLabel}>{report.periodDays} {en ? 'days' : 'ngày'} · {formatDate(report.from, en)} – {formatDate(report.to, en)}</Text>
                     <Text style={[styles.status, report.status === 'ready' ? styles.statusReady : styles.statusProcessing]}>{report.status === 'ready' ? (en ? 'Ready' : 'Sẵn sàng') : (en ? 'Generating' : 'Đang tạo')}</Text>
