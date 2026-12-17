@@ -150,4 +150,4 @@ The complete pipeline passed on `ae80e8e` after the shared-answer-generator clea
 Added `src/features/health/storageKeys.ts` and replaced the repeated `HEALMATA_HEALTH_<profile>` key construction in Health, AI Reports, and Family shared-profile preview. These screens now use the same key contract instead of maintaining separate string literals.
 
 
-- After the shared storage-key cleanup, the latest head passed TypeScript again. The Android export and native prebuild checks are still running for the latest head; the complete three-step pipeline passed on `bea1bd9` immediately before that final storage-key-only change.
+- The complete three-step pipeline passed on `55ff727`, which includes the shared storage-key cleanup. The current branch head adds documentation only.
