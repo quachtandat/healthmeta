@@ -88,6 +88,10 @@ export default function HealthReportsScreen() {
   const [draftFrom, setDraftFrom] = useState(dateOffset(DEMO_DATE, -29));
   const [draftTo, setDraftTo] = useState(DEMO_DATE);
   const [showPeriodOptions, setShowPeriodOptions] = useState(false);
+  const [draftPeriod, setDraftPeriod] = useState(30);
+  const [draftFrom, setDraftFrom] = useState(dateOffset(DEMO_DATE, -29));
+  const [draftTo, setDraftTo] = useState(DEMO_DATE);
+  const [showPeriodOptions, setShowPeriodOptions] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -122,7 +126,18 @@ export default function HealthReportsScreen() {
       if (demoSeeded !== 'true' && (demo.length > 0 || isShared)) {
         await SecureStore.setItemAsync(demoSeedKey(account), 'true');
       }
-      setReports(Array.isArray(parsedReports) ? parsedReports : []);
+      let savedReports = Array.isArray(parsedReports) ? parsedReports : [];
+      if (!savedReports.length && merged.length && !isShared) {
+        const days = 30, to = DEMO_DATE, start = dateOffset(to, 1 - days), previousStart = dateOffset(start, -days);
+        const currentRows = merged.filter(row => row.answers && row.date >= start && row.date <= to);
+        const previousRows = merged.filter(row => row.answers && row.date >= previousStart && row.date < start);
+        savedReports = [{ id: 'RPT-AI-0001', createdAt: '2026-10-27T20:45:00+07:00', subjectId: account,
+          subjectName: user?.fullName || 'Ngọc Mai', periodDays: days, from: start, to, timezone: 'Asia/Ho_Chi_Minh',
+          scope: { health: true, medication: false }, snapshot: currentRows, ai: aggregate(currentRows, start, to, days),
+          previous: aggregate(previousRows, previousStart, dateOffset(start, -1), days), aiVersion: 'mock-1', status: 'ready' as const }];
+        await SecureStore.setItemAsync(reportsKey(account), JSON.stringify(savedReports));
+      }
+      setReports(savedReports);
     } catch {
       Alert.alert(en ? 'Unable to load reports' : 'Không thể tải báo cáo', en ? 'Please try again.' : 'Vui lòng thử lại.');
     } finally { setLoading(false); }
@@ -138,31 +153,36 @@ export default function HealthReportsScreen() {
   const previous = useMemo(() => aggregate(previousRows, previousFrom, dateOffset(from, -1), period), [previousRows, previousFrom, from]);
   const subjectName = isShared ? (en ? 'Shared health profile' : 'Hồ sơ sức khỏe được chia sẻ') : (user?.fullName || (en ? 'My profile' : 'Hồ sơ của tôi'));
 
-  const buildReport = (): ReportSnapshot => ({
-    id: 'RPT-AI-' + Date.now().toString(36).toUpperCase(), createdAt: new Date().toISOString(), subjectId: account, subjectName,
-    periodDays: period, from, to: latestDate, timezone: 'Asia/Ho_Chi_Minh', scope: { health: includeHealth, medication: includeMedication },
-    snapshot: includeHealth ? sourceRows.map(row => ({ ...row, answers: row.answers ? { ...row.answers } : undefined })) : [],
-    ai: includeHealth ? summary : aggregate([], from, latestDate, period), previous: includeHealth ? previous : aggregate([], previousFrom, dateOffset(from, -1), period),
-    aiVersion: 'mock-1', status: 'ready',
-  });
-
-  const createReport = async () => {
-    if (!canRead || saving) return;
-    if (!includeHealth) { Alert.alert(en ? 'Select health data' : 'Chọn dữ liệu sức khỏe', en ? 'Health data is required for this report.' : 'Báo cáo Flow 12 cần có dữ liệu sức khỏe.'); return; }
-    setSaving(true); setProgress(0); setMode('processing');
-    try {
-      for (const step of [18, 38, 61, 82, 100]) {
-        await new Promise(resolve => setTimeout(resolve, 420));
-        setProgress(step);
-      }
-      const report = { ...buildReport(), id: 'RPT-AI-' + Date.now().toString(36).toUpperCase() };
-      const next = [report, ...reports];
-      await SecureStore.setItemAsync(reportsKey(account), JSON.stringify(next));
-      setReports(next); setSelected(report); setMode('detail');
-    } catch {
-      setMode('configure');
-      Alert.alert(en ? 'Could not save report' : 'Không thể lưu báo cáo', en ? 'Check device storage and try again.' : 'Kiểm tra bộ nhớ thiết bị rồi thử lại.');
-    } finally { setSaving(false); setProgress(0); }
+  const buildReport = (options?: { period?: number; from?: string; to?: string; health?: boolean; medication?: boolean }): ReportSnapshot => {
+    const days=options?.period??period,start=options?.from??from,end=options?.to??latestDate;
+    const health=options?.health??includeHealth,medication=options?.medication??includeMedication;
+    const rows=health?entries.filter(row=>row.answers&&row.date>=start&&row.date<=end):[];
+    const previousStart=dateOffset(start,-days);
+    const previousRows=health?entries.filter(row=>row.answers&&row.date>=previousStart&&row.date<start):[];
+    return {id:'RPT-AI-'+Date.now().toString(36).toUpperCase(),createdAt:new Date().toISOString(),subjectId:account,subjectName,
+      periodDays:days,from:start,to:end,timezone:'Asia/Ho_Chi_Minh',scope:{health,medication},
+      snapshot:rows.map(row=>({...row,answers:row.answers?{...row.answers}:undefined})),
+      ai:aggregate(rows,start,end,days),previous:aggregate(previousRows,previousStart,dateOffset(start,-1),days),
+      aiVersion:'mock-1',status:'processing'};
+  };
+  const openConfigure=()=>{setDraftPeriod(period);setDraftFrom(dateOffset(latestDate,1-period));setDraftTo(latestDate);setIncludeHealth(true);setIncludeMedication(false);setMode('configure');};
+  const createReport=async()=>{
+    if(!canRead||saving)return;
+    const span=(Date.parse(draftTo+'T12:00:00Z')-Date.parse(draftFrom+'T12:00:00Z'))/86400000+1;
+    if(!periods.includes(draftPeriod)||!Number.isFinite(span)||span!==draftPeriod||draftTo>DEMO_DATE||draftFrom>draftTo){
+      Alert.alert(en?'Invalid date range':'Khoảng ngày không hợp lệ',en?`Choose exactly ${draftPeriod} days and end no later than 10/27/2026.`:`Chọn đúng khoảng ${draftPeriod} ngày và ngày kết thúc không sau ngày mẫu 27/10/2026.`);return;
+    }
+    if(!includeHealth){Alert.alert(en?'Select health data':'Chọn dữ liệu sức khỏe',en?'Select health data to create an AI report.':'Chọn dữ liệu sức khỏe để tạo báo cáo AI.');return;}
+    setSaving(true);
+    try{const report=buildReport({period:draftPeriod,from:draftFrom,to:draftTo,health:includeHealth,medication:includeMedication});
+      const next=[report,...reports];await SecureStore.setItemAsync(reportsKey(account),JSON.stringify(next));setReports(next);setSelected(report);setMode('reports');
+    }catch{Alert.alert(en?'Could not save report':'Không thể lưu báo cáo',en?'Check device storage and try again.':'Kiểm tra bộ nhớ thiết bị rồi thử lại.');}
+    finally{setSaving(false);}
+  };
+  const pollReports=async()=>{
+    const next=reports.map(report=>report.status==='processing'?{...report,status:'ready' as const}:report);
+    await SecureStore.setItemAsync(reportsKey(account),JSON.stringify(next));setReports(next);
+    if(selected)setSelected(next.find(report=>report.id===selected.id)||selected);
   };
 
   const shareReport = async (report: ReportSnapshot) => {
@@ -263,6 +283,61 @@ export default function HealthReportsScreen() {
     } finally { setExporting(null); }
   };
 
+  const renderScore=(data:Aggregate)=>(
+    <AppCard><Text style={styles.cardTitle}>{en?'Sample tracking score':'Điểm theo dõi mẫu'}</Text>
+      <View style={styles.scoreLayout}><View style={styles.scoreRing}><Text style={styles.scoreNumber}>{data.score===null?'—':data.score}</Text><Text style={styles.scoreDenom}>/100</Text></View>
+        <View style={styles.scoreBars}>{(en?['Sleep','Activity','Well-being','Stress balance']:['Giấc ngủ','Vận động','Cảm nhận','Cân bằng căng thẳng']).map((label,index)=><View key={label} style={styles.scoreItem}>
+          <View style={styles.scoreLabelRow}><Text style={styles.scoreLabel}>{label}</Text><Text style={styles.scoreValue}>{data.categoryScores[index]===null?'—':Math.round(data.categoryScores[index] as number)}</Text></View>
+          <View style={styles.barTrack}><View style={[styles.barFill,{width:`${data.categoryScores[index]||0}%`}]}/></View></View>)}</View></View>
+      <Text style={styles.note}>{en?'An illustrative score derived from self-reported answers. The sample formula is listed in report sources.':'Thang điểm minh họa từ câu trả lời tự báo. Công thức mẫu nằm trong phần nguồn báo cáo.'}</Text>
+    </AppCard>);
+  const renderReport=(report:ReportSnapshot,preview=false)=>{
+    const data=report.ai;
+    const comparison=data.sleepCount>=3&&report.previous.sleepCount>=3&&data.sleep!==null&&report.previous.sleep!==null
+      ?(en?`Average self-reported sleep changed by ${number(data.sleep-report.previous.sleep,en)} hours compared with the previous equal-length period.`:`Thời lượng ngủ trung bình thay đổi ${number(data.sleep-report.previous.sleep,en)} giờ so với kỳ trước có cùng độ dài.`)
+      :(en?'At least 3 days of sleep answers in each period are needed for this sample comparison.':'Cần ít nhất 3 ngày trả lời về giấc ngủ ở mỗi kỳ để hiển thị so sánh mẫu.');
+    const symptoms=[{key:'headache',label:en?'Headache':'Đau đầu'},{key:'fatigue',label:en?'Fatigue':'Mệt mỏi'},{key:'other',label:en?'Other discomfort':'Khó chịu khác'}];
+    return <>
+      <View style={styles.reportHeading}><Text style={styles.eyebrow}>{en?'SIMULATED AI · SAMPLE DATA':'AI MÔ PHỎNG · DỮ LIỆU MẪU'}</Text><Text style={styles.reportTitle}>{en?'AI health report':'Báo cáo sức khỏe AI'}</Text><Text style={styles.note}>{formatDate(report.from,en)} – {formatDate(report.to,en)} · {report.periodDays} {en?'days':'ngày'}</Text></View>
+      <AppCard><Text style={styles.cardTitle}>{en?'Overview for this period':'Tổng quan trong kỳ'}</Text>
+        <Text style={styles.bodyText}>{en?`Across the selected ${report.periodDays} days, you have ${data.records} check-ins on ${data.covered} days. The sections below summarize the saved answers.`:`Trong ${report.periodDays} ngày được chọn, bạn có ${data.records} lượt hỏi đáp trên ${data.covered} ngày. Các nội dung bên dưới được tổng hợp từ những câu trả lời đã lưu.`}</Text>
+        {!data.records?<Text style={styles.note}>{en?'There are no answers in this time period.':'Chưa có câu trả lời trong khoảng thời gian này.'}</Text>:null}
+        <Text style={styles.fieldLabel}>{en?'Key findings':'Điểm đáng chú ý'}</Text>
+        {data.sleep!==null?<Text style={styles.bodyText}>{en?`Average self-reported sleep was ${number(data.sleep,en)} hours from ${data.sleepCount} days with answers.`:`Thời lượng ngủ tự báo trung bình ${number(data.sleep,en)} giờ từ ${data.sleepCount} ngày trả lời.`}</Text>:null}
+        <Text style={styles.bodyText}>{en?`Headaches were reported on ${data.headaches} days with data.`:`Có ghi nhận đau đầu trong ${data.headaches} ngày có dữ liệu.`}</Text>
+        <Text style={styles.bodyText}>{en?`Fatigue was reported on ${data.fatigue} days with data.`:`Có ghi nhận mệt mỏi trong ${data.fatigue} ngày có dữ liệu.`}</Text>
+        <Text style={styles.fieldLabel}>{en?'Current focus':'Trọng tâm theo dõi'}</Text><Text style={styles.bodyText}>{en?'Keep recording how you feel, your sleep and symptoms to compare periods.':'Tiếp tục ghi cảm nhận, giấc ngủ và biểu hiện để có thể đối chiếu giữa các kỳ.'}</Text>
+      </AppCard>
+      {renderScore(data)}
+      <AppCard><Text style={styles.cardTitle}>{en?'Trends over time':'Xu hướng theo thời gian'}</Text>
+        {(['sleepHours','feeling'] as const).map((field,index)=><View key={field} style={styles.chartBlock}>
+          <Text style={styles.chartTitle}>{index===0?(en?'Self-reported sleep duration':'Thời lượng ngủ tự báo'):(en?'Self-reported well-being · scale 1–5':'Cảm nhận tự báo · thang 1–5')}</Text>
+          <View style={styles.chartBars}>{data.daily.slice(-14).map(day=><View key={day.date} style={styles.chartColumn}>
+            <View style={styles.chartTrack}>{typeof day.answers[field]==='number'?<View style={[styles.chartBar,index===1&&styles.chartBarAlt,{height:`${Math.max(3,Math.min(100,(day.answers[field] as number)/(index===0?10:5)*100))}%`}]}/>:<View style={styles.chartMissing}/>}</View>
+            <Text style={styles.chartAxis}>{day.date.slice(8)}</Text></View>)}</View></View>)}
+        <Text style={styles.fieldLabel}>{en?'Days with reported symptoms':'Số ngày ghi nhận biểu hiện'}</Text>
+        {symptoms.map(item=>{const count=data.daily.filter(day=>day.symptoms.includes(item.key)).length;return <View key={item.key} style={styles.symptomRow}><View style={styles.metricRow}><Text style={styles.metricLabel}>{item.label}</Text><Text style={styles.metricValue}>{count}</Text></View><View style={styles.barTrack}><View style={[styles.barFill,{width:`${count/Math.max(1,report.periodDays)*100}%`}]}/></View></View>;})}
+        <Text style={styles.bodyText}>{comparison}</Text><Text style={styles.note}>{en?'Missing days remain empty. Averages use valid answers within the selected period.':'Ngày trống được giữ nguyên. Các số trung bình dùng những câu trả lời hợp lệ trong kỳ.'}</Text>
+      </AppCard>
+      {!preview&&<>
+        <AppCard><Text style={styles.cardTitle}>{en?'Signals to follow up':'Tín hiệu cần theo dõi'}</Text><Text style={styles.bodyText}>{en?'Compare symptom days with self-reported sleep and stress in the source table.':'Đối chiếu các ngày có biểu hiện với giấc ngủ và mức căng thẳng tự báo trong bảng nguồn.'}</Text>
+          <Text style={styles.fieldLabel}>{en?'What to track next':'Theo dõi trong kỳ tới'}</Text><Text style={styles.bodyText}>{en?'If a symptom recurs, record its time and discomfort level to provide more context when speaking with a professional.':'Ghi lại thời điểm và mức khó chịu nếu biểu hiện lặp lại, để bổ sung thông tin khi trao đổi với chuyên gia.'}</Text><Text style={styles.note}>{en?'AI content and scores are simulated from fictional data to test the report interface and flow.':'Nội dung AI và điểm số đang được mô phỏng từ dữ liệu giả để thử giao diện và luồng báo cáo.'}</Text></AppCard>
+        <AppCard><Text style={styles.cardTitle}>{en?'Co-occurring factors':'Yếu tố xuất hiện cùng nhau'}</Text><Text style={styles.bodyText}>{en?`On ${data.cooccurrence} days, a symptom was reported alongside self-reported stress of 4 or 5. These observations occurred together in the data.`:`Trong ${data.cooccurrence} ngày, biểu hiện được ghi cùng mức căng thẳng tự báo 4 hoặc 5. Hai thông tin này cùng xuất hiện trong dữ liệu.`}</Text><Text style={styles.note}>{en?'More context and professional assessment are needed to explain causes.':'Cần thêm thông tin và đánh giá chuyên môn để giải thích nguyên nhân.'}</Text></AppCard>
+        <AppCard><Text style={styles.cardTitle}>{en?'Personal tracking plan':'Kế hoạch theo dõi cá nhân'}</Text><Text style={styles.fieldLabel}>{en?'Over the next 7 days':'Trong 7 ngày tới'}</Text>
+          <Text style={styles.bodyText}>• {en?'Choose a convenient time to complete a daily check-in.':'Chọn một thời điểm thuận tiện để hoàn thành lượt hỏi đáp hằng ngày.'}</Text><Text style={styles.bodyText}>• {en?'Record when a symptom appears and how uncomfortable it feels.':'Ghi thêm thời điểm xuất hiện và mức khó chịu của biểu hiện bạn muốn theo dõi.'}</Text>
+          <Text style={styles.fieldLabel}>{en?'Longer-term tracking':'Theo dõi dài hơn'}</Text><Text style={styles.bodyText}>• {en?'Compare 30-, 60- and 90-day reports as data becomes available.':'So sánh báo cáo 30, 60 và 90 ngày khi có đủ dữ liệu.'}</Text><Text style={styles.bodyText}>• {en?'Choose the changes and questions you would like to discuss with a doctor.':'Chọn những thay đổi và câu hỏi bạn muốn trao đổi với bác sĩ.'}</Text></AppCard>
+        <AppCard><Text style={styles.cardTitle}>{en?'Expert consultation':'Trao đổi cùng chuyên gia'}</Text><Text style={styles.bodyText}>{en?'Choose a doctor and select which data to share before your consultation.':'Bạn có thể chọn bác sĩ và chủ động chọn dữ liệu chia sẻ trước buổi tư vấn.'}</Text><View style={styles.expertRow}><View style={styles.expertAvatar}><Text style={styles.expertInitial}>BS</Text></View><View style={{flex:1}}><Text style={styles.optionTitle}>{en?'Doctor selection':'Lựa chọn bác sĩ'}</Text><Text style={styles.note}>{en?'Illustrative doctor profiles are shown in the prototype.':'Hồ sơ bác sĩ minh họa được thể hiện trong prototype.'}</Text></View></View><Pressable style={styles.secondary} onPress={()=>Alert.alert(en?'Appointments':'Lịch tư vấn',en?'Doctor selection is a prototype placeholder.':'Chức năng chọn bác sĩ đang là dữ liệu minh họa của prototype.')}><Text style={styles.secondaryText}>{en?'View appointments':'Xem lịch tư vấn'}</Text></Pressable></AppCard>
+        <AppCard><Text style={styles.cardTitle}>{en?'Your health, going forward':'Sức khỏe của bạn trong thời gian tới'}</Text><Text style={styles.bodyText}>{en?'Keep recording to give future reports more context. Each saved report retains the data captured when it was created.':'Tiếp tục ghi nhận để báo cáo kỳ sau có thêm thông tin. Mỗi bản báo cáo đã lưu giữ nguyên dữ liệu tại thời điểm tạo.'}</Text></AppCard>
+        <AppCard><Text style={styles.cardTitle}>{en?'Data and aggregation':'Dữ liệu và cách tổng hợp'}</Text>
+          <Text style={styles.bodyText}>{en?'Charts use the latest valid answer to each question per day. Symptom-day counts consider all check-ins. The report retains the source entries.':'Biểu đồ dùng giá trị hợp lệ gần nhất cho từng câu trong ngày. Số ngày có biểu hiện tính trên toàn bộ lượt trả lời. Bản báo cáo giữ các lượt nguồn.'}</Text>
+          <Text style={styles.bodyText}>{en?'The sample score averages sleep quality, well-being, relaxation and activity on a 0–100 scale. The 30-minute activity reference is an illustrative parameter.':'Điểm mẫu lấy trung bình của chất lượng ngủ, cảm nhận, mức thư giãn và mức vận động đã quy về 0–100. Mốc vận động 30 phút là tham số minh họa.'}</Text>
+          {metricRow('ID',report.id)}{metricRow('AI',report.aiVersion)}{metricRow('Timezone','Asia/Ho_Chi_Minh')}{metricRow(en?'Sample check-ins':'Lượt hỏi đáp mẫu',String(data.sampleCount))}
+          <View style={styles.sourceTableHeader}><Text style={styles.sourceCell}>{en?'Date':'Ngày'}</Text><Text style={styles.sourceCell}>{en?'Sleep':'Ngủ'}</Text><Text style={styles.sourceCell}>{en?'Stress':'Căng thẳng'}</Text><Text style={styles.sourceCell}>{en?'Symptom':'Biểu hiện'}</Text></View>
+          {data.daily.map(day=><View key={day.date} style={styles.sourceTableRow}><Text style={styles.sourceCell}>{day.date.slice(5)}</Text><Text style={styles.sourceCell}>{day.answers.sleepHours??'—'}</Text><Text style={styles.sourceCell}>{day.answers.stress??'—'}</Text><Text style={styles.sourceCell}>{day.symptoms.length?day.symptoms.join(', '):(day.answers.symptom==='none'?(en?'None':'Không'):'—')}</Text></View>)}
+        </AppCard>
+      </>}
+    </>;
+  };
   const title = mode === 'analysis' ? (en ? 'AI analysis & reports' : 'Phân tích & báo cáo AI') :
     mode === 'preview' ? (en ? 'Preview AI report' : 'Xem trước báo cáo AI') :
     mode === 'configure' ? (en ? 'Create AI report' : 'Tạo báo cáo AI') :
