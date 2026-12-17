@@ -13,6 +13,7 @@ import { LineIcon } from '../../components/LineIcon';
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 import { addCalendarDays, createHealthDemoRecords } from '../../features/health/utils/healthDemoData';
+import { getFamilyPermissions } from '../../features/family/services/familyPermissions';
 
 type Entry = { id: string; metric: string; value: string; unit: string; time: string; source: string; date: string; actor: string; version: number; sample?: boolean; answers?: Record<string, number | string | null>; previous?: Entry; reason?: string };
 const keyFor = (id: string) => `HEALMATA_HEALTH_${id}`;
@@ -65,13 +66,10 @@ export default function HealthScreen() {
     try {
       let readAllowed = true, writeAllowed = true, editAllowed = true;
       if (viewingSharedProfile) {
-        const rawInvite = await SecureStore.getItemAsync('HEALMATA_FAMILY_SHARED_INVITE');
-        const invite = rawInvite ? JSON.parse(rawInvite) as { status?: string; scopes?: string[] } : null;
-        const scopes = (invite?.scopes || []).map(scope => scope.toLocaleLowerCase());
-        const has = (...terms: string[]) => scopes.some(scope => terms.some(term => scope.includes(term)));
-        readAllowed = invite?.status === 'active' && has('dữ liệu sức khỏe', 'health records');
-        writeAllowed = readAllowed && has('nhập hộ', 'on your behalf');
-        editAllowed = readAllowed && has('hiệu chỉnh', 'amend');
+        const permissions = await getFamilyPermissions();
+        readAllowed = permissions.healthRecords.read;
+        writeAllowed = permissions.healthRecords.write;
+        editAllowed = permissions.healthRecords.edit;
       }
       setCanRead(readAllowed); setCanWrite(writeAllowed); setCanEdit(editAllowed);
       if (!readAllowed) { setEntries([]); return; }
