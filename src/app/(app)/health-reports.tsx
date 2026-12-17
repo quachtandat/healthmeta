@@ -336,7 +336,7 @@ export default function HealthReportsScreen() {
                   <Text style={styles.selectValue}>{draftPeriod} {en ? 'days' : 'ngày'}</Text>
                   <LineIcon name="chevron" size={17} color="#526D63" style={{ transform: [{ rotate: showPeriodOptions ? '270deg' : '90deg' }] }}/>
                 </Pressable>
-                {showPeriodOptions && <View style={styles.selectOptions}>{periods.map(days => <Pressable key={days} style={[styles.selectOption, draftPeriod === days && styles.selectOptionActive]} onPress={() => { setDraftPeriod(days); setDraftFrom(addCalendarDays(draftTo, 1 - days)); setShowPeriodOptions(false); }}>
+                {showPeriodOptions && <View style={styles.selectOptions}>{reportPeriods.map(days => <Pressable key={days} style={[styles.selectOption, draftPeriod === days && styles.selectOptionActive]} onPress={() => { setDraftPeriod(days); setDraftFrom(addCalendarDays(draftTo, 1 - days)); setShowPeriodOptions(false); }}>
                   <Text style={[styles.selectOptionText, draftPeriod === days && styles.selectOptionTextActive]}>{days} {en ? 'days' : 'ngày'}</Text>
                 </Pressable>)}</View>}
                 <Text style={styles.fieldLabel}>{en ? 'From date' : 'Từ ngày'}</Text>
