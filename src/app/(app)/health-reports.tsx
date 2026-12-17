@@ -8,6 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { AppScreenHeader } from '../../components/AppScreenHeader';
 import { AppCard } from '../../components/AppCard';
+import { AppProfileStrip } from '../../components/AppProfileStrip';
 import { LineIcon } from '../../components/LineIcon';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 import { useAuthStore } from '../../features/auth/stores/authStore';
@@ -339,7 +340,7 @@ export default function HealthReportsScreen() {
             {name:'BS. Laura Kim',specialty:'Chăm sóc ban đầu',experience:'9 năm kinh nghiệm',rating:'4.8',image:require('../../assets/doctor-avatar.png')},
             {name:'BS. Chris Tan',specialty:'Y học gia đình',experience:'12 năm kinh nghiệm',rating:'4.7',image:require('../../assets/doctor-chris.png')},
           ].map((doctor,index)=><View key={doctor.name} style={styles.expertRow}><Image source={doctor.image} style={styles.expertPhoto}/><View style={styles.expertCopy}><Text style={styles.optionTitle}>{doctor.name}</Text><Text style={styles.expertMeta}>{doctor.specialty}</Text><Text style={styles.expertMeta}>{doctor.experience}</Text><Text style={styles.expertRating}>★ {doctor.rating} · {en?'Illustrative profile':'Hồ sơ minh họa'}</Text></View><Pressable style={styles.expertScheduleButton} onPress={() => router.push({pathname:'/consultation',params:{doctor:String(index)}} as Href)}><Text style={styles.expertScheduleText}>{en?'View consultation schedule':'Xem lịch tư vấn'}</Text></Pressable></View>)}</AppCard>
-        <AppCard><Text style={styles.cardTitle}>{en?'Your health, going forward':'Sức khỏe của bạn trong thời gian tới'}</Text><Text style={styles.bodyText}>{en?'Keep recording to give future reports more context. Each saved report retains the data captured when it was created.':'Tiếp tục ghi nhận để báo cáo kỳ sau có thêm thông tin. Mỗi bản báo cáo đã lưu giữ nguyên dữ liệu tại thời điểm tạo.'}</Text></AppCard>
+        <AppCard><View style={styles.forwardRow}><Image source={require('../../assets/healmata-mascot.png')} style={styles.forwardMascot} accessibilityLabel="HealMata"/><View style={styles.forwardCopy}><Text style={styles.cardTitle}>{en?'Your health, going forward':'Sức khỏe của bạn trong thời gian tới'}</Text><Text style={styles.bodyText}>{en?'Keep recording to give future reports more context. Each saved report retains the data captured when it was created.':'Tiếp tục ghi nhận để báo cáo kỳ sau có thêm thông tin. Mỗi bản báo cáo đã lưu giữ nguyên dữ liệu tại thời điểm tạo.'}</Text></View></View></AppCard>
         <AppCard>
           <Pressable style={styles.sourceToggle} onPress={() => setShowSources(value => !value)}>
             <Text style={styles.cardTitle}>{en?'Data and aggregation':'Dữ liệu và cách tổng hợp'}</Text>
@@ -385,7 +386,7 @@ export default function HealthReportsScreen() {
           <Pressable accessibilityRole="button" accessibilityLabel={en?'Help':'Trợ giúp'} onPress={() => router.push('/help' as Href)} style={styles.helpButton}><View style={styles.helpCircle}><Text style={styles.helpQuestion}>?</Text></View></Pressable>
           <LanguagePicker placement="home"/>
         </AppScreenHeader>
-        <View style={styles.profileStrip}><Text style={styles.profileName}>{isShared ? (en ? `Viewing: Ngoc Mai · Acting as: ${user?.fullName || 'Minh'}` : `Đang xem: Ngọc Mai · Thao tác: ${user?.fullName || 'Minh'}`) : (en ? `Profile: ${subjectName}` : `Hồ sơ: ${subjectName}`)}</Text></View>
+        <AppProfileStrip />
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           {loading ? <AppCard><Text style={styles.note}>{en ? 'Loading records…' : 'Đang tải dữ liệu…'}</Text></AppCard> :
           !canRead ? <AppCard><Text style={styles.cardTitle}>{en ? 'Access denied' : 'Không có quyền truy cập'}</Text><Text style={styles.bodyText}>{en ? 'You do not have permission to view this profile’s health records.' : 'Bạn không có quyền xem dữ liệu sức khỏe của hồ sơ này.'}</Text></AppCard> : <>
@@ -403,11 +404,11 @@ export default function HealthReportsScreen() {
                 <Text style={styles.note}>{en ? `Sample data anchor · ${formatDate(DEMO_DATE, en)}` : `Mốc dữ liệu mẫu · ${formatDate(DEMO_DATE, en)}`}</Text>
               </AppCard>
               <Pressable style={styles.secondary} onPress={() => setMode('preview')}><Text style={styles.secondaryText}>{en ? 'Preview sample report' : 'Xem trước báo cáo mẫu'}</Text></Pressable>
-              <Pressable style={styles.gradientButton} onPress={openConfigure}><ImageBackground source={require('../../assets/flow12-button-gradient.png')} resizeMode="stretch" style={styles.gradientFill}><Text style={styles.gradientButtonText}>{en ? 'Create AI report' : 'Tạo báo cáo AI'}</Text></ImageBackground></Pressable>
+              <Pressable style={styles.gradientButton} onPress={openConfigure}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" style={styles.gradientFill}><Text style={styles.gradientButtonText}>{en ? 'Create AI report' : 'Tạo báo cáo AI'}</Text></ImageBackground></Pressable>
               <Pressable style={styles.secondary} onPress={() => setMode('reports')}><Text style={styles.secondaryText}>{en ? 'Saved reports' : 'Báo cáo đã lưu'}</Text></Pressable>
               {renderReport(previewReport, true)}
             </>}
-            {mode === 'preview' && <>{renderReport(previewReport)}<Pressable style={styles.gradientButton} onPress={openConfigure}><ImageBackground source={require('../../assets/flow12-button-gradient.png')} resizeMode="stretch" style={styles.gradientFill}><Text style={styles.gradientButtonText}>{en ? 'Create AI report' : 'Tạo báo cáo AI'}</Text></ImageBackground></Pressable></>}
+            {mode === 'preview' && <>{renderReport(previewReport)}<Pressable style={styles.gradientButton} onPress={openConfigure}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" style={styles.gradientFill}><Text style={styles.gradientButtonText}>{en ? 'Create AI report' : 'Tạo báo cáo AI'}</Text></ImageBackground></Pressable></>}
             {mode === 'configure' && <>
               <AppCard><Text style={styles.cardTitle}>{en ? 'Create AI report' : 'Tạo báo cáo AI'}</Text>
                 <Text style={styles.fieldLabel}>{en ? 'Time period' : 'Khoảng thời gian'}</Text>
@@ -425,10 +426,10 @@ export default function HealthReportsScreen() {
                 <Pressable style={styles.optionRow} onPress={() => setIncludeMedication(value => !value)}><View style={[styles.checkbox, includeMedication && styles.checkboxSelected]}>{includeMedication ? <Text style={styles.checkmark}>✓</Text> : null}</View><Text style={styles.optionTitle}>{en ? 'Include medication schedules and self-reports' : 'Thêm lịch thuốc và ghi nhận tự báo'}</Text></Pressable>
               </AppCard>
               <Text style={styles.note}>{en ? 'Saved reports retain a snapshot of the selected source records.' : 'Bản báo cáo đã lưu giữ nguyên snapshot của các dữ liệu nguồn được chọn.'}</Text>
-              <Pressable disabled={saving} style={[styles.gradientButton, saving && styles.disabled]} onPress={() => void createReport()}><ImageBackground source={require('../../assets/flow12-button-gradient.png')} resizeMode="stretch" style={styles.gradientFill}><Text style={styles.gradientButtonText}>{saving ? (en ? 'Saving…' : 'Đang lưu…') : (en ? 'Create report' : 'Tạo báo cáo')}</Text></ImageBackground></Pressable>
+              <Pressable disabled={saving} style={[styles.gradientButton, saving && styles.disabled]} onPress={() => void createReport()}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" style={styles.gradientFill}><Text style={styles.gradientButtonText}>{saving ? (en ? 'Saving…' : 'Đang lưu…') : (en ? 'Create report' : 'Tạo báo cáo')}</Text></ImageBackground></Pressable>
             </>}
             {mode === 'reports' && <>
-              <Pressable style={styles.gradientButton} onPress={openConfigure}><ImageBackground source={require('../../assets/flow12-button-gradient.png')} resizeMode="stretch" style={styles.gradientFill}><Text style={styles.gradientButtonText}>{en ? 'Create AI report' : 'Tạo báo cáo AI'}</Text></ImageBackground></Pressable>
+              <Pressable style={styles.gradientButton} onPress={openConfigure}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" style={styles.gradientFill}><Text style={styles.gradientButtonText}>{en ? 'Create AI report' : 'Tạo báo cáo AI'}</Text></ImageBackground></Pressable>
               <AppCard><Text style={styles.cardTitle}>{en ? 'Saved reports' : 'Báo cáo đã lưu'}</Text>
                 {reports.length ? reports.map(report => <Pressable key={report.id} style={styles.reportRow} onPress={() => { setSelected(report); setShowSources(false); setMode('detail'); }}>
                   <View style={styles.reportIcon}><LineIcon name="file" size={20} color="#168775"/></View><View style={{ flex: 1 }}>
@@ -443,13 +444,13 @@ export default function HealthReportsScreen() {
             {mode === 'detail' && selected && <>
               {selected.status === 'processing' ? <AppCard><Text style={styles.cardTitle}>{en ? 'Report is being generated' : 'Báo cáo đang được tạo'}</Text><Text style={styles.bodyText}>{en ? 'The report job has been saved. Check its status to open the completed snapshot.' : 'Job báo cáo đã được lưu. Kiểm tra tiến độ để mở snapshot sau khi hoàn tất.'}</Text><Pressable style={styles.primary} onPress={() => void pollReports()}><Text style={styles.primaryText}>{en ? 'Check progress' : 'Kiểm tra tiến độ'}</Text></Pressable></AppCard> : <>
                 {renderReport(selected)}
-                <Pressable style={styles.gradientButton} onPress={() => setMode('share')}><ImageBackground source={require('../../assets/flow12-button-gradient.png')} resizeMode="stretch" style={styles.gradientFill}><Text style={styles.gradientButtonText}>{en ? 'Review file before sharing' : 'Xem lại tệp trước khi chia sẻ'}</Text></ImageBackground></Pressable>
+                <Pressable style={styles.gradientButton} onPress={() => setMode('share')}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" style={styles.gradientFill}><Text style={styles.gradientButtonText}>{en ? 'Review file before sharing' : 'Xem lại tệp trước khi chia sẻ'}</Text></ImageBackground></Pressable>
                 <Text style={styles.note}>{en ? 'Saved reports keep their data and content. Create a new report to include updated records.' : 'Bản đã lưu giữ nguyên dữ liệu và nội dung. Tạo báo cáo mới để lấy dữ liệu vừa cập nhật.'}</Text>
               </>}
             </>}
             {mode === 'share' && selected && <>
               <AppCard><Text style={styles.cardTitle}>{en ? 'Review file before sharing' : 'Xem lại tệp trước khi chia sẻ'}</Text>{metricRow('ID', selected.id)}{metricRow(en ? 'Period' : 'Khoảng thời gian', `${selected.periodDays} ${en ? 'days' : 'ngày'}`)}<Text style={styles.note}>{en ? 'Saved reports retain the original data and content. Create a new report to include updated records.' : 'Bản đã lưu giữ nguyên dữ liệu và nội dung. Tạo báo cáo mới để lấy dữ liệu vừa cập nhật.'}</Text></AppCard>
-              <Pressable disabled={!!exporting} style={[styles.gradientButton, !!exporting && styles.disabled]} onPress={() => void exportReport(selected, 'html')}><ImageBackground source={require('../../assets/flow12-button-gradient.png')} resizeMode="stretch" style={styles.gradientFill}><Text style={styles.gradientButtonText}>{exporting === 'html' ? (en ? 'Preparing file…' : 'Đang chuẩn bị tệp…') : (en ? 'Download full report' : 'Tải bản báo cáo đầy đủ')}</Text></ImageBackground></Pressable>
+              <Pressable disabled={!!exporting} style={[styles.gradientButton, !!exporting && styles.disabled]} onPress={() => void exportReport(selected, 'html')}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" style={styles.gradientFill}><Text style={styles.gradientButtonText}>{exporting === 'html' ? (en ? 'Preparing file…' : 'Đang chuẩn bị tệp…') : (en ? 'Download full report' : 'Tải bản báo cáo đầy đủ')}</Text></ImageBackground></Pressable>
               <Pressable style={styles.secondary} onPress={() => setMode('detail')}><Text style={styles.secondaryText}>{en ? 'Back to report' : 'Quay lại báo cáo'}</Text></Pressable>
             </>}
           </>}
@@ -465,10 +466,10 @@ const styles = StyleSheet.create({
   back:{width:44,height:44,alignItems:'center',justifyContent:'center'},
   headerTitle:{flex:1,fontFamily:'LatoBold',fontSize:18,lineHeight:24,color:'#29483E'},
   helpButton:{position:'absolute',right:105,top:11,width:44,height:44,alignItems:'center',justifyContent:'center'},helpCircle:{width:18,height:18,borderWidth:1.5,borderColor:'#20BFA5',borderRadius:9,alignItems:'center',justifyContent:'center'},helpQuestion:{fontFamily:'LatoBold',fontSize:12,lineHeight:15,color:'#20BFA5'},
-  profileStrip:{paddingHorizontal:19,paddingBottom:4,minHeight:23,justifyContent:'center'},profileName:{fontFamily:'LatoRegular',fontSize:11,lineHeight:16,color:'#779087'},
+  
   content:{paddingHorizontal:19,paddingTop:8,paddingBottom:28},
-  cardTitle:{fontFamily:'LatoBold',fontSize:18,lineHeight:25,color:'#29483E',marginBottom:8},
-  bodyText:{fontFamily:'LatoRegular',fontSize:15,lineHeight:24,color:'#526D63',marginVertical:5},
+  cardTitle:{fontFamily:'LatoBold',fontSize:17,lineHeight:23,color:'#29483E',marginBottom:8},
+  bodyText:{fontFamily:'LatoRegular',fontSize:13,lineHeight:20,color:'#526D63',marginVertical:5},
   note:{fontFamily:'LatoRegular',fontSize:12,lineHeight:19,color:'#738781',marginTop:8},
   fieldLabel:{fontFamily:'LatoBold',fontSize:14,lineHeight:21,color:'#39594B',marginTop:14,marginBottom:8},
   selectField:{minHeight:46,borderWidth:1,borderColor:'#DCE6E0',borderRadius:10,backgroundColor:'#FFFFFF',paddingHorizontal:12,flexDirection:'row',alignItems:'center',justifyContent:'space-between'},
@@ -511,8 +512,9 @@ const styles = StyleSheet.create({
   reportRow:{minHeight:72,flexDirection:'row',alignItems:'center',gap:11,paddingVertical:11,borderBottomWidth:1,borderBottomColor:'#EDF1EE'},
   reportIcon:{width:40,height:40,borderRadius:14,backgroundColor:'#E6F6EE',alignItems:'center',justifyContent:'center'},reportId:{fontFamily:'LatoBold',fontSize:14,lineHeight:20,color:'#29483E'},
   status:{fontFamily:'LatoBold',fontSize:12,marginTop:3},statusReady:{color:'#348B74'},statusProcessing:{color:'#9B742C'},
-  expertRow:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:12,paddingVertical:14,borderTopWidth:1,borderTopColor:'#E1EBE5'},
-  expertPhoto:{width:48,height:48,borderRadius:24,resizeMode:'cover'},expertCopy:{flex:1,minWidth:0},expertMeta:{fontFamily:'LatoRegular',fontSize:11,lineHeight:16,color:'#738781',marginTop:3},expertRating:{fontFamily:'LatoRegular',fontSize:11,lineHeight:16,color:'#526D63',marginTop:4},expertScheduleButton:{width:'100%',minHeight:38,borderRadius:15,borderWidth:1,borderColor:'#DFE9E3',backgroundColor:'#FFFFFF',alignItems:'center',justifyContent:'center',paddingHorizontal:12,marginTop:8},expertScheduleText:{fontFamily:'LatoBold',fontSize:12,lineHeight:17,color:'#526B61'},
+  expertRow:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:10,paddingVertical:14,borderTopWidth:1,borderTopColor:'#E1EBE5'},
+  expertPhoto:{width:48,height:48,borderRadius:24,resizeMode:'cover'},expertCopy:{flex:1,minWidth:140},expertMeta:{fontFamily:'LatoRegular',fontSize:14,lineHeight:21,color:'#738781',marginTop:3},expertRating:{fontFamily:'LatoRegular',fontSize:14,lineHeight:21,color:'#526D63',marginTop:4},expertScheduleButton:{width:'100%',minHeight:46,borderRadius:15,borderWidth:1,borderColor:'#DFE9E3',backgroundColor:'#FFFFFF',alignItems:'center',justifyContent:'center',paddingHorizontal:14,marginTop:3},expertScheduleText:{fontFamily:'LatoBold',fontSize:13,lineHeight:18,color:'#526B61'},
+  forwardRow:{flexDirection:'row',alignItems:'center',gap:12},forwardMascot:{width:74,height:78,resizeMode:'contain',flexShrink:0},forwardCopy:{flex:1,minWidth:0},
   sourceToggle:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},
   lineChart:{height:112,maxWidth:'100%',alignSelf:'center',position:'relative',marginTop:8,overflow:'hidden'},
   chartGridLine:{position:'absolute',left:28,right:6,height:1,backgroundColor:'#DCE8E2'},
