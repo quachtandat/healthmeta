@@ -316,9 +316,9 @@ export default function HealthReportsScreen() {
         <Text style={styles.bodyText}>{en?`Across the selected ${report.periodDays} days, you have ${data.records} check-ins on ${data.covered} days. The sections below summarize the saved answers.`:`Trong ${report.periodDays} ngày được chọn, bạn có ${data.records} lượt hỏi đáp trên ${data.covered} ngày. Các nội dung bên dưới được tổng hợp từ những câu trả lời đã lưu.`}</Text>
         {!data.records?<Text style={styles.note}>{en?'There are no answers in this time period.':'Chưa có câu trả lời trong khoảng thời gian này.'}</Text>:null}
         <Text style={styles.fieldLabel}>{en?'Key findings':'Điểm đáng chú ý'}</Text>
-        {data.sleep!==null?<Text style={styles.bodyText}>{en?`Average self-reported sleep was ${number(data.sleep,en)} hours from ${data.sleepCount} days with answers.`:`Thời lượng ngủ tự báo trung bình ${number(data.sleep,en)} giờ từ ${data.sleepCount} ngày trả lời.`}</Text>:null}
-        <Text style={styles.bodyText}>{en?`Headaches were reported on ${data.headaches} days with data.`:`Có ghi nhận đau đầu trong ${data.headaches} ngày có dữ liệu.`}</Text>
-        <Text style={styles.bodyText}>{en?`Fatigue was reported on ${data.fatigue} days with data.`:`Có ghi nhận mệt mỏi trong ${data.fatigue} ngày có dữ liệu.`}</Text>
+        {data.sleep!==null?<Text style={styles.bodyText}>• {en?`Average self-reported sleep was ${number(data.sleep,en)} hours from ${data.sleepCount} days with answers.`:`Thời lượng ngủ tự báo trung bình ${number(data.sleep,en)} giờ từ ${data.sleepCount} ngày trả lời.`}</Text>:null}
+        <Text style={styles.bodyText}>• {en?`Headaches were reported on ${data.headaches} days with data.`:`Có ghi nhận đau đầu trong ${data.headaches} ngày có dữ liệu.`}</Text>
+        <Text style={styles.bodyText}>• {en?`Fatigue was reported on ${data.fatigue} days with data.`:`Có ghi nhận mệt mỏi trong ${data.fatigue} ngày có dữ liệu.`}</Text>
         <Text style={styles.fieldLabel}>{en?'Current focus':'Trọng tâm theo dõi'}</Text><Text style={styles.bodyText}>{en?'Keep recording how you feel, your sleep and symptoms to compare periods.':'Tiếp tục ghi cảm nhận, giấc ngủ và biểu hiện để có thể đối chiếu giữa các kỳ.'}</Text>
       </AppCard>
       {renderScore(data)}
