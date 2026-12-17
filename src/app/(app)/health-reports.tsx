@@ -353,23 +353,13 @@ export default function HealthReportsScreen() {
           <>
             {mode === 'analysis' && <>
               <AppCard variant="soft">
-                <Text style={styles.cardTitle}>{en ? 'AI-assisted health analysis' : 'Phân tích và tạo báo cáo sức khỏe'}</Text>
-                <Text style={styles.bodyText}>{en ? 'Choose a period to analyze the saved health check-ins and preview the report.' : 'Chọn khoảng thời gian để phân tích các lượt hỏi đáp sức khỏe đã lưu và xem trước báo cáo.'}</Text>
-                <Text style={styles.fieldLabel}>{en ? 'Analysis period' : 'Khoảng thời gian phân tích'}</Text>
+                <Text style={styles.cardTitle}>{en ? 'Analysis period' : 'Khoảng thời gian phân tích'}</Text>
                 <View style={styles.periods}>{periods.map(days => <Pressable key={days} onPress={() => setPeriod(days)} style={[styles.period, period === days && styles.periodSelected]}><Text style={[styles.periodText, period === days && styles.periodTextSelected]}>{days} {en ? 'days' : 'ngày'}</Text></Pressable>)}</View>
                 <View style={styles.coverage}><View style={styles.dot}/><Text style={styles.coverageText}>{summary.covered}/{period} {en ? 'days with records' : 'ngày có dữ liệu'}</Text></View>
                 <Text style={styles.note}>{en ? `Prototype data range: ${formatDate(from, en)} – ${formatDate(latestDate, en)} · 180-day sample` : `Khoảng dữ liệu prototype: ${formatDate(from, en)} – ${formatDate(latestDate, en)} · bộ mẫu 180 ngày`}</Text>
               </AppCard>
-              <AppCard variant="soft">
-                <Text style={styles.cardTitle}>{en ? 'Health data summary' : 'Tổng hợp dữ liệu sức khỏe'}</Text>
-                {metricRow(en ? 'Check-ins' : 'Lượt hỏi đáp', String(summary.records))}
-                {metricRow(en ? 'Average sleep' : 'Thời lượng ngủ TB', summary.sleep === null ? '—' : `${number(summary.sleep, en)} ${en ? 'hours' : 'giờ'}`)}
-                {metricRow(en ? 'Headache days' : 'Ngày đau đầu', String(summary.headaches))}
-                {metricRow(en ? 'Fatigue days' : 'Ngày mệt mỏi', String(summary.fatigue))}
-                {metricRow(en ? 'Missing days' : 'Ngày chưa có dữ liệu', String(Math.max(0, period - summary.covered)))}
-              </AppCard>
-              <Pressable style={styles.primary} onPress={() => setMode('preview')}><Text style={styles.primaryText}>{en ? 'Preview report' : 'Xem trước báo cáo'}</Text></Pressable>
-              <Pressable style={styles.secondary} onPress={() => setMode('configure')}><Text style={styles.secondaryText}>{en ? 'Create AI report' : 'Tạo báo cáo AI'}</Text></Pressable>
+              <Pressable style={styles.secondary} onPress={() => setMode('preview')}><Text style={styles.secondaryText}>{en ? 'Preview report' : 'Xem trước báo cáo'}</Text></Pressable>
+              <Pressable style={styles.primary} onPress={() => setMode('configure')}><Text style={styles.primaryText}>{en ? 'Create AI report' : 'Tạo báo cáo AI'}</Text></Pressable>
               <Pressable style={styles.secondary} onPress={() => setMode('reports')}><Text style={styles.secondaryText}>{en ? 'Report history' : 'Lịch sử báo cáo'} ({reports.length})</Text></Pressable>
             </>}
             {mode === 'preview' && <>
