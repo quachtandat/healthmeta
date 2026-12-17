@@ -1,9 +1,6 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { Alert, Image, ImageBackground, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
-import * as FileSystem from 'expo-file-system/legacy';
-import * as Print from 'expo-print';
-import * as Sharing from 'expo-sharing';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
@@ -22,6 +19,7 @@ import type { Aggregate, HealthEntry, ReportSnapshot, ReportMode } from '../../f
 import { aggregate } from '../../features/health-reports/services/reportAnalytics';
 import { createInitialDemoReports, createReportSnapshot } from '../../features/health-reports/services/reportFactory';
 import { markProcessingReportsReady, reportPeriods, validateReportDateRange } from '../../features/health-reports/services/reportWorkflow';
+import { createAndShareReportFile } from '../../features/health-reports/services/reportFileService';
 import { buildReportHtml } from '../../features/health-reports/services/reportExport';
 import { readStoredJson, reportDemoSeedStorageKey, reportStorageKey, writeStoredJson } from '../../features/health-reports/services/reportStorage';
 type Mode = ReportMode;
@@ -127,31 +125,10 @@ export default function HealthReportsScreen() {
     if (exporting) return;
     setExporting(format);
     try {
-      const html = buildReportHtml(report, en);
-      let uri: string;
-      const safeId = report.id.replace(/[^a-zA-Z0-9-_]/g, '_');
-      if (format === 'html') {
-        if (!FileSystem.documentDirectory) throw new Error('Device document directory is unavailable.');
-        uri = FileSystem.documentDirectory + safeId + '.html';
-        await FileSystem.writeAsStringAsync(uri, html, { encoding: FileSystem.EncodingType.UTF8 });
-      } else {
-        const result = await Print.printToFileAsync({ html, base64: false });
-        uri = result.uri;
-        const target = FileSystem.documentDirectory ? FileSystem.documentDirectory + safeId + '.pdf' : null;
-        if (target) {
-          await FileSystem.copyAsync({ from: uri, to: target });
-          uri = target;
-        }
+      const result = await createAndShareReportFile(report, format, en);
+      if (!result.shared) {
+        Alert.alert(en ? 'File created' : 'Đã tạo tệp', en ? `Saved to: ${result.uri}` : `Tệp đã được tạo tại: ${result.uri}`);
       }
-      const available = await Sharing.isAvailableAsync();
-      if (!available) {
-        Alert.alert(en ? 'File created' : 'Đã tạo tệp', en ? `Saved to: ${uri}` : `Tệp đã được tạo tại: ${uri}`);
-        return;
-      }
-      await Sharing.shareAsync(uri, {
-        mimeType: format === 'html' ? 'text/html' : 'application/pdf',
-        dialogTitle: en ? 'Save or share health report' : 'Lưu hoặc chia sẻ báo cáo sức khỏe',
-      });
     } catch (error) {
       Alert.alert(en ? 'Export failed' : 'Xuất tệp thất bại', error instanceof Error ? error.message : (en ? 'Please try again.' : 'Vui lòng thử lại.'));
     } finally { setExporting(null); }
