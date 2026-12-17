@@ -29,7 +29,7 @@ export async function getStoredFamilyInvite(): Promise<FamilyInvite | null> {
       ...DEFAULT_FAMILY_INVITE,
       ...saved,
       status: 'active',
-      scopes: Array.isArray(saved.scopes) ? saved.scopes : [],
+      scopes: Array.isArray(saved.scopes) ? saved.scopes : DEFAULT_FAMILY_INVITE.scopes,
     } as FamilyInvite;
     await SecureStore.setItemAsync(INVITE_STORAGE_KEY, JSON.stringify(migrated));
     return migrated;
@@ -40,7 +40,7 @@ export async function getStoredFamilyInvite(): Promise<FamilyInvite | null> {
     name: saved.name || 'Minh',
     email: saved.email || 'minh@example.com',
     code: saved.code || 'HM-INV-13',
-    scopes: Array.isArray(saved.scopes) ? saved.scopes : DEFAULT_FAMILY_INVITE.scopes,
+    scopes: Array.isArray(saved.scopes) ? saved.scopes : [],
     status: saved.status || 'pending',
   } as FamilyInvite;
 }
