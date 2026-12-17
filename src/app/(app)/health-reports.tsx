@@ -385,7 +385,7 @@ export default function HealthReportsScreen() {
           <Pressable accessibilityRole="button" accessibilityLabel={en?'Help':'Trợ giúp'} onPress={() => router.push('/help' as Href)} style={styles.helpButton}><View style={styles.helpCircle}><Text style={styles.helpQuestion}>?</Text></View></Pressable>
           <LanguagePicker placement="home"/>
         </AppScreenHeader>
-        <View style={styles.profileStrip}><Text style={styles.profileName}>{en ? 'Profile: ' : 'Hồ sơ: '}{subjectName}</Text></View>
+        <View style={styles.profileStrip}><Text style={styles.profileName}>{isShared ? (en ? `Viewing: Ngoc Mai · Acting as: ${user?.fullName || 'Minh'}` : `Đang xem: Ngọc Mai · Thao tác: ${user?.fullName || 'Minh'}`) : (en ? `Profile: ${subjectName}` : `Hồ sơ: ${subjectName}`)}</Text></View>
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           {loading ? <AppCard><Text style={styles.note}>{en ? 'Loading records…' : 'Đang tải dữ liệu…'}</Text></AppCard> :
           !canRead ? <AppCard><Text style={styles.cardTitle}>{en ? 'Access denied' : 'Không có quyền truy cập'}</Text><Text style={styles.bodyText}>{en ? 'You do not have permission to view this profile’s health records.' : 'Bạn không có quyền xem dữ liệu sức khỏe của hồ sơ này.'}</Text></AppCard> : <>
@@ -448,7 +448,7 @@ export default function HealthReportsScreen() {
               </>}
             </>}
             {mode === 'share' && selected && <>
-              <AppCard><Text style={styles.cardTitle}>{en ? 'Review file before sharing' : 'Xem lại tệp trước khi chia sẻ'}</Text>{metricRow('ID', selected.id)}{metricRow(en ? 'Period' : 'Khoảng thời gian', `${selected.periodDays} ${en ? 'days' : 'ngày'}`)}<Text style={styles.note}>{en ? 'Saved reports retain their original snapshot. The full report includes analysis, charts and source data.' : 'Báo cáo đã lưu giữ nguyên snapshot ban đầu. Bản đầy đủ gồm nội dung phân tích, biểu đồ và dữ liệu nguồn.'}</Text></AppCard>
+              <AppCard><Text style={styles.cardTitle}>{en ? 'Review file before sharing' : 'Xem lại tệp trước khi chia sẻ'}</Text>{metricRow('ID', selected.id)}{metricRow(en ? 'Period' : 'Khoảng thời gian', `${selected.periodDays} ${en ? 'days' : 'ngày'}`)}<Text style={styles.note}>{en ? 'Saved reports retain the original data and content. Create a new report to include updated records.' : 'Bản đã lưu giữ nguyên dữ liệu và nội dung. Tạo báo cáo mới để lấy dữ liệu vừa cập nhật.'}</Text></AppCard>
               <Pressable disabled={!!exporting} style={[styles.gradientButton, !!exporting && styles.disabled]} onPress={() => void exportReport(selected, 'html')}><ImageBackground source={require('../../assets/flow12-button-gradient.png')} resizeMode="stretch" style={styles.gradientFill}><Text style={styles.gradientButtonText}>{exporting === 'html' ? (en ? 'Preparing file…' : 'Đang chuẩn bị tệp…') : (en ? 'Download full report' : 'Tải bản báo cáo đầy đủ')}</Text></ImageBackground></Pressable>
               <Pressable style={styles.secondary} onPress={() => setMode('detail')}><Text style={styles.secondaryText}>{en ? 'Back to report' : 'Quay lại báo cáo'}</Text></Pressable>
             </>}
@@ -511,7 +511,7 @@ const styles = StyleSheet.create({
   reportRow:{minHeight:72,flexDirection:'row',alignItems:'center',gap:11,paddingVertical:11,borderBottomWidth:1,borderBottomColor:'#EDF1EE'},
   reportIcon:{width:40,height:40,borderRadius:14,backgroundColor:'#E6F6EE',alignItems:'center',justifyContent:'center'},reportId:{fontFamily:'LatoBold',fontSize:14,lineHeight:20,color:'#29483E'},
   status:{fontFamily:'LatoBold',fontSize:12,marginTop:3},statusReady:{color:'#348B74'},statusProcessing:{color:'#9B742C'},
-  expertRow:{flexDirection:'row',alignItems:'center',gap:12,paddingVertical:14,borderTopWidth:1,borderTopColor:'#E1EBE5'},
+  expertRow:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:12,paddingVertical:14,borderTopWidth:1,borderTopColor:'#E1EBE5'},
   expertPhoto:{width:48,height:48,borderRadius:24,resizeMode:'cover'},expertCopy:{flex:1,minWidth:0},expertMeta:{fontFamily:'LatoRegular',fontSize:11,lineHeight:16,color:'#738781',marginTop:3},expertRating:{fontFamily:'LatoRegular',fontSize:11,lineHeight:16,color:'#526D63',marginTop:4},expertScheduleButton:{width:'100%',minHeight:38,borderRadius:15,borderWidth:1,borderColor:'#DFE9E3',backgroundColor:'#FFFFFF',alignItems:'center',justifyContent:'center',paddingHorizontal:12,marginTop:8},expertScheduleText:{fontFamily:'LatoBold',fontSize:12,lineHeight:17,color:'#526B61'},
   sourceToggle:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},
   lineChart:{height:112,maxWidth:'100%',alignSelf:'center',position:'relative',marginTop:8,overflow:'hidden'},
