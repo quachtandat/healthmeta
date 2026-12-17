@@ -488,7 +488,7 @@ const styles = StyleSheet.create({
   secondaryText:{fontFamily:'LatoBold',fontSize:13,lineHeight:18,color:'#526B61'},
   gradientButton:{alignSelf:'stretch',height:46,minHeight:46,borderRadius:15,alignItems:'stretch',justifyContent:'center',padding:0,marginTop:10,overflow:'hidden'},
   gradientButtonText:{fontFamily:'LatoBold',fontSize:13,lineHeight:18,color:'#24675E',textAlign:'center'},
-  gradientFill:{width:'100%',height:46,alignSelf:'stretch',alignItems:'center',justifyContent:'center',paddingHorizontal:14,paddingVertical:0},
+  gradientFill:{position:'absolute',top:0,right:0,bottom:0,left:0,alignItems:'center',justifyContent:'center',paddingHorizontal:14},
   reportHeading:{marginHorizontal:2,marginVertical:16},eyebrow:{fontFamily:'LatoBold',fontSize:12,lineHeight:18,letterSpacing:1,color:'#286653',marginBottom:8},
   reportTitle:{fontFamily:'LatoBold',fontSize:24,lineHeight:31,color:'#29483E'},
   scoreLayout:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:18},
