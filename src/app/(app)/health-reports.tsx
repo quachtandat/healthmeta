@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Alert, ImageBackground, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { Alert, ImageBackground, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Print from 'expo-print';
@@ -12,14 +12,13 @@ import { LineIcon } from '../../components/LineIcon';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 import { useAuthStore } from '../../features/auth/stores/authStore';
 import { useLanguage } from '../../i18n/LanguageProvider';
-import { colors } from '../../theme';
 
 type Answers = { feeling?: number; sleepHours?: number; sleepQuality?: number; activityMinutes?: number; stress?: number; symptom?: string; severity?: number | null };
 type HealthEntry = { id: string; metric: string; value: string; unit: string; date: string; time: string; source: string; actor: string; sample?: boolean; answers?: Answers };
 type DailyPoint = { date: string; answers: Answers; symptoms: string[] };
 type Aggregate = { from: string; to: string; days: number; records: number; covered: number; sampleCount: number; sleep: number | null; sleepCount: number; headaches: number; fatigue: number; cooccurrence: number; score: number | null; categoryScores: (number | null)[]; daily: DailyPoint[] };
-type ReportSnapshot = { id: string; createdAt: string; subjectId: string; subjectName: string; periodDays: number; from: string; to: string; timezone: string; scope: { health: boolean; medication: boolean }; snapshot: HealthEntry[]; ai: Aggregate; previous: Aggregate; aiVersion: string; status: 'ready' };
-type Mode = 'analysis' | 'preview' | 'configure' | 'processing' | 'reports' | 'detail' | 'full' | 'sources' | 'share';
+type ReportSnapshot = { id: string; createdAt: string; subjectId: string; subjectName: string; periodDays: number; from: string; to: string; timezone: string; scope: { health: boolean; medication: boolean }; snapshot: HealthEntry[]; ai: Aggregate; previous: Aggregate; aiVersion: string; status: 'ready' | 'processing'; medicineSnapshot?: { schedules: { name: string; time: string }[]; history: { date: string; status: string }[] } };
+type Mode = 'analysis' | 'preview' | 'configure' | 'reports' | 'detail' | 'sources' | 'share';
 const periods = [3, 7, 30, 60, 90];
 const DEMO_DATE = '2026-10-27';
 const dateOffset = (date: string, offset: number) => { const value = new Date(date + 'T12:00:00Z'); value.setUTCDate(value.getUTCDate() + offset); return value.toISOString().slice(0, 10); };
@@ -81,7 +80,6 @@ export default function HealthReportsScreen() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [exporting, setExporting] = useState<'html' | 'pdf' | null>(null);
-  const [progress, setProgress] = useState(0);
   const [includeHealth, setIncludeHealth] = useState(true);
   const [includeMedication, setIncludeMedication] = useState(false);
   const [draftPeriod, setDraftPeriod] = useState(30);
@@ -148,9 +146,6 @@ export default function HealthReportsScreen() {
   const from = dateOffset(latestDate, 1 - period);
   const sourceRows = useMemo(() => entries.filter(item => item.answers && item.date >= from && item.date <= latestDate), [entries, from, latestDate]);
   const summary = useMemo(() => aggregate(sourceRows, from, latestDate, period), [sourceRows, from, latestDate, period]);
-  const previousFrom = dateOffset(from, -period);
-  const previousRows = useMemo(() => entries.filter(item => item.answers && item.date >= previousFrom && item.date < from), [entries, previousFrom, from]);
-  const previous = useMemo(() => aggregate(previousRows, previousFrom, dateOffset(from, -1), period), [previousRows, previousFrom, from]);
   const subjectName = isShared ? (en ? 'Shared health profile' : 'Hồ sơ sức khỏe được chia sẻ') : (user?.fullName || (en ? 'My profile' : 'Hồ sơ của tôi'));
 
   const buildReport = (options?: { period?: number; from?: string; to?: string; health?: boolean; medication?: boolean }): ReportSnapshot => {
@@ -163,7 +158,8 @@ export default function HealthReportsScreen() {
       periodDays:days,from:start,to:end,timezone:'Asia/Ho_Chi_Minh',scope:{health,medication},
       snapshot:rows.map(row=>({...row,answers:row.answers?{...row.answers}:undefined})),
       ai:aggregate(rows,start,end,days),previous:aggregate(previousRows,previousStart,dateOffset(start,-1),days),
-      aiVersion:'mock-1',status:'processing'};
+      aiVersion:'mock-1',status:'processing',
+      ...(medication?{medicineSnapshot:{schedules:[{name:en?'Morning medication':'Thuốc buổi sáng',time:'08:00'},{name:en?'Evening medication':'Thuốc buổi tối',time:'20:00'}],history:[{date:start,status:en?'Taken':'Đã uống'},{date:end,status:en?'Self-reported':'Tự báo'}]}}:{})};
   };
   const openConfigure=()=>{setDraftPeriod(period);setDraftFrom(dateOffset(latestDate,1-period));setDraftTo(latestDate);setIncludeHealth(true);setIncludeMedication(false);setMode('configure');};
   const createReport=async()=>{
@@ -336,6 +332,7 @@ export default function HealthReportsScreen() {
           {data.daily.map(day=><View key={day.date} style={styles.sourceTableRow}><Text style={styles.sourceCell}>{day.date.slice(5)}</Text><Text style={styles.sourceCell}>{day.answers.sleepHours??'—'}</Text><Text style={styles.sourceCell}>{day.answers.stress??'—'}</Text><Text style={styles.sourceCell}>{day.symptoms.length?day.symptoms.join(', '):(day.answers.symptom==='none'?(en?'None':'Không'):'—')}</Text></View>)}
         </AppCard>
       </>}
+      {report.medicineSnapshot && <AppCard><Text style={styles.cardTitle}>{en?'Medication · Snapshot':'Thuốc · Snapshot'}</Text><Text style={styles.bodyText}>{en?'Medication schedules':'Số lịch thuốc'}: {report.medicineSnapshot.schedules.length}</Text><Text style={styles.bodyText}>{en?'Medication events':'Số sự kiện thuốc'}: {report.medicineSnapshot.history.length}</Text>{report.medicineSnapshot.schedules.map(item=><Text key={item.name} style={styles.bodyText}>{item.name} · {item.time}</Text>)}</AppCard>}
     </>;
   };
   const title = mode === 'analysis' ? (en ? 'AI analysis & reports' : 'Phân tích & báo cáo AI') :
