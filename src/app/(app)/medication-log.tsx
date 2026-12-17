@@ -12,6 +12,7 @@ import { useAuthStore } from '../../features/auth/stores/authStore';
 import { medicationApi, isMedicationMockModeActive, type MedicationSchedule } from '../../features/medications/medicationApi';
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
+import { getFamilyPermissions } from '../../features/family/services/familyPermissions';
 import type { HistoryEvent, MedicationReceipt } from '../../features/medication-log/types/medicationLogTypes';
 import { MedicationDoseDetailScreen } from '../../features/medication-log/screens/MedicationDoseDetailScreen';
 import { MedicationHistoryScreen } from '../../features/medication-log/screens/MedicationHistoryScreen';
@@ -87,14 +88,11 @@ export default function MedicationLogScreen() {
     try {
       let readAllowed = true, writeAllowed = true, editAllowed = true, scheduleAllowed = true;
       if (isCaregiver) {
-        const rawInvite = await SecureStore.getItemAsync('HEALMATA_FAMILY_SHARED_INVITE');
-        const invite = rawInvite ? JSON.parse(rawInvite) as { status?: string; scopes?: string[] } : null;
-        const scopes = (invite?.scopes || []).map(scope => scope.toLocaleLowerCase());
-        const has = (...terms: string[]) => scopes.some(scope => terms.some(term => scope.includes(term)));
-        readAllowed = invite?.status === 'active' && has('ghi nhận thuốc', 'medication records');
-        writeAllowed = readAllowed && has('nhập hộ', 'on your behalf');
-        editAllowed = readAllowed && has('hiệu chỉnh', 'amend');
-        scheduleAllowed = invite?.status === 'active' && has('lịch thuốc', 'medication schedules');
+        const permissions = await getFamilyPermissions();
+        readAllowed = permissions.medicationRecords.read;
+        writeAllowed = permissions.medicationRecords.write;
+        editAllowed = permissions.medicationRecords.edit;
+        scheduleAllowed = permissions.medicationSchedules.read;
       }
       setCanRead(readAllowed); setCanWrite(writeAllowed); setCanEdit(editAllowed); setCanViewSchedule(scheduleAllowed);
       if (!readAllowed) {
