@@ -26,21 +26,10 @@ const clockNow=()=> '20:45';
 
 
 const createPrototypeAIRecords = (actor: string): Entry[] =>
-  createHealthDemoRecords(actor, PROTOTYPE_DATE, (index) => {
-    const stress = 1 + ((index * 3 + Math.floor(index / 8)) % 5);
-    const sleepHours = 5 + ((index + Math.floor(index / 7)) % 5);
-    const symptom = index % 5 === 0 ? 'headache' : index % 9 === 0 ? 'fatigue' : 'none';
-
-    return {
-      feeling: 2 + index % 4,
-      sleepHours,
-      sleepQuality: 2 + index % 4,
-      activityMinutes: [0, 15, 30, 45, 60][index % 5],
-      stress,
-      symptom,
-      severity: symptom === 'none' ? null : 1 + index % 3,
-    } as Record<string, number | string | null>;
-  }).map((record) => ({ ...record, version: 1 }));
+  createHealthDemoRecords(actor, PROTOTYPE_DATE).map((record) => ({
+    ...record,
+    version: 1,
+  }));
 export default function HealthScreen() {
   const params = useLocalSearchParams<{ mode?: string; profileId?: string; proxy?: string }>();
   const { language } = useLanguage(); const en = language === 'en';
