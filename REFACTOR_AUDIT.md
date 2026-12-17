@@ -159,9 +159,10 @@ The first separation pass is in progress. The screen UI, labels, layout, navigat
 Added under `src/features/health-reports/`:
 - `types/reportTypes.ts`: shared domain types for health entries, daily aggregates, saved report snapshots, and screen modes.
 - `services/reportAnalytics.ts`: pure helpers for averages, daily grouping, and report aggregation. Existing prototype scoring and co-occurrence formulas were moved without intentional formula changes.
+- `services/reportFactory.ts`: creates the saved report snapshot and its previous-period comparison while preserving the existing ID, timestamp, snapshot-copy, timezone, and medication-demo fields.
 - `services/reportExport.ts`: HTML report template generation. The screen continues to own file creation, PDF printing, and sharing actions.
 - `services/reportStorage.ts`: report storage keys and shared JSON read/write helpers. Malformed JSON still propagates to the screen's existing error handler; empty/missing values retain the previous empty-array fallback.
 
-Migrated `src/app/(app)/health-reports.tsx` to these modules. This is not the final Flow 12 extraction: report creation orchestration, demo seeding, and export file/share orchestration still remain in the route and are candidates for a later pass after CI and prototype regression review.
+Migrated `src/app/(app)/health-reports.tsx` to these modules. This is not the final Flow 12 extraction: report validation/save orchestration, demo seeding, report status polling, and export file/share orchestration still remain in the route and are candidates for a later pass after CI and prototype regression review.
 
 Validation for this incremental pass is pending the latest GitHub Actions run. No device/emulator regression is claimed.
