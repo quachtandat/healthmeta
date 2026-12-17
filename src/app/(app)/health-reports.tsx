@@ -129,10 +129,16 @@ export default function HealthReportsScreen() {
         const days = 30, to = DEMO_DATE, start = dateOffset(to, 1 - days), previousStart = dateOffset(start, -days);
         const currentRows = merged.filter(row => row.answers && row.date >= start && row.date <= to);
         const previousRows = merged.filter(row => row.answers && row.date >= previousStart && row.date < start);
-        savedReports = [{ id: 'RPT-AI-0001', createdAt: '2026-10-27T20:45:00+07:00', subjectId: account,
+        const demoReport = {
+          createdAt: '2026-10-28T20:45:00+07:00', subjectId: account,
           subjectName: user?.fullName || 'Ngọc Mai', periodDays: days, from: start, to, timezone: 'Asia/Ho_Chi_Minh',
           scope: { health: true, medication: false }, snapshot: currentRows, ai: aggregate(currentRows, start, to, days),
-          previous: aggregate(previousRows, previousStart, dateOffset(start, -1), days), aiVersion: 'mock-1', status: 'ready' as const }];
+          previous: aggregate(previousRows, previousStart, dateOffset(start, -1), days), aiVersion: 'mock-1', status: 'ready' as const,
+        };
+        savedReports = [
+          { ...demoReport, id: 'RPT-AI-2' },
+          { ...demoReport, id: 'RPT-AI-DEMO-30' },
+        ];
         await SecureStore.setItemAsync(reportsKey(account), JSON.stringify(savedReports));
       }
       setReports(savedReports);
@@ -476,10 +482,10 @@ export default function HealthReportsScreen() {
               <Pressable style={styles.gradientButton} onPress={openConfigure}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={{ borderRadius: 15 }} style={styles.gradientFill}><Text style={styles.aiReportButtonText}>{en ? 'Create AI report' : 'Tạo báo cáo AI'}</Text></ImageBackground></Pressable>
               <AppCard><Text style={styles.cardTitle}>{en ? 'Saved reports' : 'Báo cáo đã lưu'}</Text>
                 {reports.length ? reports.map((report, index) => <Pressable key={report.id} style={[styles.reportRow, index > 0 && styles.reportRowDivider]} onPress={() => { setSelected(report); setShowSources(false); setMode('detail'); }}>
-                  <View style={styles.reportIcon}><LineIcon name="file" size={20} color="#46AA93"/></View><View style={{ flex: 1, minWidth: 0 }}>
+                  <View style={styles.reportIcon}><View style={styles.fileGlyph}><View style={styles.fileFold}/><View style={styles.fileLine}/><View style={[styles.fileLine, styles.fileLineShort]}/></View></View><View style={{ flex: 1, minWidth: 0 }}>
                     <Text style={styles.reportId}>{report.id}</Text>
                     <Text style={styles.reportMeta}>{report.periodDays} {en ? 'days' : 'ngày'} · {report.status === 'ready' ? (en ? 'Ready' : 'Sẵn sàng') : (en ? 'Generating' : 'Đang tạo')}</Text>
-                    <Text style={styles.reportMeta}>{new Date(report.createdAt).toLocaleDateString(en ? 'en-US' : 'vi-VN')}</Text>
+                    <Text style={styles.reportMeta}>{formatDate(report.createdAt.slice(0, 10), en)} · {report.createdAt.slice(11, 16)}</Text>
                   </View><LineIcon name="chevron" size={15} color="#A1B1A7"/>
                 </Pressable>) : <Text style={styles.note}>{en ? 'There are no reports yet.' : 'Chưa có báo cáo nào.'}</Text>}
               </AppCard>
@@ -561,7 +567,7 @@ const styles = StyleSheet.create({
   checkbox:{width:21,height:21,borderRadius:5,borderWidth:1.5,borderColor:'#B9D7CD',backgroundColor:'#FFFFFF',alignItems:'center',justifyContent:'center'},
   checkboxSelected:{backgroundColor:'#14775E',borderColor:'#14775E'},checkmark:{fontFamily:'LatoBold',fontSize:14,color:'#FFFFFF'},
   reportRow:{minHeight:55,flexDirection:'row',alignItems:'center',gap:12,paddingVertical:13},reportRowDivider:{borderTopWidth:1,borderTopColor:'#EDF1EE'},
-  reportIcon:{width:40,height:40,borderRadius:14,backgroundColor:'#E6F6EE',alignItems:'center',justifyContent:'center'},reportId:{fontFamily:'LatoBold',fontSize:13,lineHeight:18,color:'#29483E'},reportMeta:{fontFamily:'LatoRegular',fontSize:11,lineHeight:15,color:'#738781',marginTop:5},
+  reportIcon:{width:40,height:40,borderRadius:14,backgroundColor:'#E6F6EE',alignItems:'center',justifyContent:'center'},fileGlyph:{width:15,height:19,borderWidth:1.5,borderColor:'#46AA93',borderRadius:2,alignItems:'flex-start',justifyContent:'flex-end',paddingHorizontal:3,paddingBottom:3,position:'relative'},fileFold:{position:'absolute',top:-1,right:-1,width:5,height:5,borderLeftWidth:1.5,borderBottomWidth:1.5,borderColor:'#46AA93',backgroundColor:'#E6F6EE'},fileLine:{width:8,height:1,borderRadius:1,backgroundColor:'#46AA93',marginBottom:3},fileLineShort:{width:6},reportId:{fontFamily:'LatoBold',fontSize:13,lineHeight:18,color:'#29483E'},reportMeta:{fontFamily:'LatoRegular',fontSize:11,lineHeight:15,color:'#738781',marginTop:5},
   status:{fontFamily:'LatoBold',fontSize:12,marginTop:3},statusReady:{color:'#348B74'},statusProcessing:{color:'#9B742C'},
   expertCardTitle:{fontFamily:'LatoBold',fontSize:17,lineHeight:23,color:'#29483E',marginBottom:13},expertIntro:{fontFamily:'LatoRegular',fontSize:13,lineHeight:19.5,color:'#526D63',marginVertical:9},
   expertRow:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:10,paddingVertical:14,borderTopWidth:1,borderTopColor:'#E1EBE5'},
