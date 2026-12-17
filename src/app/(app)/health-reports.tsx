@@ -16,6 +16,7 @@ import { useAuthStore } from '../../features/auth/stores/authStore';
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { addCalendarDays, createHealthDemoRecords } from '../../features/health/utils/healthDemoData';
 import { getFamilyPermissions } from '../../features/family/services/familyPermissions';
+import { healthEntriesStorageKey } from '../../features/health/storageKeys';
 
 type Answers = { feeling?: number; sleepHours?: number; sleepQuality?: number; activityMinutes?: number; stress?: number; symptom?: string; severity?: number | null };
 type HealthEntry = { id: string; metric: string; value: string; unit: string; date: string; time: string; source: string; actor: string; sample?: boolean; answers?: Answers };
@@ -25,7 +26,7 @@ type ReportSnapshot = { id: string; createdAt: string; subjectId: string; subjec
 type Mode = 'analysis' | 'preview' | 'configure' | 'reports' | 'detail' | 'share';
 const periods = [3, 7, 30, 60, 90];
 const DEMO_DATE = '2026-10-28';
-const entriesKey = (id: string) => `HEALMATA_HEALTH_${id}`;
+
 const reportsKey = (id: string) => `HEALMATA_REPORTS_${id}`;
 const demoSeedKey = (id: string) => `HEALMATA_REPORT_DEMO_SEEDED_${id}`;
 const formatDate = (value: string, en: boolean) => { const [year, month, day] = value.split('-'); return en ? `${month}/${day}/${year}` : `${day}/${month}/${year}`; };
@@ -93,7 +94,7 @@ export default function HealthReportsScreen() {
       setCanRead(allowed);
       if (!allowed) { setEntries([]); setReports([]); return; }
       const [rawEntries, rawReports, demoSeeded] = await Promise.all([
-        SecureStore.getItemAsync(entriesKey(account)),
+        SecureStore.getItemAsync(healthEntriesStorageKey(account)),
         SecureStore.getItemAsync(reportsKey(account)),
         SecureStore.getItemAsync(demoSeedKey(account)),
       ]);
@@ -108,7 +109,7 @@ export default function HealthReportsScreen() {
         .sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
       setEntries(merged);
       if (shouldSeedDemo || existingDemo.length !== demo.length) {
-        await SecureStore.setItemAsync(entriesKey(account), JSON.stringify(merged));
+        await SecureStore.setItemAsync(healthEntriesStorageKey(account), JSON.stringify(merged));
       }
       if (demoSeeded !== 'true' && (demo.length > 0 || isShared)) {
         await SecureStore.setItemAsync(demoSeedKey(account), 'true');
