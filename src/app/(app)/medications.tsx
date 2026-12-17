@@ -14,6 +14,7 @@ import { useAuthStore } from '../../features/auth/stores/authStore';
 import { medicationApi, type MedicationSchedule, type Recurrence, type SaveScheduleInput } from '../../features/medications/medicationApi';
 import { LineIcon } from '../../components/LineIcon';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
+import { getFamilyPermissions } from '../../features/family/services/familyPermissions';
 
 const ink = colors.textPrimary; const green = colors.brand;
 const today = () => { const date = new Date(); return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`; };
@@ -83,12 +84,9 @@ export default function MedicationsScreen() {
     setLoading(true); setError('');
     try {
       if (isCaregiver) {
-        const rawInvite = await SecureStore.getItemAsync('HEALMATA_FAMILY_SHARED_INVITE');
-        const invite = rawInvite ? JSON.parse(rawInvite) as { status?: string; scopes?: string[] } : null;
-        const scopes = (invite?.scopes || []).map(scope => scope.toLocaleLowerCase());
-        const hasScheduleScope = scopes.some(scope => scope.includes('lịch thuốc') || scope.includes('medication schedules'));
-        const allowed = invite?.status === 'active' && hasScheduleScope;
-        const canWriteSchedules = allowed && scopes.some(scope => scope.includes('nhập hộ') || scope.includes('on your behalf'));
+        const permissions = await getFamilyPermissions();
+        const allowed = permissions.medicationSchedules.read;
+        const canWriteSchedules = permissions.medicationSchedules.write;
         setCanViewSchedules(allowed);
         setCanManageSchedules(canWriteSchedules);
         if (!allowed) { setItems([]); setSelected(null); setError('Chủ hồ sơ chưa chia sẻ lịch thuốc với tài khoản này.'); return; }
