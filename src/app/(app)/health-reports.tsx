@@ -21,7 +21,7 @@ type Aggregate = { from: string; to: string; days: number; records: number; cove
 type ReportSnapshot = { id: string; createdAt: string; subjectId: string; subjectName: string; periodDays: number; from: string; to: string; timezone: string; scope: { health: boolean; medication: boolean }; snapshot: HealthEntry[]; ai: Aggregate; previous: Aggregate; aiVersion: string; status: 'ready' | 'processing'; medicineSnapshot?: { schedules: { name: string; time: string }[]; history: { date: string; status: string }[] } };
 type Mode = 'analysis' | 'preview' | 'configure' | 'reports' | 'detail' | 'share';
 const periods = [3, 7, 30, 60, 90];
-const DEMO_DATE = '2026-10-27';
+const DEMO_DATE = '2026-10-28';
 const dateOffset = (date: string, offset: number) => { const value = new Date(date + 'T12:00:00Z'); value.setUTCDate(value.getUTCDate() + offset); return value.toISOString().slice(0, 10); };
 const entriesKey = (id: string) => `HEALMATA_HEALTH_${id}`;
 const reportsKey = (id: string) => `HEALMATA_REPORTS_${id}`;
@@ -309,7 +309,7 @@ export default function HealthReportsScreen() {
       </View>;
     };
     return <>
-      <View style={styles.reportHeading}><Text style={styles.eyebrow}>{en?'AI simulated · Sample data':'AI mô phỏng · Dữ liệu mẫu'}</Text><Text style={styles.reportTitle}>{en?'AI health report':'Báo cáo sức khỏe AI'}</Text><Text style={styles.note}>{formatDate(report.from,en)} – {formatDate(report.to,en)} · {report.periodDays} {en?'days':'ngày'}</Text></View>
+      <View style={styles.reportHeading}><Text style={styles.eyebrow}>{en?'AI simulated · Sample data':'AI mô phỏng · Dữ liệu mẫu'}</Text><Text style={styles.reportTitle}>{en?'AI health report':'Báo cáo sức khỏe AI'}</Text><Text style={styles.note}>{report.from} – {report.to}</Text></View>
       <AppCard><Text style={styles.cardTitle}>{en?'Overview for this period':'Tổng quan trong kỳ'}</Text>
         <Text style={styles.bodyText}>{en?`Across the selected ${report.periodDays} days, you have ${data.records} check-ins on ${data.covered} days. The sections below summarize the saved answers.`:`Trong ${report.periodDays} ngày được chọn, bạn có ${data.records} lượt hỏi đáp trên ${data.covered} ngày. Các nội dung bên dưới được tổng hợp từ những câu trả lời đã lưu.`}</Text>
         {!data.records?<Text style={styles.note}>{en?'There are no answers in this time period.':'Chưa có câu trả lời trong khoảng thời gian này.'}</Text>:null}
@@ -403,7 +403,7 @@ export default function HealthReportsScreen() {
                   <Text style={[styles.selectOptionText, period === days && styles.selectOptionTextActive]}>{days} {en ? 'days' : 'ngày'}</Text>
                 </Pressable>)}</View>}
                 <View style={styles.coverage}><View style={styles.dot}/><Text style={styles.coverageText}>{en ? `Check-in data on ${summary.covered} / ${summary.days} days` : `${summary.covered} / ${summary.days} ngày có dữ liệu hỏi đáp`}</Text></View>
-                <Text style={styles.note}>{en ? `Sample data anchor · ${formatDate(DEMO_DATE, en)}` : `Mốc dữ liệu mẫu · ${formatDate(DEMO_DATE, en)}`}</Text>
+                <Text style={styles.note}>{en ? `Sample data anchor · ${DEMO_DATE}` : `Mốc dữ liệu mẫu · ${DEMO_DATE}`}</Text>
               </AppCard>
               <Pressable style={styles.secondary} onPress={() => setMode('preview')}><Text style={styles.secondaryText}>{en ? 'Preview sample report' : 'Xem trước báo cáo mẫu'}</Text></Pressable>
               <Pressable style={styles.gradientButton} onPress={openConfigure}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={{ borderRadius: 15 }} style={styles.gradientFill}><Text style={styles.gradientButtonText}>{en ? 'Create AI report' : 'Tạo báo cáo AI'}</Text></ImageBackground></Pressable>
