@@ -1,6 +1,6 @@
 # HealMata – Shared Code Refactor Audit
 
-Updated: 2026-12-11
+Updated: 2026-12-18
 
 ## Refactoring principle
 
@@ -89,3 +89,40 @@ Extended `FamilyPermission` with an `owner` variant matching the trailing-checkb
 - Added `npm run typecheck` (`tsc --noEmit`) and `.github/workflows/quality.yml` to run the TypeScript check for pull requests targeting `main`.
 - GitHub Actions checks passed on commit `aa4cb96`: `npm run typecheck` and `npx expo export --platform android`. The checks also surfaced and allowed correction of existing type issues: the missing `caregiver2` role in `AuthUser`, the incorrect `SafeAreaView` import in Help, and the unsupported `StyleSheet.absoluteFillObject` reference in Medication.
 - No APK/EAS build, emulator, or physical-device test was run.
+
+
+## Additional reuse refactor – 2026-12-18
+
+### Shared health demo records and date arithmetic
+
+Added `src/features/health/utils/healthDemoData.ts`.
+
+- Health and AI-report screens now use the same 180-day sample-row generator.
+- Both screens use the same UTC calendar-day offset helper.
+- The two screens retain their own anchor dates (`2026-10-27` and `2026-10-28`) and map the shared records into their existing screen types.
+- Existing sample IDs, answer values, time, source label, actor label, and record version behavior are retained.
+
+**Important follow-up:** Health and AI reports both read/write the `HEALMATA_HEALTH_<profile>` storage key. The screens have different sample anchor dates, so the first screen to seed the shared records may determine which date range the other screen sees. This was not silently changed during a cleanup refactor; compare the two prototype flows and agree on the intended shared fixture before normalizing the dates.
+
+### Shared family invitation permission resolver
+
+Added `src/features/family/services/familyPermissions.ts`.
+
+- Centralizes active-invitation validation and scope matching.
+- Exposes separate permissions for health records, medication records, and medication schedules.
+- Keeps read, write-on-behalf, and amend permissions distinct.
+- Missing or malformed invite data returns no permissions.
+
+Migrated permission checks in:
+- `src/app/(app)/health.tsx`
+- `src/app/(app)/health-reports.tsx`
+- `src/app/(app)/medications.tsx`
+- `src/app/(app)/medication-log.tsx`
+
+The helper preserves the existing Vietnamese and English scope terms. It does not change the family invitation storage key or the invite creation flow.
+
+### Validation for this refactor branch
+
+- GitHub Actions TypeScript checks completed successfully after the shared health fixture and family permission changes.
+- Latest observed successful check: commit `085c4b7` on `refactor/code-quality`.
+- This validates TypeScript compilation only; UI behavior still requires the listed prototype regression checks.
