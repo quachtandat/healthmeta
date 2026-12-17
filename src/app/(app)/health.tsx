@@ -12,6 +12,7 @@ import { useAuthStore } from '../../features/auth/stores/authStore';
 import { LineIcon } from '../../components/LineIcon';
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
+import { createHealthDemoRecords } from '../../features/health/utils/healthDemoData';
 
 type Entry = { id: string; metric: string; value: string; unit: string; time: string; source: string; date: string; actor: string; version: number; sample?: boolean; answers?: Record<string, number | string | null>; previous?: Entry; reason?: string };
 const keyFor = (id: string) => `HEALMATA_HEALTH_${id}`;
@@ -24,17 +25,22 @@ const clockNow=()=> '20:45';
 
 const dateOffset=(date:string,offset:number)=>{const value=new Date(date+'T12:00:00Z');value.setUTCDate(value.getUTCDate()+offset);return value.toISOString().slice(0,10)};
 
-const createPrototypeAIRecords=(actor:string):Entry[]=>{
-  const rows:Entry[]=[];
-  for(let index=0;index<180;index++){
-    if(index%13===0&&index<177)continue;
-    const stress=1+((index*3+Math.floor(index/8))%5);
-    const sleepHours=5+((index+Math.floor(index/7))%5);
-    const symptom=index%5===0?'headache':index%9===0?'fatigue':'none';
-    rows.push({id:'AI-DEMO-MAI-'+index,metric:'AI hỏi đáp',value:'Lượt hỏi đáp sức khỏe',unit:'',date:dateOffset(PROTOTYPE_DATE,index-179),time:'20:30',source:'Dữ liệu mẫu',actor,version:1,sample:true,answers:{feeling:2+index%4,sleepHours,sleepQuality:2+index%4,activityMinutes:[0,15,30,45,60][index%5],stress,symptom,severity:symptom==='none'?null:1+index%3}});
-  }
-  return rows;
-};
+const createPrototypeAIRecords = (actor: string): Entry[] =>
+  createHealthDemoRecords(actor, PROTOTYPE_DATE, (index) => {
+    const stress = 1 + ((index * 3 + Math.floor(index / 8)) % 5);
+    const sleepHours = 5 + ((index + Math.floor(index / 7)) % 5);
+    const symptom = index % 5 === 0 ? 'headache' : index % 9 === 0 ? 'fatigue' : 'none';
+
+    return {
+      feeling: 2 + index % 4,
+      sleepHours,
+      sleepQuality: 2 + index % 4,
+      activityMinutes: [0, 15, 30, 45, 60][index % 5],
+      stress,
+      symptom,
+      severity: symptom === 'none' ? null : 1 + index % 3,
+    } as Record<string, number | string | null>;
+  }).map((record) => ({ ...record, version: 1 }));
 export default function HealthScreen() {
   const params = useLocalSearchParams<{ mode?: string; profileId?: string; proxy?: string }>();
   const { language } = useLanguage(); const en = language === 'en';
