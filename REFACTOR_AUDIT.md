@@ -139,4 +139,4 @@ The quality workflow retains all three checks from the earlier project pipeline:
 - `npx expo export --platform android`
 - `npx expo prebuild --platform android --no-install`
 
-The complete pipeline passed on `921ce1b`; the latest shared-answer-generator and prototype-date alignment commits are being checked by the same pipeline.
+The complete pipeline passed on `ae80e8e` after the shared-answer-generator cleanup and prototype-date alignment. The documentation-only follow-up is also covered by the same workflow.
