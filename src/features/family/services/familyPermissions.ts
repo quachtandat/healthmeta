@@ -1,6 +1,4 @@
-import * as SecureStore from 'expo-secure-store';
-
-const FAMILY_INVITE_STORAGE_KEY = 'HEALMATA_FAMILY_SHARED_INVITE';
+import { getStoredFamilyInvite } from './familyInviteStorage';
 
 export type FamilyResourcePermission = {
   read: boolean;
@@ -21,23 +19,18 @@ const NO_PERMISSION: FamilyPermissions = {
 };
 
 /**
- * Reads the active invitation and resolves its scopes in one place.
- * Missing or malformed local data always fails closed (no access).
+ * Resolves permissions from the stored invitation.
+ * Missing or malformed invitation data always fails closed (no access).
  */
 export async function getFamilyPermissions(): Promise<FamilyPermissions> {
-  const rawInvite = await SecureStore.getItemAsync(FAMILY_INVITE_STORAGE_KEY);
-  if (!rawInvite) return NO_PERMISSION;
-
-  let invite: { status?: string; scopes?: unknown };
+  let invite: Awaited<ReturnType<typeof getStoredFamilyInvite>>;
   try {
-    invite = JSON.parse(rawInvite) as { status?: string; scopes?: unknown };
+    invite = await getStoredFamilyInvite();
   } catch {
     return NO_PERMISSION;
   }
 
-  if (invite.status !== 'active' || !Array.isArray(invite.scopes)) {
-    return NO_PERMISSION;
-  }
+  if (!invite || invite.status !== 'active') return NO_PERMISSION;
 
   const scopes = invite.scopes
     .filter((scope): scope is string => typeof scope === 'string')
