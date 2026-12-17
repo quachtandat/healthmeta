@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { Alert, Image, ImageBackground, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import * as FileSystem from 'expo-file-system/legacy';
@@ -302,7 +302,7 @@ export default function HealthReportsScreen() {
       return <View style={styles.chartBlock}>
         <Text style={styles.chartTitle}>{label}</Text>
         <View style={[styles.lineChart, { width }]}> 
-          {[0, 0.5, 1].map((ratio, index) => <React.Fragment key={index}><View style={[styles.chartGridLine, { top: plotBottom - ratio * (plotBottom - plotTop) }]} /><Text style={[styles.chartAxisLabel, { top: plotBottom - ratio * (plotBottom - plotTop) - 7 }]}>{maximum * ratio}</Text></React.Fragment>)}
+          {[0, 0.5, 1].map((ratio, index) => <Fragment key={index}><View style={[styles.chartGridLine, { top: plotBottom - ratio * (plotBottom - plotTop) }]} /><Text style={[styles.chartAxisLabel, { top: plotBottom - ratio * (plotBottom - plotTop) - 7 }]}>{maximum * ratio}</Text></Fragment>)}
           {segments}
           {points.map(point => <View key={point.date} style={[styles.chartPoint, { left: point.x - 3, top: point.y - 3 }]} />)}
           <Text style={[styles.chartDateLabel, { left: plotLeft }]}>{report.from.slice(5)}</Text>
