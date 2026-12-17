@@ -126,3 +126,17 @@ The helper preserves the existing Vietnamese and English scope terms. It does no
 - GitHub Actions TypeScript checks completed successfully after the shared health fixture and family permission changes.
 - Latest observed successful check: commit `085c4b7` on `refactor/code-quality`.
 - This validates TypeScript compilation only; UI behavior still requires the listed prototype regression checks.
+
+
+### Shared stored-invitation reader
+
+Updated `src/features/family/services/familyInviteStorage.ts` to expose `getStoredFamilyInvite()`, which returns only an invitation that exists in local storage. `getFamilyInvite()` retains the prototype default invitation for the family screen, while permission resolution uses the strict stored reader and therefore cannot accidentally grant access from the fallback sample. A stored invitation with a missing status is treated as pending (no access).
+
+### Extended CI validation
+
+The quality workflow retains all three checks from the earlier project pipeline:
+- `npm run typecheck`
+- `npx expo export --platform android`
+- `npx expo prebuild --platform android --no-install`
+
+The complete pipeline passed on `921ce1b` before the latest shared-answer-generator cleanup. The latest commits are awaiting their own full run.
