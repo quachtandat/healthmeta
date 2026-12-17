@@ -355,7 +355,7 @@ export default function HealthReportsScreen() {
           </>}
         </AppCard>
       </>}
-      {report.medicineSnapshot && <AppCard><Text style={styles.cardTitle}>{en?'Medication · Snapshot':'Thuốc · Snapshot'}</Text><Text style={styles.bodyText}>{en?'Medication schedules':'Số lịch thuốc'}: {report.medicineSnapshot.schedules.length}</Text><Text style={styles.bodyText}>{en?'Medication events':'Số sự kiện thuốc'}: {report.medicineSnapshot.history.length}</Text>{report.medicineSnapshot.schedules.map(item=><Text key={item.name} style={styles.bodyText}>{item.name} · {item.time}</Text>)}</AppCard>}
+      {report.medicineSnapshot && <AppCard><Text style={styles.cardTitle}>{en?'Medication':'Thuốc'}</Text><Text style={styles.bodyText}>{en?'Medication schedules':'Số lịch thuốc'}: {report.medicineSnapshot.schedules.length}</Text><Text style={styles.bodyText}>{en?'Medication events':'Số sự kiện thuốc'}: {report.medicineSnapshot.history.length}</Text>{report.medicineSnapshot.schedules.map(item=><Text key={item.name} style={styles.bodyText}>{item.name} · {item.time}</Text>)}</AppCard>}
     </>;
   };
   const title = mode === 'analysis' ? (en ? 'AI analysis & reports' : 'Phân tích & báo cáo AI') :
