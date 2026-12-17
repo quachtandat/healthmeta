@@ -486,7 +486,7 @@ const styles = StyleSheet.create({
   primaryText:{fontFamily:'LatoBold',fontSize:13,lineHeight:18,color:'#FFFFFF'},
   secondary:{minHeight:46,borderRadius:15,borderWidth:1,borderColor:'#DFE9E3',backgroundColor:'#FFFFFF',alignItems:'center',justifyContent:'center',paddingHorizontal:14,marginTop:10},
   secondaryText:{fontFamily:'LatoBold',fontSize:13,lineHeight:18,color:'#526B61'},
-  gradientButton:{width:'100%',height:46,minHeight:46,borderRadius:15,alignItems:'stretch',justifyContent:'center',padding:0,marginTop:10,overflow:'hidden'},
+  gradientButton:{alignSelf:'stretch',height:46,minHeight:46,borderRadius:15,alignItems:'stretch',justifyContent:'center',padding:0,marginTop:10,overflow:'hidden'},
   gradientButtonText:{fontFamily:'LatoBold',fontSize:13,lineHeight:18,color:'#24675E',textAlign:'center'},
   gradientFill:{width:'100%',height:46,alignSelf:'stretch',alignItems:'center',justifyContent:'center',paddingHorizontal:14,paddingVertical:0},
   reportHeading:{marginHorizontal:2,marginVertical:16},eyebrow:{fontFamily:'LatoBold',fontSize:12,lineHeight:18,letterSpacing:1,color:'#286653',marginBottom:8},
