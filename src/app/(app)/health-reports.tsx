@@ -279,11 +279,11 @@ export default function HealthReportsScreen() {
       :(en?'At least 3 days of sleep answers in each period are needed for this sample comparison.':'Cần ít nhất 3 ngày trả lời về giấc ngủ ở mỗi kỳ để hiển thị so sánh mẫu.');
     const symptoms=[{key:'headache',label:en?'Headache':'Đau đầu'},{key:'fatigue',label:en?'Fatigue':'Mệt mỏi'},{key:'other',label:en?'Other discomfort':'Khó chịu khác'}];
     const renderTrendChart = (field: 'sleepHours' | 'feeling', maximum: number, label: string) => {
-      const width = 300;
-      const plotLeft = 28;
-      const plotRight = 294;
-      const plotTop = 8;
-      const plotBottom = 88;
+      const width = 330;
+      const plotLeft = 40;
+      const plotRight = 302;
+      const plotTop = 35;
+      const plotBottom = 135;
       const points = data.daily.filter(day => typeof day.answers[field] === 'number').map(day => ({
         date: day.date,
         value: day.answers[field] as number,
@@ -301,42 +301,42 @@ export default function HealthReportsScreen() {
       });
       return <View style={styles.chartBlock}>
         <Text style={styles.chartTitle}>{label}</Text>
-        <View style={[styles.lineChart, { width }]}>
-          {[0, 0.5, 1].map((ratio, index) => <View key={index} style={[styles.chartGridLine, { top: plotBottom - ratio * (plotBottom - plotTop) }]} />)}
+        <View style={[styles.lineChart, { width }]}> 
+          {[0, 0.5, 1].map((ratio, index) => <React.Fragment key={index}><View style={[styles.chartGridLine, { top: plotBottom - ratio * (plotBottom - plotTop) }]} /><Text style={[styles.chartAxisLabel, { top: plotBottom - ratio * (plotBottom - plotTop) - 7 }]}>{maximum * ratio}</Text></React.Fragment>)}
           {segments}
           {points.map(point => <View key={point.date} style={[styles.chartPoint, { left: point.x - 3, top: point.y - 3 }]} />)}
-          <Text style={[styles.chartDateLabel, { left: plotLeft - 10 }]}>{report.from.slice(5)}</Text>
-          <Text style={[styles.chartDateLabel, { right: 0 }]}>{report.to.slice(5)}</Text>
+          <Text style={[styles.chartDateLabel, { left: plotLeft }]}>{report.from.slice(5)}</Text>
+          <Text style={[styles.chartDateLabel, { right: 28 }]}>{report.to.slice(5)}</Text>
         </View>
       </View>;
     };
     return <>
       <View style={styles.reportHeading}><Text style={styles.eyebrow}>{en?'AI simulated · Sample data':'AI mô phỏng · Dữ liệu mẫu'}</Text><Text style={styles.reportTitle}>{en?'AI health report':'Báo cáo sức khỏe AI'}</Text><Text style={styles.reportDate}>{report.from} – {report.to}</Text></View>
       <AppCard><Text style={styles.reportCardTitle}>{en?'Overview for this period':'Tổng quan trong kỳ'}</Text>
-        <Text style={styles.bodyText}>{en?`Across the selected ${report.periodDays} days, you have ${data.records} check-ins on ${data.covered} days. The sections below summarize the saved answers.`:`Trong ${report.periodDays} ngày được chọn, bạn có ${data.records} lượt hỏi đáp trên ${data.covered} ngày. Các nội dung bên dưới được tổng hợp từ những câu trả lời đã lưu.`}</Text>
+        <Text style={styles.reportBodyText}>{en?`Across the selected ${report.periodDays} days, you have ${data.records} check-ins on ${data.covered} days. The sections below summarize the saved answers.`:`Trong ${report.periodDays} ngày được chọn, bạn có ${data.records} lượt hỏi đáp trên ${data.covered} ngày. Các nội dung bên dưới được tổng hợp từ những câu trả lời đã lưu.`}</Text>
         {!data.records?<Text style={styles.note}>{en?'There are no answers in this time period.':'Chưa có câu trả lời trong khoảng thời gian này.'}</Text>:null}
-        <Text style={styles.fieldLabel}>{en?'Key findings':'Điểm đáng chú ý'}</Text>
-        {data.sleep!==null?<Text style={styles.bodyText}>• {en?`Average self-reported sleep was ${number(data.sleep,en)} hours from ${data.sleepCount} days with answers.`:`Thời lượng ngủ tự báo trung bình ${number(data.sleep,en)} giờ từ ${data.sleepCount} ngày trả lời.`}</Text>:null}
-        <Text style={styles.bodyText}>• {en?`Headaches were reported on ${data.headaches} days with data.`:`Có ghi nhận đau đầu trong ${data.headaches} ngày có dữ liệu.`}</Text>
-        <Text style={styles.bodyText}>• {en?`Fatigue was reported on ${data.fatigue} days with data.`:`Có ghi nhận mệt mỏi trong ${data.fatigue} ngày có dữ liệu.`}</Text>
-        <Text style={styles.fieldLabel}>{en?'Current focus':'Trọng tâm theo dõi'}</Text><Text style={styles.bodyText}>{en?'Keep recording how you feel, your sleep and symptoms to compare periods.':'Tiếp tục ghi cảm nhận, giấc ngủ và biểu hiện để có thể đối chiếu giữa các kỳ.'}</Text>
+        <Text style={styles.reportSubheading}>{en?'Key findings':'Điểm đáng chú ý'}</Text>
+        {data.sleep!==null?<Text style={styles.reportListItem}>• {en?`Average self-reported sleep was ${number(data.sleep,en)} hours from ${data.sleepCount} days with answers.`:`Thời lượng ngủ tự báo trung bình ${number(data.sleep,en)} giờ từ ${data.sleepCount} ngày trả lời.`}</Text>:null}
+        <Text style={styles.reportBodyText}>• {en?`Headaches were reported on ${data.headaches} days with data.`:`Có ghi nhận đau đầu trong ${data.headaches} ngày có dữ liệu.`}</Text>
+        <Text style={styles.reportBodyText}>• {en?`Fatigue was reported on ${data.fatigue} days with data.`:`Có ghi nhận mệt mỏi trong ${data.fatigue} ngày có dữ liệu.`}</Text>
+        <Text style={styles.reportSubheading}>{en?'Current focus':'Trọng tâm theo dõi'}</Text><Text style={styles.reportBodyText}>{en?'Keep recording how you feel, your sleep and symptoms to compare periods.':'Tiếp tục ghi cảm nhận, giấc ngủ và biểu hiện để có thể đối chiếu giữa các kỳ.'}</Text>
       </AppCard>
       {renderScore(data)}
       <AppCard><Text style={styles.reportCardTitle}>{en?'Trends over time':'Xu hướng theo thời gian'}</Text>
         {renderTrendChart('sleepHours', 10, en ? 'Self-reported sleep duration' : 'Thời lượng ngủ tự báo')}
         {renderTrendChart('feeling', 5, en ? 'Self-reported well-being · scale 1–5' : 'Cảm nhận tự báo · thang 1–5')}
-        <Text style={styles.fieldLabel}>{en?'Days with reported symptoms':'Số ngày ghi nhận biểu hiện'}</Text>
+        <Text style={styles.reportSubheading}>{en?'Days with reported symptoms':'Số ngày ghi nhận biểu hiện'}</Text>
         {symptoms.map(item=>{const count=data.daily.filter(day=>day.symptoms.includes(item.key)).length;return <View key={item.key} style={styles.symptomRow}><View style={styles.metricRow}><Text style={styles.metricLabel}>{item.label}</Text><Text style={styles.metricValue}>{count}</Text></View><View style={styles.barTrack}><View style={[styles.barFill,{width:`${count/Math.max(1,report.periodDays)*100}%`}]}/></View></View>;})}
-        <Text style={styles.bodyText}>{comparison}</Text><Text style={styles.note}>{en?'Missing days remain empty. Averages use valid answers within the selected period.':'Ngày trống được giữ nguyên. Các số trung bình dùng những câu trả lời hợp lệ trong kỳ.'}</Text>
+        <Text style={styles.reportBodyText}>{comparison}</Text><Text style={styles.note}>{en?'Missing days remain empty. Averages use valid answers within the selected period.':'Ngày trống được giữ nguyên. Các số trung bình dùng những câu trả lời hợp lệ trong kỳ.'}</Text>
       </AppCard>
       {!preview&&<>
-        <AppCard><Text style={styles.reportCardTitle}>{en?'Signals to follow up':'Tín hiệu cần theo dõi'}</Text><Text style={styles.bodyText}>{en?'Compare symptom days with self-reported sleep and stress in the source table.':'Đối chiếu các ngày có biểu hiện với giấc ngủ và mức căng thẳng tự báo trong bảng nguồn.'}</Text>
-          <Text style={styles.fieldLabel}>{en?'What to track next':'Theo dõi trong kỳ tới'}</Text><Text style={styles.bodyText}>{en?'If a symptom recurs, record its time and discomfort level to provide more context when speaking with a professional.':'Ghi lại thời điểm và mức khó chịu nếu biểu hiện lặp lại, để bổ sung thông tin khi trao đổi với chuyên gia.'}</Text><Text style={styles.note}>{en?'AI content and scores are simulated from fictional data to test the report interface and flow.':'Nội dung AI và điểm số đang được mô phỏng từ dữ liệu giả để thử giao diện và luồng báo cáo.'}</Text></AppCard>
-        <AppCard><Text style={styles.reportCardTitle}>{en?'Co-occurring factors':'Yếu tố xuất hiện cùng nhau'}</Text><Text style={styles.bodyText}>{en?`On ${data.cooccurrence} days, a symptom was reported alongside self-reported stress of 4 or 5. These observations occurred together in the data.`:`Trong ${data.cooccurrence} ngày, biểu hiện được ghi cùng mức căng thẳng tự báo 4 hoặc 5. Hai thông tin này cùng xuất hiện trong dữ liệu.`}</Text><Text style={styles.note}>{en?'More context and professional assessment are needed to explain causes.':'Cần thêm thông tin và đánh giá chuyên môn để giải thích nguyên nhân.'}</Text></AppCard>
-        <AppCard><Text style={styles.reportCardTitle}>{en?'Personal tracking plan':'Kế hoạch theo dõi cá nhân'}</Text><Text style={styles.fieldLabel}>{en?'Over the next 7 days':'Trong 7 ngày tới'}</Text>
-          <Text style={styles.bodyText}>• {en?'Choose a convenient time to complete a daily check-in.':'Chọn một thời điểm thuận tiện để hoàn thành lượt hỏi đáp hằng ngày.'}</Text><Text style={styles.bodyText}>• {en?'Record when a symptom appears and how uncomfortable it feels.':'Ghi thêm thời điểm xuất hiện và mức khó chịu của biểu hiện bạn muốn theo dõi.'}</Text>
-          <Text style={styles.fieldLabel}>{en?'Longer-term tracking':'Theo dõi dài hơn'}</Text><Text style={styles.bodyText}>• {en?'Compare 30-, 60- and 90-day reports as data becomes available.':'So sánh báo cáo 30, 60 và 90 ngày khi có đủ dữ liệu.'}</Text><Text style={styles.bodyText}>• {en?'Choose the changes and questions you would like to discuss with a doctor.':'Chọn những thay đổi và câu hỏi bạn muốn trao đổi với bác sĩ.'}</Text></AppCard>
-        <AppCard><Text style={styles.reportCardTitle}>{en?'Expert consultation':'Trao đổi cùng chuyên gia'}</Text><Text style={styles.bodyText}>{en?'Choose a doctor and select which data to share before your consultation.':'Bạn có thể chọn bác sĩ và chủ động chọn dữ liệu chia sẻ trước buổi tư vấn.'}</Text>
+        <AppCard><Text style={styles.reportCardTitle}>{en?'Signals to follow up':'Tín hiệu cần theo dõi'}</Text><Text style={styles.reportBodyText}>{en?'Compare symptom days with self-reported sleep and stress in the source table.':'Đối chiếu các ngày có biểu hiện với giấc ngủ và mức căng thẳng tự báo trong bảng nguồn.'}</Text>
+          <Text style={styles.reportSubheading}>{en?'What to track next':'Theo dõi trong kỳ tới'}</Text><Text style={styles.reportBodyText}>{en?'If a symptom recurs, record its time and discomfort level to provide more context when speaking with a professional.':'Ghi lại thời điểm và mức khó chịu nếu biểu hiện lặp lại, để bổ sung thông tin khi trao đổi với chuyên gia.'}</Text><Text style={styles.note}>{en?'AI content and scores are simulated from fictional data to test the report interface and flow.':'Nội dung AI và điểm số đang được mô phỏng từ dữ liệu giả để thử giao diện và luồng báo cáo.'}</Text></AppCard>
+        <AppCard><Text style={styles.reportCardTitle}>{en?'Co-occurring factors':'Yếu tố xuất hiện cùng nhau'}</Text><Text style={styles.reportBodyText}>{en?`On ${data.cooccurrence} days, a symptom was reported alongside self-reported stress of 4 or 5. These observations occurred together in the data.`:`Trong ${data.cooccurrence} ngày, biểu hiện được ghi cùng mức căng thẳng tự báo 4 hoặc 5. Hai thông tin này cùng xuất hiện trong dữ liệu.`}</Text><Text style={styles.note}>{en?'More context and professional assessment are needed to explain causes.':'Cần thêm thông tin và đánh giá chuyên môn để giải thích nguyên nhân.'}</Text></AppCard>
+        <AppCard><Text style={styles.reportCardTitle}>{en?'Personal tracking plan':'Kế hoạch theo dõi cá nhân'}</Text><Text style={styles.reportSubheading}>{en?'Over the next 7 days':'Trong 7 ngày tới'}</Text>
+          <Text style={styles.reportBodyText}>• {en?'Choose a convenient time to complete a daily check-in.':'Chọn một thời điểm thuận tiện để hoàn thành lượt hỏi đáp hằng ngày.'}</Text><Text style={styles.reportBodyText}>• {en?'Record when a symptom appears and how uncomfortable it feels.':'Ghi thêm thời điểm xuất hiện và mức khó chịu của biểu hiện bạn muốn theo dõi.'}</Text>
+          <Text style={styles.reportSubheading}>{en?'Longer-term tracking':'Theo dõi dài hơn'}</Text><Text style={styles.reportBodyText}>• {en?'Compare 30-, 60- and 90-day reports as data becomes available.':'So sánh báo cáo 30, 60 và 90 ngày khi có đủ dữ liệu.'}</Text><Text style={styles.reportBodyText}>• {en?'Choose the changes and questions you would like to discuss with a doctor.':'Chọn những thay đổi và câu hỏi bạn muốn trao đổi với bác sĩ.'}</Text></AppCard>
+        <AppCard><Text style={styles.reportCardTitle}>{en?'Expert consultation':'Trao đổi cùng chuyên gia'}</Text><Text style={styles.reportBodyText}>{en?'Choose a doctor and select which data to share before your consultation.':'Bạn có thể chọn bác sĩ và chủ động chọn dữ liệu chia sẻ trước buổi tư vấn.'}</Text>
           {[
             {name:'BS. Cindy Hoa',specialty:'Nội tổng quát',image:require('../../assets/doctor-cindy.png')},
             {name:'BS. Laura Kim',specialty:'Chăm sóc ban đầu',image:require('../../assets/doctor-avatar.png')},
@@ -349,10 +349,10 @@ export default function HealthReportsScreen() {
             <LineIcon name="chevron" size={17} color="#526D63" style={{ transform: [{ rotate: showSources ? '270deg' : '90deg' }] }}/>
           </Pressable>
           {showSources && <>
-            <Text style={styles.bodyText}>{en?`${data.covered} / ${report.periodDays} days with check-in data`:`${data.covered} / ${report.periodDays} ngày có dữ liệu hỏi đáp`}</Text>
-          <Text style={styles.bodyText}>{en?`${data.sampleCount} check-ins are sample data`:`${data.sampleCount} lượt là dữ liệu mẫu`}</Text>
-          <Text style={styles.bodyText}>{en?'Charts use the latest valid answer to each question per day. Symptom-day counts consider all check-ins. The report retains the source entries.':'Biểu đồ dùng giá trị hợp lệ gần nhất cho từng câu trong ngày. Số ngày có biểu hiện tính trên toàn bộ lượt trả lời. Bản báo cáo giữ các lượt nguồn.'}</Text>
-          <Text style={styles.bodyText}>{en?'The sample score averages sleep quality, well-being, relaxation and activity on a 0–100 scale. The 30-minute activity reference is an illustrative parameter.':'Điểm mẫu lấy trung bình của chất lượng ngủ, cảm nhận, mức thư giãn và mức vận động đã quy về 0–100. Mốc vận động 30 phút là tham số minh họa.'}</Text>
+            <Text style={styles.reportBodyText}>{en?`${data.covered} / ${report.periodDays} days with check-in data`:`${data.covered} / ${report.periodDays} ngày có dữ liệu hỏi đáp`}</Text>
+          <Text style={styles.reportBodyText}>{en?`${data.sampleCount} check-ins are sample data`:`${data.sampleCount} lượt là dữ liệu mẫu`}</Text>
+          <Text style={styles.reportBodyText}>{en?'Charts use the latest valid answer to each question per day. Symptom-day counts consider all check-ins. The report retains the source entries.':'Biểu đồ dùng giá trị hợp lệ gần nhất cho từng câu trong ngày. Số ngày có biểu hiện tính trên toàn bộ lượt trả lời. Bản báo cáo giữ các lượt nguồn.'}</Text>
+          <Text style={styles.reportBodyText}>{en?'The sample score averages sleep quality, well-being, relaxation and activity on a 0–100 scale. The 30-minute activity reference is an illustrative parameter.':'Điểm mẫu lấy trung bình của chất lượng ngủ, cảm nhận, mức thư giãn và mức vận động đã quy về 0–100. Mốc vận động 30 phút là tham số minh họa.'}</Text>
           {metricRow('ID',report.id)}{metricRow('AI',report.aiVersion)}{metricRow('Timezone','Asia/Ho_Chi_Minh')}{metricRow(en?'Sample check-ins':'Lượt hỏi đáp mẫu',String(data.sampleCount))}
           <View style={styles.sourceTableHeader}><Text style={styles.sourceCell}>{en?'Date':'Ngày'}</Text><Text style={styles.sourceCell}>{en?'Sleep (hours)':'Ngủ (giờ)'}</Text><Text style={styles.sourceCell}>{en?'Stress (1–5)':'Căng thẳng (1–5)'}</Text><Text style={styles.sourceCell}>{en?'Symptom':'Biểu hiện'}</Text></View>
           {data.daily.map(day=><View key={day.date} style={styles.sourceTableRow}><Text style={styles.sourceCell}>{day.date.slice(5)}</Text><Text style={styles.sourceCell}>{day.answers.sleepHours??'—'}</Text><Text style={styles.sourceCell}>{day.answers.stress??'—'}</Text><Text style={styles.sourceCell}>{day.symptoms.length?day.symptoms.map(symptom=>symptom==='headache'?(en?'Headache':'Đau đầu'):symptom==='fatigue'?(en?'Fatigue':'Mệt mỏi'):(en?'Other discomfort':'Khó chịu khác')).join(', '):(day.answers.symptom==='none'?(en?'None':'Không'):'—')}</Text></View>)}
@@ -360,7 +360,7 @@ export default function HealthReportsScreen() {
           </>}
         </AppCard>
       </>}
-      {report.medicineSnapshot && <AppCard><Text style={styles.reportCardTitle}>{en?'Medication':'Thuốc'}</Text><Text style={styles.bodyText}>{en?'Medication schedules':'Số lịch thuốc'}: {report.medicineSnapshot.schedules.length}</Text><Text style={styles.bodyText}>{en?'Medication events':'Số sự kiện thuốc'}: {report.medicineSnapshot.history.length}</Text>{report.medicineSnapshot.schedules.map(item=><Text key={item.name} style={styles.bodyText}>{item.name} · {item.time}</Text>)}</AppCard>}
+      {report.medicineSnapshot && <AppCard><Text style={styles.reportCardTitle}>{en?'Medication':'Thuốc'}</Text><Text style={styles.reportBodyText}>{en?'Medication schedules':'Số lịch thuốc'}: {report.medicineSnapshot.schedules.length}</Text><Text style={styles.reportBodyText}>{en?'Medication events':'Số sự kiện thuốc'}: {report.medicineSnapshot.history.length}</Text>{report.medicineSnapshot.schedules.map(item=><Text key={item.name} style={styles.reportBodyText}>{item.name} · {item.time}</Text>)}</AppCard>}
     </>;
   };
   const title = mode === 'analysis' ? (en ? 'AI analysis & reports' : 'Phân tích & báo cáo AI') :
@@ -513,15 +513,15 @@ const styles = StyleSheet.create({
   datePickerValue:{fontFamily:'LatoRegular',fontSize:15,lineHeight:21,color:'#334844'},
   calendarIcon:{width:19,height:19,borderWidth:1.5,borderColor:'#526D63',borderRadius:4,overflow:'hidden'},calendarTop:{height:5,borderBottomWidth:1.2,borderBottomColor:'#526D63',backgroundColor:'#E8F2EC'},calendarGrid:{flex:1,flexDirection:'row',flexWrap:'wrap',justifyContent:'space-evenly',alignContent:'space-evenly',paddingHorizontal:2},calendarDot:{width:3,height:3,borderRadius:1,backgroundColor:'#526D63'},
   reportRetentionNote:{fontFamily:'LatoRegular',fontSize:12,lineHeight:18,color:'#738781',textAlign:'left',marginTop:8,marginBottom:4,paddingHorizontal:0},
-  reportHeading:{marginHorizontal:2,marginVertical:18},reportCardTitle:{fontFamily:'LatoBold',fontSize:17,lineHeight:23,color:'#29483E',marginBottom:13},reportDate:{fontFamily:'LatoRegular',fontSize:13,lineHeight:20,color:'#526D63',marginTop:0},eyebrow:{fontFamily:'LatoBold',fontSize:12,lineHeight:18,letterSpacing:1,color:'#286653',marginBottom:8},
+  reportHeading:{marginHorizontal:2,marginVertical:18},reportCardTitle:{fontFamily:'LatoBold',fontSize:18,lineHeight:25,color:'#29483E',marginBottom:13},reportBodyText:{fontFamily:'LatoRegular',fontSize:14,lineHeight:22,color:'#526D63',marginVertical:5},reportSubheading:{fontFamily:'LatoRegular',fontSize:16,lineHeight:24,color:'#334844',marginTop:16,marginBottom:8},reportListItem:{fontFamily:'LatoRegular',fontSize:16,lineHeight:25,color:'#334844',marginVertical:4},reportDate:{fontFamily:'LatoRegular',fontSize:13,lineHeight:20,color:'#526D63',marginTop:0},eyebrow:{fontFamily:'LatoBold',fontSize:12,lineHeight:18,letterSpacing:1,color:'#286653',marginBottom:8},
   reportTitle:{fontFamily:'LatoBold',fontSize:24,lineHeight:31,color:'#29483E'},
   scoreLayout:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:18},
   scoreRing:{width:112,height:112,borderRadius:56,borderWidth:11,borderColor:'#DFEAF4',backgroundColor:'#FFFFFF',alignItems:'center',justifyContent:'center'},
   scoreNumber:{fontFamily:'LatoBold',fontSize:27,lineHeight:31,color:'#2077D5'},scoreDenom:{fontFamily:'LatoRegular',fontSize:12,color:'#2077D5'},
   scoreBars:{flex:1,minWidth:130},scoreItem:{marginVertical:6},scoreLabelRow:{flexDirection:'row',justifyContent:'space-between',gap:6,marginBottom:4},
-  scoreLabel:{fontFamily:'LatoRegular',fontSize:12,color:'#39594B',flex:1},scoreValue:{fontFamily:'LatoBold',fontSize:12,color:'#334844'},
+  scoreLabel:{fontFamily:'LatoRegular',fontSize:13,lineHeight:20,color:'#39594B',flex:1},scoreValue:{fontFamily:'LatoBold',fontSize:13,lineHeight:20,color:'#334844'},
   barTrack:{height:8,borderRadius:8,backgroundColor:'#DEF4EB',overflow:'hidden'},barFill:{height:8,borderRadius:8,backgroundColor:'#128775'},
-  chartBlock:{marginTop:10},chartTitle:{fontFamily:'LatoBold',fontSize:15,lineHeight:22,color:'#334844',marginBottom:8},
+  chartBlock:{marginTop:10},chartTitle:{fontFamily:'LatoBold',fontSize:16,lineHeight:24,color:'#334844',marginBottom:8},
   chartBars:{height:122,flexDirection:'row',alignItems:'flex-end',gap:4,paddingTop:8,paddingHorizontal:2},
   chartColumn:{flex:1,height:'100%',alignItems:'center',justifyContent:'flex-end'},chartTrack:{width:'100%',height:88,justifyContent:'flex-end',backgroundColor:'#EAF4EF',borderRadius:4,overflow:'hidden'},
   chartBar:{width:'100%',backgroundColor:'#128775',borderTopLeftRadius:4,borderTopRightRadius:4},chartBarAlt:{backgroundColor:'#70B9C4'},
@@ -542,11 +542,11 @@ const styles = StyleSheet.create({
   expertPhoto:{width:48,height:48,borderRadius:24,resizeMode:'cover'},expertCopy:{flex:1,minWidth:140},expertMeta:{fontFamily:'LatoRegular',fontSize:14,lineHeight:21,color:'#738781',marginTop:3},expertRating:{fontFamily:'LatoRegular',fontSize:14,lineHeight:21,color:'#526D63',marginTop:4},expertScheduleButton:{width:'100%',minHeight:46,borderRadius:15,borderWidth:1,borderColor:'#DFE9E3',backgroundColor:'#FFFFFF',alignItems:'center',justifyContent:'center',paddingHorizontal:14,marginTop:3},expertScheduleText:{fontFamily:'LatoBold',fontSize:13,lineHeight:18,color:'#526B61'},
   forwardRow:{flexDirection:'row',alignItems:'center',gap:12},forwardMascot:{width:74,height:78,resizeMode:'contain',flexShrink:0},forwardText:{flex:1,fontFamily:'LatoRegular',fontSize:12,lineHeight:18,color:'#526D63'},sourceTitle:{fontFamily:'LatoBold',fontSize:15,lineHeight:22,color:'#29483E',marginBottom:0},
   sourceToggle:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},
-  lineChart:{height:112,maxWidth:'100%',alignSelf:'center',position:'relative',marginTop:8,overflow:'hidden'},
-  chartGridLine:{position:'absolute',left:28,right:6,height:1,backgroundColor:'#DCE8E2'},
+  lineChart:{height:180,maxWidth:'100%',alignSelf:'center',position:'relative',marginTop:8,overflow:'hidden'},
+  chartGridLine:{position:'absolute',left:40,right:28,height:1,backgroundColor:'#DCE8E2'},chartAxisLabel:{position:'absolute',left:4,fontFamily:'LatoRegular',fontSize:10,lineHeight:14,color:'#8AA18F'},
   chartLine:{position:'absolute',height:2,backgroundColor:'#128775'},
   chartPoint:{position:'absolute',width:6,height:6,borderRadius:3,backgroundColor:'#128775'},
-  chartDateLabel:{position:'absolute',bottom:0,fontFamily:'LatoRegular',fontSize:9,color:'#738781'},
+  chartDateLabel:{position:'absolute',bottom:8,fontFamily:'LatoRegular',fontSize:10,lineHeight:14,color:'#8AA18F'},
   expertAvatar:{width:48,height:48,borderRadius:24,backgroundColor:'#E6F6EE',alignItems:'center',justifyContent:'center'},expertInitial:{fontFamily:'LatoBold',fontSize:15,color:'#168775'},
   sourceTableHeader:{flexDirection:'row',paddingVertical:9,borderBottomWidth:1,borderBottomColor:'#DCE7E0',marginTop:12},
   sourceTableRow:{flexDirection:'row',paddingVertical:8,borderBottomWidth:1,borderBottomColor:'#EDF2EE'},
