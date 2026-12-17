@@ -389,7 +389,7 @@ export default function HealthReportsScreen() {
   const title = mode === 'analysis' ? (en ? 'AI analysis & reports' : 'Phân tích & báo cáo AI') :
     mode === 'preview' ? (en ? 'Preview AI report' : 'Xem trước báo cáo AI') :
     mode === 'configure' ? (en ? 'Prepare report' : 'Chuẩn bị báo cáo') :
-    mode === 'reports' ? (en ? 'Saved reports' : 'Báo cáo đã lưu') :
+    mode === 'reports' ? (en ? 'My reports' : 'Báo cáo của tôi') :
     mode === 'share' ? (en ? 'Review file before sharing' : 'Xem lại tệp trước khi chia sẻ') :
     (en ? 'AI health report' : 'Báo cáo sức khỏe AI');
   const goBack = () => {
@@ -432,7 +432,7 @@ export default function HealthReportsScreen() {
               </AppCard>
               <Pressable style={styles.secondary} onPress={() => setMode('preview')}><Text style={styles.secondaryText}>{en ? 'Preview sample report' : 'Xem trước báo cáo mẫu'}</Text></Pressable>
               <Pressable style={styles.gradientButton} onPress={openConfigure}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={{ borderRadius: 15 }} style={styles.gradientFill}><Text style={styles.aiReportButtonText}>{en ? 'Create AI report' : 'Tạo báo cáo AI'}</Text></ImageBackground></Pressable>
-              <Pressable style={styles.secondary} onPress={() => setMode('reports')}><Text style={styles.secondaryText}>{en ? 'Saved reports' : 'Báo cáo đã lưu'}</Text></Pressable>
+              <Pressable style={styles.secondary} onPress={() => setMode('reports')}><Text style={styles.secondaryText}>{en ? 'My reports' : 'Báo cáo của tôi'}</Text></Pressable>
               {renderReport(previewReport, true)}
             </>}
             {mode === 'preview' && <>{renderReport(previewReport)}<Pressable style={styles.gradientButton} onPress={openConfigure}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={{ borderRadius: 15 }} style={styles.gradientFill}><Text style={styles.aiReportButtonText}>{en ? 'Create AI report' : 'Tạo báo cáo AI'}</Text></ImageBackground></Pressable></>}
@@ -474,14 +474,14 @@ export default function HealthReportsScreen() {
             </>}
             {mode === 'reports' && <>
               <Pressable style={styles.gradientButton} onPress={openConfigure}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={{ borderRadius: 15 }} style={styles.gradientFill}><Text style={styles.aiReportButtonText}>{en ? 'Create AI report' : 'Tạo báo cáo AI'}</Text></ImageBackground></Pressable>
-              <AppCard><Text style={styles.cardTitle}>{en ? 'Saved reports' : 'Báo cáo đã lưu'}</Text>
-                {reports.length ? reports.map(report => <Pressable key={report.id} style={styles.reportRow} onPress={() => { setSelected(report); setShowSources(false); setMode('detail'); }}>
-                  <View style={styles.reportIcon}><LineIcon name="file" size={20} color="#168775"/></View><View style={{ flex: 1 }}>
-                    <Text style={styles.reportId}>{report.id}</Text><Text style={styles.metricLabel}>{report.periodDays} {en ? 'days' : 'ngày'} · {formatDate(report.from, en)} – {formatDate(report.to, en)}</Text>
-                    <Text style={[styles.status, report.status === 'ready' ? styles.statusReady : styles.statusProcessing]}>{report.status === 'ready' ? (en ? 'Ready' : 'Sẵn sàng') : (en ? 'Generating' : 'Đang tạo')}</Text>
-                    <Text style={styles.note}>{new Date(report.createdAt).toLocaleString(en ? 'en-US' : 'vi-VN')}</Text>
-                  </View><LineIcon name="chevron" size={16} color="#A1B1A7"/>
-                </Pressable>) : <Text style={styles.note}>{en ? 'There are no saved reports yet.' : 'Chưa có báo cáo nào được lưu.'}</Text>}
+              <AppCard><Text style={styles.cardTitle}>{en ? 'My reports' : 'Báo cáo của tôi'}</Text>
+                {reports.length ? reports.map((report, index) => <Pressable key={report.id} style={[styles.reportRow, index > 0 && styles.reportRowDivider]} onPress={() => { setSelected(report); setShowSources(false); setMode('detail'); }}>
+                  <View style={styles.reportIcon}><LineIcon name="file" size={20} color="#46AA93"/></View><View style={{ flex: 1, minWidth: 0 }}>
+                    <Text style={styles.reportId}>{report.id}</Text>
+                    <Text style={styles.reportMeta}>{report.periodDays} {en ? 'days' : 'ngày'} · {report.status === 'ready' ? (en ? 'Ready' : 'Sẵn sàng') : (en ? 'Generating' : 'Đang tạo')}</Text>
+                    <Text style={styles.reportMeta}>{new Date(report.createdAt).toLocaleDateString(en ? 'en-US' : 'vi-VN')}</Text>
+                  </View><LineIcon name="chevron" size={15} color="#A1B1A7"/>
+                </Pressable>) : <Text style={styles.note}>{en ? 'There are no reports yet.' : 'Chưa có báo cáo nào.'}</Text>}
               </AppCard>
               <Pressable style={styles.secondary} onPress={() => void pollReports()}><Text style={styles.secondaryText}>{en ? 'Check progress' : 'Kiểm tra tiến độ'}</Text></Pressable>
             </>}
@@ -560,8 +560,8 @@ const styles = StyleSheet.create({
   optionTitle:{fontFamily:'LatoRegular',fontSize:14,lineHeight:20,color:'#39594B',flex:1},
   checkbox:{width:21,height:21,borderRadius:5,borderWidth:1.5,borderColor:'#B9D7CD',backgroundColor:'#FFFFFF',alignItems:'center',justifyContent:'center'},
   checkboxSelected:{backgroundColor:'#14775E',borderColor:'#14775E'},checkmark:{fontFamily:'LatoBold',fontSize:14,color:'#FFFFFF'},
-  reportRow:{minHeight:72,flexDirection:'row',alignItems:'center',gap:11,paddingVertical:11,borderBottomWidth:1,borderBottomColor:'#EDF1EE'},
-  reportIcon:{width:40,height:40,borderRadius:14,backgroundColor:'#E6F6EE',alignItems:'center',justifyContent:'center'},reportId:{fontFamily:'LatoBold',fontSize:14,lineHeight:20,color:'#29483E'},
+  reportRow:{minHeight:55,flexDirection:'row',alignItems:'center',gap:12,paddingVertical:13},reportRowDivider:{borderTopWidth:1,borderTopColor:'#EDF1EE'},
+  reportIcon:{width:40,height:40,borderRadius:14,backgroundColor:'#E6F6EE',alignItems:'center',justifyContent:'center'},reportId:{fontFamily:'LatoBold',fontSize:13,lineHeight:18,color:'#29483E'},reportMeta:{fontFamily:'LatoRegular',fontSize:11,lineHeight:15,color:'#738781',marginTop:5},
   status:{fontFamily:'LatoBold',fontSize:12,marginTop:3},statusReady:{color:'#348B74'},statusProcessing:{color:'#9B742C'},
   expertCardTitle:{fontFamily:'LatoBold',fontSize:17,lineHeight:23,color:'#29483E',marginBottom:13},expertIntro:{fontFamily:'LatoRegular',fontSize:13,lineHeight:19.5,color:'#526D63',marginVertical:9},
   expertRow:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:10,paddingVertical:14,borderTopWidth:1,borderTopColor:'#E1EBE5'},
