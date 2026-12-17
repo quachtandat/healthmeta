@@ -13,6 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuthStore } from '../../features/auth/stores/authStore';
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { getFamilyInvite, saveFamilyInvite } from '../../features/family/services/familyInviteStorage';
+import { healthEntriesStorageKey } from '../../features/health/storageKeys';
 import type { FamilyInvite as Invite, FamilyScreenStep } from '../../features/family/types/familyTypes';
 import { FamilyConnectionsScreen } from '../../features/family/screens/FamilyConnectionsScreen';
 import { InviteFamilyScreen } from '../../features/family/screens/InviteFamilyScreen';
@@ -100,7 +101,7 @@ export default function FamilyScreen() {
     }
     setSharedView(true);
     try {
-      const raw = await SecureStore.getItemAsync(`HEALMATA_HEALTH_${ownerId}`);
+      const raw = await SecureStore.getItemAsync(healthEntriesStorageKey(ownerId));
       setSharedEntries(raw ? JSON.parse(raw) : []);
     } catch { setSharedEntries([]); }
   };
