@@ -266,7 +266,10 @@ export default function HealthReportsScreen() {
 
   const renderScore=(data:Aggregate)=>(
     <AppCard><Text style={styles.reportCardTitle}>{en?'Sample tracking score':'Điểm theo dõi mẫu'}</Text>
-      <View style={styles.scoreLayout}><View style={styles.scoreRing}><Text style={styles.scoreNumber}>{data.score===null?'—':data.score}</Text><Text style={styles.scoreDenom}>/100</Text></View>
+      <View style={styles.scoreLayout}><View style={styles.scoreRing}>
+        {Array.from({length:20},(_,index)=><View key={index} style={[styles.scoreSegment,{backgroundColor:data.score!==null&&index<Math.round(data.score/5)?'#2077D5':'#DFEAF4',transform:[{rotate:String(index*18)+'deg'},{translateY:-45}]}]}/>)}
+        <View style={styles.scoreCenter}><Text style={styles.scoreNumber}>{data.score===null?'—':data.score}</Text><Text style={styles.scoreDenom}>/100</Text></View>
+      </View>
         <View style={styles.scoreBars}>{(en?['Sleep','Activity','Well-being','Stress balance']:['Giấc ngủ','Vận động','Cảm nhận','Cân bằng căng thẳng']).map((label,index)=><View key={label} style={styles.scoreItem}>
           <View style={styles.scoreLabelRow}><Text style={styles.scoreLabel}>{label}</Text><Text style={styles.scoreValue}>{data.categoryScores[index]===null?'—':Math.round(data.categoryScores[index] as number)}</Text></View>
           <View style={styles.barTrack}><View style={[styles.barFill,{width:`${data.categoryScores[index]||0}%`}]}/></View></View>)}</View></View>
@@ -513,10 +516,12 @@ const styles = StyleSheet.create({
   datePickerValue:{fontFamily:'LatoRegular',fontSize:15,lineHeight:21,color:'#334844'},
   calendarIcon:{width:19,height:19,borderWidth:1.5,borderColor:'#526D63',borderRadius:4,overflow:'hidden'},calendarTop:{height:5,borderBottomWidth:1.2,borderBottomColor:'#526D63',backgroundColor:'#E8F2EC'},calendarGrid:{flex:1,flexDirection:'row',flexWrap:'wrap',justifyContent:'space-evenly',alignContent:'space-evenly',paddingHorizontal:2},calendarDot:{width:3,height:3,borderRadius:1,backgroundColor:'#526D63'},
   reportRetentionNote:{fontFamily:'LatoRegular',fontSize:12,lineHeight:18,color:'#738781',textAlign:'left',marginTop:8,marginBottom:4,paddingHorizontal:0},
-  reportHeading:{marginHorizontal:2,marginVertical:18},reportCardTitle:{fontFamily:'LatoBold',fontSize:18,lineHeight:25,color:'#29483E',marginBottom:13},reportBodyText:{fontFamily:'LatoRegular',fontSize:14,lineHeight:22,color:'#526D63',marginVertical:5},reportSubheading:{fontFamily:'LatoRegular',fontSize:16,lineHeight:24,color:'#334844',marginTop:16,marginBottom:8},reportListItem:{fontFamily:'LatoRegular',fontSize:16,lineHeight:25,color:'#334844',marginVertical:4},reportDate:{fontFamily:'LatoRegular',fontSize:14,lineHeight:21,color:'#526D63',marginTop:9,marginBottom:9},eyebrow:{fontFamily:'LatoBold',fontSize:12,lineHeight:18,letterSpacing:1,color:'#286653',marginBottom:8},
+  reportHeading:{marginHorizontal:2,marginVertical:18},reportCardTitle:{fontFamily:'LatoBold',fontSize:18,lineHeight:25,color:'#29483E',marginBottom:13},reportBodyText:{fontFamily:'LatoRegular',fontSize:14,lineHeight:22,color:'#526D63',marginVertical:5},reportSubheading:{fontFamily:'LatoBold',fontSize:16,lineHeight:24,color:'#334844',marginTop:16,marginBottom:8},reportListItem:{fontFamily:'LatoRegular',fontSize:16,lineHeight:25,color:'#334844',marginVertical:4},reportDate:{fontFamily:'LatoRegular',fontSize:14,lineHeight:21,color:'#526D63',marginTop:9,marginBottom:9},eyebrow:{fontFamily:'LatoBold',fontSize:12,lineHeight:18,letterSpacing:1,color:'#286653',marginBottom:8},
   reportTitle:{fontFamily:'LatoBold',fontSize:24,lineHeight:31,color:'#29483E',marginBottom:8},
   scoreLayout:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:18},
-  scoreRing:{width:112,height:112,borderRadius:56,borderWidth:11,borderColor:'#DFEAF4',backgroundColor:'#FFFFFF',alignItems:'center',justifyContent:'center'},
+  scoreRing:{width:112,height:112,borderRadius:56,backgroundColor:'#FFFFFF',alignItems:'center',justifyContent:'center',position:'relative'},
+  scoreSegment:{position:'absolute',top:'50%',left:'50%',width:6,height:12,borderRadius:3,marginLeft:-3,marginTop:-6},
+  scoreCenter:{width:82,height:82,borderRadius:41,backgroundColor:'#FFFFFF',alignItems:'center',justifyContent:'center'},
   scoreNumber:{fontFamily:'LatoBold',fontSize:27,lineHeight:31,color:'#2077D5'},scoreDenom:{fontFamily:'LatoRegular',fontSize:12,color:'#2077D5'},
   scoreBars:{flex:1,minWidth:130},scoreItem:{marginVertical:6},scoreLabelRow:{flexDirection:'row',justifyContent:'space-between',gap:6,marginBottom:4},
   scoreLabel:{fontFamily:'LatoRegular',fontSize:13,lineHeight:20,color:'#39594B',flex:1},scoreValue:{fontFamily:'LatoBold',fontSize:13,lineHeight:20,color:'#334844'},
