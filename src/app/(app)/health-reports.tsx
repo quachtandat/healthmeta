@@ -354,7 +354,7 @@ export default function HealthReportsScreen() {
         <AppCard><Text style={styles.reportCardTitle}>{en?'Your health, going forward':'Sức khỏe của bạn trong thời gian tới'}</Text><View style={styles.forwardRow}><Image source={require('../../assets/mascot-large-original.png')} style={styles.forwardMascot} accessibilityLabel="HealMata"/><Text style={styles.forwardText}>{en?'Keep recording to give future reports more context. Each saved report retains the data captured when it was created.':'Tiếp tục ghi nhận để báo cáo kỳ sau có thêm thông tin. Mỗi bản báo cáo đã lưu giữ nguyên dữ liệu tại thời điểm tạo.'}</Text></View></AppCard>
         <AppCard style={styles.sourceCard}>
           <Pressable style={styles.sourceToggle} onPress={() => setShowSources(value => !value)}>
-            <LineIcon name="chevron" size={15} color="#111111" style={{ transform: [{ rotate: showSources ? '90deg' : '0deg' }] }}/>
+            <View style={{ width: 0, height: 0, borderLeftWidth: 6, borderTopWidth: 4, borderBottomWidth: 4, borderLeftColor: "#111111", borderTopColor: "transparent", borderBottomColor: "transparent", transform: [{ rotate: showSources ? "90deg" : "0deg" }] }}/>
             <Text style={styles.sourceTitle}>{en?'Data and aggregation':'Dữ liệu và cách tổng hợp'}</Text>
           </Pressable>
           {showSources && <>
