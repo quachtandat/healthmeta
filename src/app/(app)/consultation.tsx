@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { AppScreenHeader } from '../../components/AppScreenHeader';
 import { AppCard } from '../../components/AppCard';
+import { AppProfileStrip } from '../../components/AppProfileStrip';
 import { LineIcon } from '../../components/LineIcon';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 import { useLanguage } from '../../i18n/LanguageProvider';
@@ -48,7 +49,7 @@ export default function ConsultationScreen() {
           </Pressable>
           <LanguagePicker placement="home" />
         </AppScreenHeader>
-        <View style={styles.context}><Text style={styles.contextText}>{en ? 'Profile: Ngoc Mai' : 'Hồ sơ: Ngọc Mai'}</Text></View>
+        <AppProfileStrip />
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           <AppCard>
             <View style={styles.doctorRow}>
@@ -69,7 +70,7 @@ export default function ConsultationScreen() {
             <View style={styles.metric}><Text style={styles.metricLabel}>{en ? 'Consultation fee' : 'Phí tư vấn'}</Text><Text style={styles.metricValue}>{doctor.price}</Text></View>
             <View style={styles.metric}><Text style={styles.metricLabel}>{en ? 'Rating' : 'Đánh giá'}</Text><Text style={styles.metricValue}>{doctor.rating} / 5 · {en ? 'Illustrative data' : 'Dữ liệu minh họa'}</Text></View>
             <Pressable style={styles.gradientButton} onPress={() => setShowSchedule(true)}>
-              <ImageBackground source={require('../../assets/flow12-button-gradient.png')} resizeMode="stretch" style={styles.gradientFill}>
+              <ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" style={styles.gradientFill}>
                 <Text style={styles.gradientText}>{en ? 'Choose patient and time' : 'Chọn người khám và giờ'}</Text>
               </ImageBackground>
             </Pressable>
@@ -97,7 +98,7 @@ export default function ConsultationScreen() {
               <Text style={styles.body}>{en ? 'I have selected the correct patient' : 'Tôi đã xác định đúng người được tư vấn'}</Text>
             </Pressable>
             <Pressable disabled={!consent || !date.trim()} style={[styles.gradientButton, (!consent || !date.trim()) && styles.disabled]} onPress={() => { setShowSchedule(false); setShowReview(true); }}>
-              <ImageBackground source={require('../../assets/flow12-button-gradient.png')} resizeMode="stretch" style={styles.gradientFill}>
+              <ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" style={styles.gradientFill}>
                 <Text style={styles.gradientText}>{en ? 'Review schedule' : 'Giữ chỗ và xem lại'}</Text>
               </ImageBackground>
             </Pressable>
@@ -123,12 +124,10 @@ const styles = StyleSheet.create({
   background: { flex: 1 },
   safe: { flex: 1, backgroundColor: 'transparent' },
   back: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  title: { flex: 1, marginRight: 130, color: '#29483E', fontFamily: 'LatoBold', fontSize: 18, lineHeight: 23 },
+  title: { flex: 1, minWidth: 0, color: '#29483E', fontFamily: 'LatoBold', fontSize: 18, lineHeight: 23 },
   helpButton: { position: 'absolute', right: 105, top: 11, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   helpCircle: { width: 18, height: 18, borderWidth: 1.5, borderColor: '#20BFA5', borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
   helpQuestion: { color: '#20BFA5', fontFamily: 'LatoBold', fontSize: 12, lineHeight: 15 },
-  context: { minHeight: 23, paddingHorizontal: 19, justifyContent: 'center' },
-  contextText: { color: '#779087', fontFamily: 'LatoRegular', fontSize: 11, lineHeight: 16 },
   content: { paddingHorizontal: 19, paddingTop: 8, paddingBottom: 28 },
   doctorRow: { flexDirection: 'row', alignItems: 'center', gap: 13 },
   avatar: { width: 62, height: 62, borderRadius: 31, resizeMode: 'cover' },
