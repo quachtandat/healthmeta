@@ -120,7 +120,9 @@ export function LoginScreen() {
         <AuthPrimaryButton label="Quên mật khẩu?" variant="link" onPress={() => router.push('/forgot-password')} disabled={busy} />
         <View style={styles.dividerRow}><View style={styles.divider} /><Text style={styles.dividerText}>HOẶC</Text><View style={styles.divider} /></View>
         <View style={styles.providersRow}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Google" accessibilityState={{ disabled: busy }} onPress={() => void loginWithGoogle()} disabled={busy} style={styles.providerButton}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Google" accessibilityState={{ disabled: busy }} 
+                    //  onPress={() => void loginWithGoogle()} disabled={busy} 
+                     style={styles.providerButton}>
             <Text style={styles.providerText}>Google</Text>
           </Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel="Facebook" onPress={() => showAppToast('Đăng nhập Facebook chưa được tích hợp.')} disabled={busy} style={styles.providerButton}>
