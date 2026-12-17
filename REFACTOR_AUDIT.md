@@ -182,4 +182,4 @@ Updated `health-reports.tsx` to call these helpers. This pass does not alter the
 
 Added `services/reportFileService.ts` to own HTML/PDF file creation and native sharing. The route retains the loading state and localized success/error alerts. File names, document-directory handling, UTF-8 HTML writing, PDF generation/copy behavior, MIME types, and share-sheet titles are preserved. The route no longer imports the file-system, print, or sharing modules directly.
 
-Validation for this pass is pending the latest Quality Check workflow. No device-level file/share test is claimed.
+The complete Quality Check workflow passed on code commit `971d9eb` (TypeScript, Android bundle export, and Android native config). The following audit-only documentation commit does not change application code. No device-level file/share test is claimed.
