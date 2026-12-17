@@ -2,7 +2,7 @@ import { colors } from '../../../theme';
 import { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { GoogleSignin, isSuccessResponse, statusCodes } from '@react-native-google-signin/google-signin';
+// import { GoogleSignin, isSuccessResponse, statusCodes } from '@react-native-google-signin/google-signin';
 import { AuthFlowLayout, AuthText, authPalette } from '../components/AuthFlowLayout';
 import { AuthField, AuthPrimaryButton, isValidEmail } from '../components/AuthFlowControls';
 import { authStore } from '../stores/authStore';
@@ -15,11 +15,11 @@ const logo = require('../../../assets/healmata-logo.png');
 const googleWebClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ?? '';
 const googleIosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID ?? '';
 
-GoogleSignin.configure({
-  webClientId: googleWebClientId,
-  ...(googleIosClientId ? { iosClientId: googleIosClientId } : {}),
-  offlineAccess: false,
-});
+// GoogleSignin.configure({
+//   webClientId: googleWebClientId,
+//   ...(googleIosClientId ? { iosClientId: googleIosClientId } : {}),
+//   offlineAccess: false,
+// });
 
 function errorMessage(error: unknown) {
   const code = error && typeof error === 'object' && 'code' in error
@@ -73,39 +73,39 @@ export function LoginScreen() {
     }
   };
 
-  const loginWithGoogle = async () => {
-    if (!googleWebClientId) {
-      showAppToast('Chưa cấu hình Google OAuth. Vui lòng thiết lập EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID.');
-      return;
-    }
+  // const loginWithGoogle = async () => {
+  //   if (!googleWebClientId) {
+  //     showAppToast('Chưa cấu hình Google OAuth. Vui lòng thiết lập EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID.');
+  //     return;
+  //   }
 
-    setBusy(true);
-    try {
-      await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
-      const response = await GoogleSignin.signIn();
-      if (!isSuccessResponse(response)) return;
-      const identityToken = response.data.idToken;
-      if (!identityToken) {
-        showAppToast('Google không trả về ID token. Vui lòng kiểm tra cấu hình OAuth Client ID.');
-        return;
-      }
-      await authStore.socialLogin('google', identityToken);
-      finishLogin();
-    } catch (error) {
-      const code = error && typeof error === 'object' && 'code' in error
-        ? String((error as { code?: string }).code ?? '') : '';
-      if (code === statusCodes.SIGN_IN_CANCELLED) return;
-      if (code === statusCodes.IN_PROGRESS) {
-        showAppToast('Đang xử lý đăng nhập Google. Vui lòng đợi.');
-      } else if (code === statusCodes.PLAY_SERVICES_NOT_AVAILABLE) {
-        showAppToast('Thiết bị chưa có Google Play Services hoặc cần cập nhật.');
-      } else {
-        showAppToast(errorMessage(error));
-      }
-    } finally {
-      setBusy(false);
-    }
-  };
+  //   setBusy(true);
+  //   try {
+  //     await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
+  //     const response = await GoogleSignin.signIn();
+  //     if (!isSuccessResponse(response)) return;
+  //     const identityToken = response.data.idToken;
+  //     if (!identityToken) {
+  //       showAppToast('Google không trả về ID token. Vui lòng kiểm tra cấu hình OAuth Client ID.');
+  //       return;
+  //     }
+  //     await authStore.socialLogin('google', identityToken);
+  //     finishLogin();
+  //   } catch (error) {
+  //     const code = error && typeof error === 'object' && 'code' in error
+  //       ? String((error as { code?: string }).code ?? '') : '';
+  //     if (code === statusCodes.SIGN_IN_CANCELLED) return;
+  //     if (code === statusCodes.IN_PROGRESS) {
+  //       showAppToast('Đang xử lý đăng nhập Google. Vui lòng đợi.');
+  //     } else if (code === statusCodes.PLAY_SERVICES_NOT_AVAILABLE) {
+  //       showAppToast('Thiết bị chưa có Google Play Services hoặc cần cập nhật.');
+  //     } else {
+  //       showAppToast(errorMessage(error));
+  //     }
+  //   } finally {
+  //     setBusy(false);
+  //   }
+  // };
 
   return (
     <AuthFlowLayout showLogo={false}>
