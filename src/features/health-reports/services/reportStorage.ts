@@ -13,7 +13,7 @@ export const reportDemoSeedStorageKey = (profileId: string): string =>
  */
 export async function readStoredJson<T>(key: string, fallback: T): Promise<T> {
   const raw = await SecureStore.getItemAsync(key);
-  return raw === null ? fallback : (JSON.parse(raw) as T);
+  return raw === null || raw.length === 0 ? fallback : (JSON.parse(raw) as T);
 }
 
 /** Serializes and writes a JSON value using the shared storage convention. */
