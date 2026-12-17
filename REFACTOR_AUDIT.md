@@ -177,3 +177,9 @@ Extended `services/reportFactory.ts`:
 - Moves first-visit sample report creation (including the two existing sample IDs, fixed creation timestamp, period, timezone, source rows, and aggregate calculations) out of the route.
 
 Updated `health-reports.tsx` to call these helpers. This pass does not alter the UI, copy, report schema, validation messages, report formulas, storage keys, or navigation. Device/emulator regression remains outstanding.
+
+### Flow 12 – file creation and sharing extraction (third pass)
+
+Added `services/reportFileService.ts` to own HTML/PDF file creation and native sharing. The route retains the loading state and localized success/error alerts. File names, document-directory handling, UTF-8 HTML writing, PDF generation/copy behavior, MIME types, and share-sheet titles are preserved. The route no longer imports the file-system, print, or sharing modules directly.
+
+Validation for this pass is pending the latest Quality Check workflow. No device-level file/share test is claimed.
