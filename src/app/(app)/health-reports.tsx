@@ -287,51 +287,101 @@ export default function HealthReportsScreen() {
   const renderReport = (report: ReportSnapshot, preview = false) => {
     const data = report.ai;
     const comparison = data.sleepCount >= 3 && report.previous.sleepCount >= 3 && data.sleep !== null && report.previous.sleep !== null
-      ? (en ? `Average sleep changed by ${number(data.sleep - report.previous.sleep, en)} hours compared with the previous period.` : `Thời lượng ngủ trung bình thay đổi ${number(data.sleep - report.previous.sleep, en)} giờ so với kỳ trước.`)
-      : (en ? 'Not enough records for a reliable comparison.' : 'Chưa đủ dữ liệu để so sánh đáng tin cậy.');
+      ? (en ? `Average self-reported sleep changed by ${number(data.sleep - report.previous.sleep, en)} hours compared with the previous equal-length period.` : `Thời lượng ngủ trung bình thay đổi ${number(data.sleep - report.previous.sleep, en)} giờ so với kỳ trước có cùng độ dài.`)
+      : (en ? 'At least 3 days of sleep answers in each period are needed for this sample comparison.' : 'Cần ít nhất 3 ngày trả lời về giấc ngủ ở mỗi kỳ để hiển thị so sánh mẫu.');
+    const symptomCount = (key: string) => data.daily.filter(day => day.symptoms.includes(key)).length;
+    const chart = (label: string, key: 'sleepHours' | 'feeling', max: number, color: string) => {
+      const points = data.daily.filter(day => typeof day.answers[key] === 'number');
+      return <View style={styles.chartBlock}>
+        <Text style={styles.chartTitle}>{label}</Text>
+        <View style={styles.lineChart}>
+          {[0, 1, 2].map(row => <View key={row} style={styles.chartGridLine}/>)}
+          {points.slice(-30).map((point, index) => <View key={point.date} style={styles.lineChartPointWrap}>
+            <View style={[styles.lineChartPoint, { bottom: `${Math.max(2, Math.min(98, ((point.answers[key] as number) / max) * 100))}%`, backgroundColor: color }]}/>
+          </View>)}
+        </View>
+        <View style={styles.chartDateRow}><Text style={styles.chartAxis}>{points[0]?.date.slice(5) || '—'}</Text><Text style={styles.chartAxis}>{points[points.length - 1]?.date.slice(5) || '—'}</Text></View>
+      </View>;
+    };
+    const symptomRows = [
+      { label: en ? 'Headache' : 'Đau đầu', count: symptomCount('headache') },
+      { label: en ? 'Fatigue' : 'Mệt mỏi', count: symptomCount('fatigue') },
+      { label: en ? 'Other discomfort' : 'Khó chịu khác', count: symptomCount('other') },
+    ];
     return <>
-      <View style={styles.reportHeading}><Text style={styles.eyebrow}>{en ? 'DEMO · STATIC DATA' : 'BẢN DEMO · DỮ LIỆU TĨNH'}</Text><Text style={styles.reportTitle}>{en ? 'Your health overview' : 'Tổng quan sức khỏe của bạn'}</Text><Text style={styles.note}>{formatDate(report.from, en)} – {formatDate(report.to, en)} · {report.periodDays} {en ? 'days' : 'ngày'}</Text></View>
-      <AppCard variant="soft">
-        <Text style={styles.cardTitle}>{en ? 'Overview' : 'Tổng quan'}</Text>
-        <Text style={styles.bodyText}>{en ? `There are ${data.records} health check-ins across ${data.covered} recorded days in this ${report.periodDays}-day period.` : `Có ${data.records} lượt hỏi đáp sức khỏe trong ${data.covered} ngày có dữ liệu thuộc kỳ ${report.periodDays} ngày.`}</Text>
-        {metricRow(en ? 'Average sleep' : 'Thời lượng ngủ trung bình', data.sleep === null ? '—' : `${number(data.sleep, en)} ${en ? 'hours' : 'giờ'}`)}
-        {metricRow(en ? 'Headache days' : 'Số ngày đau đầu', String(data.headaches))}
-        {metricRow(en ? 'Fatigue days' : 'Số ngày mệt mỏi', String(data.fatigue))}
-        {metricRow(en ? 'Data coverage' : 'Mức độ bao phủ dữ liệu', `${data.covered}/${report.periodDays}`)}
+      <View style={styles.reportHeading}>
+        <Text style={styles.eyebrow}>{en ? 'SIMULATED AI · SAMPLE DATA' : 'AI MÔ PHỎNG · DỮ LIỆU MẪU'}</Text>
+        <Text style={styles.reportTitle}>{en ? 'AI health report' : 'Báo cáo sức khỏe AI'}</Text>
+        <Text style={styles.note}>{formatDate(report.from, en)} – {formatDate(report.to, en)} · {report.periodDays} {en ? 'days' : 'ngày'}</Text>
+      </View>
+      <AppCard><Text style={styles.cardTitle}>{en ? 'Overview for this period' : 'Tổng quan trong kỳ'}</Text>
+        <Text style={styles.bodyText}>{en
+          ? `Across the selected ${report.periodDays} days, you have ${data.records} check-ins on ${data.covered} days. The sections below summarize the saved answers.`
+          : `Trong ${report.periodDays} ngày được chọn, bạn có ${data.records} lượt hỏi đáp trên ${data.covered} ngày. Các nội dung bên dưới được tổng hợp từ những câu trả lời đã lưu.`}</Text>
+        {!data.records ? <Text style={styles.note}>{en ? 'There are no answers in this time period.' : 'Chưa có câu trả lời trong khoảng thời gian này.'}</Text> : null}
+        <Text style={styles.fieldLabel}>{en ? 'Key findings' : 'Điểm đáng chú ý'}</Text>
+        {data.sleep !== null ? <Text style={styles.bodyText}>{en
+          ? `Average self-reported sleep was ${number(data.sleep, en)} hours from ${data.sleepCount} days with answers.`
+          : `Thời lượng ngủ tự báo trung bình ${number(data.sleep, en)} giờ từ ${data.sleepCount} ngày trả lời.`}</Text> : null}
+        <Text style={styles.bodyText}>{en ? `Headaches were reported on ${data.headaches} days with data.` : `Có ghi nhận đau đầu trong ${data.headaches} ngày có dữ liệu.`}</Text>
+        <Text style={styles.bodyText}>{en ? `Fatigue was reported on ${data.fatigue} days with data.` : `Có ghi nhận mệt mỏi trong ${data.fatigue} ngày có dữ liệu.`}</Text>
+        <Text style={styles.fieldLabel}>{en ? 'Current focus' : 'Trọng tâm theo dõi'}</Text>
+        <Text style={styles.bodyText}>{en ? 'Keep recording how you feel, your sleep and symptoms to compare periods.' : 'Tiếp tục ghi cảm nhận, giấc ngủ và biểu hiện để có thể đối chiếu giữa các kỳ.'}</Text>
       </AppCard>
       {renderScore(data)}
-      <AppCard variant="soft">
-        <Text style={styles.cardTitle}>{en ? 'Trends and observations' : 'Xu hướng và ghi nhận'}</Text>
-        {metricRow(en ? 'Average energy' : 'Năng lượng trung bình', number(average(data.daily.map(day => day.answers.feeling)), en) + ' / 5')}
-        {metricRow(en ? 'Average sleep quality' : 'Chất lượng giấc ngủ TB', number(average(data.daily.map(day => day.answers.sleepQuality)), en) + ' / 5')}
-        {metricRow(en ? 'Average stress' : 'Mức căng thẳng TB', number(average(data.daily.map(day => day.answers.stress)), en) + ' / 5')}
-        {metricRow(en ? 'Stress + symptom days' : 'Ngày căng thẳng kèm biểu hiện', String(data.cooccurrence))}
+      <AppCard><Text style={styles.cardTitle}>{en ? 'Trends over time' : 'Xu hướng theo thời gian'}</Text>
+        {chart(en ? 'Self-reported sleep duration' : 'Thời lượng ngủ tự báo', 'sleepHours', 10, '#128775')}
+        {chart(en ? 'Self-reported well-being · scale 1–5' : 'Cảm nhận tự báo · thang 1–5', 'feeling', 5, '#70B9C4')}
+        <Text style={styles.fieldLabel}>{en ? 'Days with reported symptoms' : 'Số ngày ghi nhận biểu hiện'}</Text>
+        {symptomRows.map(item => <View key={item.label} style={styles.symptomRow}>
+          <View style={styles.metricRow}><Text style={styles.metricLabel}>{item.label}</Text><Text style={styles.metricValue}>{item.count}</Text></View>
+          <View style={styles.barTrack}><View style={[styles.barFill, { width: `${Math.min(100, item.count / Math.max(1, report.periodDays) * 100)}%` }]}/></View>
+        </View>)}
         <Text style={styles.bodyText}>{comparison}</Text>
-        <Text style={styles.note}>{en ? 'Dates without records are left blank; they are not treated as zero or connected into a continuous trend.' : 'Ngày không có ghi nhận được để trống, không tính bằng 0 và không nối thành xu hướng liên tục.'}</Text>
-        <Text style={styles.fieldLabel}>{en ? 'Sleep duration by day' : 'Thời lượng ngủ theo ngày'}</Text>
-        <View style={styles.chartBars}>{data.daily.slice(-14).map(day => <View key={`sleep-${day.date}`} style={styles.chartColumn}><View style={styles.chartTrack}><View style={[styles.chartBar, { height: `${Math.max(3, Math.min(100, ((day.answers.sleepHours || 0) / 10) * 100))}%` }]}/></View><Text style={styles.chartAxis}>{day.date.slice(8)}</Text></View>)}</View>
-        <Text style={styles.fieldLabel}>{en ? 'Energy by day' : 'Năng lượng theo ngày'}</Text>
-        <View style={styles.chartBars}>{data.daily.slice(-14).map(day => <View key={`energy-${day.date}`} style={styles.chartColumn}><View style={styles.chartTrack}><View style={[styles.chartBarAlt, { height: `${Math.max(3, Math.min(100, ((day.answers.feeling || 0) / 5) * 100))}%` }]}/></View><Text style={styles.chartAxis}>{day.date.slice(8)}</Text></View>)}</View>
-      </AppCard>
-      <AppCard variant="soft"><Text style={styles.cardTitle}>{en ? 'Symptoms and signals' : 'Biểu hiện và tín hiệu'}</Text>
-        {metricRow(en ? 'Headache days' : 'Số ngày đau đầu', String(data.headaches))}
-        {metricRow(en ? 'Fatigue days' : 'Số ngày mệt mỏi', String(data.fatigue))}
-        {metricRow(en ? 'Stress + symptom days' : 'Ngày căng thẳng kèm biểu hiện', String(data.cooccurrence))}
-        <Text style={styles.note}>{en ? 'Signals are descriptive patterns in the selected snapshot, not medical predictions.' : 'Các tín hiệu chỉ mô tả mẫu xuất hiện trong snapshot đã chọn, không phải dự đoán y khoa.'}</Text>
+        <Text style={styles.note}>{en ? 'Missing days remain empty. Averages use valid answers within the selected period.' : 'Ngày trống được giữ nguyên. Các số trung bình dùng những câu trả lời hợp lệ trong kỳ.'}</Text>
       </AppCard>
       {!preview && <>
-        <AppCard variant="soft"><Text style={styles.cardTitle}>{en ? 'Factors that appear together' : 'Yếu tố cùng xuất hiện'}</Text>
-          <Text style={styles.bodyText}>{en ? `${data.cooccurrence} recorded day(s) included both a symptom and a stress score of 4 or higher.` : `${data.cooccurrence} ngày ghi nhận đồng thời có biểu hiện và mức căng thẳng từ 4 trở lên.`}</Text>
+        <AppCard><Text style={styles.cardTitle}>{en ? 'Signals to follow up' : 'Tín hiệu cần theo dõi'}</Text>
+          <Text style={styles.bodyText}>{en ? 'Compare symptom days with self-reported sleep and stress in the source table.' : 'Đối chiếu các ngày có biểu hiện với giấc ngủ và mức căng thẳng tự báo trong bảng nguồn.'}</Text>
+          <Text style={styles.fieldLabel}>{en ? 'What to track next' : 'Theo dõi trong kỳ tới'}</Text>
+          <Text style={styles.bodyText}>{en ? 'If a symptom recurs, record its time and discomfort level to provide more context when speaking with a professional.' : 'Ghi lại thời điểm và mức khó chịu nếu biểu hiện lặp lại, để bổ sung thông tin khi trao đổi với chuyên gia.'}</Text>
+          <Text style={styles.note}>{en ? 'AI content and scores are simulated from fictional data to test the report interface and flow.' : 'Nội dung AI và điểm số đang được mô phỏng từ dữ liệu giả để thử giao diện và luồng báo cáo.'}</Text>
         </AppCard>
-        <AppCard variant="soft"><Text style={styles.cardTitle}>{en ? 'Suggested plan' : 'Kế hoạch gợi ý'}</Text>
-          <Text style={styles.bodyText}>{en ? 'Short term: keep a regular sleep schedule and record daily energy and symptoms. Long term: review recurring patterns with a qualified healthcare professional.' : 'Ngắn hạn: duy trì giờ ngủ ổn định, ghi nhận năng lượng và biểu hiện hằng ngày. Dài hạn: trao đổi với nhân viên y tế nếu các mẫu biểu hiện lặp lại.'}</Text>
-          <Text style={styles.note}>{en ? 'General wellbeing guidance for prototype demonstration only.' : 'Gợi ý chăm sóc sức khỏe tổng quát chỉ dùng minh họa prototype.'}</Text>
+        <AppCard><Text style={styles.cardTitle}>{en ? 'Co-occurring factors' : 'Yếu tố xuất hiện cùng nhau'}</Text>
+          <Text style={styles.bodyText}>{en
+            ? `On ${data.cooccurrence} days, a symptom was reported alongside self-reported stress of 4 or 5. These observations occurred together in the data.`
+            : `Trong ${data.cooccurrence} ngày, biểu hiện được ghi cùng mức căng thẳng tự báo 4 hoặc 5. Hai thông tin này cùng xuất hiện trong dữ liệu.`}</Text>
+          <Text style={styles.note}>{en ? 'More context and professional assessment are needed to explain causes.' : 'Cần thêm thông tin và đánh giá chuyên môn để giải thích nguyên nhân.'}</Text>
         </AppCard>
-        <AppCard variant="soft"><Text style={styles.cardTitle}>{en ? 'Professional follow-up' : 'Định hướng trao đổi với chuyên gia'}</Text>
-          <Text style={styles.bodyText}>{en ? 'Bring this report and the original records to your healthcare professional. Discuss symptom frequency, sleep changes and stress patterns.' : 'Bạn có thể mang báo cáo cùng dữ liệu ghi nhận gốc để trao đổi với nhân viên y tế về tần suất biểu hiện, thay đổi giấc ngủ và mức căng thẳng.'}</Text>
+        <AppCard><Text style={styles.cardTitle}>{en ? 'Personal tracking plan' : 'Kế hoạch theo dõi cá nhân'}</Text>
+          <Text style={styles.fieldLabel}>{en ? 'Over the next 7 days' : 'Trong 7 ngày tới'}</Text>
+          <Text style={styles.bodyText}>• {en ? 'Choose a convenient time to complete a daily check-in.' : 'Chọn một thời điểm thuận tiện để hoàn thành lượt hỏi đáp hằng ngày.'}</Text>
+          <Text style={styles.bodyText}>• {en ? 'Record when a symptom appears and how uncomfortable it feels.' : 'Ghi thêm thời điểm xuất hiện và mức khó chịu của biểu hiện bạn muốn theo dõi.'}</Text>
+          <Text style={styles.fieldLabel}>{en ? 'Longer-term tracking' : 'Theo dõi dài hơn'}</Text>
+          <Text style={styles.bodyText}>• {en ? 'Compare 30-, 60- and 90-day reports as data becomes available.' : 'So sánh báo cáo 30, 60 và 90 ngày khi có đủ dữ liệu.'}</Text>
+          <Text style={styles.bodyText}>• {en ? 'Choose the changes and questions you would like to discuss with a doctor.' : 'Chọn những thay đổi và câu hỏi bạn muốn trao đổi với bác sĩ.'}</Text>
+        </AppCard>
+        <AppCard><Text style={styles.cardTitle}>{en ? 'Expert consultation' : 'Trao đổi cùng chuyên gia'}</Text>
+          <Text style={styles.bodyText}>{en ? 'Choose a doctor and select which data to share before your consultation.' : 'Bạn có thể chọn bác sĩ và chủ động chọn dữ liệu chia sẻ trước buổi tư vấn.'}</Text>
+          <View style={styles.expertRow}><View style={styles.expertAvatar}><Text style={styles.expertInitial}>BS</Text></View><View style={{ flex: 1 }}><Text style={styles.optionTitle}>{en ? 'Doctor selection' : 'Lựa chọn bác sĩ'}</Text><Text style={styles.note}>{en ? 'Illustrative doctor profiles are shown in the prototype.' : 'Hồ sơ bác sĩ minh họa được thể hiện trong prototype.'}</Text></View></View>
+          <Pressable style={styles.secondary} onPress={() => Alert.alert(en ? 'Appointments' : 'Lịch tư vấn', en ? 'Doctor selection is a prototype placeholder.' : 'Chức năng chọn bác sĩ đang là dữ liệu minh họa của prototype.')}><Text style={styles.secondaryText}>{en ? 'View appointments' : 'Xem lịch tư vấn'}</Text></Pressable>
+        </AppCard>
+        <AppCard><Text style={styles.cardTitle}>{en ? 'Your health, going forward' : 'Sức khỏe của bạn trong thời gian tới'}</Text>
+          <Text style={styles.bodyText}>{en ? 'Keep recording to give future reports more context. Each saved report retains the data captured when it was created.' : 'Tiếp tục ghi nhận để báo cáo kỳ sau có thêm thông tin. Mỗi bản báo cáo đã lưu giữ nguyên dữ liệu tại thời điểm tạo.'}</Text>
+        </AppCard>
+        <AppCard><Text style={styles.cardTitle}>{en ? 'Data and aggregation' : 'Dữ liệu và cách tổng hợp'}</Text>
+          <Text style={styles.bodyText}>{en ? 'Charts use the latest valid answer to each question per day. Symptom-day counts consider all check-ins. The report retains the source entries.' : 'Biểu đồ dùng giá trị hợp lệ gần nhất cho từng câu trong ngày. Số ngày có biểu hiện tính trên toàn bộ lượt trả lời. Bản báo cáo giữ các lượt nguồn.'}</Text>
+          <Text style={styles.bodyText}>{en ? 'The sample score averages sleep quality, well-being, relaxation and activity on a 0–100 scale. The 30-minute activity reference is an illustrative parameter.' : 'Điểm mẫu lấy trung bình của chất lượng ngủ, cảm nhận, mức thư giãn và mức vận động đã quy về 0–100. Mốc vận động 30 phút là tham số minh họa.'}</Text>
+          {metricRow('ID', report.id)}{metricRow('AI', report.aiVersion)}{metricRow('Timezone', 'Asia/Ho_Chi_Minh')}
+          {metricRow(en ? 'Sample check-ins' : 'Lượt hỏi đáp mẫu', String(data.sampleCount))}
+          <View style={styles.sourceTableHeader}><Text style={styles.sourceCell}>{en ? 'Date' : 'Ngày'}</Text><Text style={styles.sourceCell}>{en ? 'Sleep' : 'Ngủ'}</Text><Text style={styles.sourceCell}>{en ? 'Stress' : 'Căng thẳng'}</Text><Text style={styles.sourceCell}>{en ? 'Symptom' : 'Biểu hiện'}</Text></View>
+          {data.daily.map(day => <View key={day.date} style={styles.sourceTableRow}>
+            <Text style={styles.sourceCell}>{day.date.slice(5)}</Text><Text style={styles.sourceCell}>{day.answers.sleepHours ?? '—'}</Text>
+            <Text style={styles.sourceCell}>{day.answers.stress ?? '—'}</Text><Text style={styles.sourceCell}>{day.symptoms.length ? day.symptoms.map(key => key === 'headache' ? (en ? 'Headache' : 'Đau đầu') : key === 'fatigue' ? (en ? 'Fatigue' : 'Mệt mỏi') : (en ? 'Other' : 'Khác')).join(', ') : (day.answers.symptom === 'none' ? (en ? 'None' : 'Không') : '—')}</Text>
+          </View>)}
+          <Text style={styles.note}>{en ? 'Illustrative data only. This report is not a diagnosis.' : 'Dữ liệu minh họa. Báo cáo này không phải chẩn đoán y khoa.'}</Text>
         </AppCard>
       </>}
-
     </>;
   };
 
