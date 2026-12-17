@@ -20,11 +20,11 @@ import { healthEntriesStorageKey } from '../../features/health/storageKeys';
 
 import type { Aggregate, HealthEntry, ReportSnapshot, ReportMode } from '../../features/health-reports/types/reportTypes';
 import { aggregate } from '../../features/health-reports/services/reportAnalytics';
-import { createReportSnapshot } from '../../features/health-reports/services/reportFactory';
+import { createInitialDemoReports, createReportSnapshot } from '../../features/health-reports/services/reportFactory';
+import { markProcessingReportsReady, reportPeriods, validateReportDateRange } from '../../features/health-reports/services/reportWorkflow';
 import { buildReportHtml } from '../../features/health-reports/services/reportExport';
 import { readStoredJson, reportDemoSeedStorageKey, reportStorageKey, writeStoredJson } from '../../features/health-reports/services/reportStorage';
 type Mode = ReportMode;
-const periods = [3, 7, 30, 60, 90];
 const DEMO_DATE = '2026-10-28';
 
 const formatDate = (value: string, en: boolean) => { const [year, month, day] = value.split('-'); return en ? `${month}/${day}/${year}` : `${day}/${month}/${year}`; };
@@ -87,19 +87,7 @@ export default function HealthReportsScreen() {
       }
       let savedReports = Array.isArray(parsedReports) ? parsedReports : [];
       if (!savedReports.length && merged.length && !isShared) {
-        const days = 30, to = DEMO_DATE, start = addCalendarDays(to, 1 - days), previousStart = addCalendarDays(start, -days);
-        const currentRows = merged.filter(row => row.answers && row.date >= start && row.date <= to);
-        const previousRows = merged.filter(row => row.answers && row.date >= previousStart && row.date < start);
-        const demoReport = {
-          createdAt: '2026-10-28T20:45:00+07:00', subjectId: account,
-          subjectName: user?.fullName || 'Ngọc Mai', periodDays: days, from: start, to, timezone: 'Asia/Ho_Chi_Minh',
-          scope: { health: true, medication: false }, snapshot: currentRows, ai: aggregate(currentRows, start, to, days),
-          previous: aggregate(previousRows, previousStart, addCalendarDays(start, -1), days), aiVersion: 'mock-1', status: 'ready' as const,
-        };
-        savedReports = [
-          { ...demoReport, id: 'RPT-AI-2' },
-          { ...demoReport, id: 'RPT-AI-DEMO-30' },
-        ];
+        savedReports = createInitialDemoReports(merged, account, user?.fullName || 'Ngọc Mai');
         await writeStoredJson(reportStorageKey(account), savedReports);
       }
       setReports(savedReports);
@@ -118,8 +106,8 @@ export default function HealthReportsScreen() {
   const openConfigure=()=>{setDraftPeriod(period);setDraftFrom(addCalendarDays(latestDate,1-period));setDraftTo(latestDate);setIncludeHealth(true);setIncludeMedication(false);setMode('configure');};
   const createReport=async()=>{
     if(!canRead||saving)return;
-    const span=(Date.parse(draftTo+'T12:00:00Z')-Date.parse(draftFrom+'T12:00:00Z'))/86400000+1;
-    if(!periods.includes(draftPeriod)||!Number.isFinite(span)||span!==draftPeriod||draftFrom>draftTo){
+    const rangeError = validateReportDateRange(draftPeriod, draftFrom, draftTo);
+    if (rangeError) {
       Alert.alert(en?'Invalid date range':'Khoảng ngày không hợp lệ',en?`Choose exactly ${draftPeriod} days and ensure the start date is not after the end date.`:`Chọn đúng khoảng ${draftPeriod} ngày và đảm bảo ngày bắt đầu không sau ngày kết thúc.`);return;
     }
     if(!includeHealth){Alert.alert(en?'Select health data':'Chọn dữ liệu sức khỏe',en?'Select health data to create an AI report.':'Chọn dữ liệu sức khỏe để tạo báo cáo AI.');return;}
@@ -130,7 +118,7 @@ export default function HealthReportsScreen() {
     finally{setSaving(false);}
   };
   const pollReports=async()=>{
-    const next=reports.map(report=>report.status==='processing'?{...report,status:'ready' as const}:report);
+    const next = markProcessingReportsReady(reports);
     await writeStoredJson(reportStorageKey(account),next);setReports(next);
     if(selected)setSelected(next.find(report=>report.id===selected.id)||selected);
   };
@@ -329,7 +317,7 @@ export default function HealthReportsScreen() {
                   <Text style={styles.selectValue}>{period} {en ? 'days' : 'ngày'}</Text>
                   <LineIcon name="chevron" size={17} color="#526D63" style={{ transform: [{ rotate: showPeriodOptions ? '270deg' : '90deg' }] }}/>
                 </Pressable>
-                {showPeriodOptions && <View style={styles.selectOptions}>{periods.map(days => <Pressable key={days} style={[styles.selectOption, period === days && styles.selectOptionActive]} onPress={() => selectPeriod(days)}>
+                {showPeriodOptions && <View style={styles.selectOptions}>{reportPeriods.map(days => <Pressable key={days} style={[styles.selectOption, period === days && styles.selectOptionActive]} onPress={() => selectPeriod(days)}>
                   <Text style={[styles.selectOptionText, period === days && styles.selectOptionTextActive]}>{days} {en ? 'days' : 'ngày'}</Text>
                 </Pressable>)}</View>}
                 <View style={styles.coverage}><View style={styles.dot}/><Text style={styles.coverageText}>{en ? `Check-in data on ${summary.covered} / ${summary.days} days` : `${summary.covered} / ${summary.days} ngày có dữ liệu hỏi đáp`}</Text></View>
