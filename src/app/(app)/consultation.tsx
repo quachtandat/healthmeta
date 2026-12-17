@@ -21,6 +21,7 @@ export default function ConsultationScreen() {
   const { language } = useLanguage();
   const en = language === 'en';
   const [showSchedule, setShowSchedule] = useState(false);
+  const [showReview, setShowReview] = useState(false);
   const [patient, setPatient] = useState('Ngọc Mai');
   const [date, setDate] = useState('2026-10-28');
   const [slot, setSlot] = useState('14:30');
@@ -28,7 +29,8 @@ export default function ConsultationScreen() {
   const [consent, setConsent] = useState(false);
 
   const back = () => {
-    if (showSchedule) setShowSchedule(false);
+    if (showReview) setShowReview(false);
+    else if (showSchedule) setShowSchedule(false);
     else if (router.canGoBack()) router.back();
     else router.replace('/health-reports' as Href);
   };
@@ -94,11 +96,22 @@ export default function ConsultationScreen() {
               <View style={[styles.checkbox, consent && styles.checkboxActive]}>{consent ? <Text style={styles.checkmark}>✓</Text> : null}</View>
               <Text style={styles.body}>{en ? 'I have selected the correct patient' : 'Tôi đã xác định đúng người được tư vấn'}</Text>
             </Pressable>
-            <Pressable disabled={!consent || !date.trim()} style={[styles.gradientButton, (!consent || !date.trim()) && styles.disabled]} onPress={() => setShowSchedule(false)}>
+            <Pressable disabled={!consent || !date.trim()} style={[styles.gradientButton, (!consent || !date.trim()) && styles.disabled]} onPress={() => { setShowSchedule(false); setShowReview(true); }}>
               <ImageBackground source={require('../../assets/flow12-button-gradient.png')} resizeMode="stretch" style={styles.gradientFill}>
                 <Text style={styles.gradientText}>{en ? 'Review schedule' : 'Giữ chỗ và xem lại'}</Text>
               </ImageBackground>
             </Pressable>
+          </AppCard>}
+          {showReview && <AppCard>
+            <Text style={styles.cardTitle}>{en ? 'Your held consultation' : 'Lịch đang giữ chỗ'}</Text>
+            <Text style={styles.holdStatus}>{en ? 'Held for 5 minutes' : 'Giữ chỗ trong 5 phút'}</Text>
+            <View style={styles.metric}><Text style={styles.metricLabel}>{en ? 'Doctor' : 'Bác sĩ'}</Text><Text style={styles.metricValue}>{doctor.name}</Text></View>
+            <View style={styles.metric}><Text style={styles.metricLabel}>{en ? 'Patient' : 'Người được tư vấn'}</Text><Text style={styles.metricValue}>{patient}</Text></View>
+            <View style={styles.metric}><Text style={styles.metricLabel}>{en ? 'Date and time' : 'Ngày giờ'}</Text><Text style={styles.metricValue}>{date} · {slot}</Text></View>
+            <View style={styles.metric}><Text style={styles.metricLabel}>{en ? 'Timezone' : 'Múi giờ'}</Text><Text style={styles.metricValue}>Việt Nam · UTC+7</Text></View>
+            <View style={styles.metric}><Text style={styles.metricLabel}>{en ? 'Consultation fee' : 'Phí dịch vụ'}</Text><Text style={styles.metricValue}>{doctor.price}</Text></View>
+            <Text style={styles.body}>{reason}</Text>
+            <Pressable style={styles.secondaryButton} onPress={() => { setShowReview(false); setShowSchedule(true); }}><Text style={styles.secondaryText}>{en ? 'Choose another time' : 'Chọn lại khung giờ'}</Text></Pressable>
           </AppCard>}
         </ScrollView>
       </SafeAreaView>
@@ -131,6 +144,9 @@ const styles = StyleSheet.create({
   gradientButton: { minHeight: 46, borderRadius: 15, overflow: 'hidden', marginTop: 10 },
   gradientFill: { minHeight: 46, width: '100%', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14 },
   gradientText: { color: '#24675E', fontFamily: 'LatoBold', fontSize: 13, lineHeight: 18 },
+  holdStatus:{color:'#9B742C',fontFamily:'LatoBold',fontSize:12,marginBottom:8},
+  secondaryButton:{minHeight:46,borderRadius:15,borderWidth:1,borderColor:'#DFE9E3',backgroundColor:'#FFFFFF',alignItems:'center',justifyContent:'center',paddingHorizontal:14,marginTop:10},
+  secondaryText:{color:'#526B61',fontFamily:'LatoBold',fontSize:13,lineHeight:18},
   label: { color: '#39594B', fontFamily: 'LatoBold', fontSize: 14, lineHeight: 21, marginTop: 14, marginBottom: 8 },
   choiceRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   choice: { minHeight: 38, borderWidth: 1, borderColor: '#B9D7CD', borderRadius: 10, paddingHorizontal: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF' },
