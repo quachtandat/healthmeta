@@ -5,6 +5,7 @@ import * as FileSystem from 'expo-file-system/legacy';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { AppScreenHeader } from '../../components/AppScreenHeader';
 import { AppCard } from '../../components/AppCard';
@@ -87,6 +88,7 @@ export default function HealthReportsScreen() {
   const [draftFrom, setDraftFrom] = useState(dateOffset(DEMO_DATE, -29));
   const [draftTo, setDraftTo] = useState(DEMO_DATE);
   const [showPeriodOptions, setShowPeriodOptions] = useState(false);
+  const [datePicker, setDatePicker] = useState<'from' | 'to' | null>(null);
   const [showSources, setShowSources] = useState(false);
 
   const load = useCallback(async () => {
@@ -164,7 +166,7 @@ export default function HealthReportsScreen() {
     if(!canRead||saving)return;
     const span=(Date.parse(draftTo+'T12:00:00Z')-Date.parse(draftFrom+'T12:00:00Z'))/86400000+1;
     if(!periods.includes(draftPeriod)||!Number.isFinite(span)||span!==draftPeriod||draftTo>DEMO_DATE||draftFrom>draftTo){
-      Alert.alert(en?'Invalid date range':'Khoảng ngày không hợp lệ',en?`Choose exactly ${draftPeriod} days and end no later than 10/27/2026.`:`Chọn đúng khoảng ${draftPeriod} ngày và ngày kết thúc không sau ngày mẫu 27/10/2026.`);return;
+      Alert.alert(en?'Invalid date range':'Khoảng ngày không hợp lệ',en?`Choose exactly ${draftPeriod} days and end no later than 10/27/2026.`:`Chọn đúng khoảng ${draftPeriod} ngày và ngày kết thúc không sau ngày mẫu 28/10/2026.`);return;
     }
     if(!includeHealth){Alert.alert(en?'Select health data':'Chọn dữ liệu sức khỏe',en?'Select health data to create an AI report.':'Chọn dữ liệu sức khỏe để tạo báo cáo AI.');return;}
     setSaving(true);
@@ -363,7 +365,7 @@ export default function HealthReportsScreen() {
   };
   const title = mode === 'analysis' ? (en ? 'AI analysis & reports' : 'Phân tích & báo cáo AI') :
     mode === 'preview' ? (en ? 'Preview AI report' : 'Xem trước báo cáo AI') :
-    mode === 'configure' ? (en ? 'Create AI report' : 'Tạo báo cáo AI') :
+    mode === 'configure' ? (en ? 'Prepare report' : 'Chuẩn bị báo cáo') :
     mode === 'reports' ? (en ? 'Saved reports' : 'Báo cáo đã lưu') :
     mode === 'share' ? (en ? 'Review file before sharing' : 'Xem lại tệp trước khi chia sẻ') :
     (en ? 'AI health report' : 'Báo cáo sức khỏe AI');
@@ -412,7 +414,7 @@ export default function HealthReportsScreen() {
             </>}
             {mode === 'preview' && <>{renderReport(previewReport)}<Pressable style={styles.gradientButton} onPress={openConfigure}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={{ borderRadius: 15 }} style={styles.gradientFill}><Text style={styles.gradientButtonText}>{en ? 'Create AI report' : 'Tạo báo cáo AI'}</Text></ImageBackground></Pressable></>}
             {mode === 'configure' && <>
-              <AppCard><Text style={styles.cardTitle}>{en ? 'Create AI report' : 'Tạo báo cáo AI'}</Text>
+              <AppCard><Text style={styles.cardTitle}>{en ? 'Prepare report' : 'Chuẩn bị báo cáo'}</Text>
                 <Text style={styles.fieldLabel}>{en ? 'Time period' : 'Khoảng thời gian'}</Text>
                 <Pressable style={styles.selectField} onPress={() => setShowPeriodOptions(value => !value)}>
                   <Text style={styles.selectValue}>{draftPeriod} {en ? 'days' : 'ngày'}</Text>
@@ -421,8 +423,25 @@ export default function HealthReportsScreen() {
                 {showPeriodOptions && <View style={styles.selectOptions}>{periods.map(days => <Pressable key={days} style={[styles.selectOption, draftPeriod === days && styles.selectOptionActive]} onPress={() => { setDraftPeriod(days); setDraftFrom(dateOffset(draftTo, 1 - days)); setShowPeriodOptions(false); }}>
                   <Text style={[styles.selectOptionText, draftPeriod === days && styles.selectOptionTextActive]}>{days} {en ? 'days' : 'ngày'}</Text>
                 </Pressable>)}</View>}
-                <Text style={styles.fieldLabel}>{en ? 'From date' : 'Từ ngày'}</Text><TextInput value={draftFrom} onChangeText={setDraftFrom} placeholder="YYYY-MM-DD" style={styles.dateInput} placeholderTextColor="#93A59C"/>
-                <Text style={styles.fieldLabel}>{en ? 'To date' : 'Đến ngày'}</Text><TextInput value={draftTo} onChangeText={setDraftTo} placeholder="YYYY-MM-DD" style={styles.dateInput} placeholderTextColor="#93A59C"/>
+                <Text style={styles.fieldLabel}>{en ? 'From date' : 'Từ ngày'}</Text>
+                <Pressable accessibilityRole="button" accessibilityLabel={en ? 'Choose start date' : 'Chọn ngày bắt đầu'} style={styles.datePickerField} onPress={() => setDatePicker('from')}>
+                  <Text style={styles.datePickerValue}>{formatDate(draftFrom, en)}</Text><LineIcon name="calendar" size={19} color="#526D63"/>
+                </Pressable>
+                <Text style={styles.fieldLabel}>{en ? 'To date' : 'Đến ngày'}</Text>
+                <Pressable accessibilityRole="button" accessibilityLabel={en ? 'Choose end date' : 'Chọn ngày kết thúc'} style={styles.datePickerField} onPress={() => setDatePicker('to')}>
+                  <Text style={styles.datePickerValue}>{formatDate(draftTo, en)}</Text><LineIcon name="calendar" size={19} color="#526D63"/>
+                </Pressable>
+                {datePicker && <DateTimePicker value={new Date(`${datePicker === 'from' ? draftFrom : draftTo}T12:00:00`)} mode="date" display="default" maximumDate={new Date(`${DEMO_DATE}T12:00:00`)} minimumDate={datePicker === 'to' ? new Date(`${draftFrom}T12:00:00`) : undefined} onChange={(event, selectedDate) => {
+                  if (event.type === 'dismissed') { setDatePicker(null); return; }
+                  if (selectedDate) {
+                    const value = `${selectedDate.getFullYear()}-${String(selectedDate.getMonth()+1).padStart(2,'0')}-${String(selectedDate.getDate()).padStart(2,'0')}`;
+                    if (datePicker === 'from') {
+                      setDraftFrom(value);
+                      if (value > draftTo) setDraftTo(value);
+                    } else setDraftTo(value);
+                  }
+                  setDatePicker(null);
+                }}/ >}
                 <Text style={styles.fieldLabel}>{en ? 'Report contents' : 'Nội dung đưa vào báo cáo'}</Text>
                 <Pressable style={styles.optionRow} onPress={() => setIncludeHealth(value => !value)}><View style={[styles.checkbox, includeHealth && styles.checkboxSelected]}>{includeHealth ? <Text style={styles.checkmark}>✓</Text> : null}</View><Text style={styles.optionTitle}>{en ? 'Health answers and measurements' : 'Câu trả lời và số đo sức khỏe'}</Text></Pressable>
                 <Pressable style={styles.optionRow} onPress={() => setIncludeMedication(value => !value)}><View style={[styles.checkbox, includeMedication && styles.checkboxSelected]}>{includeMedication ? <Text style={styles.checkmark}>✓</Text> : null}</View><Text style={styles.optionTitle}>{en ? 'Include medication schedules and self-reports' : 'Thêm lịch thuốc và ghi nhận tự báo'}</Text></Pressable>
@@ -487,8 +506,10 @@ const styles = StyleSheet.create({
   secondary:{minHeight:46,borderRadius:15,borderWidth:1,borderColor:'#DFE9E3',backgroundColor:'#EDF5EF',alignItems:'center',justifyContent:'center',paddingHorizontal:14,marginTop:10},
   secondaryText:{fontFamily:'LatoBold',fontSize:13,lineHeight:18,color:'#285E4C'},
   gradientButton:{alignSelf:'stretch',height:46,minHeight:46,borderRadius:15,alignItems:'stretch',justifyContent:'center',padding:0,marginTop:10,overflow:'hidden'},
-  gradientButtonText:{fontFamily:'LatoBold',fontSize:13,lineHeight:18,color:'#24675E',textAlign:'center'},
-  gradientFill:{position:'absolute',top:0,right:0,bottom:0,left:0,alignItems:'center',justifyContent:'center',paddingHorizontal:14},
+  gradientButtonText:{fontFamily:'LatoBold',fontSize:14,lineHeight:20,color:'#FFFFFF',textAlign:'center'},
+  gradientFill:{position:'absolute',top:0,right:0,bottom:0,left:0,backgroundColor:'#087B68',alignItems:'center',justifyContent:'center',paddingHorizontal:14},
+  datePickerField:{minHeight:47,borderWidth:1,borderColor:'#DFE9E2',borderRadius:13,backgroundColor:'#FFFFFF',paddingHorizontal:13,flexDirection:'row',alignItems:'center',justifyContent:'space-between'},
+  datePickerValue:{fontFamily:'LatoRegular',fontSize:15,lineHeight:21,color:'#334844'},
   reportHeading:{marginHorizontal:2,marginVertical:16},eyebrow:{fontFamily:'LatoBold',fontSize:12,lineHeight:18,letterSpacing:1,color:'#286653',marginBottom:8},
   reportTitle:{fontFamily:'LatoBold',fontSize:24,lineHeight:31,color:'#29483E'},
   scoreLayout:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:18},
