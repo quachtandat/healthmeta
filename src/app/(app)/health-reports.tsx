@@ -414,7 +414,7 @@ export default function HealthReportsScreen() {
             </>}
             {mode === 'preview' && <>{renderReport(previewReport)}<Pressable style={styles.gradientButton} onPress={openConfigure}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={{ borderRadius: 15 }} style={styles.gradientFill}><Text style={styles.aiReportButtonText}>{en ? 'Create AI report' : 'Tạo báo cáo AI'}</Text></ImageBackground></Pressable></>}
             {mode === 'configure' && <>
-              <AppCard><Text style={styles.cardTitle}>{en ? 'Prepare report' : 'Chuẩn bị báo cáo'}</Text>
+              <AppCard><Text style={styles.cardTitle}>{en ? 'Create AI report' : 'Tạo báo cáo AI'}</Text>
                 <Text style={styles.fieldLabel}>{en ? 'Time period' : 'Khoảng thời gian'}</Text>
                 <Pressable style={styles.selectField} onPress={() => setShowPeriodOptions(value => !value)}>
                   <Text style={styles.selectValue}>{draftPeriod} {en ? 'days' : 'ngày'}</Text>
@@ -425,11 +425,11 @@ export default function HealthReportsScreen() {
                 </Pressable>)}</View>}
                 <Text style={styles.fieldLabel}>{en ? 'From date' : 'Từ ngày'}</Text>
                 <Pressable accessibilityRole="button" accessibilityLabel={en ? 'Choose start date' : 'Chọn ngày bắt đầu'} style={styles.datePickerField} onPress={() => setDatePicker('from')}>
-                  <Text style={styles.datePickerValue}>{formatDate(draftFrom, en)}</Text><LineIcon name="calendar" size={19} color="#526D63"/>
+                  <Text style={styles.datePickerValue}>{formatDate(draftFrom, en)}</Text><View style={styles.calendarIcon}><View style={styles.calendarTop}/><View style={styles.calendarGrid}><View style={styles.calendarDot}/><View style={styles.calendarDot}/><View style={styles.calendarDot}/><View style={styles.calendarDot}/></View></View>
                 </Pressable>
                 <Text style={styles.fieldLabel}>{en ? 'To date' : 'Đến ngày'}</Text>
                 <Pressable accessibilityRole="button" accessibilityLabel={en ? 'Choose end date' : 'Chọn ngày kết thúc'} style={styles.datePickerField} onPress={() => setDatePicker('to')}>
-                  <Text style={styles.datePickerValue}>{formatDate(draftTo, en)}</Text><LineIcon name="calendar" size={19} color="#526D63"/>
+                  <Text style={styles.datePickerValue}>{formatDate(draftTo, en)}</Text><View style={styles.calendarIcon}><View style={styles.calendarTop}/><View style={styles.calendarGrid}><View style={styles.calendarDot}/><View style={styles.calendarDot}/><View style={styles.calendarDot}/><View style={styles.calendarDot}/></View></View>
                 </Pressable>
                 {datePicker && <DateTimePicker value={new Date(`${datePicker === 'from' ? draftFrom : draftTo}T12:00:00`)} mode="date" display="default" minimumDate={datePicker === 'to' ? new Date(`${draftFrom}T12:00:00`) : undefined} onChange={(event, selectedDate) => {
                   if (event.type === 'dismissed') { setDatePicker(null); return; }
@@ -446,8 +446,8 @@ export default function HealthReportsScreen() {
                 <Pressable style={styles.optionRow} onPress={() => setIncludeHealth(value => !value)}><View style={[styles.checkbox, includeHealth && styles.checkboxSelected]}>{includeHealth ? <Text style={styles.checkmark}>✓</Text> : null}</View><Text style={styles.optionTitle}>{en ? 'Health answers and measurements' : 'Câu trả lời và số đo sức khỏe'}</Text></Pressable>
                 <Pressable style={styles.optionRow} onPress={() => setIncludeMedication(value => !value)}><View style={[styles.checkbox, includeMedication && styles.checkboxSelected]}>{includeMedication ? <Text style={styles.checkmark}>✓</Text> : null}</View><Text style={styles.optionTitle}>{en ? 'Include medication schedules and self-reports' : 'Thêm lịch thuốc và ghi nhận tự báo'}</Text></Pressable>
               </AppCard>
-              <Text style={styles.note}>{en ? 'Saved reports retain a snapshot of the selected source records.' : 'Bản báo cáo đã lưu giữ nguyên snapshot của các dữ liệu nguồn được chọn.'}</Text>
               <Pressable disabled={saving} style={[styles.gradientButton, saving && styles.disabled]} onPress={() => void createReport()}><View style={styles.gradientFill}><Text style={styles.gradientButtonText}>{saving ? (en ? 'Saving…' : 'Đang lưu…') : (en ? 'Create report' : 'Tạo báo cáo')}</Text></View></Pressable>
+              <Text style={styles.reportRetentionNote}>{en ? 'Saved reports retain their original data and content. Create a new report to include updated data.' : 'Bản đã lưu giữ nguyên dữ liệu và nội dung. Tạo báo cáo mới để lấy dữ liệu vừa cập nhật.'}</Text>
             </>}
             {mode === 'reports' && <>
               <Pressable style={styles.gradientButton} onPress={openConfigure}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={{ borderRadius: 15 }} style={styles.gradientFill}><Text style={styles.aiReportButtonText}>{en ? 'Create AI report' : 'Tạo báo cáo AI'}</Text></ImageBackground></Pressable>
@@ -511,6 +511,8 @@ const styles = StyleSheet.create({
   gradientFill:{position:'absolute',top:0,right:0,bottom:0,left:0,backgroundColor:'#087B68',alignItems:'center',justifyContent:'center',paddingHorizontal:14},
   datePickerField:{minHeight:47,borderWidth:1,borderColor:'#DFE9E2',borderRadius:13,backgroundColor:'#FFFFFF',paddingHorizontal:13,flexDirection:'row',alignItems:'center',justifyContent:'space-between'},
   datePickerValue:{fontFamily:'LatoRegular',fontSize:15,lineHeight:21,color:'#334844'},
+  calendarIcon:{width:19,height:19,borderWidth:1.5,borderColor:'#526D63',borderRadius:4,overflow:'hidden'},calendarTop:{height:5,borderBottomWidth:1.2,borderBottomColor:'#526D63',backgroundColor:'#E8F2EC'},calendarGrid:{flex:1,flexDirection:'row',flexWrap:'wrap',justifyContent:'space-evenly',alignContent:'space-evenly',paddingHorizontal:2},calendarDot:{width:3,height:3,borderRadius:1,backgroundColor:'#526D63'},
+  reportRetentionNote:{fontFamily:'LatoRegular',fontSize:12,lineHeight:18,color:'#738781',textAlign:'center',marginTop:8,marginBottom:4,paddingHorizontal:8},
   reportHeading:{marginHorizontal:2,marginVertical:16},eyebrow:{fontFamily:'LatoBold',fontSize:12,lineHeight:18,letterSpacing:1,color:'#286653',marginBottom:8},
   reportTitle:{fontFamily:'LatoBold',fontSize:24,lineHeight:31,color:'#29483E'},
   scoreLayout:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:18},
