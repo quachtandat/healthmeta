@@ -30,7 +30,7 @@ export function createHealthDemoRecords<TAnswers extends object>(
       metric: 'AI hỏi đáp',
       value: 'Lượt hỏi đáp sức khỏe',
       unit: '',
-      date: dateOffset(baseDate, index - 179),
+      date: addCalendarDays(baseDate, index - 179),
       time: '20:30',
       source: 'Dữ liệu mẫu',
       actor,
@@ -42,7 +42,7 @@ export function createHealthDemoRecords<TAnswers extends object>(
   return rows;
 }
 
-function dateOffset(date: string, offset: number): string {
+export function addCalendarDays(date: string, offset: number): string {
   const value = new Date(`${date}T12:00:00Z`);
   value.setUTCDate(value.getUTCDate() + offset);
   return value.toISOString().slice(0, 10);
