@@ -14,7 +14,7 @@ import { LineIcon } from '../../components/LineIcon';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 import { useAuthStore } from '../../features/auth/stores/authStore';
 import { useLanguage } from '../../i18n/LanguageProvider';
-import { createHealthDemoRecords } from '../../features/health/utils/healthDemoData';
+import { addCalendarDays, createHealthDemoRecords } from '../../features/health/utils/healthDemoData';
 
 type Answers = { feeling?: number; sleepHours?: number; sleepQuality?: number; activityMinutes?: number; stress?: number; symptom?: string; severity?: number | null };
 type HealthEntry = { id: string; metric: string; value: string; unit: string; date: string; time: string; source: string; actor: string; sample?: boolean; answers?: Answers };
@@ -24,7 +24,6 @@ type ReportSnapshot = { id: string; createdAt: string; subjectId: string; subjec
 type Mode = 'analysis' | 'preview' | 'configure' | 'reports' | 'detail' | 'share';
 const periods = [3, 7, 30, 60, 90];
 const DEMO_DATE = '2026-10-28';
-const dateOffset = (date: string, offset: number) => { const value = new Date(date + 'T12:00:00Z'); value.setUTCDate(value.getUTCDate() + offset); return value.toISOString().slice(0, 10); };
 const entriesKey = (id: string) => `HEALMATA_HEALTH_${id}`;
 const reportsKey = (id: string) => `HEALMATA_REPORTS_${id}`;
 const demoSeedKey = (id: string) => `HEALMATA_REPORT_DEMO_SEEDED_${id}`;
@@ -90,7 +89,7 @@ export default function HealthReportsScreen() {
   const [includeHealth, setIncludeHealth] = useState(true);
   const [includeMedication, setIncludeMedication] = useState(false);
   const [draftPeriod, setDraftPeriod] = useState(30);
-  const [draftFrom, setDraftFrom] = useState(dateOffset(DEMO_DATE, -29));
+  const [draftFrom, setDraftFrom] = useState(addCalendarDays(DEMO_DATE, -29));
   const [draftTo, setDraftTo] = useState(DEMO_DATE);
   const [showPeriodOptions, setShowPeriodOptions] = useState(false);
   const [datePicker, setDatePicker] = useState<'from' | 'to' | null>(null);
@@ -131,14 +130,14 @@ export default function HealthReportsScreen() {
       }
       let savedReports = Array.isArray(parsedReports) ? parsedReports : [];
       if (!savedReports.length && merged.length && !isShared) {
-        const days = 30, to = DEMO_DATE, start = dateOffset(to, 1 - days), previousStart = dateOffset(start, -days);
+        const days = 30, to = DEMO_DATE, start = addCalendarDays(to, 1 - days), previousStart = addCalendarDays(start, -days);
         const currentRows = merged.filter(row => row.answers && row.date >= start && row.date <= to);
         const previousRows = merged.filter(row => row.answers && row.date >= previousStart && row.date < start);
         const demoReport = {
           createdAt: '2026-10-28T20:45:00+07:00', subjectId: account,
           subjectName: user?.fullName || 'Ngọc Mai', periodDays: days, from: start, to, timezone: 'Asia/Ho_Chi_Minh',
           scope: { health: true, medication: false }, snapshot: currentRows, ai: aggregate(currentRows, start, to, days),
-          previous: aggregate(previousRows, previousStart, dateOffset(start, -1), days), aiVersion: 'mock-1', status: 'ready' as const,
+          previous: aggregate(previousRows, previousStart, addCalendarDays(start, -1), days), aiVersion: 'mock-1', status: 'ready' as const,
         };
         savedReports = [
           { ...demoReport, id: 'RPT-AI-2' },
@@ -154,7 +153,7 @@ export default function HealthReportsScreen() {
   useEffect(() => { void load(); }, [load]);
 
   const latestDate = useMemo(() => entries.reduce((latest, item) => item.date > latest ? item.date : latest, DEMO_DATE), [entries]);
-  const from = dateOffset(latestDate, 1 - period);
+  const from = addCalendarDays(latestDate, 1 - period);
   const sourceRows = useMemo(() => entries.filter(item => item.answers && item.date >= from && item.date <= latestDate), [entries, from, latestDate]);
   const summary = useMemo(() => aggregate(sourceRows, from, latestDate, period), [sourceRows, from, latestDate, period]);
   const subjectName = isShared ? (en ? 'Shared health profile' : 'Hồ sơ sức khỏe được chia sẻ') : (user?.fullName || (en ? 'My profile' : 'Hồ sơ của tôi'));
@@ -163,16 +162,16 @@ export default function HealthReportsScreen() {
     const days=options?.period??period,start=options?.from??from,end=options?.to??latestDate;
     const health=options?.health??includeHealth,medication=options?.medication??includeMedication;
     const rows=health?entries.filter(row=>row.answers&&row.date>=start&&row.date<=end):[];
-    const previousStart=dateOffset(start,-days);
+    const previousStart=addCalendarDays(start,-days);
     const previousRows=health?entries.filter(row=>row.answers&&row.date>=previousStart&&row.date<start):[];
     return {id:'RPT-AI-'+Date.now().toString(36).toUpperCase(),createdAt:new Date().toISOString(),subjectId:account,subjectName,
       periodDays:days,from:start,to:end,timezone:'Asia/Ho_Chi_Minh',scope:{health,medication},
       snapshot:rows.map(row=>({...row,answers:row.answers?{...row.answers}:undefined})),
-      ai:aggregate(rows,start,end,days),previous:aggregate(previousRows,previousStart,dateOffset(start,-1),days),
+      ai:aggregate(rows,start,end,days),previous:aggregate(previousRows,previousStart,addCalendarDays(start,-1),days),
       aiVersion:'mock-1',status:'processing',
       ...(medication?{medicineSnapshot:{schedules:[{name:en?'Morning medication':'Thuốc buổi sáng',time:'08:00'},{name:en?'Evening medication':'Thuốc buổi tối',time:'20:00'}],history:[{date:start,status:en?'Taken':'Đã uống'},{date:end,status:en?'Self-reported':'Tự báo'}]}}:{})};
   };
-  const openConfigure=()=>{setDraftPeriod(period);setDraftFrom(dateOffset(latestDate,1-period));setDraftTo(latestDate);setIncludeHealth(true);setIncludeMedication(false);setMode('configure');};
+  const openConfigure=()=>{setDraftPeriod(period);setDraftFrom(addCalendarDays(latestDate,1-period));setDraftTo(latestDate);setIncludeHealth(true);setIncludeMedication(false);setMode('configure');};
   const createReport=async()=>{
     if(!canRead||saving)return;
     const span=(Date.parse(draftTo+'T12:00:00Z')-Date.parse(draftFrom+'T12:00:00Z'))/86400000+1;
@@ -412,7 +411,7 @@ export default function HealthReportsScreen() {
   const metricRow = (label: string, value: string) => <View style={styles.sourceSummaryRow} key={label}><Text style={styles.sourceSummaryLabel}>{label}</Text><Text style={styles.sourceSummaryValue}>{value}</Text></View>;
   const previewReport = useMemo(() => buildReport({ period, from, to: latestDate, health: true, medication: false }), [account, period, from, latestDate, entries, subjectName]);
   const selectPeriod = (days: number) => {
-    setPeriod(days); setDraftPeriod(days); setDraftFrom(dateOffset(latestDate, 1 - days)); setDraftTo(latestDate); setShowPeriodOptions(false);
+    setPeriod(days); setDraftPeriod(days); setDraftFrom(addCalendarDays(latestDate, 1 - days)); setDraftTo(latestDate); setShowPeriodOptions(false);
   };
 
   return (
@@ -454,7 +453,7 @@ export default function HealthReportsScreen() {
                   <Text style={styles.selectValue}>{draftPeriod} {en ? 'days' : 'ngày'}</Text>
                   <LineIcon name="chevron" size={17} color="#526D63" style={{ transform: [{ rotate: showPeriodOptions ? '270deg' : '90deg' }] }}/>
                 </Pressable>
-                {showPeriodOptions && <View style={styles.selectOptions}>{periods.map(days => <Pressable key={days} style={[styles.selectOption, draftPeriod === days && styles.selectOptionActive]} onPress={() => { setDraftPeriod(days); setDraftFrom(dateOffset(draftTo, 1 - days)); setShowPeriodOptions(false); }}>
+                {showPeriodOptions && <View style={styles.selectOptions}>{periods.map(days => <Pressable key={days} style={[styles.selectOption, draftPeriod === days && styles.selectOptionActive]} onPress={() => { setDraftPeriod(days); setDraftFrom(addCalendarDays(draftTo, 1 - days)); setShowPeriodOptions(false); }}>
                   <Text style={[styles.selectOptionText, draftPeriod === days && styles.selectOptionTextActive]}>{days} {en ? 'days' : 'ngày'}</Text>
                 </Pressable>)}</View>}
                 <Text style={styles.fieldLabel}>{en ? 'From date' : 'Từ ngày'}</Text>
