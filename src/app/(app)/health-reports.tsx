@@ -474,7 +474,7 @@ export default function HealthReportsScreen() {
             </>}
             {mode === 'reports' && <>
               <Pressable style={styles.gradientButton} onPress={openConfigure}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={{ borderRadius: 15 }} style={styles.gradientFill}><Text style={styles.aiReportButtonText}>{en ? 'Create AI report' : 'Tạo báo cáo AI'}</Text></ImageBackground></Pressable>
-              <AppCard><Text style={styles.cardTitle}>{en ? 'My reports' : 'Báo cáo của tôi'}</Text>
+              <AppCard><Text style={styles.cardTitle}>{en ? 'Saved reports' : 'Báo cáo đã lưu'}</Text>
                 {reports.length ? reports.map((report, index) => <Pressable key={report.id} style={[styles.reportRow, index > 0 && styles.reportRowDivider]} onPress={() => { setSelected(report); setShowSources(false); setMode('detail'); }}>
                   <View style={styles.reportIcon}><LineIcon name="file" size={20} color="#46AA93"/></View><View style={{ flex: 1, minWidth: 0 }}>
                     <Text style={styles.reportId}>{report.id}</Text>
