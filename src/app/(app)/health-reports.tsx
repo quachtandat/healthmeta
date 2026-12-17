@@ -346,24 +346,40 @@ export default function HealthReportsScreen() {
             {name:'BS. Chris Tan',specialty:'Y học gia đình',image:require('../../assets/doctor-chris.png')},
           ].map((doctor,index)=><View key={doctor.name} style={styles.expertRow}><View style={styles.expertPhotoFrame}><Image source={doctor.image} style={index === 0 ? styles.expertPhotoCindy : styles.expertPhoto}/></View><View style={styles.expertCopy}><Text style={styles.expertName}>{doctor.name}</Text><Text style={styles.expertMeta}>{doctor.specialty}</Text></View><Pressable style={styles.expertScheduleButton} onPress={() => router.push({pathname:'/consultation',params:{doctor:String(index)}} as Href)}><Text style={styles.expertScheduleText}>{en?'View consultation schedule':'Xem lịch tư vấn'}</Text></Pressable></View>)}</AppCard>
         <AppCard><Text style={styles.reportCardTitle}>{en?'Your health, going forward':'Sức khỏe của bạn trong thời gian tới'}</Text><View style={styles.forwardRow}><Image source={require('../../assets/mascot-large-original.png')} style={styles.forwardMascot} accessibilityLabel="HealMata"/><Text style={styles.forwardText}>{en?'Keep recording to give future reports more context. Each saved report retains the data captured when it was created.':'Tiếp tục ghi nhận để báo cáo kỳ sau có thêm thông tin. Mỗi bản báo cáo đã lưu giữ nguyên dữ liệu tại thời điểm tạo.'}</Text></View></AppCard>
-        <AppCard style={{padding:14,marginTop:14}}>
+        <AppCard style={styles.sourceCard}>
           <Pressable style={styles.sourceToggle} onPress={() => setShowSources(value => !value)}>
             <Text style={styles.sourceTitle}>{en?'Data and aggregation':'Dữ liệu và cách tổng hợp'}</Text>
             <LineIcon name="chevron" size={17} color="#526D63" style={{ transform: [{ rotate: showSources ? '270deg' : '90deg' }] }}/>
           </Pressable>
           {showSources && <>
-            <Text style={styles.reportBodyText}>{en?`${data.covered} / ${report.periodDays} days with check-in data`:`${data.covered} / ${report.periodDays} ngày có dữ liệu hỏi đáp`}</Text>
-          <Text style={styles.reportBodyText}>{en?`${data.sampleCount} check-ins are sample data`:`${data.sampleCount} lượt là dữ liệu mẫu`}</Text>
-          <Text style={styles.reportBodyText}>{en?'Charts use the latest valid answer to each question per day. Symptom-day counts consider all check-ins. The report retains the source entries.':'Biểu đồ dùng giá trị hợp lệ gần nhất cho từng câu trong ngày. Số ngày có biểu hiện tính trên toàn bộ lượt trả lời. Bản báo cáo giữ các lượt nguồn.'}</Text>
-          <Text style={styles.reportBodyText}>{en?'The sample score averages sleep quality, well-being, relaxation and activity on a 0–100 scale. The 30-minute activity reference is an illustrative parameter.':'Điểm mẫu lấy trung bình của chất lượng ngủ, cảm nhận, mức thư giãn và mức vận động đã quy về 0–100. Mốc vận động 30 phút là tham số minh họa.'}</Text>
-          {metricRow('ID',report.id)}{metricRow('AI',report.aiVersion)}{metricRow('Timezone','Asia/Ho_Chi_Minh')}{metricRow(en?'Sample check-ins':'Lượt hỏi đáp mẫu',String(data.sampleCount))}
-          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-            <View style={styles.sourceTable}>
-              <View style={styles.sourceTableHeader}><Text style={styles.sourceCell}>{en?'Date':'Ngày'}</Text><Text style={styles.sourceCell}>{en?'Sleep (hours)':'Ngủ (giờ)'}</Text><Text style={styles.sourceCell}>{en?'Stress (1–5)':'Căng thẳng (1–5)'}</Text><Text style={styles.sourceCell}>{en?'Symptom':'Biểu hiện'}</Text></View>
-              {data.daily.map(day=><View key={day.date} style={styles.sourceTableRow}><Text style={styles.sourceCell}>{day.date.slice(5)}</Text><Text style={styles.sourceCell}>{day.answers.sleepHours??'—'}</Text><Text style={styles.sourceCell}>{day.answers.stress??'—'}</Text><Text style={styles.sourceCell}>{day.symptoms.length?day.symptoms.map(symptom=>symptom==='headache'?(en?'Headache':'Đau đầu'):symptom==='fatigue'?(en?'Fatigue':'Mệt mỏi'):(en?'Other discomfort':'Khó chịu khác')).join(', '):(day.answers.symptom==='none'?(en?'None':'Không'):'—')}</Text></View>)}
+            <Text style={styles.sourceParagraph}>{en?`Check-in data on ${data.covered} / ${report.periodDays} days`:`${data.covered} / ${report.periodDays} ngày có dữ liệu hỏi đáp`}</Text>
+            <Text style={styles.sourceParagraph}>{en?`${data.sampleCount} check-ins are sample data`:`${data.sampleCount} lượt là dữ liệu mẫu`}</Text>
+            <Text style={styles.sourceParagraph}>{en?'Charts use the latest valid answer to each question per day. Symptom-day counts consider all check-ins. The report retains the source entries.':'Biểu đồ dùng giá trị hợp lệ gần nhất cho từng câu trong ngày. Số ngày có biểu hiện tính trên toàn bộ lượt trả lời. Bản báo cáo giữ các lượt nguồn.'}</Text>
+            <Text style={styles.sourceParagraph}>{en?'The sample score averages sleep quality, well-being, relaxation and activity on a 0–100 scale. The 30-minute activity reference is an illustrative parameter.':'Điểm mẫu lấy trung bình của chất lượng ngủ, cảm nhận, mức thư giãn và mức vận động đã quy về 0–100. Mốc vận động 30 phút là tham số minh họa.'}</Text>
+            <View style={styles.sourceSummary}>
+              {metricRow('ID',report.id)}
+              {metricRow('AI',report.aiVersion)}
+              {metricRow('Timezone','Asia/Ho_Chi_Minh')}
             </View>
-          </ScrollView>
-            <Pressable style={styles.secondary} onPress={() => router.push('/health')}><Text style={styles.secondaryText}>{en?'Open source records':'Mở ghi nhận nguồn'}</Text></Pressable>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              <View style={styles.sourceTable}>
+                <View style={styles.sourceTableHeader}>
+                  <Text style={[styles.sourceCell,styles.sourceDateCell]}>{en?'Date':'Ngày'}</Text>
+                  <Text style={[styles.sourceCell,styles.sourceSleepCell]}>{en?'Sleep (hours)':'Ngủ (giờ)'}</Text>
+                  <Text style={[styles.sourceCell,styles.sourceStressCell]}>{en?'Stress (1–5)':'Căng thẳng (1–5)'}</Text>
+                  <Text style={[styles.sourceCell,styles.sourceSymptomCell]}>{en?'Symptom':'Biểu hiện'}</Text>
+                </View>
+                {data.daily.map(day=><View key={day.date} style={styles.sourceTableRow}>
+                  <Text style={[styles.sourceCell,styles.sourceDateCell]}>{day.date.slice(5)}</Text>
+                  <Text style={[styles.sourceCell,styles.sourceSleepCell]}>{day.answers.sleepHours??'—'}</Text>
+                  <Text style={[styles.sourceCell,styles.sourceStressCell]}>{day.answers.stress??'—'}</Text>
+                  <Text style={[styles.sourceCell,styles.sourceSymptomCell]}>{day.symptoms.length?day.symptoms.map(symptom=>symptom==='headache'?(en?'Headache':'Đau đầu'):symptom==='fatigue'?(en?'Fatigue':'Mệt mỏi'):(en?'Other discomfort':'Khó chịu khác')).join(', '):(day.answers.symptom==='none'?(en?'None':'Không'):'—')}</Text>
+                </View>)}
+              </View>
+            </ScrollView>
+            <Pressable style={styles.sourceButton} onPress={() => router.push('/health')}>
+              <Text style={styles.sourceButtonText}>{en?'Open source records':'Mở ghi nhận nguồn'}</Text>
+            </Pressable>
           </>}
         </AppCard>
       </>}
@@ -382,7 +398,7 @@ export default function HealthReportsScreen() {
     else if (mode === 'share') setMode('detail');
     else setMode('reports');
   };
-  const metricRow = (label: string, value: string) => <View style={styles.metricRow} key={label}><Text style={styles.metricLabel}>{label}</Text><Text style={styles.metricValue}>{value}</Text></View>;
+  const metricRow = (label: string, value: string) => <View style={styles.sourceSummaryRow} key={label}><Text style={styles.sourceSummaryLabel}>{label}</Text><Text style={styles.sourceSummaryValue}>{value}</Text></View>;
   const previewReport = useMemo(() => buildReport({ period, from, to: latestDate, health: true, medication: false }), [account, period, from, latestDate, entries, subjectName]);
   const selectPeriod = (days: number) => {
     setPeriod(days); setDraftPeriod(days); setDraftFrom(dateOffset(latestDate, 1 - days)); setDraftTo(latestDate); setShowPeriodOptions(false);
@@ -558,8 +574,8 @@ const styles = StyleSheet.create({
   chartPoint:{position:'absolute',width:6,height:6,borderRadius:3,backgroundColor:'#128775'},
   chartDateLabel:{position:'absolute',bottom:8,fontFamily:'LatoRegular',fontSize:10,lineHeight:14,color:'#8AA18F'},
   expertAvatar:{width:48,height:48,borderRadius:24,backgroundColor:'#E6F6EE',alignItems:'center',justifyContent:'center'},expertInitial:{fontFamily:'LatoBold',fontSize:15,color:'#168775'},
-  sourceTable:{minWidth:270},
-  sourceTableHeader:{minWidth:270,flexDirection:'row',paddingVertical:9,borderBottomWidth:1,borderBottomColor:'#DCE7E0',marginTop:12},
-  sourceTableRow:{minWidth:270,flexDirection:'row',paddingVertical:8,borderBottomWidth:1,borderBottomColor:'#EDF2EE'},
-  sourceCell:{flex:1,fontFamily:'LatoRegular',fontSize:10,lineHeight:15,color:'#526D63',paddingHorizontal:2},disabled:{opacity:0.5},
+  sourceCard:{padding:14,marginTop:14,marginBottom:14,borderRadius:15,borderColor:'#DCE7E0',shadowOpacity:0,elevation:0},sourceParagraph:{fontFamily:'LatoRegular',fontSize:13,lineHeight:19.5,color:'#526D63',marginVertical:9},sourceSummary:{marginVertical:0},sourceSummaryRow:{flexDirection:'row',justifyContent:'space-between',alignItems:'flex-start',gap:12,paddingVertical:9,borderBottomWidth:1,borderBottomColor:'#EFF3EF'},sourceSummaryLabel:{flex:1,minWidth:80,fontFamily:'LatoRegular',fontSize:12,lineHeight:17,color:'#738781'},sourceSummaryValue:{maxWidth:'65%',fontFamily:'LatoRegular',fontSize:12,lineHeight:17,color:'#334844',textAlign:'right'},sourceButton:{width:'100%',minHeight:46,borderWidth:1,borderColor:'#DFE9E3',borderRadius:15,backgroundColor:'#FFFFFF',alignItems:'center',justifyContent:'center',paddingHorizontal:14,marginTop:10},sourceButtonText:{fontFamily:'LatoBold',fontSize:13,lineHeight:18,color:'#526B61'},sourceTable:{minWidth:346,width:346},
+  sourceTableHeader:{minWidth:346,flexDirection:'row',marginTop:12},
+  sourceTableRow:{minWidth:346,flexDirection:'row'},
+  sourceCell:{fontFamily:'LatoRegular',fontSize:11,lineHeight:16,color:'#526D63',paddingVertical:9,paddingHorizontal:5,borderBottomWidth:1,borderBottomColor:'#EDF2EE'},sourceDateCell:{width:58},sourceSleepCell:{width:72},sourceStressCell:{width:104},sourceSymptomCell:{width:112,textAlign:'right'},disabled:{opacity:0.5},
 });
