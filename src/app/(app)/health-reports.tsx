@@ -32,21 +32,7 @@ const formatDate = (value: string, en: boolean) => { const [year, month, day] = 
 const average = (values: (number | null | undefined)[]) => { const valid = values.filter((value): value is number => typeof value === 'number' && Number.isFinite(value)); return valid.length ? valid.reduce((sum, value) => sum + value, 0) / valid.length : null; };
 const number = (value: number | null, en: boolean) => value === null ? '—' : value.toFixed(1).replace('.', en ? '.' : ',');
 const createDemoEntries = (actor: string): HealthEntry[] =>
-  createHealthDemoRecords(actor, DEMO_DATE, (index): Answers => {
-    const stress = 1 + ((index * 3 + Math.floor(index / 8)) % 5);
-    const sleepHours = 5 + ((index + Math.floor(index / 7)) % 5);
-    const symptom = index % 5 === 0 ? 'headache' : index % 9 === 0 ? 'fatigue' : 'none';
-
-    return {
-      feeling: 2 + index % 4,
-      sleepHours,
-      sleepQuality: 2 + index % 4,
-      activityMinutes: [0, 15, 30, 45, 60][index % 5],
-      stress,
-      symptom,
-      severity: symptom === 'none' ? null : 1 + index % 3,
-    };
-  });
+  createHealthDemoRecords(actor, DEMO_DATE);
 const dailyValues = (snapshot: HealthEntry[]): DailyPoint[] => {
   const byDate = new Map<string, DailyPoint>();
   snapshot.filter(record => record.answers).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)).forEach(record => {
