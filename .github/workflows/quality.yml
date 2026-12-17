@@ -1,13 +1,12 @@
 name: Quality Check
 
 on:
+  pull_request:
+    branches: [main]
   push:
     branches:
       - main
       - "refactor/**"
-  pull_request:
-    branches:
-      - main
 
 jobs:
   typecheck:
@@ -28,3 +27,9 @@ jobs:
 
       - name: Run TypeScript check
         run: npm run typecheck
+
+      - name: Verify Android bundle
+        run: npx expo export --platform android
+
+      - name: Verify Android native config plugins
+        run: npx expo prebuild --platform android --no-install
