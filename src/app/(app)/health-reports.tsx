@@ -340,10 +340,10 @@ export default function HealthReportsScreen() {
             {name:'BS. Laura Kim',specialty:'Chăm sóc ban đầu',image:require('../../assets/doctor-avatar.png')},
             {name:'BS. Chris Tan',specialty:'Y học gia đình',image:require('../../assets/doctor-chris.png')},
           ].map((doctor,index)=><View key={doctor.name} style={styles.expertRow}><Image source={doctor.image} style={styles.expertPhoto}/><View style={styles.expertCopy}><Text style={styles.optionTitle}>{doctor.name}</Text><Text style={styles.expertMeta}>{doctor.specialty}</Text></View><Pressable style={styles.expertScheduleButton} onPress={() => router.push({pathname:'/consultation',params:{doctor:String(index)}} as Href)}><Text style={styles.expertScheduleText}>{en?'View consultation schedule':'Xem lịch tư vấn'}</Text></Pressable></View>)}</AppCard>
-        <AppCard><View style={styles.forwardRow}><Image source={require('../../assets/mascot-large-original.png')} style={styles.forwardMascot} accessibilityLabel="HealMata"/><View style={styles.forwardCopy}><Text style={styles.cardTitle}>{en?'Your health, going forward':'Sức khỏe của bạn trong thời gian tới'}</Text><Text style={styles.bodyText}>{en?'Keep recording to give future reports more context. Each saved report retains the data captured when it was created.':'Tiếp tục ghi nhận để báo cáo kỳ sau có thêm thông tin. Mỗi bản báo cáo đã lưu giữ nguyên dữ liệu tại thời điểm tạo.'}</Text></View></View></AppCard>
+        <AppCard><Text style={styles.cardTitle}>{en?'Your health, going forward':'Sức khỏe của bạn trong thời gian tới'}</Text><View style={styles.forwardRow}><Image source={require('../../assets/mascot-large-original.png')} style={styles.forwardMascot} accessibilityLabel="HealMata"/><Text style={styles.forwardText}>{en?'Keep recording to give future reports more context. Each saved report retains the data captured when it was created.':'Tiếp tục ghi nhận để báo cáo kỳ sau có thêm thông tin. Mỗi bản báo cáo đã lưu giữ nguyên dữ liệu tại thời điểm tạo.'}</Text></View></AppCard>
         <AppCard>
           <Pressable style={styles.sourceToggle} onPress={() => setShowSources(value => !value)}>
-            <Text style={styles.cardTitle}>{en?'Data and aggregation':'Dữ liệu và cách tổng hợp'}</Text>
+            <Text style={styles.sourceTitle}>{en?'Data and aggregation':'Dữ liệu và cách tổng hợp'}</Text>
             <LineIcon name="chevron" size={17} color="#526D63" style={{ transform: [{ rotate: showSources ? '270deg' : '90deg' }] }}/>
           </Pressable>
           {showSources && <>
@@ -516,7 +516,7 @@ const styles = StyleSheet.create({
   status:{fontFamily:'LatoBold',fontSize:12,marginTop:3},statusReady:{color:'#348B74'},statusProcessing:{color:'#9B742C'},
   expertRow:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:10,paddingVertical:14,borderTopWidth:1,borderTopColor:'#E1EBE5'},
   expertPhoto:{width:48,height:48,borderRadius:24,resizeMode:'cover'},expertCopy:{flex:1,minWidth:140},expertMeta:{fontFamily:'LatoRegular',fontSize:14,lineHeight:21,color:'#738781',marginTop:3},expertRating:{fontFamily:'LatoRegular',fontSize:14,lineHeight:21,color:'#526D63',marginTop:4},expertScheduleButton:{width:'100%',minHeight:46,borderRadius:15,borderWidth:1,borderColor:'#DFE9E3',backgroundColor:'#FFFFFF',alignItems:'center',justifyContent:'center',paddingHorizontal:14,marginTop:3},expertScheduleText:{fontFamily:'LatoBold',fontSize:13,lineHeight:18,color:'#526B61'},
-  forwardRow:{flexDirection:'row',alignItems:'center',gap:12},forwardMascot:{width:74,height:78,resizeMode:'contain',flexShrink:0},forwardCopy:{flex:1,minWidth:0},
+  forwardRow:{flexDirection:'row',alignItems:'center',gap:12},forwardMascot:{width:74,height:78,resizeMode:'contain',flexShrink:0},forwardText:{flex:1,fontFamily:'LatoRegular',fontSize:12,lineHeight:18,color:'#526D63'},sourceTitle:{fontFamily:'LatoBold',fontSize:15,lineHeight:22,color:'#29483E',marginBottom:0},
   sourceToggle:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},
   lineChart:{height:112,maxWidth:'100%',alignSelf:'center',position:'relative',marginTop:8,overflow:'hidden'},
   chartGridLine:{position:'absolute',left:28,right:6,height:1,backgroundColor:'#DCE8E2'},
