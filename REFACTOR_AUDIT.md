@@ -140,3 +140,6 @@ The quality workflow retains all three checks from the earlier project pipeline:
 - `npx expo prebuild --platform android --no-install`
 
 The complete pipeline passed on `ae80e8e` after the shared-answer-generator cleanup and prototype-date alignment. The documentation-only follow-up is also covered by the same workflow.
+
+
+- The strict stored-invitation reader also returns an empty scope list when a non-migration stored invitation has missing or malformed scopes. The one-time Flow 05 sample migration retains its explicit default sample scopes. This prevents a malformed stored invitation from inheriting broad prototype permissions.
