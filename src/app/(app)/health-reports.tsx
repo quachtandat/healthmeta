@@ -165,8 +165,8 @@ export default function HealthReportsScreen() {
   const createReport=async()=>{
     if(!canRead||saving)return;
     const span=(Date.parse(draftTo+'T12:00:00Z')-Date.parse(draftFrom+'T12:00:00Z'))/86400000+1;
-    if(!periods.includes(draftPeriod)||!Number.isFinite(span)||span!==draftPeriod||draftTo>DEMO_DATE||draftFrom>draftTo){
-      Alert.alert(en?'Invalid date range':'Khoảng ngày không hợp lệ',en?`Choose exactly ${draftPeriod} days and end no later than 10/27/2026.`:`Chọn đúng khoảng ${draftPeriod} ngày và ngày kết thúc không sau ngày mẫu 28/10/2026.`);return;
+    if(!periods.includes(draftPeriod)||!Number.isFinite(span)||span!==draftPeriod||draftFrom>draftTo){
+      Alert.alert(en?'Invalid date range':'Khoảng ngày không hợp lệ',en?`Choose exactly ${draftPeriod} days and ensure the start date is not after the end date.`:`Chọn đúng khoảng ${draftPeriod} ngày và đảm bảo ngày bắt đầu không sau ngày kết thúc.`);return;
     }
     if(!includeHealth){Alert.alert(en?'Select health data':'Chọn dữ liệu sức khỏe',en?'Select health data to create an AI report.':'Chọn dữ liệu sức khỏe để tạo báo cáo AI.');return;}
     setSaving(true);
@@ -431,7 +431,7 @@ export default function HealthReportsScreen() {
                 <Pressable accessibilityRole="button" accessibilityLabel={en ? 'Choose end date' : 'Chọn ngày kết thúc'} style={styles.datePickerField} onPress={() => setDatePicker('to')}>
                   <Text style={styles.datePickerValue}>{formatDate(draftTo, en)}</Text><LineIcon name="calendar" size={19} color="#526D63"/>
                 </Pressable>
-                {datePicker && <DateTimePicker value={new Date(`${datePicker === 'from' ? draftFrom : draftTo}T12:00:00`)} mode="date" display="default" maximumDate={new Date(`${DEMO_DATE}T12:00:00`)} minimumDate={datePicker === 'to' ? new Date(`${draftFrom}T12:00:00`) : undefined} onChange={(event, selectedDate) => {
+                {datePicker && <DateTimePicker value={new Date(`${datePicker === 'from' ? draftFrom : draftTo}T12:00:00`)} mode="date" display="default" minimumDate={datePicker === 'to' ? new Date(`${draftFrom}T12:00:00`) : undefined} onChange={(event, selectedDate) => {
                   if (event.type === 'dismissed') { setDatePicker(null); return; }
                   if (selectedDate) {
                     const value = `${selectedDate.getFullYear()}-${String(selectedDate.getMonth()+1).padStart(2,'0')}-${String(selectedDate.getDate()).padStart(2,'0')}`;
