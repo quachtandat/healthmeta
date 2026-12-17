@@ -41,7 +41,7 @@ export async function getStoredFamilyInvite(): Promise<FamilyInvite | null> {
     email: saved.email || 'minh@example.com',
     code: saved.code || 'HM-INV-13',
     scopes: Array.isArray(saved.scopes) ? saved.scopes : DEFAULT_FAMILY_INVITE.scopes,
-    status: saved.status || 'active',
+    status: saved.status || 'pending',
   } as FamilyInvite;
 }
 
