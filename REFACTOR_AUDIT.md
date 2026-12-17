@@ -143,3 +143,8 @@ The complete pipeline passed on `ae80e8e` after the shared-answer-generator clea
 
 
 - The strict stored-invitation reader also returns an empty scope list when a non-migration stored invitation has missing or malformed scopes. The one-time Flow 05 sample migration retains its explicit default sample scopes. This prevents a malformed stored invitation from inheriting broad prototype permissions.
+
+
+### Shared health-entry storage key
+
+Added `src/features/health/storageKeys.ts` and replaced the repeated `HEALMATA_HEALTH_<profile>` key construction in Health, AI Reports, and Family shared-profile preview. These screens now use the same key contract instead of maintaining separate string literals.
