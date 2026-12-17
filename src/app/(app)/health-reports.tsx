@@ -14,6 +14,7 @@ import { LineIcon } from '../../components/LineIcon';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 import { useAuthStore } from '../../features/auth/stores/authStore';
 import { useLanguage } from '../../i18n/LanguageProvider';
+import { createHealthDemoRecords } from '../../features/health/utils/healthDemoData';
 
 type Answers = { feeling?: number; sleepHours?: number; sleepQuality?: number; activityMinutes?: number; stress?: number; symptom?: string; severity?: number | null };
 type HealthEntry = { id: string; metric: string; value: string; unit: string; date: string; time: string; source: string; actor: string; sample?: boolean; answers?: Answers };
@@ -30,18 +31,22 @@ const demoSeedKey = (id: string) => `HEALMATA_REPORT_DEMO_SEEDED_${id}`;
 const formatDate = (value: string, en: boolean) => { const [year, month, day] = value.split('-'); return en ? `${month}/${day}/${year}` : `${day}/${month}/${year}`; };
 const average = (values: (number | null | undefined)[]) => { const valid = values.filter((value): value is number => typeof value === 'number' && Number.isFinite(value)); return valid.length ? valid.reduce((sum, value) => sum + value, 0) / valid.length : null; };
 const number = (value: number | null, en: boolean) => value === null ? '—' : value.toFixed(1).replace('.', en ? '.' : ',');
-const createDemoEntries = (actor: string): HealthEntry[] => {
-  const rows: HealthEntry[] = [];
-  for (let index = 0; index < 180; index++) {
-    if (index % 13 === 0 && index < 177) continue;
+const createDemoEntries = (actor: string): HealthEntry[] =>
+  createHealthDemoRecords(actor, DEMO_DATE, (index): Answers => {
     const stress = 1 + ((index * 3 + Math.floor(index / 8)) % 5);
     const sleepHours = 5 + ((index + Math.floor(index / 7)) % 5);
     const symptom = index % 5 === 0 ? 'headache' : index % 9 === 0 ? 'fatigue' : 'none';
-    const answers: Answers = { feeling: 2 + index % 4, sleepHours, sleepQuality: 2 + index % 4, activityMinutes: [0, 15, 30, 45, 60][index % 5], stress, symptom, severity: symptom === 'none' ? null : 1 + index % 3 };
-    rows.push({ id: `AI-DEMO-MAI-${index}`, metric: 'AI hỏi đáp', value: 'Lượt hỏi đáp sức khỏe', unit: '', date: dateOffset(DEMO_DATE, index - 179), time: '20:30', source: 'Dữ liệu mẫu', actor, sample: true, answers });
-  }
-  return rows;
-};
+
+    return {
+      feeling: 2 + index % 4,
+      sleepHours,
+      sleepQuality: 2 + index % 4,
+      activityMinutes: [0, 15, 30, 45, 60][index % 5],
+      stress,
+      symptom,
+      severity: symptom === 'none' ? null : 1 + index % 3,
+    };
+  });
 const dailyValues = (snapshot: HealthEntry[]): DailyPoint[] => {
   const byDate = new Map<string, DailyPoint>();
   snapshot.filter(record => record.answers).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)).forEach(record => {
