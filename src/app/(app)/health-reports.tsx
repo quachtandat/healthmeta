@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Alert, ImageBackground, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Image, ImageBackground, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Print from 'expo-print';
@@ -18,7 +18,7 @@ type HealthEntry = { id: string; metric: string; value: string; unit: string; da
 type DailyPoint = { date: string; answers: Answers; symptoms: string[] };
 type Aggregate = { from: string; to: string; days: number; records: number; covered: number; sampleCount: number; sleep: number | null; sleepCount: number; headaches: number; fatigue: number; cooccurrence: number; score: number | null; categoryScores: (number | null)[]; daily: DailyPoint[] };
 type ReportSnapshot = { id: string; createdAt: string; subjectId: string; subjectName: string; periodDays: number; from: string; to: string; timezone: string; scope: { health: boolean; medication: boolean }; snapshot: HealthEntry[]; ai: Aggregate; previous: Aggregate; aiVersion: string; status: 'ready' | 'processing'; medicineSnapshot?: { schedules: { name: string; time: string }[]; history: { date: string; status: string }[] } };
-type Mode = 'analysis' | 'preview' | 'configure' | 'reports' | 'detail' | 'sources' | 'share';
+type Mode = 'analysis' | 'preview' | 'configure' | 'reports' | 'detail' | 'share';
 const periods = [3, 7, 30, 60, 90];
 const DEMO_DATE = '2026-10-27';
 const dateOffset = (date: string, offset: number) => { const value = new Date(date + 'T12:00:00Z'); value.setUTCDate(value.getUTCDate() + offset); return value.toISOString().slice(0, 10); };
@@ -86,10 +86,7 @@ export default function HealthReportsScreen() {
   const [draftFrom, setDraftFrom] = useState(dateOffset(DEMO_DATE, -29));
   const [draftTo, setDraftTo] = useState(DEMO_DATE);
   const [showPeriodOptions, setShowPeriodOptions] = useState(false);
-  const [draftPeriod, setDraftPeriod] = useState(30);
-  const [draftFrom, setDraftFrom] = useState(dateOffset(DEMO_DATE, -29));
-  const [draftTo, setDraftTo] = useState(DEMO_DATE);
-  const [showPeriodOptions, setShowPeriodOptions] = useState(false);
+  const [showSources, setShowSources] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -179,21 +176,6 @@ export default function HealthReportsScreen() {
     const next=reports.map(report=>report.status==='processing'?{...report,status:'ready' as const}:report);
     await SecureStore.setItemAsync(reportsKey(account),JSON.stringify(next));setReports(next);
     if(selected)setSelected(next.find(report=>report.id===selected.id)||selected);
-  };
-
-  const shareReport = async (report: ReportSnapshot) => {
-    const lines = [
-      en ? 'HEALTH ANALYSIS REPORT · DEMO DATA' : 'BÁO CÁO PHÂN TÍCH SỨC KHỎE · DỮ LIỆU DEMO',
-      `${report.subjectName} · ${formatDate(report.from, en)} – ${formatDate(report.to, en)}`,
-      `${en ? 'Period' : 'Kỳ báo cáo'}: ${report.periodDays} ${en ? 'days' : 'ngày'}`,
-      `${en ? 'Records' : 'Lượt ghi nhận'}: ${report.ai.records} · ${en ? 'Recorded days' : 'Ngày có dữ liệu'}: ${report.ai.covered}/${report.periodDays}`,
-      `${en ? 'Average sleep' : 'Ngủ trung bình'}: ${number(report.ai.sleep, en)} ${en ? 'hours' : 'giờ'}`,
-      `${en ? 'Headache days' : 'Ngày đau đầu'}: ${report.ai.headaches} · ${en ? 'Fatigue days' : 'Ngày mệt mỏi'}: ${report.ai.fatigue}`,
-      `${en ? 'Wellbeing score' : 'Điểm sức khỏe tổng hợp'}: ${report.ai.score === null ? '—' : report.ai.score + '/100'}`,
-      en ? 'Generated from static prototype data. Not a diagnosis.' : 'Được tạo từ dữ liệu tĩnh phục vụ kiểm thử giao diện. Không phải chẩn đoán y khoa.',
-    ];
-    try { await Share.share({ title: en ? 'Health analysis report' : 'Báo cáo phân tích sức khỏe', message: lines.join('\n') }); }
-    catch { Alert.alert(en ? 'Share unavailable' : 'Không thể chia sẻ', en ? 'Please try again.' : 'Vui lòng thử lại.'); }
   };
 
   const escapeHtml = (value: unknown) => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char] || char));
@@ -293,6 +275,37 @@ export default function HealthReportsScreen() {
       ?(en?`Average self-reported sleep changed by ${number(data.sleep-report.previous.sleep,en)} hours compared with the previous equal-length period.`:`Thời lượng ngủ trung bình thay đổi ${number(data.sleep-report.previous.sleep,en)} giờ so với kỳ trước có cùng độ dài.`)
       :(en?'At least 3 days of sleep answers in each period are needed for this sample comparison.':'Cần ít nhất 3 ngày trả lời về giấc ngủ ở mỗi kỳ để hiển thị so sánh mẫu.');
     const symptoms=[{key:'headache',label:en?'Headache':'Đau đầu'},{key:'fatigue',label:en?'Fatigue':'Mệt mỏi'},{key:'other',label:en?'Other discomfort':'Khó chịu khác'}];
+    const renderTrendChart = (field: 'sleepHours' | 'feeling', maximum: number, label: string) => {
+      const width = 300;
+      const plotLeft = 28;
+      const plotRight = 294;
+      const plotTop = 8;
+      const plotBottom = 88;
+      const points = data.daily.filter(day => typeof day.answers[field] === 'number').map(day => ({
+        date: day.date,
+        value: day.answers[field] as number,
+        x: plotLeft + ((Date.parse(day.date + 'T12:00:00Z') - Date.parse(report.from + 'T12:00:00Z')) / 86400000) / Math.max(1, report.periodDays - 1) * (plotRight - plotLeft),
+        y: plotBottom - (day.answers[field] as number) / maximum * (plotBottom - plotTop),
+      }));
+      const segments = points.slice(1).map((point, index) => {
+        const previous = points[index];
+        const gap = (Date.parse(point.date + 'T12:00:00Z') - Date.parse(previous.date + 'T12:00:00Z')) / 86400000;
+        if (gap !== 1) return null;
+        const dx = point.x - previous.x;
+        const dy = point.y - previous.y;
+        return <View key={point.date} style={[styles.chartLine, { left: previous.x, top: previous.y, width: Math.sqrt(dx * dx + dy * dy), transform: [{ rotate: `${Math.atan2(dy, dx)}rad` }] }]} />;
+      });
+      return <View style={styles.chartBlock}>
+        <Text style={styles.chartTitle}>{label}</Text>
+        <View style={[styles.lineChart, { width }]}>
+          {[0, 0.5, 1].map((ratio, index) => <View key={index} style={[styles.chartGridLine, { top: plotBottom - ratio * (plotBottom - plotTop) }]} />)}
+          {segments}
+          {points.map(point => <View key={point.date} style={[styles.chartPoint, { left: point.x - 3, top: point.y - 3 }]} />)}
+          <Text style={[styles.chartDateLabel, { left: plotLeft - 10 }]}>{report.from.slice(5)}</Text>
+          <Text style={[styles.chartDateLabel, { right: 0 }]}>{report.to.slice(5)}</Text>
+        </View>
+      </View>;
+    };
     return <>
       <View style={styles.reportHeading}><Text style={styles.eyebrow}>{en?'SIMULATED AI · SAMPLE DATA':'AI MÔ PHỎNG · DỮ LIỆU MẪU'}</Text><Text style={styles.reportTitle}>{en?'AI health report':'Báo cáo sức khỏe AI'}</Text><Text style={styles.note}>{formatDate(report.from,en)} – {formatDate(report.to,en)} · {report.periodDays} {en?'days':'ngày'}</Text></View>
       <AppCard><Text style={styles.cardTitle}>{en?'Overview for this period':'Tổng quan trong kỳ'}</Text>
@@ -306,11 +319,8 @@ export default function HealthReportsScreen() {
       </AppCard>
       {renderScore(data)}
       <AppCard><Text style={styles.cardTitle}>{en?'Trends over time':'Xu hướng theo thời gian'}</Text>
-        {(['sleepHours','feeling'] as const).map((field,index)=><View key={field} style={styles.chartBlock}>
-          <Text style={styles.chartTitle}>{index===0?(en?'Self-reported sleep duration':'Thời lượng ngủ tự báo'):(en?'Self-reported well-being · scale 1–5':'Cảm nhận tự báo · thang 1–5')}</Text>
-          <View style={styles.chartBars}>{data.daily.slice(-14).map(day=><View key={day.date} style={styles.chartColumn}>
-            <View style={styles.chartTrack}>{typeof day.answers[field]==='number'?<View style={[styles.chartBar,index===1&&styles.chartBarAlt,{height:`${Math.max(3,Math.min(100,(day.answers[field] as number)/(index===0?10:5)*100))}%`}]}/>:<View style={styles.chartMissing}/>}</View>
-            <Text style={styles.chartAxis}>{day.date.slice(8)}</Text></View>)}</View></View>)}
+        {renderTrendChart('sleepHours', 10, en ? 'Self-reported sleep duration' : 'Thời lượng ngủ tự báo')}
+        {renderTrendChart('feeling', 5, en ? 'Self-reported well-being · scale 1–5' : 'Cảm nhận tự báo · thang 1–5')}
         <Text style={styles.fieldLabel}>{en?'Days with reported symptoms':'Số ngày ghi nhận biểu hiện'}</Text>
         {symptoms.map(item=>{const count=data.daily.filter(day=>day.symptoms.includes(item.key)).length;return <View key={item.key} style={styles.symptomRow}><View style={styles.metricRow}><Text style={styles.metricLabel}>{item.label}</Text><Text style={styles.metricValue}>{count}</Text></View><View style={styles.barTrack}><View style={[styles.barFill,{width:`${count/Math.max(1,report.periodDays)*100}%`}]}/></View></View>;})}
         <Text style={styles.bodyText}>{comparison}</Text><Text style={styles.note}>{en?'Missing days remain empty. Averages use valid answers within the selected period.':'Ngày trống được giữ nguyên. Các số trung bình dùng những câu trả lời hợp lệ trong kỳ.'}</Text>
@@ -322,14 +332,27 @@ export default function HealthReportsScreen() {
         <AppCard><Text style={styles.cardTitle}>{en?'Personal tracking plan':'Kế hoạch theo dõi cá nhân'}</Text><Text style={styles.fieldLabel}>{en?'Over the next 7 days':'Trong 7 ngày tới'}</Text>
           <Text style={styles.bodyText}>• {en?'Choose a convenient time to complete a daily check-in.':'Chọn một thời điểm thuận tiện để hoàn thành lượt hỏi đáp hằng ngày.'}</Text><Text style={styles.bodyText}>• {en?'Record when a symptom appears and how uncomfortable it feels.':'Ghi thêm thời điểm xuất hiện và mức khó chịu của biểu hiện bạn muốn theo dõi.'}</Text>
           <Text style={styles.fieldLabel}>{en?'Longer-term tracking':'Theo dõi dài hơn'}</Text><Text style={styles.bodyText}>• {en?'Compare 30-, 60- and 90-day reports as data becomes available.':'So sánh báo cáo 30, 60 và 90 ngày khi có đủ dữ liệu.'}</Text><Text style={styles.bodyText}>• {en?'Choose the changes and questions you would like to discuss with a doctor.':'Chọn những thay đổi và câu hỏi bạn muốn trao đổi với bác sĩ.'}</Text></AppCard>
-        <AppCard><Text style={styles.cardTitle}>{en?'Expert consultation':'Trao đổi cùng chuyên gia'}</Text><Text style={styles.bodyText}>{en?'Choose a doctor and select which data to share before your consultation.':'Bạn có thể chọn bác sĩ và chủ động chọn dữ liệu chia sẻ trước buổi tư vấn.'}</Text><View style={styles.expertRow}><View style={styles.expertAvatar}><Text style={styles.expertInitial}>BS</Text></View><View style={{flex:1}}><Text style={styles.optionTitle}>{en?'Doctor selection':'Lựa chọn bác sĩ'}</Text><Text style={styles.note}>{en?'Illustrative doctor profiles are shown in the prototype.':'Hồ sơ bác sĩ minh họa được thể hiện trong prototype.'}</Text></View></View><Pressable style={styles.secondary} onPress={()=>Alert.alert(en?'Appointments':'Lịch tư vấn',en?'Doctor selection is a prototype placeholder.':'Chức năng chọn bác sĩ đang là dữ liệu minh họa của prototype.')}><Text style={styles.secondaryText}>{en?'View appointments':'Xem lịch tư vấn'}</Text></Pressable></AppCard>
+        <AppCard><Text style={styles.cardTitle}>{en?'Expert consultation':'Trao đổi cùng chuyên gia'}</Text><Text style={styles.bodyText}>{en?'Choose a doctor and select which data to share before your consultation.':'Bạn có thể chọn bác sĩ và chủ động chọn dữ liệu chia sẻ trước buổi tư vấn.'}</Text>
+          {[
+            {name:'BS. Cindy Hoa',specialty:'Nội tổng quát',image:require('../../assets/doctor-cindy.png')},
+            {name:'BS. Laura Kim',specialty:'Chăm sóc ban đầu',image:require('../../assets/doctor-avatar.png')},
+            {name:'BS. Chris Tan',specialty:'Y học gia đình',image:require('../../assets/doctor-chris.png')},
+          ].map(doctor=><View key={doctor.name} style={styles.expertRow}><Image source={doctor.image} style={styles.expertPhoto}/><View style={{flex:1}}><Text style={styles.optionTitle}>{doctor.name}</Text><Text style={styles.note}>{doctor.specialty}</Text></View></View>)}
+          <Text style={styles.note}>{en?'Doctor profiles are sample content from the prototype.':'Thông tin bác sĩ là dữ liệu mẫu từ prototype.'}</Text></AppCard>
         <AppCard><Text style={styles.cardTitle}>{en?'Your health, going forward':'Sức khỏe của bạn trong thời gian tới'}</Text><Text style={styles.bodyText}>{en?'Keep recording to give future reports more context. Each saved report retains the data captured when it was created.':'Tiếp tục ghi nhận để báo cáo kỳ sau có thêm thông tin. Mỗi bản báo cáo đã lưu giữ nguyên dữ liệu tại thời điểm tạo.'}</Text></AppCard>
-        <AppCard><Text style={styles.cardTitle}>{en?'Data and aggregation':'Dữ liệu và cách tổng hợp'}</Text>
-          <Text style={styles.bodyText}>{en?'Charts use the latest valid answer to each question per day. Symptom-day counts consider all check-ins. The report retains the source entries.':'Biểu đồ dùng giá trị hợp lệ gần nhất cho từng câu trong ngày. Số ngày có biểu hiện tính trên toàn bộ lượt trả lời. Bản báo cáo giữ các lượt nguồn.'}</Text>
+        <AppCard>
+          <Pressable style={styles.sourceToggle} onPress={() => setShowSources(value => !value)}>
+            <Text style={styles.cardTitle}>{en?'Data and aggregation':'Dữ liệu và cách tổng hợp'}</Text>
+            <LineIcon name="chevron" size={17} color="#526D63" style={{ transform: [{ rotate: showSources ? '270deg' : '90deg' }] }}/>
+          </Pressable>
+          {showSources && <>
+            <Text style={styles.bodyText}>{en?'Charts use the latest valid answer to each question per day. Symptom-day counts consider all check-ins. The report retains the source entries.':'Biểu đồ dùng giá trị hợp lệ gần nhất cho từng câu trong ngày. Số ngày có biểu hiện tính trên toàn bộ lượt trả lời. Bản báo cáo giữ các lượt nguồn.'}</Text>
           <Text style={styles.bodyText}>{en?'The sample score averages sleep quality, well-being, relaxation and activity on a 0–100 scale. The 30-minute activity reference is an illustrative parameter.':'Điểm mẫu lấy trung bình của chất lượng ngủ, cảm nhận, mức thư giãn và mức vận động đã quy về 0–100. Mốc vận động 30 phút là tham số minh họa.'}</Text>
           {metricRow('ID',report.id)}{metricRow('AI',report.aiVersion)}{metricRow('Timezone','Asia/Ho_Chi_Minh')}{metricRow(en?'Sample check-ins':'Lượt hỏi đáp mẫu',String(data.sampleCount))}
           <View style={styles.sourceTableHeader}><Text style={styles.sourceCell}>{en?'Date':'Ngày'}</Text><Text style={styles.sourceCell}>{en?'Sleep':'Ngủ'}</Text><Text style={styles.sourceCell}>{en?'Stress':'Căng thẳng'}</Text><Text style={styles.sourceCell}>{en?'Symptom':'Biểu hiện'}</Text></View>
           {data.daily.map(day=><View key={day.date} style={styles.sourceTableRow}><Text style={styles.sourceCell}>{day.date.slice(5)}</Text><Text style={styles.sourceCell}>{day.answers.sleepHours??'—'}</Text><Text style={styles.sourceCell}>{day.answers.stress??'—'}</Text><Text style={styles.sourceCell}>{day.symptoms.length?day.symptoms.join(', '):(day.answers.symptom==='none'?(en?'None':'Không'):'—')}</Text></View>)}
+            <Pressable style={styles.secondary} onPress={() => router.push('/health')}><Text style={styles.secondaryText}>{en?'Open source records':'Mở ghi nhận nguồn'}</Text></Pressable>
+          </>}
         </AppCard>
       </>}
       {report.medicineSnapshot && <AppCard><Text style={styles.cardTitle}>{en?'Medication · Snapshot':'Thuốc · Snapshot'}</Text><Text style={styles.bodyText}>{en?'Medication schedules':'Số lịch thuốc'}: {report.medicineSnapshot.schedules.length}</Text><Text style={styles.bodyText}>{en?'Medication events':'Số sự kiện thuốc'}: {report.medicineSnapshot.history.length}</Text>{report.medicineSnapshot.schedules.map(item=><Text key={item.name} style={styles.bodyText}>{item.name} · {item.time}</Text>)}</AppCard>}
@@ -339,13 +362,12 @@ export default function HealthReportsScreen() {
     mode === 'preview' ? (en ? 'Preview AI report' : 'Xem trước báo cáo AI') :
     mode === 'configure' ? (en ? 'Create AI report' : 'Tạo báo cáo AI') :
     mode === 'reports' ? (en ? 'Saved reports' : 'Báo cáo đã lưu') :
-    mode === 'sources' ? (en ? 'Source records' : 'Dữ liệu nguồn') :
     mode === 'share' ? (en ? 'Review file before sharing' : 'Xem lại tệp trước khi chia sẻ') :
     (en ? 'AI health report' : 'Báo cáo sức khỏe AI');
   const goBack = () => {
     if (mode === 'analysis') router.back();
     else if (mode === 'preview' || mode === 'configure' || mode === 'reports') setMode('analysis');
-    else if (mode === 'sources' || mode === 'share') setMode('detail');
+    else if (mode === 'share') setMode('detail');
     else setMode('reports');
   };
   const metricRow = (label: string, value: string) => <View style={styles.metricRow} key={label}><Text style={styles.metricLabel}>{label}</Text><Text style={styles.metricValue}>{value}</Text></View>;
@@ -387,9 +409,13 @@ export default function HealthReportsScreen() {
             {mode === 'configure' && <>
               <AppCard><Text style={styles.cardTitle}>{en ? 'Create AI report' : 'Tạo báo cáo AI'}</Text>
                 <Text style={styles.fieldLabel}>{en ? 'Time period' : 'Khoảng thời gian'}</Text>
-                <View style={styles.periodOptions}>{periods.map(days => <Pressable key={days} onPress={() => { setDraftPeriod(days); setDraftFrom(dateOffset(draftTo, 1 - days)); }} style={[styles.periodOption, draftPeriod === days && styles.periodOptionSelected]}>
-                  <Text style={[styles.periodOptionText, draftPeriod === days && styles.periodOptionTextSelected]}>{days} {en ? 'days' : 'ngày'}</Text>
-                </Pressable>)}</View>
+                <Pressable style={styles.selectField} onPress={() => setShowPeriodOptions(value => !value)}>
+                  <Text style={styles.selectValue}>{draftPeriod} {en ? 'days' : 'ngày'}</Text>
+                  <LineIcon name="chevron" size={17} color="#526D63" style={{ transform: [{ rotate: showPeriodOptions ? '270deg' : '90deg' }] }}/>
+                </Pressable>
+                {showPeriodOptions && <View style={styles.selectOptions}>{periods.map(days => <Pressable key={days} style={[styles.selectOption, draftPeriod === days && styles.selectOptionActive]} onPress={() => { setDraftPeriod(days); setDraftFrom(dateOffset(draftTo, 1 - days)); setShowPeriodOptions(false); }}>
+                  <Text style={[styles.selectOptionText, draftPeriod === days && styles.selectOptionTextActive]}>{days} {en ? 'days' : 'ngày'}</Text>
+                </Pressable>)}</View>}
                 <Text style={styles.fieldLabel}>{en ? 'From date' : 'Từ ngày'}</Text><TextInput value={draftFrom} onChangeText={setDraftFrom} placeholder="YYYY-MM-DD" style={styles.dateInput} placeholderTextColor="#93A59C"/>
                 <Text style={styles.fieldLabel}>{en ? 'To date' : 'Đến ngày'}</Text><TextInput value={draftTo} onChangeText={setDraftTo} placeholder="YYYY-MM-DD" style={styles.dateInput} placeholderTextColor="#93A59C"/>
                 <Text style={styles.fieldLabel}>{en ? 'Report contents' : 'Nội dung đưa vào báo cáo'}</Text>
@@ -416,20 +442,12 @@ export default function HealthReportsScreen() {
               {selected.status === 'processing' ? <AppCard><Text style={styles.cardTitle}>{en ? 'Report is being generated' : 'Báo cáo đang được tạo'}</Text><Text style={styles.bodyText}>{en ? 'The report job has been saved. Check its status to open the completed snapshot.' : 'Job báo cáo đã được lưu. Kiểm tra tiến độ để mở snapshot sau khi hoàn tất.'}</Text><Pressable style={styles.primary} onPress={() => void pollReports()}><Text style={styles.primaryText}>{en ? 'Check progress' : 'Kiểm tra tiến độ'}</Text></Pressable></AppCard> : <>
                 {renderReport(selected)}
                 <Pressable style={styles.gradientButton} onPress={() => setMode('share')}><Text style={styles.gradientButtonText}>{en ? 'Review file before sharing' : 'Xem lại tệp trước khi chia sẻ'}</Text></Pressable>
-                <Pressable style={styles.secondary} onPress={() => setMode('sources')}><Text style={styles.secondaryText}>{en ? 'Open source records' : 'Mở ghi nhận nguồn'}</Text></Pressable>
                 <Text style={styles.note}>{en ? 'Saved reports keep their data and content. Create a new report to include updated records.' : 'Bản đã lưu giữ nguyên dữ liệu và nội dung. Tạo báo cáo mới để lấy dữ liệu vừa cập nhật.'}</Text>
               </>}
             </>}
-            {mode === 'sources' && selected && <>
-              <AppCard><Text style={styles.cardTitle}>{en ? 'Snapshot source records' : 'Ghi nhận nguồn của snapshot'}</Text>{metricRow(en ? 'Report ID' : 'Mã báo cáo', selected.id)}{metricRow(en ? 'Period' : 'Khoảng thời gian', `${selected.periodDays} ${en ? 'days' : 'ngày'}`)}{metricRow(en ? 'Source records' : 'Số bản ghi nguồn', String(selected.snapshot.length))}<Text style={styles.note}>{en ? 'This report uses the exact source snapshot saved at creation time.' : 'Báo cáo sử dụng đúng snapshot dữ liệu nguồn đã lưu tại thời điểm tạo.'}</Text></AppCard>
-              {selected.snapshot.map(item => <AppCard key={item.id}><Text style={styles.reportId}>{formatDate(item.date, en)} · {item.time}</Text>{metricRow(en ? 'Sleep' : 'Ngủ', String(item.answers?.sleepHours ?? '—') + (en ? ' hours' : ' giờ'))}{metricRow(en ? 'Stress' : 'Căng thẳng', String(item.answers?.stress ?? '—') + ' / 5')}{metricRow(en ? 'Symptom' : 'Biểu hiện', item.answers?.symptom && item.answers.symptom !== 'none' ? item.answers.symptom : (en ? 'None' : 'Không'))}</AppCard>)}
-              <Pressable style={styles.secondary} onPress={() => setMode('detail')}><Text style={styles.secondaryText}>{en ? 'Back to report' : 'Quay lại báo cáo'}</Text></Pressable>
-            </>}
             {mode === 'share' && selected && <>
-              <AppCard><Text style={styles.cardTitle}>{en ? 'Review file before sharing' : 'Xem lại tệp trước khi chia sẻ'}</Text>{metricRow('ID', selected.id)}{metricRow(en ? 'Period' : 'Khoảng thời gian', `${selected.periodDays} ${en ? 'days' : 'ngày'}`)}{metricRow(en ? 'Date range' : 'Khoảng ngày', `${formatDate(selected.from, en)} – ${formatDate(selected.to, en)}`)}<Text style={styles.note}>{en ? 'Saved reports retain their original snapshot. The full report includes analysis, charts and source data.' : 'Báo cáo đã lưu giữ nguyên snapshot ban đầu. Bản đầy đủ gồm nội dung phân tích, biểu đồ và dữ liệu nguồn.'}</Text></AppCard>
+              <AppCard><Text style={styles.cardTitle}>{en ? 'Review file before sharing' : 'Xem lại tệp trước khi chia sẻ'}</Text>{metricRow('ID', selected.id)}{metricRow(en ? 'Period' : 'Khoảng thời gian', `${selected.periodDays} ${en ? 'days' : 'ngày'}`)}<Text style={styles.note}>{en ? 'Saved reports retain their original snapshot. The full report includes analysis, charts and source data.' : 'Báo cáo đã lưu giữ nguyên snapshot ban đầu. Bản đầy đủ gồm nội dung phân tích, biểu đồ và dữ liệu nguồn.'}</Text></AppCard>
               <Pressable disabled={!!exporting} style={[styles.gradientButton, !!exporting && styles.disabled]} onPress={() => void exportReport(selected, 'html')}><Text style={styles.gradientButtonText}>{exporting === 'html' ? (en ? 'Preparing file…' : 'Đang chuẩn bị tệp…') : (en ? 'Download full report' : 'Tải bản báo cáo đầy đủ')}</Text></Pressable>
-              <Pressable disabled={!!exporting} style={styles.secondary} onPress={() => void exportReport(selected, 'pdf')}><Text style={styles.secondaryText}>{exporting === 'pdf' ? (en ? 'Creating PDF…' : 'Đang tạo PDF…') : (en ? 'Export PDF' : 'Xuất PDF')}</Text></Pressable>
-              <Pressable style={styles.secondary} onPress={() => void shareReport(selected)}><Text style={styles.secondaryText}>{en ? 'Share report summary' : 'Chia sẻ tóm tắt báo cáo'}</Text></Pressable>
               <Pressable style={styles.secondary} onPress={() => setMode('detail')}><Text style={styles.secondaryText}>{en ? 'Back to report' : 'Quay lại báo cáo'}</Text></Pressable>
             </>}
           </>}
@@ -491,6 +509,13 @@ const styles = StyleSheet.create({
   reportIcon:{width:40,height:40,borderRadius:14,backgroundColor:'#E6F6EE',alignItems:'center',justifyContent:'center'},reportId:{fontFamily:'LatoBold',fontSize:14,lineHeight:20,color:'#29483E'},
   status:{fontFamily:'LatoBold',fontSize:12,marginTop:3},statusReady:{color:'#348B74'},statusProcessing:{color:'#9B742C'},
   expertRow:{flexDirection:'row',alignItems:'center',gap:12,paddingVertical:14,borderTopWidth:1,borderTopColor:'#E1EBE5'},
+  expertPhoto:{width:48,height:48,borderRadius:24,resizeMode:'cover'},
+  sourceToggle:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},
+  lineChart:{height:112,maxWidth:'100%',alignSelf:'center',position:'relative',marginTop:8,overflow:'hidden'},
+  chartGridLine:{position:'absolute',left:28,right:6,height:1,backgroundColor:'#DCE8E2'},
+  chartLine:{position:'absolute',height:2,backgroundColor:'#128775'},
+  chartPoint:{position:'absolute',width:6,height:6,borderRadius:3,backgroundColor:'#128775'},
+  chartDateLabel:{position:'absolute',bottom:0,fontFamily:'LatoRegular',fontSize:9,color:'#738781'},
   expertAvatar:{width:48,height:48,borderRadius:24,backgroundColor:'#E6F6EE',alignItems:'center',justifyContent:'center'},expertInitial:{fontFamily:'LatoBold',fontSize:15,color:'#168775'},
   sourceTableHeader:{flexDirection:'row',paddingVertical:9,borderBottomWidth:1,borderBottomColor:'#DCE7E0',marginTop:12},
   sourceTableRow:{flexDirection:'row',paddingVertical:8,borderBottomWidth:1,borderBottomColor:'#EDF2EE'},
