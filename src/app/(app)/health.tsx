@@ -12,7 +12,7 @@ import { useAuthStore } from '../../features/auth/stores/authStore';
 import { LineIcon } from '../../components/LineIcon';
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
-import { createHealthDemoRecords } from '../../features/health/utils/healthDemoData';
+import { addCalendarDays, createHealthDemoRecords } from '../../features/health/utils/healthDemoData';
 
 type Entry = { id: string; metric: string; value: string; unit: string; time: string; source: string; date: string; actor: string; version: number; sample?: boolean; answers?: Record<string, number | string | null>; previous?: Entry; reason?: string };
 const keyFor = (id: string) => `HEALMATA_HEALTH_${id}`;
@@ -23,7 +23,6 @@ const PROTOTYPE_DATE = '2026-10-27';
 const healthDate = () => PROTOTYPE_DATE;
 const clockNow=()=> '20:45';
 
-const dateOffset=(date:string,offset:number)=>{const value=new Date(date+'T12:00:00Z');value.setUTCDate(value.getUTCDate()+offset);return value.toISOString().slice(0,10)};
 
 const createPrototypeAIRecords = (actor: string): Entry[] =>
   createHealthDemoRecords(actor, PROTOTYPE_DATE, (index) => {
@@ -168,7 +167,7 @@ const goBack=()=>{if(mode==='list')router.back();else if(mode==='profile')setMod
   const chartLow=Math.floor(Math.min(50,...chartValues)/10)*10-10,chartHigh=Math.ceil(Math.max(140,...chartValues)/10)*10+10;
   const chartY=(value:number)=>135-100*(value-chartLow)/(chartHigh-chartLow);
   const chartPoints=chartRows.map(entry=>{const values=entry.value.split('/').map(Number);const [hours,mins]=entry.time.split(':').map(Number);const offset=(Date.parse(entry.date)-Date.parse(chartFrom))/60000+hours*60+mins;return {entry,x:45+250*offset/chartMinutes,values,top:chartY(values[0]),bottom:chartY(values[1])}});
-  const analysisFrom=dateOffset(PROTOTYPE_DATE,1-analysisPeriodDays);
+  const analysisFrom=addCalendarDays(PROTOTYPE_DATE,1-analysisPeriodDays);
   const analysisEntries=entries.filter(entry=>entry.answers&&entry.date>=analysisFrom&&entry.date<=PROTOTYPE_DATE);
   const analysisCoveredDays=new Set(analysisEntries.map(entry=>entry.date)).size;
   const analysisAverage=(key:string)=>{const values=analysisEntries.map(entry=>Number(entry.answers?.[key])).filter(value=>Number.isFinite(value));return values.length?values.reduce((sum,value)=>sum+value,0)/values.length:null};
