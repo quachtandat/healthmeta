@@ -397,7 +397,7 @@ export default function HealthReportsScreen() {
     mode === 'configure' ? (en ? 'Prepare report' : 'Chuẩn bị báo cáo') :
     mode === 'reports' ? (en ? 'My reports' : 'Báo cáo của tôi') :
     mode === 'share' ? (en ? 'Review file before sharing' : 'Xem lại tệp trước khi chia sẻ') :
-    (en ? 'AI health report' : 'Báo cáo sức khỏe AI');
+    (en ? 'Report details' : 'Chi tiết báo cáo');
   const goBack = () => {
     if (mode === 'analysis') router.back();
     else if (mode === 'preview' || mode === 'configure' || mode === 'reports') setMode('analysis');
@@ -438,7 +438,7 @@ export default function HealthReportsScreen() {
               </AppCard>
               <Pressable style={styles.secondary} onPress={() => setMode('preview')}><Text style={styles.secondaryText}>{en ? 'Preview sample report' : 'Xem trước báo cáo mẫu'}</Text></Pressable>
               <Pressable style={styles.gradientButton} onPress={openConfigure}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={{ borderRadius: 15 }} style={styles.gradientFill}><Text style={styles.aiReportButtonText}>{en ? 'Create AI report' : 'Tạo báo cáo AI'}</Text></ImageBackground></Pressable>
-              <Pressable style={styles.secondary} onPress={() => setMode('reports')}><Text style={styles.secondaryText}>{en ? 'My reports' : 'Báo cáo của tôi'}</Text></Pressable>
+              <Pressable style={styles.secondary} onPress={() => setMode('reports')}><Text style={styles.secondaryText}>{en ? 'Saved reports' : 'Báo cáo đã lưu'}</Text></Pressable>
               {renderReport(previewReport, true)}
             </>}
             {mode === 'preview' && <>{renderReport(previewReport)}<Pressable style={styles.gradientButton} onPress={openConfigure}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={{ borderRadius: 15 }} style={styles.gradientFill}><Text style={styles.aiReportButtonText}>{en ? 'Create AI report' : 'Tạo báo cáo AI'}</Text></ImageBackground></Pressable></>}
@@ -494,7 +494,7 @@ export default function HealthReportsScreen() {
             {mode === 'detail' && selected && <>
               {selected.status === 'processing' ? <AppCard><Text style={styles.cardTitle}>{en ? 'Report is being generated' : 'Báo cáo đang được tạo'}</Text><Text style={styles.bodyText}>{en ? 'The report job has been saved. Check its status to open the completed snapshot.' : 'Job báo cáo đã được lưu. Kiểm tra tiến độ để mở snapshot sau khi hoàn tất.'}</Text><Pressable style={styles.primary} onPress={() => void pollReports()}><Text style={styles.primaryText}>{en ? 'Check progress' : 'Kiểm tra tiến độ'}</Text></Pressable></AppCard> : <>
                 {renderReport(selected)}
-                <Pressable style={styles.gradientButton} onPress={() => setMode('share')}><View style={styles.gradientFill}><Text style={styles.gradientButtonText}>{en ? 'Review file before sharing' : 'Xem lại tệp trước khi chia sẻ'}</Text></View></Pressable>
+                <Pressable style={styles.gradientButton} onPress={() => setMode('share')}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={{ borderRadius: 15 }} style={styles.gradientFill}><Text style={styles.aiReportButtonText}>{en ? 'Review file before sharing' : 'Xem lại tệp trước khi chia sẻ'}</Text></ImageBackground></Pressable>
                 <Text style={styles.note}>{en ? 'Saved reports keep their data and content. Create a new report to include updated records.' : 'Bản đã lưu giữ nguyên dữ liệu và nội dung. Tạo báo cáo mới để lấy dữ liệu vừa cập nhật.'}</Text>
               </>}
             </>}
