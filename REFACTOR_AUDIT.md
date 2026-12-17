@@ -102,7 +102,7 @@ Added `src/features/health/utils/healthDemoData.ts`.
 - The two screens retain their own anchor dates (`2026-10-27` and `2026-10-28`) and map the shared records into their existing screen types.
 - Existing sample IDs, answer values, time, source label, actor label, and record version behavior are retained.
 
-**Important follow-up:** Health and AI reports both read/write the `HEALMATA_HEALTH_<profile>` storage key. The screens have different sample anchor dates, so the first screen to seed the shared records may determine which date range the other screen sees. This was not silently changed during a cleanup refactor; compare the two prototype flows and agree on the intended shared fixture before normalizing the dates.
+**Prototype alignment completed:** Health and AI reports both read/write the `HEALMATA_HEALTH_<profile>` storage key. The initial app code used different sample anchors (`2026-10-27` and `2026-10-28`), which made the first screen to seed the shared records determine the date range seen by the other screen. The prototype sets the shared `H.demoDate` to `2026-10-28`; the Health screen anchor was aligned to that date so both flows now seed the same timeline.
 
 ### Shared family invitation permission resolver
 
@@ -139,4 +139,4 @@ The quality workflow retains all three checks from the earlier project pipeline:
 - `npx expo export --platform android`
 - `npx expo prebuild --platform android --no-install`
 
-The complete pipeline passed on `921ce1b` before the latest shared-answer-generator cleanup. The latest commits are awaiting their own full run.
+The complete pipeline passed on `921ce1b`; the latest shared-answer-generator and prototype-date alignment commits are being checked by the same pipeline.
