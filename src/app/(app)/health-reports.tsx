@@ -346,7 +346,7 @@ export default function HealthReportsScreen() {
             {name:'BS. Chris Tan',specialty:'Y học gia đình',image:require('../../assets/doctor-chris.png')},
           ].map((doctor,index)=><View key={doctor.name} style={styles.expertRow}><Image source={doctor.image} style={styles.expertPhoto}/><View style={styles.expertCopy}><Text style={styles.optionTitle}>{doctor.name}</Text><Text style={styles.expertMeta}>{doctor.specialty}</Text></View><Pressable style={styles.expertScheduleButton} onPress={() => router.push({pathname:'/consultation',params:{doctor:String(index)}} as Href)}><Text style={styles.expertScheduleText}>{en?'View consultation schedule':'Xem lịch tư vấn'}</Text></Pressable></View>)}</AppCard>
         <AppCard><Text style={styles.reportCardTitle}>{en?'Your health, going forward':'Sức khỏe của bạn trong thời gian tới'}</Text><View style={styles.forwardRow}><Image source={require('../../assets/mascot-large-original.png')} style={styles.forwardMascot} accessibilityLabel="HealMata"/><Text style={styles.forwardText}>{en?'Keep recording to give future reports more context. Each saved report retains the data captured when it was created.':'Tiếp tục ghi nhận để báo cáo kỳ sau có thêm thông tin. Mỗi bản báo cáo đã lưu giữ nguyên dữ liệu tại thời điểm tạo.'}</Text></View></AppCard>
-        <AppCard>
+        <AppCard style={{padding:14,marginTop:14}}>
           <Pressable style={styles.sourceToggle} onPress={() => setShowSources(value => !value)}>
             <Text style={styles.sourceTitle}>{en?'Data and aggregation':'Dữ liệu và cách tổng hợp'}</Text>
             <LineIcon name="chevron" size={17} color="#526D63" style={{ transform: [{ rotate: showSources ? '270deg' : '90deg' }] }}/>
