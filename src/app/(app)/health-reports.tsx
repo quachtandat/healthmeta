@@ -15,6 +15,7 @@ import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 import { useAuthStore } from '../../features/auth/stores/authStore';
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { addCalendarDays, createHealthDemoRecords } from '../../features/health/utils/healthDemoData';
+import { getFamilyPermissions } from '../../features/family/services/familyPermissions';
 
 type Answers = { feeling?: number; sleepHours?: number; sleepQuality?: number; activityMinutes?: number; stress?: number; symptom?: string; severity?: number | null };
 type HealthEntry = { id: string; metric: string; value: string; unit: string; date: string; time: string; source: string; actor: string; sample?: boolean; answers?: Answers };
@@ -100,10 +101,8 @@ export default function HealthReportsScreen() {
     try {
       let allowed = !isShared;
       if (isShared) {
-        const raw = await SecureStore.getItemAsync('HEALMATA_FAMILY_SHARED_INVITE');
-        const invite = raw ? JSON.parse(raw) as { status?: string; scopes?: string[] } : null;
-        const scopes = (invite?.scopes || []).map(scope => scope.toLocaleLowerCase());
-        allowed = invite?.status === 'active' && scopes.some(scope => scope.includes('dữ liệu sức khỏe') || scope.includes('health records'));
+        const permissions = await getFamilyPermissions();
+        allowed = permissions.healthRecords.read;
       }
       setCanRead(allowed);
       if (!allowed) { setEntries([]); setReports([]); return; }
