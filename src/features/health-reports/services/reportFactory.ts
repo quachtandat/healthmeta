@@ -75,3 +75,35 @@ export function createReportSnapshot(input: CreateReportSnapshotInput): ReportSn
       : {}),
   };
 }
+
+/** Creates the two prototype reports seeded on the first report-screen visit. */
+export function createInitialDemoReports(
+  entries: HealthEntry[],
+  account: string,
+  subjectName: string,
+): ReportSnapshot[] {
+  const days = 30;
+  const to = '2026-10-28';
+  const start = addCalendarDays(to, 1 - days);
+  const previousStart = addCalendarDays(start, -days);
+  const currentRows = entries.filter((row) => row.answers && row.date >= start && row.date <= to);
+  const previousRows = entries.filter((row) => row.answers && row.date >= previousStart && row.date < start);
+  const demoReport: ReportSnapshot = {
+    createdAt: '2026-10-28T20:45:00+07:00',
+    subjectId: account,
+    subjectName,
+    periodDays: days,
+    from: start,
+    to,
+    timezone: 'Asia/Ho_Chi_Minh',
+    scope: { health: true, medication: false },
+    snapshot: currentRows,
+    ai: aggregate(currentRows, start, to, days),
+    previous: aggregate(previousRows, previousStart, addCalendarDays(start, -1), days),
+    aiVersion: 'mock-1',
+    status: 'ready',
+    id: 'RPT-AI-2',
+  };
+  return [demoReport, { ...demoReport, id: 'RPT-AI-DEMO-30' }];
+}
+
