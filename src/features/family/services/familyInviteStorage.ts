@@ -12,9 +12,14 @@ const DEFAULT_FAMILY_INVITE: FamilyInvite = {
   status: 'active',
 };
 
-export async function getFamilyInvite(): Promise<FamilyInvite | null> {
+/**
+ * Returns only an invitation that is actually stored on this device.
+ * Unlike getFamilyInvite, this does not supply the prototype default.
+ */
+export async function getStoredFamilyInvite(): Promise<FamilyInvite | null> {
   const raw = await SecureStore.getItemAsync(INVITE_STORAGE_KEY);
-  if (!raw) return DEFAULT_FAMILY_INVITE;
+  if (!raw) return null;
+
   const saved = JSON.parse(raw) as Partial<FamilyInvite>;
 
   // One-time migration for the Flow 05 sample record.
@@ -38,6 +43,11 @@ export async function getFamilyInvite(): Promise<FamilyInvite | null> {
     scopes: Array.isArray(saved.scopes) ? saved.scopes : DEFAULT_FAMILY_INVITE.scopes,
     status: saved.status || 'active',
   } as FamilyInvite;
+}
+
+/** Returns the stored invitation or the prototype's default sample invitation. */
+export async function getFamilyInvite(): Promise<FamilyInvite> {
+  return (await getStoredFamilyInvite()) ?? DEFAULT_FAMILY_INVITE;
 }
 
 export async function saveFamilyInvite(invite: FamilyInvite | null): Promise<void> {
