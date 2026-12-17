@@ -304,7 +304,7 @@ export default function HealthReportsScreen() {
     else setMode('reports');
   };
   const metricRow = (label: string, value: string) => <View style={styles.sourceSummaryRow} key={label}><Text style={styles.sourceSummaryLabel}>{label}</Text><Text style={styles.sourceSummaryValue}>{value}</Text></View>;
-  const previewReport = useMemo(() => buildReport({ period, from, to: latestDate, health: true, medication: false }), [account, period, from, latestDate, entries, subjectName]);
+  const previewReport = useMemo(() => createReportSnapshot({ entries, account, subjectName, periodDays: period, from, to: latestDate, includeHealth: true, includeMedication: false, english: en }), [account, period, from, latestDate, entries, subjectName, en]);
   const selectPeriod = (days: number) => {
     setPeriod(days); setDraftPeriod(days); setDraftFrom(addCalendarDays(latestDate, 1 - days)); setDraftTo(latestDate); setShowPeriodOptions(false);
   };
