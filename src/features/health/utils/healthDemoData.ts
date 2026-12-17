@@ -1,14 +1,20 @@
 /**
  * Shared fixture generator for the health and AI-report prototype flows.
  *
- * The caller supplies its own answer type so each screen can keep its existing
- * domain model while reusing the exact same sample timeline and values.
+ * Both screens use the same sample answers and 180-day timeline while keeping
+ * their own date anchor and screen-specific record model.
  */
-export function createHealthDemoRecords<TAnswers extends object>(
-  actor: string,
-  baseDate: string,
-  createAnswers: (index: number) => TAnswers,
-) {
+export type HealthDemoAnswers = Record<string, number | string | null> & {
+  feeling: number;
+  sleepHours: number;
+  sleepQuality: number;
+  activityMinutes: number;
+  stress: number;
+  symptom: string;
+  severity: number | null;
+};
+
+export function createHealthDemoRecords(actor: string, baseDate: string) {
   const rows: {
     id: string;
     metric: string;
@@ -19,7 +25,7 @@ export function createHealthDemoRecords<TAnswers extends object>(
     source: string;
     actor: string;
     sample: true;
-    answers: TAnswers;
+    answers: HealthDemoAnswers;
   }[] = [];
 
   for (let index = 0; index < 180; index += 1) {
@@ -35,7 +41,7 @@ export function createHealthDemoRecords<TAnswers extends object>(
       source: 'Dữ liệu mẫu',
       actor,
       sample: true,
-      answers: createAnswers(index),
+      answers: createHealthDemoAnswers(index),
     });
   }
 
@@ -46,4 +52,20 @@ export function addCalendarDays(date: string, offset: number): string {
   const value = new Date(`${date}T12:00:00Z`);
   value.setUTCDate(value.getUTCDate() + offset);
   return value.toISOString().slice(0, 10);
+}
+
+function createHealthDemoAnswers(index: number): HealthDemoAnswers {
+  const stress = 1 + ((index * 3 + Math.floor(index / 8)) % 5);
+  const sleepHours = 5 + ((index + Math.floor(index / 7)) % 5);
+  const symptom = index % 5 === 0 ? 'headache' : index % 9 === 0 ? 'fatigue' : 'none';
+
+  return {
+    feeling: 2 + index % 4,
+    sleepHours,
+    sleepQuality: 2 + index % 4,
+    activityMinutes: [0, 15, 30, 45, 60][index % 5],
+    stress,
+    symptom,
+    severity: symptom === 'none' ? null : 1 + index % 3,
+  };
 }
