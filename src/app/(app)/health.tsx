@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { AppCard } from '../../components/AppCard';
 import { formatDateDisplay } from '../../utils/dateFormat';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import * as SecureStore from 'expo-secure-store';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Alert, Image, ImageBackground, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -12,25 +11,17 @@ import { useAuthStore } from '../../features/auth/stores/authStore';
 import { LineIcon } from '../../components/LineIcon';
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
-import { addCalendarDays, createHealthDemoRecords } from '../../features/health/utils/healthDemoData';
+import { addCalendarDays } from '../../features/health/utils/healthDemoData';
 import { getFamilyPermissions } from '../../features/family/services/familyPermissions';
-import { healthEntriesStorageKey } from '../../features/health/storageKeys';
+import { clearHealthCheckInDraft, loadHealthEntries, saveHealthCheckInDraft, saveHealthEntries, type HealthEntry } from '../../features/health/services/healthEntryStorage';
 
-type Entry = { id: string; metric: string; value: string; unit: string; time: string; source: string; date: string; actor: string; version: number; sample?: boolean; answers?: Record<string, number | string | null>; previous?: Entry; reason?: string };
-
-const draftKeyFor = (id: string) => `HEALMATA_HEALTH_DRAFT_${id}`;
+type Entry = HealthEntry;
 const green = colors.brand;
 const mascot = require('../../assets/healmata-mascot.png');
 const PROTOTYPE_DATE = '2026-10-28';
 const healthDate = () => PROTOTYPE_DATE;
 const clockNow=()=> '20:45';
 
-
-const createPrototypeAIRecords = (actor: string): Entry[] =>
-  createHealthDemoRecords(actor, PROTOTYPE_DATE).map((record) => ({
-    ...record,
-    version: 1,
-  }));
 export default function HealthScreen() {
   const params = useLocalSearchParams<{ mode?: string; profileId?: string; proxy?: string }>();
   const { language } = useLanguage(); const en = language === 'en';
@@ -63,24 +54,12 @@ export default function HealthScreen() {
       }
       setCanRead(readAllowed); setCanWrite(writeAllowed); setCanEdit(editAllowed);
       if (!readAllowed) { setEntries([]); return; }
-      const [rawEntries, rawDraft] = await Promise.all([
-        SecureStore.getItemAsync(healthEntriesStorageKey(account)),
-        SecureStore.getItemAsync(draftKeyFor(account)),
-      ]);
-      const parsed = JSON.parse(rawEntries || '[]') as Partial<Entry>[];
-      const normalized = Array.isArray(parsed) ? parsed.map(entry => ({ ...entry, id: entry.id || String(Date.now()), metric: entry.metric || 'Sức khỏe', value: entry.value || '', unit: entry.unit || '', time: entry.time || '—', source: entry.source || 'Tự báo', date: entry.date || new Date().toISOString().slice(0, 10), actor: entry.actor || '—', version: entry.version || 1 })) : [];
-      // Restore the complete AI sample history from the mentor prototype (180-day range, 166 rows).
-      const userEntries = normalized.filter(entry => !entry.id.startsWith('AI-DEMO-MAI-'));
-      const baseEntries:Entry[] = userEntries.length ? userEntries : [
-        { id:'h1',metric:'Huyết áp',value:'118 / 76',unit:'mmHg',date:PROTOTYPE_DATE,time:'07:30',source:'Tự nhập',actor:user?.fullName||'Ngọc Mai',version:1 },
-        { id:'h2',metric:'Cảm nhận',value:'Bình thường',unit:'',date:PROTOTYPE_DATE,time:'08:15',source:'Tự báo',actor:user?.fullName||'Ngọc Mai',version:1 }
-      ];
-      const aiSamples=normalized.some(entry=>entry.id.startsWith('AI-DEMO-MAI-'))?normalized.filter(entry=>entry.id.startsWith('AI-DEMO-MAI-')):createPrototypeAIRecords(user?.fullName||'Ngọc Mai');
-      const completeEntries=[...baseEntries,...aiSamples].sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
-      if(completeEntries.length!==normalized.length||completeEntries.some((entry,index)=>entry.id!==normalized[index]?.id))await SecureStore.setItemAsync(healthEntriesStorageKey(account),JSON.stringify(completeEntries));
-      setEntries(completeEntries);
-      if (rawDraft) {
-        const draft = JSON.parse(rawDraft) as { answers?: Record<string, number | string | null>; index?: number; time?: string };
+      const { entries: loadedEntries, draft } = await loadHealthEntries(
+        account,
+        user?.fullName || 'Ngọc Mai',
+      );
+      setEntries(loadedEntries);
+      if (draft) {
         setAnswers(draft.answers || {});
         setAiIndex(Math.max(0, draft.index || 0));
         if (draft.time) setTime(draft.time);
@@ -121,12 +100,12 @@ export default function HealthScreen() {
   const selectMetric = (name: string, u: string) => { setMetric(name); setUnit(u); setValue(name==='Blood pressure'||name==='Huyết áp'?'118 / 76':name==='Heart rate'||name==='Nhịp tim'?'72':name==='Weight'||name==='Cân nặng'?'65':'36.5'); setMode('measure'); setMetricOpen(false); };
   const save = async (v = value, m = metric, u = unit, src = source) => {
     const next = [{ id: String(Date.now()), metric: m, value: v, unit: u, time, source: src, date:healthDate(), actor:user?.fullName||user?.email||'—', version:1 }, ...entries];
-    setEntries(next); await SecureStore.setItemAsync(healthEntriesStorageKey(account), JSON.stringify(next)); setMode('list');
+    setEntries(next); await saveHealthEntries(account, next); setMode('list');
   };
-  const saveAI=async()=>{if(!/^\d{2}:\d{2}$/.test(time)){Alert.alert(en?'Check the time':'Kiểm tra thời điểm',en?'Use HH:mm format.':'Nhập giờ theo định dạng HH:mm.');return}const answersToSave={...answers};await SecureStore.deleteItemAsync(draftKeyFor(account));setAnswers({});setAiIndex(0);if(Object.values(answersToSave).every(answer=>answer===null)){setMode('list');return}const stamp=String(Date.now());const entry:Entry={id:stamp,metric:en?'AI check-in':'AI hỏi đáp',value:en?'Health check-in':'Lượt hỏi đáp sức khỏe',unit:'',time,source:en?'Self-reported':'Tự báo',date:healthDate(),actor:user?.fullName||user?.email||'—',version:1,answers:answersToSave};const next=[entry,...entries];setEntries(next);await SecureStore.setItemAsync(healthEntriesStorageKey(account),JSON.stringify(next));setMode('list')};
+  const saveAI=async()=>{if(!/^\d{2}:\d{2}$/.test(time)){Alert.alert(en?'Check the time':'Kiểm tra thời điểm',en?'Use HH:mm format.':'Nhập giờ theo định dạng HH:mm.');return}const answersToSave={...answers};await clearHealthCheckInDraft(account);setAnswers({});setAiIndex(0);if(Object.values(answersToSave).every(answer=>answer===null)){setMode('list');return}const stamp=String(Date.now());const entry:Entry={id:stamp,metric:en?'AI check-in':'AI hỏi đáp',value:en?'Health check-in':'Lượt hỏi đáp sức khỏe',unit:'',time,source:en?'Self-reported':'Tự báo',date:healthDate(),actor:user?.fullName||user?.email||'—',version:1,answers:answersToSave};const next=[entry,...entries];setEntries(next);await saveHealthEntries(account, next);setMode('list')};
   const saveEdit=async()=>{if(!selectedEntry)return;const amended:Entry={...selectedEntry,value:editValue,time:editTime,version:selectedEntry.version+1,previous:selectedEntry,reason:editReason,actor:user?.fullName||user?.email||'—'};const next=entries.map(x=>x.id===selectedEntry.id?amended:x);setEntries(next);await SecureStore.setItemAsync(healthEntriesStorageKey(account),JSON.stringify(next));setSelectedEntry(amended);setMode('detail')};
-  const answerQuestion=(answer:number|string|null)=>{const next={...answers,[questions[aiIndex].key]:answer};setAnswers(next);void SecureStore.setItemAsync(draftKeyFor(account),JSON.stringify({answers:next,index:aiIndex,time}));};
-  const previousQuestion=()=>{const nextIndex=Math.max(0,aiIndex-1);setAiIndex(nextIndex);void SecureStore.setItemAsync(draftKeyFor(account),JSON.stringify({answers,index:nextIndex,time}));};
+  const answerQuestion=(answer:number|string|null)=>{const next={...answers,[questions[aiIndex].key]:answer};setAnswers(next);void saveHealthCheckInDraft(account, { answers: next, index: aiIndex, time });};
+  const previousQuestion=()=>{const nextIndex=Math.max(0,aiIndex-1);setAiIndex(nextIndex);void saveHealthCheckInDraft(account, { answers, index: nextIndex, time });};
   const continueQuestion=(override?:number|string|null)=>{const q=questions[aiIndex];const answer=override===undefined?answers[q.key]:override;if(answer===undefined){Alert.alert(en?'Choose an answer':'Hãy chọn câu trả lời',en?'Select an answer or skip this question.':'Chọn câu trả lời hoặc bỏ qua câu hỏi.');return}const next={...answers,[q.key]:answer};if(q.key==='symptom'&&(answer===null||answer==='none'))delete next.severity;setAnswers(next);const limit=next.symptom&&next.symptom!=='none'?7:6;const nextIndex=aiIndex+1>=limit?aiIndex:aiIndex+1;void SecureStore.setItemAsync(draftKeyFor(account),JSON.stringify({answers:next,index:nextIndex,time}));if(aiIndex+1>=limit)setMode('ai-review');else setAiIndex(aiIndex+1)};
   const startAI=()=>{if(!Object.keys(answers).length){setAnswers({});setAiIndex(0);setTime(clockNow());}setMode('ai')};
   const review = () => {
