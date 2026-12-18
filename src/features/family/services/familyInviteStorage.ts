@@ -1,4 +1,4 @@
-import * as SecureStore from 'expo-secure-store';
+import { deleteStoredValue, readStoredValue, writeStoredJson } from '../../../utils/secureStorage';
 import type { FamilyInvite } from '../types/familyTypes';
 
 const INVITE_STORAGE_KEY = 'HEALMATA_FAMILY_SHARED_INVITE';
@@ -17,7 +17,7 @@ const DEFAULT_FAMILY_INVITE: FamilyInvite = {
  * Unlike getFamilyInvite, this does not supply the prototype default.
  */
 export async function getStoredFamilyInvite(): Promise<FamilyInvite | null> {
-  const raw = await SecureStore.getItemAsync(INVITE_STORAGE_KEY);
+  const raw = await readStoredValue(INVITE_STORAGE_KEY);
   if (!raw) return null;
 
   const saved = JSON.parse(raw) as Partial<FamilyInvite>;
@@ -31,7 +31,7 @@ export async function getStoredFamilyInvite(): Promise<FamilyInvite | null> {
       status: 'active',
       scopes: Array.isArray(saved.scopes) ? saved.scopes : DEFAULT_FAMILY_INVITE.scopes,
     } as FamilyInvite;
-    await SecureStore.setItemAsync(INVITE_STORAGE_KEY, JSON.stringify(migrated));
+    await writeStoredJson(INVITE_STORAGE_KEY, migrated);
     return migrated;
   }
 
@@ -51,6 +51,6 @@ export async function getFamilyInvite(): Promise<FamilyInvite> {
 }
 
 export async function saveFamilyInvite(invite: FamilyInvite | null): Promise<void> {
-  if (invite) await SecureStore.setItemAsync(INVITE_STORAGE_KEY, JSON.stringify(invite));
-  else await SecureStore.deleteItemAsync(INVITE_STORAGE_KEY);
+  if (invite) await writeStoredJson(INVITE_STORAGE_KEY, invite);
+  else await deleteStoredValue(INVITE_STORAGE_KEY);
 }
