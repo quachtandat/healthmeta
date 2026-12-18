@@ -1,6 +1,5 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { Alert, Image, ImageBackground, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import * as SecureStore from 'expo-secure-store';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
@@ -11,24 +10,21 @@ import { LineIcon } from '../../components/LineIcon';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 import { useAuthStore } from '../../features/auth/stores/authStore';
 import { useLanguage } from '../../i18n/LanguageProvider';
-import { addCalendarDays, createHealthDemoRecords } from '../../features/health/utils/healthDemoData';
-import { getFamilyPermissions } from '../../features/family/services/familyPermissions';
-import { healthEntriesStorageKey } from '../../features/health/storageKeys';
+import { addCalendarDays } from '../../features/health/utils/healthDemoData';
 
 import type { Aggregate, HealthEntry, ReportSnapshot, ReportMode } from '../../features/health-reports/types/reportTypes';
 import { aggregate } from '../../features/health-reports/services/reportAnalytics';
-import { createInitialDemoReports, createReportSnapshot } from '../../features/health-reports/services/reportFactory';
+import { createReportSnapshot } from '../../features/health-reports/services/reportFactory';
 import { markProcessingReportsReady, reportPeriods, validateReportDateRange } from '../../features/health-reports/services/reportWorkflow';
 import { createAndShareReportFile } from '../../features/health-reports/services/reportFileService';
 import { buildReportHtml } from '../../features/health-reports/services/reportExport';
-import { readStoredJson, reportDemoSeedStorageKey, reportStorageKey, writeStoredJson } from '../../features/health-reports/services/reportStorage';
+import { reportStorageKey, writeStoredJson } from '../../features/health-reports/services/reportStorage';
+import { loadHealthReportsData } from '../../features/health-reports/services/reportLoadService';
 type Mode = ReportMode;
 const DEMO_DATE = '2026-10-28';
 
 const formatDate = (value: string, en: boolean) => { const [year, month, day] = value.split('-'); return en ? `${month}/${day}/${year}` : `${day}/${month}/${year}`; };
 const number = (value: number | null, en: boolean) => value === null ? '—' : value.toFixed(1).replace('.', en ? '.' : ',');
-const createDemoEntries = (actor: string): HealthEntry[] =>
-  createHealthDemoRecords(actor, DEMO_DATE);
 export default function HealthReportsScreen() {
   const params = useLocalSearchParams<{ profileId?: string; proxy?: string }>();
   const { language } = useLanguage();
@@ -57,41 +53,19 @@ export default function HealthReportsScreen() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      let allowed = !isShared;
-      if (isShared) {
-        const permissions = await getFamilyPermissions();
-        allowed = permissions.healthRecords.read;
-      }
-      setCanRead(allowed);
-      if (!allowed) { setEntries([]); setReports([]); return; }
-      const [parsedEntries, parsedReports, demoSeeded] = await Promise.all([
-        readStoredJson<HealthEntry[]>(healthEntriesStorageKey(account), []),
-        readStoredJson<ReportSnapshot[]>(reportStorageKey(account), []),
-        SecureStore.getItemAsync(reportDemoSeedStorageKey(account)),
-      ]);
-      const existingEntries = Array.isArray(parsedEntries) ? parsedEntries : [];
-      const existingDemo = existingEntries.filter(row => row.id.startsWith('AI-DEMO-MAI-'));
-      // Seed the prototype fixture once per profile. A later deletion must not silently recreate sample health records.
-      const shouldSeedDemo = demoSeeded !== 'true' && existingDemo.length === 0 && !isShared;
-      const demo = shouldSeedDemo ? createDemoEntries(user?.fullName || 'Ngọc Mai') : existingDemo;
-      const merged = [...existingEntries.filter(row => !row.id.startsWith('AI-DEMO-MAI-')), ...demo]
-        .sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
-      setEntries(merged);
-      if (shouldSeedDemo || existingDemo.length !== demo.length) {
-        await writeStoredJson(healthEntriesStorageKey(account), merged);
-      }
-      if (demoSeeded !== 'true' && (demo.length > 0 || isShared)) {
-        await SecureStore.setItemAsync(reportDemoSeedStorageKey(account), 'true');
-      }
-      let savedReports = Array.isArray(parsedReports) ? parsedReports : [];
-      if (!savedReports.length && merged.length && !isShared) {
-        savedReports = createInitialDemoReports(merged, account, user?.fullName || 'Ngọc Mai');
-        await writeStoredJson(reportStorageKey(account), savedReports);
-      }
-      setReports(savedReports);
+      const result = await loadHealthReportsData({
+        account,
+        isShared,
+        subjectName: user?.fullName || 'Ngọc Mai',
+      });
+      setCanRead(result.canRead);
+      setEntries(result.entries);
+      setReports(result.reports);
     } catch {
       Alert.alert(en ? 'Unable to load reports' : 'Không thể tải báo cáo', en ? 'Please try again.' : 'Vui lòng thử lại.');
-    } finally { setLoading(false); }
+    } finally {
+      setLoading(false);
+    }
   }, [account, en, isShared, user?.fullName]);
   useEffect(() => { void load(); }, [load]);
 
