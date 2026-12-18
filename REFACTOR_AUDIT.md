@@ -245,3 +245,27 @@ Added `features/health/services/healthCheckIn.ts` to keep the bilingual question
 
 Added `src/utils/vietnamDateTime.ts` for the product timezone's current date and 24-hour time. Home dashboard and Medication Log now use the same date/time implementation instead of maintaining duplicate `Intl.DateTimeFormat` logic.
 
+## Follow-up domain workflow extraction – 2026-12-18
+
+### Health entry actions
+
+- Added `features/health/services/healthEntryActions.ts` for measurement validation, measurement entry construction, AI check-in entry construction, and amendment history construction.
+- `health.tsx` now maps validation error codes to localized alerts and retains screen state, navigation, and persistence orchestration.
+- Kept the existing prototype date/time, localized labels, validation order, answer handling, and entry version/history semantics unchanged.
+
+### Medication receipt workflow
+
+- Added `features/medication-log/services/medicationReceiptService.ts` for creating receipt events and appending them to the correct schedule/day history.
+- Medication Log now delegates both confirmation and amendment history updates to the same implementation.
+
+### Health report persistence
+
+- Added `features/health-reports/services/reportPersistenceService.ts` to create-and-save report snapshots and resolve/persist locally simulated processing reports.
+- Health Reports retains form validation, localized alerts, busy state, selection state, and navigation; report creation/persistence is no longer duplicated in the route.
+
+### Validation status
+
+- These latest workflow extractions are committed to `refactor/code-quality`.
+- GitHub Quality Check workflows have been triggered for the latest commits; final status must be confirmed before considering this pass validated.
+- Device/emulator regression and visual prototype comparison remain outstanding.
+
