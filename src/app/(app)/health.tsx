@@ -127,7 +127,6 @@ const goBack=()=>{if(mode==='list')router.back();else if(mode==='profile')setMod
     chartFrom,
     chartTo,
     chartRows,
-    chartMinutes,
     chartLow,
     chartHigh,
     chartY,
