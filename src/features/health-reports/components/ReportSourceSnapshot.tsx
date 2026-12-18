@@ -80,6 +80,6 @@ const styles = StyleSheet.create({
   sleepCell: { width: 112 },
   stressCell: { width: 142 },
   symptomCell: { width: 230 },
-  sourceButton: { marginTop: 12, alignSelf: 'flex-start', paddingVertical: 9, paddingHorizontal: 12, borderRadius: 10, backgroundColor: colors.brandSoft },
+  sourceButton: { marginTop: 12, alignSelf: 'flex-start', paddingVertical: 9, paddingHorizontal: 12, borderRadius: 10, backgroundColor: colors.surfaceMint },
   sourceButtonText: { color: colors.brand, fontWeight: '700', fontSize: 13 },
 });
