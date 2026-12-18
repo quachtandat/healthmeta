@@ -1,7 +1,7 @@
 import * as Crypto from 'expo-crypto';
 import { Platform } from 'react-native';
 import { apiClient } from '../../../services/apiClient';
-import { readStoredValue, writeStoredValue } from '../../../utils/secureStorage';
+import { deleteStoredValue, readStoredValue, writeStoredValue } from '../../../utils/secureStorage';
 
 export type ReminderChannel = 'LOCAL' | 'PUSH';
 export type ReminderPreference = {
@@ -37,6 +37,7 @@ export type RegisteredDevice = {
   notifications_enabled: boolean;
 };
 const deviceStorageKey = 'HEALMATA_REGISTERED_DEVICE_ID';
+const registeredDeviceStorageKey = 'HEALMATA_DEVICE_REGISTERED_ID';
 const devicePlatform = (): RegisteredDevice['platform'] =>
   Platform.OS === 'ios' ? 'IOS' : Platform.OS === 'android' ? 'ANDROID' : 'WEB';
 
@@ -86,3 +87,25 @@ export const reminderApi = {
     );
   },
 };
+
+/** Register this app installation once a real platform push token is available. */
+export async function registerCurrentDevice(input: {
+  pushToken: string;
+  locale: 'vi' | 'en';
+  timezone: string;
+  notificationsEnabled: boolean;
+}) {
+  const deviceId = await getStableDeviceId();
+  const result = await reminderApi.registerDevice({ deviceId, ...input });
+  await writeStoredValue(registeredDeviceStorageKey, deviceId);
+  return result;
+}
+
+/** Revoke a previously registered device before logout or notification opt-out. */
+export async function revokeCurrentDevice() {
+  const deviceId = await readStoredValue(registeredDeviceStorageKey);
+  if (!deviceId) return null;
+  const result = await reminderApi.revokeDevice(deviceId);
+  await deleteStoredValue(registeredDeviceStorageKey);
+  return result;
+}
