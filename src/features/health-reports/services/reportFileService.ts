@@ -33,7 +33,7 @@ export async function createAndShareReportFile(
     const result = await Print.printToFileAsync({ html, base64: false });
     uri = result.uri;
     const target = FileSystem.documentDirectory
-      ? FileSystem.documentDirectory + safeId + '.pdf'
+      ? FileSystem.documentDirectory + safeId + '-' + Date.now() + '.pdf'
       : null;
     if (target) {
       await FileSystem.copyAsync({ from: uri, to: target });
@@ -51,5 +51,29 @@ export async function createAndShareReportFile(
     dialogTitle: english ? 'Save or share health report' : 'Lưu hoặc chia sẻ báo cáo sức khỏe',
   });
 
+  return { uri, shared: true };
+}
+
+/** Creates and shares a PDF from the self-contained HTML returned by Flow 12. */
+export async function createAndShareBackendReportFile(
+  html: string,
+  reportId: string,
+  english: boolean,
+): Promise<ReportFileResult> {
+  if (!html.trim()) throw new Error('The report file is empty.');
+  const safeId = reportId.replace(/[^a-zA-Z0-9-_]/g, '_');
+  const result = await Print.printToFileAsync({ html, base64: false });
+  let uri = result.uri;
+  const target = FileSystem.documentDirectory ? FileSystem.documentDirectory + safeId + '.pdf' : null;
+  if (target) {
+    await FileSystem.copyAsync({ from: uri, to: target });
+    uri = target;
+  }
+  const available = await Sharing.isAvailableAsync();
+  if (!available) return { uri, shared: false };
+  await Sharing.shareAsync(uri, {
+    mimeType: 'application/pdf',
+    dialogTitle: english ? 'Save or share AI health report' : 'Lưu hoặc chia sẻ báo cáo sức khỏe AI',
+  });
   return { uri, shared: true };
 }
