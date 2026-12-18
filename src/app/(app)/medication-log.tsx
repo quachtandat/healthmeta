@@ -176,9 +176,17 @@ export default function MedicationLogScreen() {
     if (!doseDetail) return;
     setBusy(true);
     try {
-      const history = await doseEventsApi.history(account);
-      const mapped = history.items.filter((event) => event.occurrence_id === doseDetail.occurrence_id).reverse().map(toHistoryEvent);
-      setReceipts([{ scheduleId: doseDetail.schedule_id, date: history.to, events: mapped }]);
+      const historyItems: DoseEvent[] = [];
+      let cursor: string | undefined;
+      let hasMore = true;
+      for (let page = 0; page < 20 && hasMore; page += 1) {
+        const history = await doseEventsApi.history(account, { cursor, limit: 100 });
+        historyItems.push(...history.items);
+        cursor = history.pagination.next_cursor ?? undefined;
+        hasMore = history.pagination.has_more && Boolean(cursor);
+      }
+      const mapped = historyItems.filter((event) => event.occurrence_id === doseDetail.occurrence_id).reverse().map(toHistoryEvent);
+      setReceipts([{ scheduleId: doseDetail.schedule_id, date: getTodayInVietnam(), events: mapped }]);
       setHistoryReturnTo('detail'); setDoseDetailReturnToHistory(false); setStage('history');
     } catch (cause) { setError((cause as Error).message || (en ? 'Could not load dose history.' : 'Không tải được lịch sử dùng thuốc.')); }
     finally { setBusy(false); }
