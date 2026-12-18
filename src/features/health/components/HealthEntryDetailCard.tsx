@@ -63,7 +63,7 @@ const styles = StyleSheet.create({
   section: { color: colors.textPrimary, fontSize: 14, fontWeight: '700', marginTop: 14 },
   muted: { color: colors.textSecondary, fontSize: 13, marginTop: 6 },
   action: { marginTop: 12, padding: 12, borderRadius: 10, alignItems: 'center', backgroundColor: colors.brand },
-  actionText: { color: colors.onBrand, fontSize: 14, fontWeight: '700' },
+  actionText: { color: colors.onPrimary, fontSize: 14, fontWeight: '700' },
   secondary: { backgroundColor: colors.surfaceMuted },
   secondaryText: { color: colors.textPrimary },
 });
