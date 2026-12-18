@@ -95,14 +95,14 @@ const actions: AuthStoreActions = {
           token = getToken(restored); user = restored.user;
           await dependencies.tokenStorage.saveToken(token);
         }
-        if (saved.userId && saved.userId !== user.userId) await clearAccountDataCache();
+        if (saved.userId && saved.userId !== user.userId) await clearAccountDataCache(saved.userId);
         user = await resolveProfile(user);
         applyAuthenticated(token, user);
       } catch (error) {
         const details = detailsFromError(error);
         const invalid = details.code === 'SESSION_EXPIRED' || details.code === 'SESSION_REVOKED'
           || details.code === 'AUTH_UNAUTHORIZED' || details.httpStatus === 401;
-        if (invalid) { await clearAccountDataCache().catch(() => undefined); await clearPersistedToken(); }
+        if (invalid) { await clearAccountDataCache(accountId).catch(() => undefined); await clearPersistedToken(); }
         update({ ...initialState, authState: 'UNAUTHENTICATED', error: details });
       }
     })().finally(() => { checkSessionPromise = null; });
@@ -114,7 +114,7 @@ const actions: AuthStoreActions = {
       const oldToken = await dependencies.tokenStorage.getToken();
       const previousId = state.currentUser?.userId ?? oldToken?.userId;
       const result = await dependencies.authService.login(credentials);
-      if (previousId && previousId !== result.user.userId) await clearAccountDataCache();
+      if (previousId && previousId !== result.user.userId) await clearAccountDataCache(previousId);
       await dependencies.tokenStorage.saveToken(getToken(result));
       applyAuthenticated(result.token, await resolveProfile(result.user));
     } catch (error) {
@@ -127,7 +127,7 @@ const actions: AuthStoreActions = {
       const previousToken = await dependencies.tokenStorage.getToken();
       const previousAccountId = state.currentUser?.userId ?? previousToken?.userId;
       const result = await dependencies.authService.socialLogin(provider, identityToken);
-      if (previousAccountId && previousAccountId !== result.user.userId) await clearAccountDataCache();
+      if (previousAccountId && previousAccountId !== result.user.userId) await clearAccountDataCache(previousAccountId);
       await dependencies.tokenStorage.saveToken(getToken(result));
       applyAuthenticated(result.token, await resolveProfile(result.user));
     } catch (error) {
@@ -153,8 +153,10 @@ const actions: AuthStoreActions = {
       authState: 'AUTHENTICATED', isAuthenticated: true, error: null });
   },
   async logout() {
+    let accountId = state.currentUser?.userId;
     try {
       const saved = await dependencies.tokenStorage.getToken().catch(() => null);
+      accountId = accountId ?? saved?.userId;
       const refreshToken = saved?.refreshToken ?? state.refreshToken;
       if ((saved?.accessToken || state.accessToken) && refreshToken) {
         await authApi.logout({ refresh_token: refreshToken, all_devices: false });
@@ -169,7 +171,7 @@ const actions: AuthStoreActions = {
   },
   async setSessionExpired() {
     try {
-      await clearAccountDataCache();
+      await clearAccountDataCache(state.currentUser?.userId);
     } finally {
       try {
         await dependencies.tokenStorage.clearSession();
