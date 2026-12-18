@@ -79,7 +79,8 @@ export default function MedicationLogScreen() {
   const [busy, setBusy] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [showAmendReview, setShowAmendReview] = useState(false);
-  const [canRead, setCanRead] = useState(!isCaregiver); const [canWrite, setCanWrite] = useState(!isCaregiver); const [canEdit, setCanEdit] = useState(!isCaregiver); const [canViewSchedule, setCanViewSchedule] = useState(!isCaregiver);\n  const [canWritePermission, setCanWritePermission] = useState(!isCaregiver); const [canEditPermission, setCanEditPermission] = useState(!isCaregiver);
+  const [canRead, setCanRead] = useState(!isCaregiver); const [canWrite, setCanWrite] = useState(!isCaregiver); const [canEdit, setCanEdit] = useState(!isCaregiver); const [canViewSchedule, setCanViewSchedule] = useState(!isCaregiver);
+  const [canWritePermission, setCanWritePermission] = useState(!isCaregiver); const [canEditPermission, setCanEditPermission] = useState(!isCaregiver);
   const [reportedAt, setReportedAt] = useState(getCurrentTimeInVietnam());
   const [proposedTime, setProposedTime] = useState(getCurrentTimeInVietnam());
   const [proposedStatus, setProposedStatus] = useState<'taken' | 'not-taken'>('taken');
@@ -136,8 +137,8 @@ export default function MedicationLogScreen() {
     const detail = await doseEventsApi.detail(account, doseDetail.occurrence_id);
     setDoseDetail(detail); setSelected(mapOccurrenceToSchedule(detail));
     setReceipts([{ scheduleId: detail.schedule_id, date: getTodayInVietnam(), events: [...detail.events].reverse().map(toHistoryEvent) }]);
-    setCanWrite(detail.allowed_actions.includes('CONFIRM_TAKEN'));
-    setCanEdit(detail.allowed_actions.includes('AMEND') || detail.allowed_actions.includes('UNCONFIRM'));
+    setCanWrite(canWritePermission && detail.allowed_actions.includes('CONFIRM_TAKEN'));
+    setCanEdit(canEditPermission && (detail.allowed_actions.includes('AMEND') || detail.allowed_actions.includes('UNCONFIRM')));
   };
   const handleDoseError = async (cause: unknown, fallback: string) => {
     if (cause instanceof ApiClientError && cause.code === 'VERSION_CONFLICT') {
@@ -196,6 +197,7 @@ export default function MedicationLogScreen() {
     setBusy(true); setError('');
     try {
       const type = proposedStatus === 'taken' ? 'AMEND' : 'UNCONFIRM';
+      if (!doseDetail.allowed_actions.includes(type)) throw new Error(en ? 'This correction is not allowed for the current dose status.' : 'Không thể thực hiện hiệu chỉnh này với trạng thái lần dùng hiện tại.');
       const result = await doseEventsApi.record(account, doseDetail.occurrence_id, {
         type, expected_version: doseDetail.version, target_event_id: doseDetail.current_event.event_id,
         ...(type === 'AMEND' ? { reported_taken_at: toReportedAt(getTodayInVietnam(), proposedTime, doseDetail.timezone) } : {}),
