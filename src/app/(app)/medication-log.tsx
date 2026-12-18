@@ -13,7 +13,7 @@ import { medicationApi, isMedicationMockModeActive, type MedicationSchedule } fr
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 import { getFamilyPermissions } from '../../features/family/services/familyPermissions';
-import type { MedicationReceipt } from '../../features/medication-log/types/medicationLogTypes';
+import type { HistoryEvent, MedicationReceipt } from '../../features/medication-log/types/medicationLogTypes';
 import { appendMedicationReceiptEvent, createMedicationReceiptEvent } from '../../features/medication-log/services/medicationReceiptService';
 import { loadMedicationReceipts, saveMedicationReceipts } from '../../features/medication-log/services/medicationReceiptStorage';
 import { MedicationDoseDetailScreen } from '../../features/medication-log/screens/MedicationDoseDetailScreen';
