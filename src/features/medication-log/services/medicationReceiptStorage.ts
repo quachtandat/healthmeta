@@ -2,7 +2,7 @@ import * as SecureStore from 'expo-secure-store';
 import type { MedicationReceipt } from '../types/medicationLogTypes';
 
 const medicationReceiptStorageKey = (profileId: string) =>
-  `HEALMATA_MEDICATION_RECEIPTS_${profileId}';
+  `HEALMATA_MEDICATION_RECEIPTS_${profileId}`;
 
 /** Reads the locally stored dose-confirmation history for one health profile. */
 export async function loadMedicationReceipts(profileId: string): Promise<MedicationReceipt[]> {
