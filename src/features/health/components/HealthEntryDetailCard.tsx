@@ -12,9 +12,10 @@ type Props = {
   onBackToHistory: () => void;
   onAmend: () => void;
   onViewChart: () => void;
+  onViewAnalysis: () => void;
 };
 
-export function HealthEntryDetailCard({ entry, english, formattedDate, answerLabels, onBackToHistory, onAmend, onViewChart }: Props) {
+export function HealthEntryDetailCard({ entry, english, formattedDate, answerLabels, onBackToHistory, onAmend, onViewChart, onViewAnalysis }: Props) {
   if (entry.answers) {
     const answered = Object.values(entry.answers).filter(answer => answer !== null).length;
     return (
@@ -24,7 +25,8 @@ export function HealthEntryDetailCard({ entry, english, formattedDate, answerLab
         <InfoRow label={english ? 'Record ID' : 'Mã bản ghi'} value={entry.id} />
         <InfoRow label={english ? 'Date and time' : 'Ngày và giờ'} value={`${formattedDate} · ${entry.time}`} />
         {answerLabels}
-        <ActionButton secondary onPress={onBackToHistory}>{english ? 'Health history' : 'Lịch sử sức khỏe'}</ActionButton>
+        <ActionButton onPress={onViewAnalysis}>{english ? 'AI analysis & reports' : 'Phân tích & báo cáo AI'}</ActionButton>
+        <ActionButton secondary onPress={onBackToHistory}>{english ? 'Recent health entries' : 'Các ghi nhận gần đây'}</ActionButton>
       </AppCard>
     );
   }
@@ -40,6 +42,7 @@ export function HealthEntryDetailCard({ entry, english, formattedDate, answerLab
       {entry.previous ? <><Text style={styles.section}>{english ? 'Previous version' : 'Bản trước'}</Text><Text style={styles.muted}>{entry.previous.value} · {entry.previous.time} · {entry.reason}</Text></> : null}
       <ActionButton onPress={onAmend}>{english ? 'Amend record' : 'Hiệu chỉnh dữ liệu'}</ActionButton>
       <ActionButton secondary onPress={onViewChart}>{english ? 'View chart' : 'Về biểu đồ'}</ActionButton>
+      <ActionButton onPress={onViewAnalysis}>{english ? 'AI analysis & reports' : 'Phân tích & báo cáo AI'}</ActionButton>
     </AppCard>
   );
 }
