@@ -269,3 +269,24 @@ Added `src/utils/vietnamDateTime.ts` for the product timezone's current date and
 - GitHub Quality Check workflows have been triggered for the latest commits; final status must be confirmed before considering this pass validated.
 - Device/emulator regression and visual prototype comparison remain outstanding.
 
+## Shared storage and permission matcher follow-up – 2026-12-18
+
+### Secure storage adapter adoption
+
+Updated the medication API idempotency-key storage, pending medication-operation queue, and authentication token storage to use `src/utils/secureStorage.ts`.
+
+- Existing storage keys and serialized values are unchanged.
+- The pending-operation queue retains its tolerant malformed-JSON fallback.
+- Authentication token storage retains its existing safe-error mapping and cleanup behavior.
+- Medication idempotency keys retain the existing success/definitive-client-error deletion rules.
+
+### Family permission scope matching
+
+Removed the Family route's local alias dictionary and delegated bilingual scope matching directly to `hasFamilyScope()`. The same Vietnamese/English scope terms are checked; permission semantics and invitation data are unchanged.
+
+### Validation
+
+- The preceding complete Quality Check passed on `46df90c` (TypeScript, Android bundle export, Android native config).
+- The current storage-adapter and Family matcher follow-up is committed to `refactor/code-quality`; the new Quality Check run is pending/in progress and must pass before this follow-up is considered validated.
+- Device/emulator regression and visual prototype comparison remain outstanding.
+
