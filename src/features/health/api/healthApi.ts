@@ -70,12 +70,15 @@ export function createHealthIdempotencyKey() {
 const profilePath = (profileId: string) => `profiles/${encodeURIComponent(profileId)}`;
 function fingerprint(value: unknown) {
   const source = JSON.stringify(value) ?? String(value);
-  let hash = 2166136261;
-  for (let index = 0; index < source.length; index += 1) {
-    hash ^= source.charCodeAt(index);
-    hash = Math.imul(hash, 16777619);
-  }
-  return (hash >>> 0).toString(16);
+  const seeds = [2166136261, 2246822519, 3266489917, 668265263];
+  return seeds.map((seed) => {
+    let hash = seed;
+    for (let index = 0; index < source.length; index += 1) {
+      hash ^= source.charCodeAt(index);
+      hash = Math.imul(hash, 16777619);
+    }
+    return (hash >>> 0).toString(16).padStart(8, '0');
+  }).join('');
 }
 async function withIdempotency<T>(
   profileId: string,
