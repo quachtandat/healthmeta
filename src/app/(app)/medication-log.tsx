@@ -9,7 +9,7 @@ import { ActivityIndicator, Alert, ImageBackground, Pressable, ScrollView, Style
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LineIcon } from '../../components/LineIcon';
 import { useAuthStore } from '../../features/auth/stores/authStore';
-import { medicationApi, isMedicationMockModeActive, type MedicationSchedule } from '../../features/medications/medicationApi';
+import { medicationApi, type MedicationSchedule } from '../../features/medications/medicationApi';
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 import { getFamilyPermissions } from '../../features/family/services/familyPermissions';
