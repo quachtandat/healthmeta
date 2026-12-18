@@ -9,8 +9,8 @@ function Permission({ label, value, onChange }: { label: string; value: boolean;
   return <FamilyPermission label={label} value={value} onChange={onChange} variant="owner" />;
 }
 
-function AccessControls({ scopes, en, recipient, onSave, onLeave, embedded = false, reduceScreen = false, onReduce, onCancel }: { scopes: string[]; en: boolean; recipient: boolean; onSave: (scopes: string[]) => void; onLeave: () => void; embedded?: boolean; reduceScreen?: boolean; onReduce?: () => void; onCancel?: () => void }) {
-  const lower = scopestyles.map(x => x.toLocaleLowerCase());
+export function AccessControls({ scopes, en, recipient, onSave, onLeave, embedded = false, reduceScreen = false, onReduce, onCancel }: { scopes: string[]; en: boolean; recipient: boolean; onSave: (scopes: string[]) => void; onLeave: () => void; embedded?: boolean; reduceScreen?: boolean; onReduce?: () => void; onCancel?: () => void }) {
+  const lower = scopes.map(x => x.toLocaleLowerCase());
   const [editing, setEditing] = useState(reduceScreen);
   const [review, setReview] = useState(false);
   const [confirmReduce, setConfirmReduce] = useState(false);
