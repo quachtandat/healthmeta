@@ -38,12 +38,17 @@ function mapOccurrenceToSchedule(detail: DoseOccurrenceDetail): MedicationSchedu
     medication_name: detail.medication_name, instructions: detail.instructions || undefined,
     recurrence: { type: 'ONE_TIME', local_times: [time], start_date: date }, timezone: detail.timezone };
 }
+function getTodayInTimezone(timezone = 'Asia/Ho_Chi_Minh') {
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+  const value = (type: string) => parts.find((part) => part.type === type)?.value ?? '';
+  return `${value('year')}-${value('month')}-${value('day')}`;
+}
 function toReportedAt(date: string, time: string, timezone = 'Asia/Ho_Chi_Minh') {
   const probe = new Date(`${date}T${time}:00Z`);
   const zone = new Intl.DateTimeFormat('en-US', { timeZone: timezone, timeZoneName: 'longOffset' })
     .formatToParts(probe).find((part) => part.type === 'timeZoneName')?.value ?? 'GMT+07:00';
   const offset = zone === 'GMT' || zone === 'UTC' ? '+00:00' : zone.replace(/^GMT/, '');
-  return `${date}T${time}:00${/^[-+]\\d{2}:\\d{2}$/.test(offset) ? offset : '+07:00'}`;
+  return `${date}T${time}:00${/^[-+]\d{2}:\d{2}$/.test(offset) ? offset : '+07:00'}`;
 }
 
 const displayTime = (value: string) => {
@@ -126,7 +131,7 @@ export default function MedicationLogScreen() {
   useFocusEffect(useCallback(() => { void load(); }, [load]));
 
   const receipt = useMemo(
-    () => receipts.find((item) => item.scheduleId === selected?.schedule_id && item.date === getTodayInVietnam()),
+    () => receipts.find((item) => item.scheduleId === selected?.schedule_id && item.date === getTodayInTimezone(doseDetail?.timezone || 'Asia/Ho_Chi_Minh')),
     [receipts, selected],
   );
   const events = receipt?.events ?? [];
@@ -136,7 +141,7 @@ export default function MedicationLogScreen() {
     if (!doseDetail) return;
     const detail = await doseEventsApi.detail(account, doseDetail.occurrence_id);
     setDoseDetail(detail); setSelected(mapOccurrenceToSchedule(detail));
-    setReceipts([{ scheduleId: detail.schedule_id, date: getTodayInVietnam(), events: [...detail.events].reverse().map(toHistoryEvent) }]);
+    setReceipts([{ scheduleId: detail.schedule_id, date: getTodayInTimezone(detail.timezone), events: [...detail.events].reverse().map(toHistoryEvent) }]);
     setCanWrite(canWritePermission && detail.allowed_actions.includes('CONFIRM_TAKEN'));
     setCanEdit(canEditPermission && (detail.allowed_actions.includes('AMEND') || detail.allowed_actions.includes('UNCONFIRM')));
   };
@@ -157,7 +162,7 @@ export default function MedicationLogScreen() {
     try {
       const result = await doseEventsApi.record(account, doseDetail.occurrence_id, {
         type: 'CONFIRM_TAKEN', expected_version: doseDetail.version,
-        reported_taken_at: toReportedAt(getTodayInVietnam(), reportedAt, doseDetail.timezone),
+        reported_taken_at: toReportedAt(getTodayInTimezone(doseDetail.timezone), reportedAt, doseDetail.timezone),
       });
       await resolveOperationIfNeeded(result.operation_id, result.operation_status);
       await refreshDoseDetail(); setShowConfirm(false); setStage('detail');
@@ -200,7 +205,7 @@ export default function MedicationLogScreen() {
       if (!doseDetail.allowed_actions.includes(type)) throw new Error(en ? 'This correction is not allowed for the current dose status.' : 'Không thể thực hiện hiệu chỉnh này với trạng thái lần dùng hiện tại.');
       const result = await doseEventsApi.record(account, doseDetail.occurrence_id, {
         type, expected_version: doseDetail.version, target_event_id: doseDetail.current_event.event_id,
-        ...(type === 'AMEND' ? { reported_taken_at: toReportedAt(getTodayInVietnam(), proposedTime, doseDetail.timezone) } : {}),
+        ...(type === 'AMEND' ? { reported_taken_at: toReportedAt(getTodayInTimezone(doseDetail.timezone), proposedTime, doseDetail.timezone) } : {}),
         note: reason.trim(),
       });
       await resolveOperationIfNeeded(result.operation_id, result.operation_status);
@@ -275,7 +280,7 @@ export default function MedicationLogScreen() {
         onSchedule={() => router.push(`/medications?profileId=${account}`)}
       /> : null}
       {stage === 'history' && selected ? <MedicationHistoryScreen
-        schedule={selected} events={events} en={en} date={formatDateDisplay(getTodayInVietnam())} canEdit={canEdit} onAmend={openAmendment} onDoseDetail={() => { setDoseDetailReturnToHistory(true); setStage('detail'); }}
+        schedule={selected} events={events} en={en} date={formatDateDisplay(getTodayInTimezone(doseDetail?.timezone || 'Asia/Ho_Chi_Minh'))} canEdit={canEdit} onAmend={openAmendment} onDoseDetail={() => { setDoseDetailReturnToHistory(true); setStage('detail'); }}
       /> : null}
       {stage === 'amend' ? <MedicationAmendmentScreen
         en={en} time={proposedTime} status={proposedStatus} reason={reason}
