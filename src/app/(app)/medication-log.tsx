@@ -10,6 +10,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { LineIcon } from '../../components/LineIcon';
 import { useAuthStore } from '../../features/auth/stores/authStore';
 import type { MedicationSchedule } from '../../features/medications/medicationApi';
+import { ApiClientError } from '../../services/apiClient';
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 import { getFamilyPermissions } from '../../features/family/services/familyPermissions';
@@ -132,6 +133,14 @@ export default function MedicationLogScreen() {
     setCanWrite(detail.allowed_actions.includes('CONFIRM_TAKEN'));
     setCanEdit(detail.allowed_actions.includes('AMEND') || detail.allowed_actions.includes('UNCONFIRM'));
   };
+  const handleDoseError = async (cause: unknown, fallback: string) => {
+    if (cause instanceof ApiClientError && cause.code === 'VERSION_CONFLICT') {
+      await refreshDoseDetail().catch(() => undefined);
+      setError(en ? 'This dose was updated elsewhere. The latest data has been reloaded.' : 'Lần dùng thuốc đã được cập nhật ở nơi khác. Dữ liệu mới nhất đã được tải lại.');
+      return;
+    }
+    setError(cause instanceof Error ? cause.message : fallback);
+  };
   const resolveOperationIfNeeded = async (operationId: string, status: string) => {
     if (status === 'PENDING') await doseEventsApi.operation(operationId);
   };
@@ -145,7 +154,7 @@ export default function MedicationLogScreen() {
       });
       await resolveOperationIfNeeded(result.operation_id, result.operation_status);
       await refreshDoseDetail(); setShowConfirm(false); setStage('detail');
-    } catch (cause) { setError((cause as Error).message || (en ? 'Could not record this dose.' : 'Không thể ghi nhận lần dùng thuốc.')); }
+    } catch (cause) { await handleDoseError(cause, en ? 'Could not record this dose.' : 'Không thể ghi nhận lần dùng thuốc.'); }
     finally { setBusy(false); }
   };
   const saveSkip = async () => {
@@ -154,7 +163,7 @@ export default function MedicationLogScreen() {
     try {
       const result = await doseEventsApi.record(account, doseDetail.occurrence_id, { type: 'SKIP', expected_version: doseDetail.version, note: en ? 'Skipped by user' : 'Người dùng bỏ qua lần dùng này' });
       await resolveOperationIfNeeded(result.operation_id, result.operation_status); await refreshDoseDetail();
-    } catch (cause) { setError((cause as Error).message || (en ? 'Could not skip this dose.' : 'Không thể bỏ qua lần dùng thuốc.')); }
+    } catch (cause) { await handleDoseError(cause, en ? 'Could not skip this dose.' : 'Không thể bỏ qua lần dùng thuốc.'); }
     finally { setBusy(false); }
   };
   const openHistory = async () => {
@@ -180,7 +189,7 @@ export default function MedicationLogScreen() {
       });
       await resolveOperationIfNeeded(result.operation_id, result.operation_status);
       await refreshDoseDetail(); setShowAmendReview(false); await openHistory();
-    } catch (cause) { setError((cause as Error).message || (en ? 'Could not amend this dose.' : 'Không thể hiệu chỉnh lần dùng thuốc.')); }
+    } catch (cause) { await handleDoseError(cause, en ? 'Could not amend this dose.' : 'Không thể hiệu chỉnh lần dùng thuốc.'); }
     finally { setBusy(false); }
   };
 
