@@ -1,4 +1,4 @@
-import * as SecureStore from 'expo-secure-store';
+import { deleteStoredValue, readStoredValue, writeStoredValue } from '../../utils/secureStorage';
 import * as Crypto from 'expo-crypto';
 import { apiClient } from '../../services/apiClient';
 
@@ -71,10 +71,10 @@ function hashKey(value: string) {
 async function writeWithIdempotency<T>(path: string, method: 'POST' | 'PATCH', body: unknown): Promise<T> {
   const fingerprint = hashKey(`${method}:${path}:${JSON.stringify(body)}`);
   const storageKey = `HM_IDEMPOTENCY_${fingerprint}`;
-  let idempotencyKey = await SecureStore.getItemAsync(storageKey);
+  let idempotencyKey = await readStoredValue(storageKey);
   if (!idempotencyKey) {
     idempotencyKey = createUuidV4();
-    await SecureStore.setItemAsync(storageKey, idempotencyKey);
+    await writeStoredValue(storageKey, idempotencyKey);
   }
 
   try {
@@ -84,7 +84,7 @@ async function writeWithIdempotency<T>(path: string, method: 'POST' | 'PATCH', b
       requiresAuth: true,
       headers: { 'Idempotency-Key': idempotencyKey },
     });
-    await SecureStore.deleteItemAsync(storageKey).catch(() => undefined);
+    await deleteStoredValue(storageKey).catch(() => undefined);
     return result;
   } catch (error) {
     const status = error && typeof error === 'object' && 'httpStatus' in error
@@ -94,7 +94,7 @@ async function writeWithIdempotency<T>(path: string, method: 'POST' | 'PATCH', b
     // already have committed the operation. A definitive 4xx can be retried
     // with a corrected payload and therefore a new fingerprint.
     if (status && status >= 400 && status < 500 && status !== 429) {
-      await SecureStore.deleteItemAsync(storageKey).catch(() => undefined);
+      await deleteStoredValue(storageKey).catch(() => undefined);
     }
     throw error;
   }
