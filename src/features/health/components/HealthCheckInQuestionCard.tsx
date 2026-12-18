@@ -14,12 +14,13 @@ type Props = {
   onContinue: () => void;
   onSkip: () => void;
   onPrevious: () => void;
+  showPrevious?: boolean;
 };
 
 const mascot = require('../../../assets/healmata-mascot.png');
 
 export function HealthCheckInQuestionCard({
-  question, questionIndex, questionCount, answerValue, optionValues, english, onAnswer, onContinue, onSkip, onPrevious,
+  question, questionIndex, questionCount, answerValue, optionValues, english, onAnswer, onContinue, onSkip, onPrevious, showPrevious = true,
 }: Props) {
   return (
     <>
@@ -69,7 +70,7 @@ export function HealthCheckInQuestionCard({
         <Pressable style={styles.ghostAction} onPress={onSkip}>
           <Text style={styles.ghostActionText}>{english ? 'Skip this question' : 'Bỏ qua câu này'}</Text>
         </Pressable>
-        {questionIndex > 0 ? (
+        {showPrevious && questionIndex > 0 ? (
           <Pressable style={styles.secondary} onPress={onPrevious}>
             <Text style={styles.secondaryText}>{english ? 'Previous question' : 'Câu trước'}</Text>
           </Pressable>
