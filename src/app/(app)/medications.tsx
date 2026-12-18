@@ -10,6 +10,7 @@ import { ActivityIndicator, Alert, ImageBackground, Modal, Pressable, ScrollView
 import { router, type Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useMedicationController } from '../../features/medications/hooks/useMedicationController';
+import type { Recurrence } from '../../features/medications/medicationApi';
 import { LineIcon } from '../../components/LineIcon';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 
