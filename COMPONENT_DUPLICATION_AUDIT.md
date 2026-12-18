@@ -16,6 +16,10 @@
   - Extracted `ReportScoreCard`.
   - Extracted `ReportTrendChart`.
   - Removed the corresponding component-owned styles from the route screen.
+- `src/app/(app)/health.tsx`
+  - Extracted `HealthEntryHistory` for the recent-record list, empty state, and show-more interaction.
+  - Extracted `HealthCheckInQuestionCard` for question progress, answer options, and question navigation controls.
+  - Removed the moved styles from the route screen.
 
 ### Duplicate logic consolidated
 - Report date and number formatting previously existed independently in the report screen and HTML export service. Both now use `features/health-reports/utils/reportFormatting.ts`.
@@ -39,7 +43,7 @@
 
 | Area | Finding | Next action |
 |---|---|---|
-| Health screen | `src/app/(app)/health.tsx` remains the largest route screen (about 54 KB). | Extract check-in form, measurement form, and entry/detail cards into feature components. |
+| Health screen | The route is reduced to about 49.5 KB; history and AI question card are extracted. | Extract measurement form/time-picker and entry/detail panels. |
 | Family screen | `src/app/(app)/family.tsx` remains a large route with invite/permission branches. | Split by invite, connection, and permission panels while preserving route state. |
 | Health reports | Route is smaller after extraction (about 40 KB) but still owns report preview/detail/source-table JSX. | Extract report sections and source snapshot table. |
 | Medication log | Several screens share `MedicationScreenUI`; verify each screen uses those primitives consistently. | Audit detail/history/review sheet composition. |
