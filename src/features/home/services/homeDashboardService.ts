@@ -1,17 +1,7 @@
 import { medicationApi, type MedicationSchedule } from '../../medications/medicationApi';
 import { loadMedicationReceipts } from '../../medication-log/services/medicationReceiptStorage';
 import { readStoredHealthEntries } from '../../health/services/healthEntryStorage';
-
-function getTodayInVietnam(): string {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Ho_Chi_Minh',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(new Date());
-  const value = (type: string) => parts.find((part) => part.type === type)?.value ?? '';
-  return `${value('year')}-${value('month')}-${value('day')}`;
-}
+import { getTodayInVietnam } from '../../../utils/vietnamDateTime';
 
 async function listAllMedicationSchedules(profileId: string): Promise<MedicationSchedule[]> {
   const items: MedicationSchedule[] = [];
