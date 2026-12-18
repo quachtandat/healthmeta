@@ -5,7 +5,7 @@ import { AppProfileStrip } from '../../components/AppProfileStrip';
 import { formatDateDisplay } from '../../utils/dateFormat';
 import { getCurrentTimeInVietnam } from '../../utils/vietnamDateTime';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { ActivityIndicator, Alert, ImageBackground, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ImageBackground, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LineIcon } from '../../components/LineIcon';
 import { useAuthStore } from '../../features/auth/stores/authStore';
@@ -24,9 +24,9 @@ import { MedicationReviewSheet } from '../../features/medication-log/components/
 type Stage = 'detail' | 'history' | 'amend' | 'empty' | 'denied';
 const ink = colors.textHeading;
 const green = colors.brand;
-function toHistoryEvent(event: DoseEvent): HistoryEvent {
+function toHistoryEvent(event: DoseEvent, timezone = 'Asia/Ho_Chi_Minh'): HistoryEvent {
   const timestamp = event.reported_taken_at || event.recorded_at;
-  const time = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(timestamp));
+  const time = new Intl.DateTimeFormat('en-GB', { timeZone: timezone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(timestamp));
   return { id: event.event_id, type: event.type === 'CONFIRM_TAKEN' ? 'confirmed' : 'amended', time,
     status: event.type === 'CONFIRM_TAKEN' || event.type === 'AMEND' ? 'taken' : 'not-taken',
     reason: event.note || event.type, createdAt: event.recorded_at, actor: event.actor_account_id };
@@ -119,7 +119,7 @@ export default function MedicationLogScreen() {
       const detail = await doseEventsApi.detail(account, occurrence.occurrence_id);
       setDoseDetail(detail);
       setSelected(mapOccurrenceToSchedule(detail));
-      setReceipts([{ scheduleId: detail.schedule_id, date: today.date, events: [...detail.events].reverse().map(toHistoryEvent) }]);
+      setReceipts([{ scheduleId: detail.schedule_id, date: today.date, events: [...detail.events].reverse().map((event) => toHistoryEvent(event, detail.timezone)) }]);
       setCanEdit(editAllowed && (detail.allowed_actions.includes('AMEND') || detail.allowed_actions.includes('UNCONFIRM')));
       setCanWrite(writeAllowed && detail.allowed_actions.includes('CONFIRM_TAKEN'));
       setStage(requestedView === 'history' ? 'history' : 'detail');
@@ -199,7 +199,7 @@ export default function MedicationLogScreen() {
         cursor = history.pagination.next_cursor ?? undefined;
         hasMore = history.pagination.has_more && Boolean(cursor);
       }
-      const mapped = historyItems.filter((event) => event.occurrence_id === doseDetail.occurrence_id).reverse().map(toHistoryEvent);
+      const mapped = historyItems.filter((event) => event.occurrence_id === doseDetail.occurrence_id).reverse().map((event) => toHistoryEvent(event, doseDetail.timezone));
       setReceipts([{ scheduleId: doseDetail.schedule_id, date: getTodayInTimezone(doseDetail.timezone), events: mapped }]);
       setHistoryReturnTo('detail'); setDoseDetailReturnToHistory(false); setStage('history');
     } catch (cause) { setError((cause as Error).message || (en ? 'Could not load dose history.' : 'Không tải được lịch sử dùng thuốc.')); }
