@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import {
-  ActivityIndicator, Alert, Modal, Pressable, ScrollView, StyleSheet,
-  Switch, Text, TextInput, View,
+  ActivityIndicator, Alert, Linking, Modal, Pressable, ScrollView, StyleSheet,
+  Switch, Text, View,
 } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -16,9 +16,6 @@ import { reminderApi, revokeCurrentDevice, type ReminderPreference } from '../..
 import { colors } from '../../theme';
 
 type ReminderView = 'settings' | 'devices' | 'result';
-const validTime = (value: string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
-const parseMinutes = (value: string) => Number(value.trim());
-
 export default function RemindersScreen() {
   const user = useAuthStore((state) => state.currentUser);
   const { language } = useLanguage();
@@ -156,7 +153,7 @@ export default function RemindersScreen() {
                 <Text style={styles.label}>{en ? 'Medication reminders' : 'Nhắc thuốc trong ứng dụng'}</Text>
                 <Text style={styles.hint}>{en ? 'Turn app reminders on or off.' : 'Bật hoặc tắt tùy chọn nhắc thuốc trong ứng dụng.'}</Text>
               </View>
-              <Switch value={enabled} onValueChange={setEnabled} trackColor={{ false: '#D9E5DF', true: '#A8DCCB' }} thumbColor={enabled ? colors.brand : '#FFFFFF'} />
+              <Switch value={enabled} onValueChange={(next) => { setEnabled(next); if (next) setPermissionInfoVisible(true); }} trackColor={{ false: '#D9E5DF', true: '#A8DCCB' }} thumbColor={enabled ? colors.brand : '#FFFFFF'} />
             </View>
 
             <View style={styles.field}>
@@ -265,8 +262,11 @@ export default function RemindersScreen() {
           <Text style={styles.modalTitle}>{en ? 'Allow notifications' : 'Giải thích quyền thông báo'}</Text>
           <Text style={styles.modalBody}>{en ? 'Turning reminders on in HealMata only saves your app preference. iOS or Android permission is a separate setting controlled by the device owner.' : 'Bật lời nhắc trong HealMata chỉ lưu tùy chọn của ứng dụng. Quyền thông báo của iOS hoặc Android là thiết lập riêng do chủ thiết bị kiểm soát.'}</Text>
           <Text style={styles.modalBody}>{en ? 'After permission is granted, the app still needs to schedule a notification request. A scheduled request does not guarantee that a notification was delivered or seen.' : 'Sau khi được cấp quyền, ứng dụng vẫn cần đặt request thông báo. Request đã đặt không đồng nghĩa thông báo chắc chắn được gửi hoặc người dùng đã nhìn thấy.'}</Text>
-          <Pressable onPress={() => setPermissionInfoVisible(false)} style={styles.saveButton}>
-            <Text style={styles.saveText}>{en ? 'I understand' : 'Đã hiểu'}</Text>
+          <Pressable onPress={() => { setPermissionInfoVisible(false); void Linking.openSettings().catch(() => Alert.alert(en ? 'Settings unavailable' : 'Không mở được cài đặt', en ? 'Open your device settings and find HealMata notifications.' : 'Vui lòng mở Cài đặt thiết bị và tìm quyền thông báo của HealMata.')); }} style={styles.saveButton}>
+            <Text style={styles.saveText}>{en ? 'Open device settings' : 'Mở cài đặt thiết bị'}</Text>
+          </Pressable>
+          <Pressable onPress={() => setPermissionInfoVisible(false)} style={styles.textButton}>
+            <Text style={styles.textButtonLabel}>{en ? 'Not now' : 'Để sau'}</Text>
           </Pressable>
         </View>
       </View>
