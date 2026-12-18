@@ -1,4 +1,5 @@
-import { apiClient } from '../../../services/apiClient';
+import { apiClient, ApiClientError } from '../../../services/apiClient';
+import { deleteStoredValue, readStoredJson, writeStoredJson } from '../../../utils/secureStorage';
 
 export type HealthLocale = 'vi' | 'en';
 export type HealthApiQuestionOption = { code?: string; numeric_value?: number; label: string };
@@ -60,20 +61,52 @@ export type HealthAnalysis = {
   [key: string]: unknown;
 };
 
-function createIdempotencyKey() {
+export function createHealthIdempotencyKey() {
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (character) => {
     const value = Math.floor(Math.random() * 16);
     return (character === 'x' ? value : (value & 0x3) | 0x8).toString(16);
   });
 }
 const profilePath = (profileId: string) => `profiles/${encodeURIComponent(profileId)}`;
-const idempotencyHeaders = () => ({ 'Idempotency-Key': createIdempotencyKey() });
+function fingerprint(value: unknown) {
+  const source = JSON.stringify(value);
+  let hash = 2166136261;
+  for (let index = 0; index < source.length; index += 1) {
+    hash ^= source.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0).toString(16);
+}
+async function withIdempotency<T>(
+  profileId: string,
+  operation: string,
+  payload: unknown,
+  send: (key: string) => Promise<T>,
+): Promise<T> {
+  const storageKey = `HEALMATA_HEALTH_OPERATION_${profileId}_${operation}`;
+  const payloadFingerprint = fingerprint(payload);
+  const previous = await readStoredJson(storageKey, null as { key: string; fingerprint: string } | null);
+  const key = previous?.fingerprint === payloadFingerprint ? previous.key : createHealthIdempotencyKey();
+  await writeStoredJson(storageKey, { key, fingerprint: payloadFingerprint });
+  try {
+    const result = await send(key);
+    await deleteStoredValue(storageKey);
+    return result;
+  } catch (error) {
+    const ambiguous = error instanceof ApiClientError && (error.code === 'NETWORK_ERROR' || error.code === 'TIMEOUT_ERROR');
+    if (!ambiguous) await deleteStoredValue(storageKey);
+    throw error;
+  }
+}
 
 export const healthApi = {
   createCheckIn(profileId: string, locale: HealthLocale) {
-    return apiClient.request<CheckInSession>(`${profilePath(profileId)}/check-ins`, {
-      method: 'POST', requiresAuth: true, headers: idempotencyHeaders(), body: { locale },
-    });
+    const body = { locale };
+    return withIdempotency(profileId, 'check-in-create', body, (key) =>
+      apiClient.request<CheckInSession>(`${profilePath(profileId)}/check-ins`, {
+        method: 'POST', requiresAuth: true, headers: { 'Idempotency-Key': key }, body,
+      }),
+    );
   },
   getCheckIn(profileId: string, sessionId: string, locale: HealthLocale) {
     return apiClient.request<CheckInSession>(
@@ -85,28 +118,34 @@ export const healthApi = {
     question_id: string; answer_code?: string; numeric_value?: number; skipped: boolean;
     expected_version: number; locale: HealthLocale;
   }) {
-    return apiClient.request<CheckInSession>(
-      `${profilePath(profileId)}/check-ins/${encodeURIComponent(sessionId)}/answers`,
-      { method: 'POST', requiresAuth: true, headers: idempotencyHeaders(), body: input },
+    return withIdempotency(profileId, `check-in-answer-${sessionId}-${input.question_id}`, input, (key) =>
+      apiClient.request<CheckInSession>(
+        `${profilePath(profileId)}/check-ins/${encodeURIComponent(sessionId)}/answers`,
+        { method: 'POST', requiresAuth: true, headers: { 'Idempotency-Key': key }, body: input },
+      ),
     );
   },
   submitCheckIn(profileId: string, sessionId: string, expectedVersion: number, locale: HealthLocale, reportedAt?: string) {
-    return apiClient.request<{
-      operation_id: string; session_id: string; profile_id: string; status: string;
-      session_version: number; health_record_id: string | null; record_version: number | null;
-      reported_at: string; answered_count: number;
-    }>(`${profilePath(profileId)}/check-ins/${encodeURIComponent(sessionId)}/submit`, {
-      method: 'POST', requiresAuth: true, headers: idempotencyHeaders(),
-      body: { expected_version: expectedVersion, ...(reportedAt ? { reported_at: reportedAt } : {}), locale },
-    });
+    const body = { expected_version: expectedVersion, ...(reportedAt ? { reported_at: reportedAt } : {}), locale };
+    return withIdempotency(profileId, `check-in-submit-${sessionId}`, body, (key) =>
+      apiClient.request<{
+        operation_id: string; session_id: string; profile_id: string; status: string;
+        session_version: number; health_record_id: string | null; record_version: number | null;
+        reported_at: string; answered_count: number;
+      }>(`${profilePath(profileId)}/check-ins/${encodeURIComponent(sessionId)}/submit`, {
+        method: 'POST', requiresAuth: true, headers: { 'Idempotency-Key': key }, body,
+      }),
+    );
   },
   createMeasurement(profileId: string, input: {
     metric_type: string; value_primary: number; value_secondary?: number; unit: string;
     recorded_for_at: string; note?: string;
   }) {
-    return apiClient.request<HealthRecord>(`${profilePath(profileId)}/health-records`, {
-      method: 'POST', requiresAuth: true, headers: idempotencyHeaders(), body: input,
-    });
+    return withIdempotency(profileId, 'measurement-create', input, (key) =>
+      apiClient.request<HealthRecord>(`${profilePath(profileId)}/health-records`, {
+        method: 'POST', requiresAuth: true, headers: { 'Idempotency-Key': key }, body: input,
+      }),
+    );
   },
   listRecords(profileId: string, input: {
     recordType?: string; metricType?: string; from?: string; to?: string; cursor?: string; limit?: number;
