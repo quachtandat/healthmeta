@@ -34,7 +34,7 @@ export function HealthCheckInQuestionCard({
             </Text>
           </View>
           <Text style={styles.muted}>
-            {english ? 'Sample questions branch based on your answers. You can skip any question.' : 'Câu hỏi mẫu có nhánh theo câu trả lời. Bạn có thể bỏ qua từng câu.'}
+            {english ? 'Questions adapt to your answers. You can skip any question.' : 'Câu hỏi thay đổi theo câu trả lời của bạn. Bạn có thể bỏ qua từng câu.'}
           </Text>
         </View>
       </View>
