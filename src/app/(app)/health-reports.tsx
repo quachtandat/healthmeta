@@ -17,7 +17,6 @@ import { aggregate } from '../../features/health-reports/services/reportAnalytic
 import { createReportSnapshot } from '../../features/health-reports/services/reportFactory';
 import { reportPeriods, validateReportDateRange } from '../../features/health-reports/services/reportWorkflow';
 import { createAndShareReportFile } from '../../features/health-reports/services/reportFileService';
-import { buildReportHtml } from '../../features/health-reports/services/reportExport';
 import { createAndSaveReport, resolveAndSaveProcessingReports } from '../../features/health-reports/services/reportPersistenceService';
 import { loadHealthReportsData } from '../../features/health-reports/services/reportLoadService';
 type Mode = ReportMode;
