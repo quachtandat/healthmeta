@@ -201,7 +201,7 @@ const styles = StyleSheet.create({
   headerTitle: { flex: 1, color: '#334844', fontFamily: 'LatoBold', fontSize: 16, lineHeight: 22, marginLeft: 2 },
   helpButton: { width: 28, height: 36, alignItems: 'center', justifyContent: 'center', marginRight: 2 },
   helpGlyph: { width: 16, height: 16, borderRadius: 9, borderWidth: 1.5, borderColor: '#167C70', color: '#167C70', fontFamily: 'LatoBold', fontSize: 11, lineHeight: 14, textAlign: 'center' },
-  content: { paddingHorizontal: 5, paddingTop: 0, paddingBottom: 22 },
+  content: { paddingHorizontal: 19, paddingTop: 8, paddingBottom: 22 },
   card: { padding: 18, borderRadius: 23, marginHorizontal: 0, marginBottom: 14, shadowOpacity: 0.05, elevation: 1 },
   cardTitle: { color: '#334844', fontFamily: 'LatoBold', fontSize: 16, lineHeight: 22, marginBottom: 8 },
   toggleRow: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 5 },
