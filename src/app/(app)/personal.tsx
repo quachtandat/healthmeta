@@ -6,7 +6,6 @@ import { ActivityIndicator, Alert, Image, ImageBackground, Pressable, ScrollView
 import { router, useFocusEffect, type Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Network from 'expo-network';
-import * as SecureStore from 'expo-secure-store';
 import { authStore, useAuthStore } from '../../features/auth/stores/authStore';
 import { profileApi, type PatientProfile } from '../../features/auth/api/profileApi';
 import { discardPendingOperations, listPendingOperations, syncPendingOperations, type PendingOperation } from '../../features/medications/pendingOperations';
@@ -14,11 +13,11 @@ import { useLanguage } from '../../i18n/LanguageProvider';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 import { LineIcon, type LineIconName } from '../../components/LineIcon';
 import { showAppToast } from '../../components/AppToast';
+import { loadTextScale, saveTextScale } from '../../features/settings/services/textScaleStorage';
 
 const green = '#087B68';
 const ink = '#29483E';
 const muted = '#526D63';
-const textScaleKey = 'healmata:text-scale';
 const scaleOptions = ['100%', '125%', '150%', '200%'];
 const scaleValues = [1, 1.25, 1.5, 2];
 
@@ -45,7 +44,7 @@ export default function PersonalScreen() {
 
   useEffect(() => {
     let active = true;
-    SecureStore.getItemAsync(textScaleKey).then((saved) => {
+    loadTextScale().then((saved) => {
       const parsed = Number(saved);
       const index = scaleValues.indexOf(parsed);
       if (active && index >= 0) {
@@ -92,7 +91,7 @@ export default function PersonalScreen() {
     const index = scaleOptions.indexOf(selectedScale);
     const value = scaleValues[index] ?? 1;
     setAppliedScale(value);
-    try { await SecureStore.setItemAsync(textScaleKey, String(value)); } catch { /* Keep the setting for this session. */ }
+    try { await saveTextScale(value); } catch { /* Keep the setting for this session. */ }
     showAppToast('Đã cập nhật cỡ chữ trong ứng dụng.');
   };
 
