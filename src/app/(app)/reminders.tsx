@@ -79,7 +79,7 @@ export default function RemindersScreen() {
         snooze_minutes: snoozeMinutes,
         quiet_hours_start: quietStart || null,
         quiet_hours_end: quietEnd || null,
-        channels: enabled ? ['LOCAL'] : [],
+        channels: enabled ? (preference.channels.length ? preference.channels : ['LOCAL']) : [],
         expected_version: preference.version,
       });
       applyPreference(updated);
@@ -139,7 +139,7 @@ export default function RemindersScreen() {
           </View>
           <View style={styles.infoBox}>
             <Text style={styles.infoTitle}>{en ? 'Notification channels' : 'Kênh thông báo'}</Text>
-            <Text style={styles.infoText}>{en ? 'This app build currently saves the LOCAL channel. PUSH delivery requires a registered device push token and is not enabled yet.' : 'Phiên bản ứng dụng hiện lưu kênh LOCAL. Thông báo PUSH cần đăng ký push token của thiết bị và chưa được bật.'}</Text>
+            <Text style={styles.infoText}>{en ? 'Preferences are saved on the server. Local notification scheduling and PUSH delivery still require the device notification module and registered push token.' : 'Cài đặt được lưu trên máy chủ. Việc lên lịch thông báo cục bộ và gửi PUSH vẫn cần module thông báo của thiết bị cùng push token đã đăng ký.'}</Text>
           </View>
           <Pressable disabled={saving} onPress={() => void save()} style={[styles.saveButton, saving && styles.disabled]}>
             {saving ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.saveText}>{en ? 'Save settings' : 'Lưu cài đặt'}</Text>}
