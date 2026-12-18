@@ -9,7 +9,7 @@ import { ActivityIndicator, Alert, ImageBackground, Pressable, ScrollView, Style
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LineIcon } from '../../components/LineIcon';
 import { useAuthStore } from '../../features/auth/stores/authStore';
-import { medicationApi, type MedicationSchedule } from '../../features/medications/medicationApi';
+import type { MedicationSchedule } from '../../features/medications/medicationApi';
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 import { getFamilyPermissions } from '../../features/family/services/familyPermissions';
@@ -198,30 +198,7 @@ export default function MedicationLogScreen() {
     setStage('amend');
   };
 
-  const saveAmendment = async () => {
-    if (!selected) return;
-    setBusy(true);
-    try {
-      const today = getTodayInVietnam();
-      const event = createMedicationReceiptEvent({
-        id: `evt-${Date.now()}`,
-        type: 'amended',
-        time: proposedTime,
-        status: proposedStatus,
-        reason: reason.trim(),
-        createdAt: new Date().toISOString(),
-        actor,
-      });
-      const next = appendMedicationReceiptEvent(receipts, selected.schedule_id, today, event);
-      await saveReceipts(next);
-      setShowAmendReview(false);
-      setStage('history');
-    } catch {
-      setError(en ? 'Could not save the correction.' : 'Không lưu được hiệu chỉnh.');
-    } finally {
-      setBusy(false);
-    }
-  };
+
 
   const back = () => {
     if (showConfirm) { setShowConfirm(false); return; }
