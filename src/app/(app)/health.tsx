@@ -77,7 +77,7 @@ export default function HealthScreen() {
         let cursor: string | undefined;
         let hasMore = true;
         for (let page = 0; page < 10 && hasMore; page += 1) {
-          const result = await healthApi.listRecords(apiProfileId, { cursor, limit: 100 });
+          const result = await healthApi.listRecords(apiProfileId, { cursor, limit: 20 });
           records.push(...result.items);
           cursor = result.next_cursor ?? undefined;
           hasMore = result.has_more && Boolean(cursor);
@@ -87,7 +87,7 @@ export default function HealthScreen() {
           const session = await healthApi.getCheckIn(apiProfileId, draft.sessionId, en ? 'en' : 'vi');
           if (session.status === 'DRAFT') {
             setCheckInSession(session);
-            setAnswers(Object.fromEntries(session.answers.map((answer) => [answer.question_id, answer.skipped ? null : answer.numeric_value ?? answer.answer_code ?? null])));
+            setAnswers(Object.fromEntries(session.answers.map((answer) => [answer.question_id, answer.skipped ? null : answer.answer_label ?? answer.label ?? answer.numeric_value ?? answer.answer_code ?? null])));
             setAiIndex(session.answered_count);
           } else {
             setCheckInSession(null);
@@ -253,7 +253,19 @@ export default function HealthScreen() {
     await saveHealthEntries(account, next);
     setSelectedEntry(amended);
     setMode('detail');
-    } catch (error) { Alert.alert(en ? 'Could not amend record' : 'Không hiệu chỉnh được bản ghi', error instanceof Error ? error.message : ''); }
+    } catch (error) {
+      if (error instanceof ApiClientError && error.code === 'VERSION_CONFLICT' && apiProfileId && selectedEntry) {
+        try {
+          const latest = await healthApi.getRecord(apiProfileId, selectedEntry.id, en ? 'en' : 'vi');
+          const mapped = mapHealthRecord(latest, en ? 'en' : 'vi', user?.fullName || '—');
+          setSelectedEntry(mapped);
+          setEntries((current) => current.map((entry) => entry.id === mapped.id ? mapped : entry));
+          Alert.alert(en ? 'Record updated elsewhere' : 'Bản ghi đã được cập nhật', en ? 'The latest version has been loaded.' : 'Đã tải phiên bản mới nhất từ máy chủ.');
+          return;
+        } catch { /* show the original error below */ }
+      }
+      Alert.alert(en ? 'Could not amend record' : 'Không hiệu chỉnh được bản ghi', error instanceof Error ? error.message : '');
+    }
   };
   const activeApiQuestion = checkInSession?.next_question ?? null;
   const activeQuestion = activeApiQuestion ? {
@@ -323,6 +335,7 @@ export default function HealthScreen() {
         try {
           const latest = await healthApi.getCheckIn(apiProfileId, checkInSession.session_id, en ? 'en' : 'vi');
           setCheckInSession(latest);
+          setAnswers(Object.fromEntries(latest.answers.map((answer) => [answer.question_id, answer.skipped ? null : answer.answer_label ?? answer.label ?? answer.numeric_value ?? answer.answer_code ?? null])));
           setAiIndex(latest.answered_count);
           Alert.alert(en ? 'Check-in updated' : 'Phiên hỏi đáp đã thay đổi', en ? 'The latest server state has been reloaded.' : 'Đã tải lại tiến độ mới nhất từ máy chủ.');
           return;
