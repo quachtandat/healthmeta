@@ -183,3 +183,16 @@ Updated `health-reports.tsx` to call these helpers. This pass does not alter the
 Added `services/reportFileService.ts` to own HTML/PDF file creation and native sharing. The route retains the loading state and localized success/error alerts. File names, document-directory handling, UTF-8 HTML writing, PDF generation/copy behavior, MIME types, and share-sheet titles are preserved. The route no longer imports the file-system, print, or sharing modules directly.
 
 The complete Quality Check workflow passed on code commit `971d9eb` (TypeScript, Android bundle export, and Android native config). The following audit-only documentation commit does not change application code. No device-level file/share test is claimed.
+
+### Flow 12 – report loading and first-visit initialization (fourth pass)
+
+Added `services/reportLoadService.ts` and moved the route's asynchronous loading sequence into `loadHealthReportsData()`:
+
+- Resolves shared-profile read permission before loading report or health data.
+- Reads the existing health-entry collection, saved reports, and per-profile demo-seed marker.
+- Retains the fixed `2026-10-28` sample anchor and the existing `AI-DEMO-MAI-*` health-entry identifiers.
+- Preserves the one-time demo-seed marker and the existing initial report IDs `RPT-AI-2` and `RPT-AI-DEMO-30`.
+- Preserves the existing behavior for shared profiles and does not introduce a fallback write when JSON parsing or storage access fails.
+- Keeps React state updates, loading state, and localized error alerts in `health-reports.tsx`.
+
+The route now delegates permission resolution, first-visit sample initialization, and persisted report loading to the service. GitHub Actions validation for this pass is pending. No emulator, physical-device, prototype screenshot, or file/share runtime regression is claimed.
