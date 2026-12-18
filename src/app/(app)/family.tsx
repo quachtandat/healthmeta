@@ -71,20 +71,6 @@ export default function FamilyScreen() {
     setInvite(next);
     await saveFamilyInvite(next);
   };
-  const hasScope = (fragment: string) => {
-    const key = fragment.toLocaleLowerCase();
-    const aliases: Record<string, string[]> = {
-      'medication schedules': ['medication schedules', 'lịch thuốc'],
-      'lịch thuốc': ['medication schedules', 'lịch thuốc'],
-      'medication records': ['medication records', 'ghi nhận thuốc'],
-      'ghi nhận thuốc': ['medication records', 'ghi nhận thuốc'],
-      'health records': ['health records', 'dữ liệu sức khỏe'],
-      'sức khỏe': ['health records', 'dữ liệu sức khỏe'],
-      'on your behalf': ['on your behalf', 'nhập hộ'],
-      'nhập hộ': ['on your behalf', 'nhập hộ'],
-    };
-    return hasFamilyScope(invite?.scopes ?? [], ...(aliases[key] || [key]));
-  };
   const selectedScopes = () => [
     schedule && (en ? 'Medication schedules' : 'Lịch thuốc'),
     medicine && (en ? 'Medication records' : 'Ghi nhận thuốc'),
@@ -222,17 +208,17 @@ export default function FamilyScreen() {
             <View style={s.notice}><Text style={s.muted}>{en ? 'You are viewing shared data. Operator: Minh.' : 'Đang xem dữ liệu được chia sẻ. Người thao tác: Minh.'}</Text></View>
             <AppCard variant="soft">
               <Text style={s.cardTitle}>{en ? 'Medication' : 'Thuốc'}</Text>
-              {hasScope(en ? 'Medication records' : 'Ghi nhận thuốc') ? <Pressable style={s.historyAction} onPress={() => router.push('/medication-log?profileId=prototype-mai')}>
+              {hasFamilyScope(invite?.scopes ?? [], 'Medication records', 'Ghi nhận thuốc') ? <Pressable style={s.historyAction} onPress={() => router.push('/medication-log?profileId=prototype-mai')}>
                 <View style={{flex:1}}><Text style={s.rowTitle}>{en ? 'Medicine A' : 'Thuốc A'}</Text><Text style={s.rowSubtitle}>{en ? '08:00 · Open medication record' : '08:00 · Mở lần dùng thuốc'}</Text></View><Text style={s.chevron}>›</Text>
               </Pressable> : <Text style={s.muted}>{en ? 'This data group is not shared.' : 'Nhóm dữ liệu này không được chia sẻ.'}</Text>}
             </AppCard>
             <AppCard variant="soft">
               <Text style={s.cardTitle}>{en ? 'Health' : 'Sức khỏe'}</Text>
-              {hasScope(en ? 'Health records' : 'sức khỏe') ? <>
+              {hasFamilyScope(invite?.scopes ?? [], 'Health records', 'Dữ liệu sức khỏe') ? <>
                 <Pressable style={s.historyAction} onPress={() => router.push('/health?profileId=prototype-mai')}>
                   <View style={{flex:1}}><Text style={s.rowTitle}>{en ? 'Recent entries' : 'Ghi nhận gần đây'}</Text><Text style={s.rowSubtitle}>{en ? 'View history and sources within your permission' : 'Xem lịch sử và nguồn trong quyền'}</Text></View><Text style={s.chevron}>›</Text>
                 </Pressable>
-                {hasScope(en ? 'on your behalf' : 'nhập hộ') ? <Pressable style={s.primary} onPress={() => router.push('/health?mode=measure&profileId=prototype-mai&proxy=1')}><Text style={s.primaryText}>{en ? 'Enter a measurement for her' : 'Nhập số đo hộ'}</Text></Pressable> : <Text style={s.muted}>{en ? 'You can view data but cannot add entries.' : 'Bạn có quyền xem; chưa được cấp quyền nhập hộ.'}</Text>}
+                {hasFamilyScope(invite?.scopes ?? [], 'on your behalf', 'nhập hộ') ? <Pressable style={s.primary} onPress={() => router.push('/health?mode=measure&profileId=prototype-mai&proxy=1')}><Text style={s.primaryText}>{en ? 'Enter a measurement for her' : 'Nhập số đo hộ'}</Text></Pressable> : <Text style={s.muted}>{en ? 'You can view data but cannot add entries.' : 'Bạn có quyền xem; chưa được cấp quyền nhập hộ.'}</Text>}
               </> : <Text style={s.muted}>{en ? 'This data group is not shared.' : 'Nhóm dữ liệu này không được chia sẻ.'}</Text>}
               {sharedEntries.slice(0, 3).map((entry, index) => <View key={entry.id || index} style={s.sharedRow}><Text style={s.rowTitle}>{entry.metric}</Text><Text style={s.muted}>{entry.value} {entry.unit} · {entry.date} · {entry.time}</Text></View>)}
             </AppCard>
