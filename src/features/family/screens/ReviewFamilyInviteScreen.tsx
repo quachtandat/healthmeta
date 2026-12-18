@@ -2,6 +2,7 @@ import { colors } from '../../../theme';
 import { Text } from 'react-native';
 import type { ReactNode } from 'react';
 import { FamilyAction, FamilyCard, FamilyInfoRow } from '../components/FamilyFlowUI';
+import { hasFamilyScope } from '../services/familyPermissions';
 
 export function ReviewFamilyInviteScreen({ name, email, ownerName, scopes, en, onCreate, onBack }: {
   name: string;
@@ -12,10 +13,7 @@ export function ReviewFamilyInviteScreen({ name, email, ownerName, scopes, en, o
   onCreate: () => void;
   onBack: () => void;
 }) {
-  const has = (...terms: string[]) =>
-    scopes.some(scope => terms.some(term => scope.toLocaleLowerCase().includes(term)));
-
-  const write = has('nhập hộ', 'on your behalf', 'can enter');
+  const write = hasFamilyScope(scopes, 'nhập hộ', 'on your behalf', 'can enter');
 
   return (
     <FamilyCard>
