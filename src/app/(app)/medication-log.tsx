@@ -56,7 +56,7 @@ export default function MedicationLogScreen() {
   const [showAmendReview, setShowAmendReview] = useState(false);
   const [canRead, setCanRead] = useState(!isCaregiver); const [canWrite, setCanWrite] = useState(!isCaregiver); const [canEdit, setCanEdit] = useState(!isCaregiver); const [canViewSchedule, setCanViewSchedule] = useState(!isCaregiver);
   const [reportedAt, setReportedAt] = useState(getCurrentTimeInVietnam());
-  const [proposedTime, setProposedTime] = useState(clockNow());
+  const [proposedTime, setProposedTime] = useState(getCurrentTimeInVietnam());
   const [proposedStatus, setProposedStatus] = useState<'taken' | 'not-taken'>('taken');
   const [reason, setReason] = useState(en ? 'Corrected an incorrectly entered time' : 'Sửa thời điểm nhập nhầm');
 
@@ -116,8 +116,8 @@ export default function MedicationLogScreen() {
     if (!canWrite) { Alert.alert(en ? 'Permission required' : 'Chưa được cấp quyền', en ? 'You cannot enter a dose for this profile.' : 'Bạn chưa được cấp quyền ghi nhận thuốc hộ.'); return; }
     setBusy(true);
     try {
-      const current = receipts.find((item) => item.scheduleId === selected.schedule_id && item.date === dateKey())
-        ?? { scheduleId: selected.schedule_id, date: dateKey(), events: [] };
+      const current = receipts.find((item) => item.scheduleId === selected.schedule_id && item.date === getTodayInVietnam())
+        ?? { scheduleId: selected.schedule_id, date: getTodayInVietnam(), events: [] };
       const event: HistoryEvent = {
         id: `evt-${Date.now()}`, type: 'confirmed', time: reportedAt, status: 'taken',
         createdAt: new Date().toISOString(), actor,
@@ -138,7 +138,7 @@ export default function MedicationLogScreen() {
 
   const openConfirmation = () => {
     if (!canWrite) return;
-    setReportedAt(clockNow());
+    setReportedAt(getCurrentTimeInVietnam());
     setShowConfirm(true);
   };
 
@@ -154,8 +154,8 @@ export default function MedicationLogScreen() {
     if (!selected) return;
     setBusy(true);
     try {
-      const current = receipts.find((item) => item.scheduleId === selected.schedule_id && item.date === dateKey())
-        ?? { scheduleId: selected.schedule_id, date: dateKey(), events: [] };
+      const current = receipts.find((item) => item.scheduleId === selected.schedule_id && item.date === getTodayInVietnam())
+        ?? { scheduleId: selected.schedule_id, date: getTodayInVietnam(), events: [] };
       const event: HistoryEvent = {
         id: `evt-${Date.now()}`, type: 'amended', time: proposedTime, status: proposedStatus,
         reason: reason.trim(), createdAt: new Date().toISOString(), actor,
@@ -214,7 +214,7 @@ export default function MedicationLogScreen() {
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
       {stage === 'detail' && selected ? <MedicationDoseDetailScreen
-        schedule={selected} latest={latest} en={en} date={dateKey()} actor={actor} profileName={profileName}
+        schedule={selected} latest={latest} en={en} date={getTodayInVietnam()} actor={actor} profileName={profileName}
         canWrite={canWrite} canEdit={canEdit} canViewSchedule={canViewSchedule}
         saveState={en ? 'Received by system' : 'Đã được hệ thống nhận'}
         onConfirm={openConfirmation}
@@ -222,7 +222,7 @@ export default function MedicationLogScreen() {
         onSchedule={() => router.push(`/medications?profileId=${account}`)}
       /> : null}
       {stage === 'history' && selected ? <MedicationHistoryScreen
-        schedule={selected} events={events} en={en} date={formatDateDisplay(dateKey())} canEdit={canEdit} onAmend={openAmendment} onDoseDetail={() => { setDoseDetailReturnToHistory(true); setStage('detail'); }}
+        schedule={selected} events={events} en={en} date={formatDateDisplay(getTodayInVietnam())} canEdit={canEdit} onAmend={openAmendment} onDoseDetail={() => { setDoseDetailReturnToHistory(true); setStage('detail'); }}
       /> : null}
       {stage === 'amend' ? <MedicationAmendmentScreen
         en={en} time={proposedTime} status={proposedStatus} reason={reason}
