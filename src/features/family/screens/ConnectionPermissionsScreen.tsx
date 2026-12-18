@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { FamilyInvite } from '../types/familyTypes';
 import { FamilyCard } from '../components/FamilyFlowUI';
+import { hasFamilyScope } from '../services/familyPermissions';
 
 const permissionItems = [
   { label: 'Lịch thuốc', terms: ['lịch thuốc', 'medication schedules'], kind: 'view' },
@@ -19,8 +20,7 @@ export function ConnectionPermissionsScreen({ invite, en, children, onBackToFami
   children?: ReactNode;
   onBackToFamily: () => void;
 }) {
-  const scopes = invite.scopes.map(scope => scope.toLocaleLowerCase());
-  const hasScope = (terms: readonly string[]) => scopes.some(scope => terms.some(term => scope.includes(term)));
+  const hasScope = (terms: readonly string[]) => hasFamilyScope(invite.scopes, ...terms);
   const owner = invite.ownerName || (en ? 'Ngoc Mai' : 'Ngọc Mai');
   const recipient = invite.name || 'Minh';
   const active = invite.status === 'active';
