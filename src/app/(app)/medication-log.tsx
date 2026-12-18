@@ -3,7 +3,7 @@ import { AppScreenHeader } from '../../components/AppScreenHeader';
 import { useCallback, useMemo, useState } from 'react';
 import { AppProfileStrip } from '../../components/AppProfileStrip';
 import { formatDateDisplay } from '../../utils/dateFormat';
-import { getCurrentTimeInVietnam, getTodayInVietnam } from '../../utils/vietnamDateTime';
+import { getCurrentTimeInVietnam } from '../../utils/vietnamDateTime';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, Alert, ImageBackground, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -154,7 +154,15 @@ export default function MedicationLogScreen() {
     setError(cause instanceof Error ? cause.message : fallback);
   };
   const resolveOperationIfNeeded = async (operationId: string, status: string) => {
-    if (status === 'PENDING') await doseEventsApi.operation(operationId);
+    if (status === 'PENDING') {
+      for (let attempt = 0; attempt < 5; attempt += 1) {
+        const operation = await doseEventsApi.operation(operationId);
+        if (operation.operation_status === 'SUCCEEDED') return;
+        if (operation.operation_status === 'FAILED') throw new Error('Backend could not complete the medication operation.');
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+      }
+      throw new Error(en ? 'The medication operation is still processing. Refresh the dose details shortly.' : 'Thao tác thuốc vẫn đang xử lý. Vui lòng tải lại chi tiết sau ít phút.');
+    }
   };
   const saveConfirmation = async () => {
     if (!doseDetail || !canWrite) return;
@@ -192,7 +200,7 @@ export default function MedicationLogScreen() {
         hasMore = history.pagination.has_more && Boolean(cursor);
       }
       const mapped = historyItems.filter((event) => event.occurrence_id === doseDetail.occurrence_id).reverse().map(toHistoryEvent);
-      setReceipts([{ scheduleId: doseDetail.schedule_id, date: getTodayInVietnam(), events: mapped }]);
+      setReceipts([{ scheduleId: doseDetail.schedule_id, date: getTodayInTimezone(doseDetail.timezone), events: mapped }]);
       setHistoryReturnTo('detail'); setDoseDetailReturnToHistory(false); setStage('history');
     } catch (cause) { setError((cause as Error).message || (en ? 'Could not load dose history.' : 'Không tải được lịch sử dùng thuốc.')); }
     finally { setBusy(false); }
