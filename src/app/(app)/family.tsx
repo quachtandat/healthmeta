@@ -1,7 +1,6 @@
 import { colors } from '../../theme';
 import { AppScreenHeader } from '../../components/AppScreenHeader';
 import { useCallback, useState, type ReactNode } from 'react';
-import * as SecureStore from 'expo-secure-store';
 import { router, useFocusEffect } from 'expo-router';
 import { Alert, Image, ImageBackground, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { LineIcon } from '../../components/LineIcon';
@@ -13,7 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuthStore } from '../../features/auth/stores/authStore';
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { getFamilyInvite, saveFamilyInvite } from '../../features/family/services/familyInviteStorage';
-import { healthEntriesStorageKey } from '../../features/health/storageKeys';
+import { readStoredHealthEntries } from '../../features/health/services/healthEntryStorage';
 import type { FamilyInvite as Invite, FamilyScreenStep } from '../../features/family/types/familyTypes';
 import { FamilyConnectionsScreen } from '../../features/family/screens/FamilyConnectionsScreen';
 import { InviteFamilyScreen } from '../../features/family/screens/InviteFamilyScreen';
@@ -101,8 +100,7 @@ export default function FamilyScreen() {
     }
     setSharedView(true);
     try {
-      const raw = await SecureStore.getItemAsync(healthEntriesStorageKey(ownerId));
-      setSharedEntries(raw ? JSON.parse(raw) : []);
+      setSharedEntries(await readStoredHealthEntries(ownerId));
     } catch { setSharedEntries([]); }
   };
   const create = () => {
