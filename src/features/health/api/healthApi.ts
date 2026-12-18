@@ -36,7 +36,10 @@ export type HealthRecord = {
   value_primary?: number | null;
   value_secondary?: number | null;
   unit?: string;
-  recorded_for_at: string;
+  recorded_for_at?: string;
+  reported_at?: string;
+  recorded_at?: string;
+  created_at?: string;
   version: number;
   answers?: HealthApiAnswer[];
   note?: string;
@@ -138,7 +141,8 @@ export const healthApi = {
 };
 
 export function mapHealthRecord(record: HealthRecord, locale: HealthLocale, actor: string) {
-  const date = new Date(record.recorded_for_at);
+  const recordedAt = record.recorded_for_at || record.reported_at || record.recorded_at || record.created_at || new Date().toISOString();
+  const date = new Date(recordedAt);
   const metricLabels: Record<string, { vi: string; en: string }> = {
     BLOOD_PRESSURE: { vi: 'Huyết áp', en: 'Blood pressure' },
     HEART_RATE: { vi: 'Nhịp tim', en: 'Heart rate' },
@@ -154,7 +158,7 @@ export function mapHealthRecord(record: HealthRecord, locale: HealthLocale, acto
     metric,
     value,
     unit: record.unit || '',
-    date: Number.isNaN(date.getTime()) ? record.recorded_for_at.slice(0, 10) : new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(date),
+    date: Number.isNaN(date.getTime()) ? recordedAt.slice(0, 10) : new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(date),
     time: Number.isNaN(date.getTime()) ? '—' : new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(date),
     source: locale === 'vi' ? 'Tự nhập' : 'Self-reported',
     actor,
