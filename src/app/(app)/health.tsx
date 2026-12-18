@@ -359,13 +359,15 @@ export default function HealthScreen() {
         ? await healthApi.getCheckIn(apiProfileId, checkInSession.session_id, en ? 'en' : 'vi')
         : await healthApi.createCheckIn(apiProfileId, en ? 'en' : 'vi');
       setCheckInSession(session);
+      const sessionTime = checkInSession?.status === 'DRAFT' ? time : clockNow();
+      setTime(sessionTime);
       setAiIndex(session.answered_count);
       const sessionAnswers = Object.fromEntries(session.answers.map((answer) => [
         answer.question_id, answer.skipped ? null : answer.numeric_value ?? answer.answer_code ?? null,
       ]));
       setAnswers(sessionAnswers);
       await saveHealthCheckInDraft(account, {
-        answers: sessionAnswers, index: session.answered_count, time: clockNow(),
+        answers: sessionAnswers, index: session.answered_count, time: sessionTime,
         sessionId: session.session_id, version: session.version,
         answeredCount: session.answered_count, totalActiveQuestions: session.total_active_questions,
         readyForReview: session.ready_for_review, locale: en ? 'en' : 'vi',
