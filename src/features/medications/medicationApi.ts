@@ -109,11 +109,6 @@ function profilePath(profileId: string) {
 }
 
 export const isMedicationMockModeActive = () => false;
-export function clearPendingWriteKeys() {
-  // Idempotency keys are intentionally retained until the matching write succeeds
-  // or the backend returns a definitive client error.
-}
-
 export class PendingOperationQueuedError extends Error {
   readonly code = 'PENDING_SYNC';
   constructor() { super('Không thể kết nối máy chủ để đồng bộ lịch thuốc.'); }
