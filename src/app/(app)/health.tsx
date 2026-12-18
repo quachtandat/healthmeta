@@ -231,8 +231,9 @@ export default function HealthScreen() {
     await saveHealthEntries(account, next);
     setSelectedEntry(amended);
     setMode('detail');
+    } catch (error) { Alert.alert(en ? 'Could not amend record' : 'Không hiệu chỉnh được bản ghi', error instanceof Error ? error.message : ''); }
   };
-    const activeApiQuestion = checkInSession?.next_question ?? null;
+  const activeApiQuestion = checkInSession?.next_question ?? null;
   const activeQuestion = activeApiQuestion ? {
     key: activeApiQuestion.question_id,
     title: activeApiQuestion.prompt,
