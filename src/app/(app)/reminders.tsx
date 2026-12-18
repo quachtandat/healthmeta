@@ -198,6 +198,11 @@ export default function RemindersScreen() {
                 onPress={() => router.push('/medication-log')}
                 style={styles.openDoseButton}
               >
+                <View pointerEvents="none" style={styles.openDoseGradient}>
+                  {['#B9EAA0', '#AEEAA7', '#A3E9AE', '#98E9B5', '#8DE8BC', '#82E8C3', '#77E7CA', '#6CE7D1', '#61D6D6', '#53CFDA'].map((color, index) => (
+                    <View key={index} style={{ flex: 1, backgroundColor: color }} />
+                  ))}
+                </View>
                 <Text style={styles.openDoseButtonText}>
                   {en ? 'Open dose from notification' : 'Mở lần dùng từ thông báo'}
                 </Text>
@@ -319,8 +324,9 @@ const styles = StyleSheet.create({
   primaryButton: { minHeight: 46, borderRadius: 15, paddingHorizontal: 14, justifyContent: 'center', alignItems: 'center', backgroundColor: '#20BFA5', marginTop: 10 },
   scheduleButton: { minHeight: 48, backgroundColor: '#087B68' },
   scheduleButtonText: { fontSize: 16 },
-  openDoseButton: { minHeight: 48, borderRadius: 15, paddingHorizontal: 14, justifyContent: 'center', alignItems: 'center', backgroundColor: '#B9EAA0', marginTop: 10 },
-  openDoseButtonText: { color: '#24675E', fontFamily: 'LatoBold', fontSize: 14, textAlign: 'center' },
+  openDoseButton: { minHeight: 48, borderRadius: 15, paddingHorizontal: 14, justifyContent: 'center', alignItems: 'center', backgroundColor: '#B9EAA0', marginTop: 10, overflow: 'hidden' },
+  openDoseGradient: { ...StyleSheet.absoluteFillObject, flexDirection: 'row' },
+  openDoseButtonText: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, textAlign: 'center', textAlignVertical: 'center', color: '#24675E', fontFamily: 'LatoBold', fontSize: 14 },
   planNote: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 18, marginTop: 8, marginBottom: 2 },
   
   primaryButtonText: { color: '#FFFFFF', fontFamily: 'LatoBold', fontSize: 13, textAlign: 'center' },
