@@ -326,10 +326,10 @@ const styles = StyleSheet.create({
   primaryButton: { minHeight: 46, borderRadius: 15, paddingHorizontal: 14, justifyContent: 'center', alignItems: 'center', backgroundColor: '#20BFA5', marginTop: 10 },
   scheduleButton: { minHeight: 48, backgroundColor: '#087B68' },
   scheduleButtonText: { fontSize: 16 },
-  openDoseButton: { minHeight: 48, borderRadius: 15, paddingHorizontal: 14, justifyContent: 'center', alignItems: 'center', backgroundColor: '#B9EAA0', marginTop: 10, overflow: 'hidden' },
-  openDoseGradient: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
+  openDoseButton: { minHeight: 48, borderRadius: 15, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, marginTop: 10, marginBottom: 0, overflow: 'hidden' },
+  openDoseGradient: { flex: 1, width: '100%', minHeight: 48, borderRadius: 15, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, overflow: 'hidden' },
   openDoseGradientImage: { borderRadius: 15 },
-  openDoseButtonText: { color: '#254F3C', fontFamily: 'LatoBold', fontSize: 16, lineHeight: 23, textAlign: 'center' },
+  openDoseButtonText: { color: '#254F3C', fontSize: 16, lineHeight: 23, fontFamily: 'LatoBold', textAlign: 'center' },
   planNote: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 18, marginTop: 8, marginBottom: 2 },
   
   primaryButtonText: { color: '#FFFFFF', fontFamily: 'LatoBold', fontSize: 13, textAlign: 'center' },
