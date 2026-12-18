@@ -3,6 +3,7 @@ import { AppScreenHeader } from '../../components/AppScreenHeader';
 import { useCallback, useMemo, useState } from 'react';
 import { AppProfileStrip } from '../../components/AppProfileStrip';
 import { formatDateDisplay } from '../../utils/dateFormat';
+import { getCurrentTimeInVietnam, getTodayInVietnam } from '../../utils/vietnamDateTime';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, Alert, ImageBackground, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -22,27 +23,6 @@ import { MedicationReviewSheet } from '../../features/medication-log/components/
 type Stage = 'detail' | 'history' | 'amend' | 'empty' | 'denied';
 const ink = colors.textHeading;
 const green = colors.brand;
-const dateKey = () => {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Ho_Chi_Minh',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(new Date());
-  const value = (type: string) => parts.find((part) => part.type === type)?.value ?? '';
-  return `${value('year')}-${value('month')}-${value('day')}`;
-};
-const clockNow = () => {
-  const parts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Asia/Ho_Chi_Minh',
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-  }).formatToParts(new Date());
-  const value = (type: string) => parts.find((part) => part.type === type)?.value ?? '00';
-  return `${value('hour')}:${value('minute')}`;
-};
-
 const displayTime = (value: string) => {
   const [hourText, minute] = value.split(':');
   const hour = Number(hourText);
@@ -75,7 +55,7 @@ export default function MedicationLogScreen() {
   const [showConfirm, setShowConfirm] = useState(false);
   const [showAmendReview, setShowAmendReview] = useState(false);
   const [canRead, setCanRead] = useState(!isCaregiver); const [canWrite, setCanWrite] = useState(!isCaregiver); const [canEdit, setCanEdit] = useState(!isCaregiver); const [canViewSchedule, setCanViewSchedule] = useState(!isCaregiver);
-  const [reportedAt, setReportedAt] = useState(clockNow());
+  const [reportedAt, setReportedAt] = useState(getCurrentTimeInVietnam());
   const [proposedTime, setProposedTime] = useState(clockNow());
   const [proposedStatus, setProposedStatus] = useState<'taken' | 'not-taken'>('taken');
   const [reason, setReason] = useState(en ? 'Corrected an incorrectly entered time' : 'Sửa thời điểm nhập nhầm');
@@ -120,7 +100,7 @@ export default function MedicationLogScreen() {
   useFocusEffect(useCallback(() => { void load(); }, [load]));
 
   const receipt = useMemo(
-    () => receipts.find((item) => item.scheduleId === selected?.schedule_id && item.date === dateKey()),
+    () => receipts.find((item) => item.scheduleId === selected?.schedule_id && item.date === getTodayInVietnam()),
     [receipts, selected],
   );
   const events = receipt?.events ?? [];
