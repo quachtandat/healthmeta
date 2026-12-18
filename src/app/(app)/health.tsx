@@ -71,6 +71,7 @@ export default function HealthScreen() {
 
       const { draft } = await loadHealthEntries(account, user?.fullName || 'Ngọc Mai', !apiProfileId);
       if (apiProfileId) {
+        setCheckInSession(null);
         const records: HealthRecord[] = [];
         let cursor: string | undefined;
         let hasMore = true;
@@ -350,6 +351,7 @@ export default function HealthScreen() {
 const goBack=()=>{if(mode==='list')router.back();else if(mode==='profile')setMode('list');else if(mode==='analysis')setMode(analysisReturnMode);else if(mode==='choose')router.back();else if(mode==='ai-review')setMode('ai');else if(mode==='ai'){if(aiIndex>0)previousQuestion();else setMode('choose')}else if(mode==='measure'||mode==='feeling')setMode('choose');else if(mode==='edit')setMode('detail');else if(mode==='detail')setMode('list');else if(mode==='chart')setMode('list');else setMode(mode==='review'?'measure':'list')};
   const answerLabel=(key:string,raw:number|string|null|undefined)=>{if(raw===null||raw===undefined)return en?'Skipped':'Đã bỏ qua';const index=questions.findIndex(q=>q.key===key);if(index<0)return String(raw);if(key==='sleepHours')return String(raw)+' '+(en?'hours':'giờ');if(key==='activityMinutes')return String(raw)+' '+(en?'minutes':'phút');const optionIndex=questionValues[index].findIndex(value=>String(value)===String(raw));return optionIndex>=0?questions[index].options[optionIndex]:String(raw)};
   const selectHealthEntry = async (entry: Entry) => {
+    try {
     if (apiProfileId) {
       const detail = await healthApi.getRecord(apiProfileId, entry.id, en ? 'en' : 'vi');
       setSelectedEntry(mapHealthRecord(detail, en ? 'en' : 'vi', user?.fullName || '—'));
@@ -357,6 +359,7 @@ const goBack=()=>{if(mode==='list')router.back();else if(mode==='profile')setMod
       setSelectedEntry(entry);
     }
     setMode('detail');
+    } catch (error) { Alert.alert(en ? 'Could not load record' : 'Không tải được chi tiết bản ghi', error instanceof Error ? error.message : ''); }
   };
   const answerLabels=(entry:Pick<Entry,'answers'>)=>{if(!entry.answers)return null;return questions.filter(q=>entry.answers?.[q.key]!==undefined&&(q.key!=='severity'||entry.answers?.symptom&&entry.answers.symptom!=='none')).map(q=><View key={q.key} style={s.answerRow}><Text style={s.answerQuestion}>{q.title}</Text><Text style={s.answerText}>{answerLabel(q.key,entry.answers?.[q.key])}</Text></View>)};
   const {
@@ -523,12 +526,19 @@ const goBack=()=>{if(mode==='list')router.back();else if(mode==='profile')setMod
         <Text style={s.cardTitle}>{en?'Overview':'Tổng quan'}</Text>
         <Text style={s.muted}>{en?'There are '+(backendAnalysis?.answered_days ?? analysisEntries.length)+' days with check-in data in this '+analysisPeriodDays+'-day period.':'Có '+(backendAnalysis?.answered_days ?? analysisEntries.length)+' ngày có dữ liệu hỏi đáp trong kỳ '+analysisPeriodDays+' ngày.'}</Text>
         <Text style={s.section}>{en?'Findings':'Phát hiện'}</Text>
-        <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Average sleep':'Thời lượng ngủ trung bình'}</Text><Text style={s.answerText}>{analysisAverage('sleepHours')===null?'—':analysisAverage('sleepHours')!.toFixed(1)+' '+(en?'hours':'giờ')}</Text></View>
-        <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Symptom days':'Ngày có biểu hiện'}</Text><Text style={s.answerText}>{analysisSymptomDays}</Text></View>
-        <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Fatigue days':'Ngày mệt mỏi'}</Text><Text style={s.answerText}>{analysisFatigueDays}</Text></View>
+        {apiProfileId ? <>
+          <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Check-in days':'Ngày có check-in'}</Text><Text style={s.answerText}>{backendAnalysis?.answered_days ?? '—'}</Text></View>
+          <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Daily series points':'Điểm dữ liệu theo ngày'}</Text><Text style={s.answerText}>{backendAnalysis?.daily_checkin_series?.length ?? '—'}</Text></View>
+          <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Measurement series points':'Điểm dữ liệu số đo'}</Text><Text style={s.answerText}>{backendAnalysis?.measurement_series?.length ?? '—'}</Text></View>
+        </> : <>
+          <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Average sleep':'Thời lượng ngủ trung bình'}</Text><Text style={s.answerText}>{analysisAverage('sleepHours')===null?'—':analysisAverage('sleepHours')!.toFixed(1)+' '+(en?'hours':'giờ')}</Text></View>
+          <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Symptom days':'Ngày có biểu hiện'}</Text><Text style={s.answerText}>{analysisSymptomDays}</Text></View>
+          <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Fatigue days':'Ngày mệt mỏi'}</Text><Text style={s.answerText}>{analysisFatigueDays}</Text></View>
+        </>}
         <Text style={s.section}>{en?'Focus':'Điểm cần chú ý'}</Text>
         <Text style={s.muted}>{en?'Review the recorded sleep and symptom patterns with a healthcare professional when needed.':'Theo dõi xu hướng giấc ngủ và biểu hiện đã ghi nhận; trao đổi với nhân viên y tế khi cần.'}</Text>
       </AppCard>
+      {!apiProfileId ? <>
       <AppCard variant="soft">
         <Text style={s.cardTitle}>{en?'Daily wellbeing':'Sức khỏe hằng ngày'}</Text>
         <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Average energy':'Mức năng lượng trung bình'}</Text><Text style={s.answerText}>{analysisAverage('feeling')===null?'—':analysisAverage('feeling')!.toFixed(1)+' / 5'}</Text></View>
@@ -536,6 +546,8 @@ const goBack=()=>{if(mode==='list')router.back();else if(mode==='profile')setMod
         <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Average stress':'Mức căng thẳng trung bình'}</Text><Text style={s.answerText}>{analysisAverage('stress')===null?'—':analysisAverage('stress')!.toFixed(1)+' / 5'}</Text></View>
         <Text style={s.chartNote}>{en?'These summaries describe recorded answers and are not a diagnosis.':'Các chỉ số chỉ tóm tắt câu trả lời đã ghi nhận, không phải kết luận chẩn đoán.'}</Text>
       </AppCard>
+
+      </> : null}
       <Pressable style={s.secondary} onPress={()=>setMode('list')}><Text style={s.secondaryText}>{en?'Health history':'Lịch sử sức khỏe'}</Text></Pressable>
     </>}
 
