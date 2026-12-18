@@ -13,18 +13,17 @@ import { useHealthReportsController } from '../../features/health-reports/hooks/
 
 import type { ReportSnapshot } from '../../features/health-reports/types/reportTypes';
 import { ReportScoreCard } from '../../features/health-reports/components/ReportScoreCard';
+import { formatReportDate, formatReportNumber } from '../../features/health-reports/utils/reportFormatting';
 import { createReportSnapshot } from '../../features/health-reports/services/reportFactory';
 import { reportPeriods } from '../../features/health-reports/services/reportWorkflow';
 const DEMO_DATE = '2026-10-28';
-const formatDate = (value: string, en: boolean) => { const [year, month, day] = value.split('-'); return en ? `${month}/${day}/${year}` : `${day}/${month}/${year}`; };
-const number = (value: number | null, en: boolean) => value === null ? '—' : value.toFixed(1).replace('.', en ? '.' : ',');
 export default function HealthReportsScreen() {
   const { en, user, account, isShared, entries, reports, setReports, period, setPeriod, mode, setMode, selected, setSelected, canRead, loading, saving, exporting, includeHealth, setIncludeHealth, includeMedication, setIncludeMedication, draftPeriod, setDraftPeriod, draftFrom, setDraftFrom, draftTo, setDraftTo, showPeriodOptions, setShowPeriodOptions, datePicker, setDatePicker, showSources, setShowSources, latestDate, from, sourceRows, summary, subjectName, load, openConfigure, createReport, pollReports, exportReport } = useHealthReportsController();
 
   const renderReport=(report:ReportSnapshot,preview=false)=>{
     const data=report.ai;
     const comparison=data.sleepCount>=3&&report.previous.sleepCount>=3&&data.sleep!==null&&report.previous.sleep!==null
-      ?(en?`Average self-reported sleep changed by ${number(data.sleep-report.previous.sleep,en)} hours compared with the previous equal-length period.`:`Thời lượng ngủ trung bình thay đổi ${number(data.sleep-report.previous.sleep,en)} giờ so với kỳ trước có cùng độ dài.`)
+      ?(en?`Average self-reported sleep changed by ${formatReportNumber(data.sleep-report.previous.sleep,en)} hours compared with the previous equal-length period.`:`Thời lượng ngủ trung bình thay đổi ${formatReportNumber(data.sleep-report.previous.sleep,en)} giờ so với kỳ trước có cùng độ dài.`)
       :(en?'At least 3 days of sleep answers in each period are needed for this sample comparison.':'Cần ít nhất 3 ngày trả lời về giấc ngủ ở mỗi kỳ để hiển thị so sánh mẫu.');
     const symptoms=[{key:'headache',label:en?'Headache':'Đau đầu'},{key:'fatigue',label:en?'Fatigue':'Mệt mỏi'},{key:'other',label:en?'Other discomfort':'Khó chịu khác'}];
     const renderTrendChart = (field: 'sleepHours' | 'feeling', maximum: number, label: string) => {
@@ -65,7 +64,7 @@ export default function HealthReportsScreen() {
         <Text style={styles.reportBodyText}>{en?`Across the selected ${report.periodDays} days, you have ${data.records} check-ins on ${data.covered} days. The sections below summarize the saved answers.`:`Trong ${report.periodDays} ngày được chọn, bạn có ${data.records} lượt hỏi đáp trên ${data.covered} ngày. Các nội dung bên dưới được tổng hợp từ những câu trả lời đã lưu.`}</Text>
         {!data.records?<Text style={styles.note}>{en?'There are no answers in this time period.':'Chưa có câu trả lời trong khoảng thời gian này.'}</Text>:null}
         <Text style={styles.reportSubheading}>{en?'Key findings':'Điểm đáng chú ý'}</Text>
-        {data.sleep!==null?<Text style={styles.reportListItem}>• {en?`Average self-reported sleep was ${number(data.sleep,en)} hours from ${data.sleepCount} days with answers.`:`Thời lượng ngủ tự báo trung bình ${number(data.sleep,en)} giờ từ ${data.sleepCount} ngày trả lời.`}</Text>:null}
+        {data.sleep!==null?<Text style={styles.reportListItem}>• {en?`Average self-reported sleep was ${formatReportNumber(data.sleep,en)} hours from ${data.sleepCount} days with answers.`:`Thời lượng ngủ tự báo trung bình ${formatReportNumber(data.sleep,en)} giờ từ ${data.sleepCount} ngày trả lời.`}</Text>:null}
         <Text style={styles.reportBodyText}>• {en?`Headaches were reported on ${data.headaches} days with data.`:`Có ghi nhận đau đầu trong ${data.headaches} ngày có dữ liệu.`}</Text>
         <Text style={styles.reportBodyText}>• {en?`Fatigue was reported on ${data.fatigue} days with data.`:`Có ghi nhận mệt mỏi trong ${data.fatigue} ngày có dữ liệu.`}</Text>
         <Text style={styles.reportSubheading}>{en?'Current focus':'Trọng tâm theo dõi'}</Text><Text style={styles.reportBodyText}>{en?'Keep recording how you feel, your sleep and symptoms to compare periods.':'Tiếp tục ghi cảm nhận, giấc ngủ và biểu hiện để có thể đối chiếu giữa các kỳ.'}</Text>
@@ -194,11 +193,11 @@ export default function HealthReportsScreen() {
                 </Pressable>)}</View>}
                 <Text style={styles.fieldLabel}>{en ? 'From date' : 'Từ ngày'}</Text>
                 <Pressable accessibilityRole="button" accessibilityLabel={en ? 'Choose start date' : 'Chọn ngày bắt đầu'} style={styles.datePickerField} onPress={() => setDatePicker('from')}>
-                  <Text style={styles.datePickerValue}>{formatDate(draftFrom, en)}</Text><View style={styles.calendarIcon}><View style={styles.calendarTop}/><View style={styles.calendarGrid}><View style={styles.calendarDot}/><View style={styles.calendarDot}/><View style={styles.calendarDot}/><View style={styles.calendarDot}/></View></View>
+                  <Text style={styles.datePickerValue}>{formatReportDate(draftFrom, en)}</Text><View style={styles.calendarIcon}><View style={styles.calendarTop}/><View style={styles.calendarGrid}><View style={styles.calendarDot}/><View style={styles.calendarDot}/><View style={styles.calendarDot}/><View style={styles.calendarDot}/></View></View>
                 </Pressable>
                 <Text style={styles.fieldLabel}>{en ? 'To date' : 'Đến ngày'}</Text>
                 <Pressable accessibilityRole="button" accessibilityLabel={en ? 'Choose end date' : 'Chọn ngày kết thúc'} style={styles.datePickerField} onPress={() => setDatePicker('to')}>
-                  <Text style={styles.datePickerValue}>{formatDate(draftTo, en)}</Text><View style={styles.calendarIcon}><View style={styles.calendarTop}/><View style={styles.calendarGrid}><View style={styles.calendarDot}/><View style={styles.calendarDot}/><View style={styles.calendarDot}/><View style={styles.calendarDot}/></View></View>
+                  <Text style={styles.datePickerValue}>{formatReportDate(draftTo, en)}</Text><View style={styles.calendarIcon}><View style={styles.calendarTop}/><View style={styles.calendarGrid}><View style={styles.calendarDot}/><View style={styles.calendarDot}/><View style={styles.calendarDot}/><View style={styles.calendarDot}/></View></View>
                 </Pressable>
                 {datePicker && <DateTimePicker value={new Date(`${datePicker === 'from' ? draftFrom : draftTo}T12:00:00`)} mode="date" display="default" minimumDate={datePicker === 'to' ? new Date(`${draftFrom}T12:00:00`) : undefined} onChange={(event, selectedDate) => {
                   if (event.type === 'dismissed') { setDatePicker(null); return; }
@@ -225,7 +224,7 @@ export default function HealthReportsScreen() {
                   <View style={styles.reportIcon}><View style={styles.fileGlyph}><View style={styles.fileFold}/><View style={styles.fileLine}/><View style={[styles.fileLine, styles.fileLineShort]}/></View></View><View style={{ flex: 1, minWidth: 0 }}>
                     <Text style={styles.reportId}>{report.id}</Text>
                     <Text style={styles.reportMeta}>{report.periodDays} {en ? 'days' : 'ngày'} · {report.status === 'ready' ? (en ? 'Ready' : 'Sẵn sàng') : (en ? 'Generating' : 'Đang tạo')}</Text>
-                    <Text style={styles.reportMeta}>{formatDate(report.createdAt.slice(0, 10), en)} · {report.createdAt.slice(11, 16)}</Text>
+                    <Text style={styles.reportMeta}>{formatReportDate(report.createdAt.slice(0, 10), en)} · {report.createdAt.slice(11, 16)}</Text>
                   </View><LineIcon name="chevron" size={15} color="#A1B1A7"/>
                 </Pressable>) : <Text style={styles.note}>{en ? 'There are no reports yet.' : 'Chưa có báo cáo nào.'}</Text>}
               </AppCard>
