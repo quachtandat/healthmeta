@@ -165,43 +165,52 @@ export default function RemindersScreen() {
 
         {view === 'plan' ? (
           <>
-          <AppCard variant="flat" style={styles.card}>
-            <Text style={styles.cardTitle}>{en ? 'Reminder at 08:00' : 'Lời nhắc lúc 08:00'}</Text>
-            <View style={styles.summary}>
-              <StatusRow label={en ? 'Medication schedule' : 'Lịch thuốc'} value={en ? 'Medication A' : 'Thuốc A'} />
-              <StatusRow label={en ? 'Receiving device' : 'Thiết bị nhận'} value={en ? (device === 'iPad ở nhà' ? 'Home iPad' : 'My iPhone') : device} />
-              <StatusRow
-                label={en ? 'Reminder preparation' : 'Chuẩn bị lời nhắc'}
-                value={en ? 'Prepared on sample device' : 'Đã chuẩn bị trên thiết bị mẫu'}
-              />
-            </View>
-            <Text style={styles.planNote}>
-              {en
-                ? 'The sample cannot verify whether the notification was actually displayed on the device.'
-                : 'Bản mẫu chưa kiểm tra được thông báo có thực sự hiện trên thiết bị.'}
-            </Text>
-            <Pressable onPress={updateReminder} style={[styles.primaryButton, styles.scheduleButton]}>
-              <Text style={[styles.primaryButtonText, styles.scheduleButtonText]}>{en ? 'Update reminder' : 'Cập nhật lời nhắc'}</Text>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={en ? 'Open dose details from notification' : 'Mở chi tiết lần dùng từ thông báo'}
-              onPress={() => router.push('/medication-log')}
-              style={styles.openDoseButton}
-            >
-              <Text style={styles.openDoseButtonText}>
-                {en ? 'Open dose from notification' : 'Mở lần dùng từ thông báo'}
+            <AppCard variant="flat" style={styles.card}>
+              <Text style={styles.cardTitle}>{en ? 'Dose at 08:00' : 'Lần dùng 08:00'}</Text>
+              <View style={styles.summary}>
+                <StatusRow
+                  label={en ? 'Source' : 'Nguồn'}
+                  value={en ? 'Schedule Medication A · v1' : 'Lịch Thuốc A · v1'}
+                />
+                <StatusRow
+                  label={en ? 'Reminder request' : 'Đặt request'}
+                  value={scheduled
+                    ? (en ? 'Placed on sample device' : 'Đã đặt trên thiết bị mẫu')
+                    : (en ? 'Not updated' : 'Chưa cập nhật')}
+                />
+                <StatusRow
+                  label={en ? 'Displayed' : 'Đã hiển thị'}
+                  value={en ? 'No evidence yet' : 'Chưa có bằng chứng'}
+                />
+                <StatusRow
+                  label={en ? 'Opened' : 'Đã mở'}
+                  value={en ? 'Known only when you open it' : 'Chỉ biết khi bạn mở'}
+                />
+              </View>
+              <Pressable onPress={updateReminder} style={[styles.primaryButton, styles.scheduleButton]}>
+                <Text style={[styles.primaryButtonText, styles.scheduleButtonText]}>
+                  {en ? 'Update reminder schedule' : 'Cập nhật lịch nhắc'}
+                </Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={en ? 'Open dose details from notification' : 'Mở chi tiết lần dùng từ thông báo'}
+                onPress={() => router.push('/medication-log')}
+                style={styles.openDoseButton}
+              >
+                <Text style={styles.openDoseButtonText}>
+                  {en ? 'Open dose from notification' : 'Mở lần dùng từ thông báo'}
+                </Text>
+              </Pressable>
+            </AppCard>
+            <View style={styles.infoBanner}>
+              <Text accessibilityLabel={en ? 'Privacy and safety' : 'Bảo vệ quyền riêng tư'} style={styles.shieldIcon}>⛨</Text>
+              <Text style={styles.infoText}>
+                {en
+                  ? 'Opening a reminder only navigates to the dose. Recording medication is a separate action.'
+                  : 'Mở lời nhắc chỉ điều hướng; việc ghi nhận thuốc là thao tác riêng.'}
               </Text>
-            </Pressable>
-          </AppCard>
-          <View style={styles.infoBanner}>
-            <Text accessibilityLabel={en ? 'Privacy and safety' : 'Bảo vệ quyền riêng tư'} style={styles.shieldIcon}>⛨</Text>
-            <Text style={styles.infoText}>
-              {en
-                ? 'Opening a reminder only navigates to the dose. Recording medication is a separate action.'
-                : 'Mở lời nhắc chỉ điều hướng; việc ghi nhận thuốc là thao tác riêng.'}
-            </Text>
-          </View>
+            </View>
           </>
         ) : null}
 
