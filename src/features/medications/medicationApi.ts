@@ -91,7 +91,10 @@ async function writeWithIdempotency<T>(
   body: unknown,
 ): Promise<T> {
   const normalizedAccountId = accountId.trim();
-  const fingerprint = hashKey(`${method}:${path}:${JSON.stringify(body)}`);
+  if (!normalizedAccountId) {
+    throw new Error('Thiếu Account ID. Không thể lưu thao tác chờ đồng bộ cho tài khoản.');
+  }
+  const fingerprint = hashKey(`${normalizedAccountId}:${method}:${path}:${JSON.stringify(body)}`);
   const storageKey = `HM_IDEMPOTENCY_${fingerprint}`;
   let idempotencyKey = await readStoredValue(storageKey);
   if (!idempotencyKey) {
