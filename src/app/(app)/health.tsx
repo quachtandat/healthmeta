@@ -502,6 +502,7 @@ const goBack=()=>{if(mode==='list')router.back();else if(mode==='profile')setMod
         <Text style={s.chartNote}>{en?'Green markers: systolic. Brown markers: diastolic. Missing dates remain empty; they are not replaced with zero.':'Dấu xanh: thành phần thứ nhất. Dấu nâu: thành phần thứ hai. Ngày không có bản ghi được giữ trống; không bù bằng 0.'}</Text>
         {chartRows.length?<View style={s.table}><View style={s.tableHeader}><Text style={s.tableHeaderText}>{en?'Date / time':'Ngày / Giờ'}</Text><Text style={s.tableHeaderText}>{en?'Blood pressure':'Huyết áp'}</Text></View>{chartRows.map(entry=><Pressable key={entry.id} style={s.tableRow} onPress={()=>{void selectHealthEntry(entry)}}><Text style={s.tableCell}>{formatDateDisplay(entry.date)} · {entry.time}</Text><Text style={s.tableCell}>{entry.value} mmHg</Text></Pressable>)}</View>:<Text style={s.muted}>{en?'No measurements in this period.':'Chưa có ghi nhận trong kỳ này.'}</Text>}
       </AppCard>
+      <Pressable style={s.secondary} onPress={()=>setMode('analysis')}><Text style={s.secondaryText}>{en?'View health analysis':'Xem phân tích sức khỏe'}</Text></Pressable>
       <Pressable onPress={() => router.push({ pathname: '/health-reports', params: { profileId: account, proxy: proxyEntry ? '1' : '0' } } as never)}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={s.gradientImage} style={s.gradientAction}><Text style={s.gradientActionText}>{en?'Multi-period analysis and reports':'Phân tích nhiều kỳ và báo cáo'}</Text></ImageBackground></Pressable>
     </>}
     {mode==='analysis'&&<>
@@ -512,6 +513,11 @@ const goBack=()=>{if(mode==='list')router.back();else if(mode==='profile')setMod
         {analysisPeriodOpen?<View style={s.selectOptions}>{[3,7,30,60,90].map(days=><Pressable key={days} onPress={()=>{setAnalysisPeriodDays(days);setAnalysisPeriodOpen(false)}} style={[s.selectOption,analysisPeriodDays===days&&s.selectOptionSelected]}><Text style={s.selectText}>{days} {en?'days':'ngày'}</Text></Pressable>)}</View>:null}
         <View style={s.recordBadge}><View style={s.pillDot}/><Text style={s.recordBadgeText}>{(backendAnalysis?.answered_days ?? analysisCoveredDays)+'/'+analysisPeriodDays+(en?' days with records':' ngày có dữ liệu')}</Text></View>
         <Text style={s.chartNote}>{en?'Analysis based on records saved to your profile.':'Phân tích dựa trên dữ liệu đã lưu trong hồ sơ của bạn.'}</Text>
+        {backendAnalysis ? <>
+          <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Period':'Khoảng thời gian'}</Text><Text style={s.answerText}>{backendAnalysis.from_date} – {backendAnalysis.to_date}</Text></View>
+          <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Tracking score':'Điểm theo dõi'}</Text><Text style={s.answerText}>{typeof backendAnalysis.tracking_score === 'number' ? backendAnalysis.tracking_score : backendAnalysis.tracking_score?.value ?? '—'}{typeof backendAnalysis.tracking_score === 'object' && backendAnalysis.tracking_score?.is_demo_metric ? (en?' · demo metric':' · chỉ số mô phỏng') : ''}</Text></View>
+          <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Period comparison':'So sánh hai kỳ'}</Text><Text style={s.answerText}>{backendAnalysis.period_comparison?.eligible === true ? (en?'Available':'Đủ dữ liệu') : (en?'Not enough data':'Chưa đủ dữ liệu')}</Text></View>
+        </> : null}
       </AppCard>
       <AppCard variant="soft">
         <Text style={s.cardTitle}>{en?'Overview':'Tổng quan'}</Text>
