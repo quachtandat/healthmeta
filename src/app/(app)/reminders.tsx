@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View,
+  Modal, Pressable, ScrollView, StyleSheet, Text, View,
 } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -22,16 +22,6 @@ export default function RemindersScreen() {
   const [enabled, setEnabled] = useState(false);
   const [scheduled, setScheduled] = useState(false);
   const [message, setMessage] = useState('');
-
-  const openDeviceSettings = async () => {
-    setPermissionInfoVisible(false);
-    try {
-      await Linking.openSettings();
-      setMessage(en ? 'Check the actual notification permission in device settings, then return to HealMata.' : 'Kiểm tra quyền thông báo thực tế trong Cài đặt thiết bị, sau đó quay lại HealMata.');
-    } catch {
-      setMessage(en ? 'Could not open device settings.' : 'Không mở được Cài đặt thiết bị.');
-    }
-  };
 
   const updateReminder = () => {
     if (!enabled) {
@@ -176,15 +166,23 @@ export default function RemindersScreen() {
         <View style={styles.modalBackdrop}>
           <View style={styles.permissionModal}>
             <View style={styles.modalGrip} />
-            <Text style={styles.modalTag}>HM-POP-01</Text>
+            <Text style={styles.modalTag}>{en ? 'iOS permission simulation' : 'Mô phỏng quyền iOS'}</Text>
             <Text style={styles.modalTitle}>{en ? 'Receive reminders from HealMata?' : 'Nhận lời nhắc từ HealMata?'}</Text>
             <Text style={styles.modalBody}>
               {en
                 ? 'Notifications use minimal private content. You can still view your schedule and record medication if you do not allow notifications.'
-                : 'Thông báo sử dụng nội dung riêng tư tối thiểu. Bạn vẫn xem lịch và ghi nhận thuốc nếu không cấp quyền thông báo.'}
+                : 'Thông báo dùng nội dung riêng tư tối thiểu. Bạn vẫn xem và ghi nhận thuốc khi không bật thông báo.'}
             </Text>
-            <Pressable onPress={openDeviceSettings} style={styles.primaryButton}>
-              <Text style={styles.primaryButtonText}>{en ? 'Open device settings' : 'Mở cài đặt thiết bị'}</Text>
+            <Pressable
+              onPress={() => {
+                setEnabled(true);
+                setScheduled(false);
+                setPermissionInfoVisible(false);
+                setMessage(en ? 'Notification permission allowed in this prototype.' : 'Đã cho phép thông báo trong bản mẫu.');
+              }}
+              style={styles.primaryButton}
+            >
+              <Text style={styles.primaryButtonText}>{en ? 'Allow in prototype' : 'Cho phép trong bản mẫu'}</Text>
             </Pressable>
             <Pressable onPress={() => setPermissionInfoVisible(false)} style={styles.ghostButton}>
               <Text style={styles.ghostText}>{en ? 'Not now' : 'Để sau'}</Text>
@@ -233,9 +231,9 @@ const styles = StyleSheet.create({
   deviceHint: { color: '#738781', fontFamily: 'LatoRegular', fontSize: 11, marginTop: 4 },
   selectedText: { color: '#167C70', fontFamily: 'LatoBold', fontSize: 10 },
   message: { color: '#738781', fontFamily: 'LatoRegular', fontSize: 11, lineHeight: 17, marginHorizontal: 4, marginTop: 8 },
-  modalBackdrop: { flex: 1, backgroundColor: 'rgba(24,60,53,0.36)', justifyContent: 'flex-end', paddingHorizontal: 10, paddingBottom: 26 },
-  permissionModal: { backgroundColor: '#FFFFFF', borderRadius: 26, paddingHorizontal: 20, paddingTop: 18, paddingBottom: 20 },
-  modalGrip: { width: 40, height: 4, borderRadius: 3, backgroundColor: '#DFE8E1', alignSelf: 'center', marginBottom: 18 },
+  modalBackdrop: { flex: 1, backgroundColor: '#183C355C', justifyContent: 'flex-end', paddingHorizontal: 10, paddingBottom: 26 },
+  permissionModal: { width: '100%', alignSelf: 'stretch', backgroundColor: '#FFFFFF', borderRadius: 26, paddingHorizontal: 20, paddingTop: 22, paddingBottom: 22, overflow: 'hidden' },
+  modalGrip: { width: 40, height: 4, borderRadius: 3, backgroundColor: '#DFE8E1', alignSelf: 'center', marginTop: -9, marginBottom: 18 },
   modalTag: { color: '#77A38D', fontFamily: 'LatoBold', fontSize: 10, letterSpacing: 1, marginBottom: 8 },
   modalTitle: { color: '#334844', fontFamily: 'LatoBold', fontSize: 21, lineHeight: 27, marginBottom: 10 },
   modalBody: { color: '#738781', fontFamily: 'LatoRegular', fontSize: 13, lineHeight: 20, marginBottom: 10 },
