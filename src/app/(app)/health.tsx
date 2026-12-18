@@ -15,7 +15,7 @@ import { HealthEntryHistory } from '../../features/health/components/HealthEntry
 import { HealthCheckInQuestionCard } from '../../features/health/components/HealthCheckInQuestionCard';
 import { HealthEntryDetailCard } from '../../features/health/components/HealthEntryDetailCard';
 import { buildBloodPressureChart, buildHealthAnalysis } from '../../features/health/services/healthAnalytics';
-import { healthApi, mapHealthRecord, type CheckInSession, type HealthApiQuestion, type HealthRecord, type HealthAnalysis } from '../../features/health/api/healthApi';
+import { healthApi, mapHealthRecord, type CheckInSession, type HealthRecord, type HealthAnalysis } from '../../features/health/api/healthApi';
 import { getHealthCheckInQuestions, HEALTH_CHECK_IN_QUESTION_VALUES } from '../../features/health/services/healthCheckIn';
 import { amendHealthEntry, createHealthCheckInEntry, createHealthMeasurementEntry, validateHealthMeasurement } from '../../features/health/services/healthEntryActions';
 import { getFamilyPermissions } from '../../features/family/services/familyPermissions';
@@ -98,8 +98,7 @@ export default function HealthScreen() {
         setCheckInSession(null);
       }
       if (draft) {
-        setAnswers(draft.answers || {});
-        setAiIndex(Math.max(0, draft.index || 0));
+        if (!apiProfileId) { setAnswers(draft.answers || {}); setAiIndex(Math.max(0, draft.index || 0)); }
         if (draft.time) setTime(draft.time);
       }
     } catch (error) {
@@ -110,11 +109,11 @@ export default function HealthScreen() {
   useEffect(() => {
     if (!apiProfileId || (mode !== 'analysis' && mode !== 'chart')) return;
     let active = true;
-    void healthApi.getAnalysis(apiProfileId, analysisPeriodDays, healthDate(), en ? 'en' : 'vi')
+    void healthApi.getAnalysis(apiProfileId, mode === 'chart' ? ({ 'Ngày': 3, 'Tuần': 7, 'Tháng': 30, 'Quý': 90, 'Năm': 90 } as Record<string, number>)[chartPeriod] : analysisPeriodDays, healthDate(), en ? 'en' : 'vi')
       .then((result) => { if (active) setBackendAnalysis(result); })
       .catch((error) => { if (active) Alert.alert(en ? 'Analysis unavailable' : 'Chưa tải được phân tích', error instanceof Error ? error.message : ''); });
     return () => { active = false; };
-  }, [apiProfileId, analysisPeriodDays, en, mode]);
+  }, [apiProfileId, analysisPeriodDays, chartPeriod, en, mode]);
   useFocusEffect(useCallback(() => { void load(); }, [load]));
   useEffect(() => {
     if (params.mode === 'choose') setMode('choose');
@@ -147,6 +146,7 @@ export default function HealthScreen() {
   const confirmTimePicker=()=>{setTime(timeFromDate(timeDraftDate));setTimePickerOpen(false)};
   const selectMetric = (name: string, u: string) => { setMetric(name); setUnit(u); setValue(name==='Blood pressure'||name==='Huyết áp'?'118 / 76':name==='Heart rate'||name==='Nhịp tim'?'72':name==='Weight'||name==='Cân nặng'?'65':'36.5'); setMode('measure'); setMetricOpen(false); };
   const save = async (v = value, m = metric, u = unit, src = source) => {
+    try {
     if (apiProfileId) {
       const isPressure = metricTypeFor(m) === 'BLOOD_PRESSURE';
       const parsed = parseMeasurement(v, isPressure);
@@ -172,8 +172,10 @@ export default function HealthScreen() {
     setEntries(next);
     await saveHealthEntries(account, next);
     setMode('list');
+    } catch (error) { Alert.alert(en ? 'Could not save measurement' : 'Không lưu được số đo', error instanceof Error ? error.message : ''); }
   };
   const saveAI = async () => {
+    try {
     if (!/^\\d{2}:\\d{2}$/.test(time)) {
       Alert.alert(en ? 'Check the time' : 'Kiểm tra thời điểm', en ? 'Use HH:mm format.' : 'Nhập giờ theo định dạng HH:mm.');
       return;
@@ -200,9 +202,11 @@ export default function HealthScreen() {
     setEntries(next);
     await saveHealthEntries(account, next);
     setMode('list');
+    } catch (error) { Alert.alert(en ? 'Could not submit check-in' : 'Không gửi được phiên hỏi đáp', error instanceof Error ? error.message : ''); }
   };
   const saveEdit = async () => {
     if (!selectedEntry) return;
+    try {
     if (apiProfileId) {
       const isPressure = metricTypeFor(selectedEntry.metric) === 'BLOOD_PRESSURE';
       const parsed = parseMeasurement(editValue, isPressure);
@@ -253,6 +257,7 @@ export default function HealthScreen() {
     void saveHealthCheckInDraft(account, { answers, index: nextIndex, time });
   };
   const continueQuestion=async (override?:number|string|null)=>{
+    try {
     const question = activeApiQuestion;
     const answer = override===undefined ? answers[question?.question_id ?? questions[aiIndex].key] : override;
     if(answer===undefined){Alert.alert(en?'Choose an answer':'Hãy chọn câu trả lời',en?'Select an answer or skip this question.':'Chọn câu trả lời hoặc bỏ qua câu hỏi.');return}
@@ -288,8 +293,10 @@ export default function HealthScreen() {
     const nextIndex=aiIndex+1>=limit?aiIndex:aiIndex+1;
     void saveHealthCheckInDraft(account, { answers: next, index: nextIndex, time });
     if(aiIndex+1>=limit)setMode('ai-review');else setAiIndex(aiIndex+1);
+    } catch (error) { Alert.alert(en ? 'Could not save answer' : 'Không lưu được câu trả lời', error instanceof Error ? error.message : ''); }
   };
   const startAI=async()=>{
+    try {
     if (apiProfileId) {
       const session = checkInSession?.status === 'DRAFT'
         ? await healthApi.getCheckIn(apiProfileId, checkInSession.session_id, en ? 'en' : 'vi')
@@ -311,6 +318,7 @@ export default function HealthScreen() {
     }
     if(!Object.keys(answers).length){setAnswers({});setAiIndex(0);setTime(clockNow());}
     setMode('ai');
+    } catch (error) { Alert.alert(en ? 'Could not start check-in' : 'Không bắt đầu được phiên hỏi đáp', error instanceof Error ? error.message : ''); }
   };
   const review = () => {
     const validationError = validateHealthMeasurement(value, metric, unit, time);
