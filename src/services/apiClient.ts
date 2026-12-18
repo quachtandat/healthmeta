@@ -21,6 +21,7 @@ type ApiRequestOptions = {
   body?: unknown;
   requiresAuth?: boolean;
   headers?: Record<string, string>;
+  responseType?: 'json' | 'text';
 };
 
 export type ApiClientDependencies = {
@@ -106,6 +107,20 @@ export function createApiClient(dependencies: ApiClientDependencies) {
           response = await send(refreshedAccessToken);
         }
         if (response.status === 204) return undefined as T;
+
+        if (options.responseType === 'text') {
+          const responseText = await response.text();
+          if (!response.ok) {
+            let errorPayload: { error?: Partial<AuthApiError> } | null = null;
+            try { errorPayload = responseText ? JSON.parse(responseText) as { error?: Partial<AuthApiError> } : null; } catch { /* use fallback below */ }
+            throw new ApiClientError({
+              code: errorPayload?.error?.code ?? 'UNKNOWN_ERROR',
+              message: errorPayload?.error?.message ?? 'The request could not be completed.',
+              httpStatus: response.status,
+            });
+          }
+          return responseText as T;
+        }
 
         const responseText = await response.text();
         let payload: unknown;
