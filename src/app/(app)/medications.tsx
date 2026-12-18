@@ -6,7 +6,7 @@ import { AppAction } from '../../components/AppAction';
 import { AppInfoRow } from '../../components/AppInfoRow';
 import { AppProfileStrip } from '../../components/AppProfileStrip';
 import { AppConfirmDialog, AppDialogRow } from '../../components/AppConfirmDialog';
-import { ActivityIndicator, Alert, ImageBackground, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, ImageBackground, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useMedicationController } from '../../features/medications/hooks/useMedicationController';
@@ -15,6 +15,7 @@ import { LineIcon } from '../../components/LineIcon';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 import { MedicationScheduleCard } from '../../features/medications/components/MedicationScheduleCard';
 import { MedicationConflictDialog } from '../../features/medications/components/MedicationConflictDialog';
+import { MedicationScheduleForm } from '../../features/medications/components/MedicationScheduleForm';
 import { formatTime12Hour } from '../../features/medication-log/utils/medicationTime';
 
 
@@ -37,18 +38,27 @@ export default function MedicationsScreen() {
       {!canViewSchedules && !loading ? <AppCard variant="soft"><Text style={styles.emptyTitle}>Chưa được cấp quyền xem lịch thuốc</Text><Text style={styles.info}>Chủ hồ sơ chưa chia sẻ nhóm dữ liệu lịch thuốc với tài khoản này.</Text></AppCard> : null}
       {error && canViewSchedules ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
       {notice ? <Pressable onPress={() => router.push('/personal' as Href)} style={styles.notice}><Text style={styles.noticeText}>{notice} · Xem đồng bộ</Text></Pressable> : null}
-      {canViewSchedules && (editing ? reviewing ? <AppCard variant="soft"><Text style={styles.cardHeading}>Bạn đang tạo lịch cho {subjectName}</Text><Info label="Thuốc" value={name || selected?.medication_name || 'Thuốc B'} /><Info label="Hướng dẫn" value={instructions || selected?.instructions || 'Theo hướng dẫn bạn đã nhập'} /><Info label="Lặp" value={repeatLabel({ type: repeat, local_times: [time], start_date: startDate, ...(endDate ? { end_date: endDate } : {}), ...(repeat === 'WEEKDAYS' ? { days_of_week: days } : {}) })} /><Info label="Giờ" value={time || '20:00'} /><Info label="Múi giờ" value="Việt Nam · UTC+07" /><Info label="Áp dụng" value="Từ lần dùng tiếp theo" /><Text style={styles.formIntro}>Lịch sử ghi nhận đã có được giữ nguyên.</Text><Action label={saving ? 'Đang lưu…' : 'Xác nhận lưu lịch'} onPress={() => void save()} disabled={saving} /><Action label="Quay lại chỉnh sửa" variant="ghost" onPress={() => setReviewing(false)} /></AppCard> : <AppCard variant="soft">
-        <Text style={styles.cardHeading}>{selected ? 'Điều chỉnh lịch đã có' : 'Thông tin thuốc'}</Text>
-        <Text style={styles.formIntro}>Nhập thông tin bạn đang sử dụng. Lịch trong app giúp bạn theo dõi.</Text>
-        <MedicationField label="Tên thuốc" value={name} onChangeText={setName} placeholder="Ví dụ: Thuốc A" />
-        <MedicationField label="Hướng dẫn bạn muốn ghi lại" value={instructions} onChangeText={setInstructions} placeholder="Theo hướng dẫn đã có" multiline />
-        <Text style={styles.label}>Kiểu lặp</Text><Pressable accessibilityRole="button" accessibilityState={{ expanded: repeatOpen }} onPress={() => setRepeatOpen(value => !value)} style={styles.selectBox}><Text style={styles.selectText}>{repeat === 'DAILY' ? 'Hằng ngày' : repeat === 'ONE_TIME' ? 'Một lần' : 'Ngày trong tuần'}</Text><LineIcon name="chevron" size={16} color={colors.textMuted} style={{ transform: [{ rotate: '90deg' }] }} /></Pressable>{repeatOpen ? <View style={styles.selectOptions}>{(['DAILY', 'ONE_TIME', 'WEEKDAYS'] as const).map(value => <Pressable key={value} onPress={() => { setRepeat(value); setRepeatOpen(false); }} style={[styles.selectOption, repeat === value && styles.selectOptionSelected]}><Text style={styles.selectText}>{value === 'DAILY' ? 'Hằng ngày' : value === 'ONE_TIME' ? 'Một lần' : 'Ngày trong tuần'}</Text></Pressable>)}</View> : null}
-        {repeat === 'WEEKDAYS' ? <View style={styles.daysField}><Text style={styles.label}>Ngày trong tuần</Text><View style={styles.daysRow}>{[{ label: 'Thứ 2', value: 1 },{ label: 'Thứ 3', value: 2 },{ label: 'Thứ 4', value: 3 },{ label: 'Thứ 5', value: 4 },{ label: 'Thứ 6', value: 5 },{ label: 'Thứ 7', value: 6 },{ label: 'Chủ nhật', value: 7 }].map(({ label, value })=><Pressable key={value} onPress={()=>setDays(current=>current.includes(value)?current.filter(day=>day!==value):[...current,value])} style={[styles.dayChip,days.includes(value)&&styles.dayChipSelected]}><Text style={[styles.dayText,days.includes(value)&&styles.dayTextSelected]}>{label}</Text></Pressable>)}</View></View> : null}
-        <MedicationField label="Giờ nhắc" value={time} onChangeText={setTime} kind="time" />
-        <MedicationField label="Ngày bắt đầu" value={startDate} onChangeText={setStartDate} kind="date" />
-        <MedicationField label="Ngày kết thúc (tùy chọn)" value={endDate} onChangeText={setEndDate} kind="date" />
-        <Action label="Xem lại lịch" onPress={() => setReviewing(true)} disabled={saving} />
-      </AppCard> : selected ? <>
+      {canViewSchedules && (editing ? reviewing ? <AppCard variant="soft"><Text style={styles.cardHeading}>Bạn đang tạo lịch cho {subjectName}</Text><Info label="Thuốc" value={name || selected?.medication_name || 'Thuốc B'} /><Info label="Hướng dẫn" value={instructions || selected?.instructions || 'Theo hướng dẫn bạn đã nhập'} /><Info label="Lặp" value={repeatLabel({ type: repeat, local_times: [time], start_date: startDate, ...(endDate ? { end_date: endDate } : {}), ...(repeat === 'WEEKDAYS' ? { days_of_week: days } : {}) })} /><Info label="Giờ" value={time || '20:00'} /><Info label="Múi giờ" value="Việt Nam · UTC+07" /><Info label="Áp dụng" value="Từ lần dùng tiếp theo" /><Text style={styles.formIntro}>Lịch sử ghi nhận đã có được giữ nguyên.</Text><Action label={saving ? 'Đang lưu…' : 'Xác nhận lưu lịch'} onPress={() => void save()} disabled={saving} /><Action label="Quay lại chỉnh sửa" variant="ghost" onPress={() => setReviewing(false)} /></AppCard> : <MedicationScheduleForm
+        selected={!!selected}
+        name={name}
+        instructions={instructions}
+        repeat={repeat}
+        repeatOpen={repeatOpen}
+        days={days}
+        time={time}
+        startDate={startDate}
+        endDate={endDate}
+        saving={saving}
+        onNameChange={setName}
+        onInstructionsChange={setInstructions}
+        onRepeatToggle={() => setRepeatOpen(value => !value)}
+        onRepeatChange={(value) => { setRepeat(value); setRepeatOpen(false); }}
+        onDayToggle={(value) => setDays(current => current.includes(value) ? current.filter(day => day !== value) : [...current, value])}
+        onTimeChange={setTime}
+        onStartDateChange={setStartDate}
+        onEndDateChange={setEndDate}
+        onReview={() => setReviewing(true)}
+      /> : selected ? <>
       <AppCard variant="soft">
         <Text style={styles.detailName}>{selected.medication_name}</Text>
         <View style={styles.statusLine}><Text style={[styles.badge, selected.status === 'STOPPED' && styles.badgeStopped]}>{selected.status === 'ACTIVE' ? 'Đang hiệu lực' : 'Đã dừng'}</Text></View>
