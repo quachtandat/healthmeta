@@ -20,6 +20,9 @@
   - Extracted `HealthEntryHistory` for the recent-record list, empty state, and show-more interaction.
   - Extracted `HealthCheckInQuestionCard` for question progress, answer options, and question navigation controls.
   - Removed the moved styles from the route screen.
+- `src/app/(app)/family.tsx`
+  - Extracted `AccessControls` (permission reduction/review and confirmation flow) into `features/family/components/AccessControls.tsx`.
+  - Reused the existing `FamilyPermission`, `AppCard`, and `AppConfirmDialog` components; route retains navigation and persistence callbacks.
 
 ### Duplicate logic consolidated
 - Report date and number formatting previously existed independently in the report screen and HTML export service. Both now use `features/health-reports/utils/reportFormatting.ts`.
@@ -44,7 +47,7 @@
 | Area | Finding | Next action |
 |---|---|---|
 | Health screen | The route is reduced to about 49.5 KB; history and AI question card are extracted. | Extract measurement form/time-picker and entry/detail panels. |
-| Family screen | `src/app/(app)/family.tsx` remains a large route with invite/permission branches. | Split by invite, connection, and permission panels while preserving route state. |
+| Family screen | The route is reduced from about 33.6 KB to about 25.7 KB after extracting access controls; invite/connection branches remain. | Split invite, connection, and permission panels while preserving route state. |
 | Health reports | Route is smaller after extraction (about 40 KB) but still owns report preview/detail/source-table JSX. | Extract report sections and source snapshot table. |
 | Medication log | Several screens share `MedicationScreenUI`; verify each screen uses those primitives consistently. | Audit detail/history/review sheet composition. |
 | Authentication | Session restoration is delegated to `sessionService`, while profile resolution still partly exists in `authStore`. | Review profile-service boundary before moving logic. |
