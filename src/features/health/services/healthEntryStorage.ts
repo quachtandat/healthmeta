@@ -35,9 +35,9 @@ function createPrototypeAIRecords(actor: string): HealthEntry[] {
 }
 
 /** Reads persisted health entries without applying prototype sample initialization. */
-export async function readStoredHealthEntries(profileId: string): Promise<HealthEntry[]> {
+export async function readStoredHealthEntries(profileId: string): Promise<HealthEntry[] | null> {
   const raw = await SecureStore.getItemAsync(healthEntriesStorageKey(profileId));
-  return raw ? (JSON.parse(raw) as HealthEntry[]) : [];
+  return raw ? (JSON.parse(raw) as HealthEntry[]) : null;
 }
 
 /**
