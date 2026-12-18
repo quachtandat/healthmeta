@@ -319,8 +319,8 @@ const styles = StyleSheet.create({
   primaryButton: { minHeight: 46, borderRadius: 15, paddingHorizontal: 14, justifyContent: 'center', alignItems: 'center', backgroundColor: '#20BFA5', marginTop: 10 },
   scheduleButton: { minHeight: 48, backgroundColor: '#087B68' },
   scheduleButtonText: { fontSize: 16 },
-  openDoseButton: { minHeight: 48, borderRadius: 15, paddingHorizontal: 14, justifyContent: 'center', alignItems: 'center', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#C9DED3', marginTop: 10 },
-  openDoseButtonText: { color: '#526B61', fontFamily: 'LatoBold', fontSize: 14, textAlign: 'center' },
+  openDoseButton: { minHeight: 48, borderRadius: 15, paddingHorizontal: 14, justifyContent: 'center', alignItems: 'center', backgroundColor: '#B9EAA0', marginTop: 10 },
+  openDoseButtonText: { color: '#24675E', fontFamily: 'LatoBold', fontSize: 14, textAlign: 'center' },
   planNote: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 18, marginTop: 8, marginBottom: 2 },
   
   primaryButtonText: { color: '#FFFFFF', fontFamily: 'LatoBold', fontSize: 13, textAlign: 'center' },
