@@ -12,6 +12,7 @@ import { LineIcon } from '../../components/LineIcon';
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 import { HealthEntryHistory } from '../../features/health/components/HealthEntryHistory';
+import { HealthCheckInQuestionCard } from '../../features/health/components/HealthCheckInQuestionCard';
 import { buildBloodPressureChart, buildHealthAnalysis } from '../../features/health/services/healthAnalytics';
 import { getHealthCheckInQuestions, HEALTH_CHECK_IN_QUESTION_VALUES } from '../../features/health/services/healthCheckIn';
 import { amendHealthEntry, createHealthCheckInEntry, createHealthMeasurementEntry, validateHealthMeasurement } from '../../features/health/services/healthEntryActions';
@@ -257,7 +258,18 @@ const goBack=()=>{if(mode==='list')router.back();else if(mode==='profile')setMod
       </AppCard>
       <Text style={s.disclaimer}>{en?'Sample questions branch based on your answers. You can skip any question.':'Câu hỏi mẫu có nhánh theo câu trả lời. Bạn có thể bỏ qua từng câu.'}</Text>
     </>}
-    {mode === 'ai' && <><View style={s.aiQuestionTop}><Image source={mascot} resizeMode="contain" style={s.aiMascot}/><View style={{flex:1}}><View style={s.progressPill}><View style={s.pillDot}/><Text style={s.progressText}>{en?`Question ${aiIndex+1} of ${answers.symptom&&answers.symptom!=='none'?7:6}`:`Câu ${aiIndex+1} / ${answers.symptom&&answers.symptom!=='none'?7:6}`}</Text></View><Text style={s.muted}>{en?'Sample questions branch based on your answers. You can skip any question.':'Câu hỏi mẫu có nhánh theo câu trả lời. Bạn có thể bỏ qua từng câu.'}</Text></View></View><View style={s.progressTrack}><View style={[s.progressFill,{width:`${(aiIndex+1)/(answers.symptom&&answers.symptom!=='none'?7:6)*100}%`}]}/></View><AppCard variant="soft"><Text style={s.aiQuestionTitle}>{questions[aiIndex].title}</Text>{aiIndex===6?<Text style={s.muted}>{en?'A follow-up about the symptom you selected.':'Câu hỏi thêm theo biểu hiện bạn vừa chọn.'}</Text>:null}{questions[aiIndex].options.map((option,optionIndex)=>{const optionValue=questionValues[aiIndex][optionIndex];return <Pressable key={String(optionValue)} style={[s.answerOption,optionIndex===0&&{marginTop:0},answers[questions[aiIndex].key]===optionValue&&s.answerOptionSelected]} onPress={()=>answerQuestion(optionValue)}><View style={[s.answerRadio,answers[questions[aiIndex].key]===optionValue&&s.answerRadioSelected]}>{answers[questions[aiIndex].key]===optionValue?<View style={s.answerRadioDot}/>:null}</View><Text style={[s.answerOptionText,answers[questions[aiIndex].key]===optionValue&&s.answerOptionTextSelected]}>{option}</Text></Pressable>})}<Pressable style={s.primary} onPress={()=>continueQuestion()}><Text style={s.primaryText}>{en?(aiIndex+1>=(answers.symptom&&answers.symptom!=='none'?7:6)?'Review answers':'Next question'):(aiIndex+1>=(answers.symptom&&answers.symptom!=='none'?7:6)?'Xem lại câu trả lời':'Câu tiếp theo')}</Text></Pressable><Pressable style={s.ghostAction} onPress={()=>continueQuestion(null)}><Text style={s.ghostActionText}>{en?'Skip this question':'Bỏ qua câu này'}</Text></Pressable>{aiIndex>0&&<Pressable style={s.secondary} onPress={previousQuestion}><Text style={s.secondaryText}>{en?'Previous question':'Câu trước'}</Text></Pressable>}</AppCard></>}
+    {mode === 'ai' && <HealthCheckInQuestionCard
+       question={questions[aiIndex]}
+       questionIndex={aiIndex}
+       questionCount={answers.symptom && answers.symptom !== 'none' ? 7 : 6}
+       answerValue={answers[questions[aiIndex].key]}
+       optionValues={questionValues[aiIndex]}
+       english={en}
+       onAnswer={answerQuestion}
+       onContinue={() => continueQuestion()}
+       onSkip={() => continueQuestion(null)}
+       onPrevious={previousQuestion}
+     />}
     {mode === 'feeling' && <><Text style={s.muted}>{en?'Choose the closest description.':'Chọn mô tả gần với bạn nhất.'}</Text>{(en?['Doing okay','A little tired','Need to rest']:['Bình thường','Hơi mệt','Cần nghỉ ngơi']).map((x,i)=><Pressable key={x} style={s.card} onPress={() => {setValue(x);setMetric(en?'How I feel':'Cảm nhận');setUnit('');setSource(en?'Self reported':'Tự báo');setMode('review')}}><Text style={s.cardTitle}>{x}</Text></Pressable>)}</>}
     {mode === 'measure' && <AppCard variant="soft">
       <Text style={s.fieldLabel}>{en?'Measurement':'Chỉ số'}</Text>
