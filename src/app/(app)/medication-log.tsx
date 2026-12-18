@@ -216,7 +216,7 @@ export default function MedicationLogScreen() {
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
       {stage === 'detail' && selected ? <MedicationDoseDetailScreen
-        schedule={selected} latest={latest} en={en} date={getTodayInVietnam()} actor={actor} profileName={profileName}
+        schedule={selected} latest={latest} en={en} actor={actor} profileName={profileName}
         canWrite={canWrite} canEdit={canEdit} canViewSchedule={canViewSchedule}
         saveState={en ? 'Received by system' : 'Đã được hệ thống nhận'}
         onConfirm={openConfirmation}
