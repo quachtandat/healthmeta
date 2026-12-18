@@ -1,4 +1,4 @@
-import * as SecureStore from 'expo-secure-store';
+import { readStoredValue, writeStoredValue } from '../../../utils/secureStorage';
 import { getFamilyPermissions } from '../../family/services/familyPermissions';
 import { createHealthDemoRecords } from '../../health/utils/healthDemoData';
 import { healthEntriesStorageKey } from '../../health/storageKeys';
@@ -52,7 +52,7 @@ export async function loadHealthReportsData({
   const [parsedEntries, parsedReports, demoSeeded] = await Promise.all([
     readStoredJson<HealthEntry[]>(healthEntriesStorageKey(account), []),
     readStoredJson<ReportSnapshot[]>(reportStorageKey(account), []),
-    SecureStore.getItemAsync(reportDemoSeedStorageKey(account)),
+    readStoredValue(reportDemoSeedStorageKey(account)),
   ]);
 
   const existingEntries = Array.isArray(parsedEntries) ? parsedEntries : [];
@@ -73,7 +73,7 @@ export async function loadHealthReportsData({
   }
 
   if (demoSeeded !== 'true' && (demo.length > 0 || isShared)) {
-    await SecureStore.setItemAsync(reportDemoSeedStorageKey(account), 'true');
+    await writeStoredValue(reportDemoSeedStorageKey(account), 'true');
   }
 
   let savedReports = Array.isArray(parsedReports) ? parsedReports : [];
