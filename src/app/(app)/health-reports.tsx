@@ -20,9 +20,61 @@ import { createReportSnapshot } from '../../features/health-reports/services/rep
 import { reportPeriods } from '../../features/health-reports/services/reportWorkflow';
 const DEMO_DATE = '2026-10-28';
 export default function HealthReportsScreen() {
-  const { en, user, account, isShared, entries, reports, setReports, period, setPeriod, mode, setMode, selected, setSelected, canRead, loading, saving, exporting, includeHealth, setIncludeHealth, includeMedication, setIncludeMedication, draftPeriod, setDraftPeriod, draftFrom, setDraftFrom, draftTo, setDraftTo, showPeriodOptions, setShowPeriodOptions, datePicker, setDatePicker, showSources, setShowSources, latestDate, from, sourceRows, summary, subjectName, load, openConfigure, createReport, pollReports, exportReport } = useHealthReportsController();
+  const { en, user, account, apiProfileId, isShared, entries, reports, setReports, period, setPeriod, mode, setMode, selected, setSelected, canRead, loading, saving, exporting, includeHealth, setIncludeHealth, includeMedication, setIncludeMedication, draftPeriod, setDraftPeriod, draftFrom, setDraftFrom, draftTo, setDraftTo, showPeriodOptions, setShowPeriodOptions, datePicker, setDatePicker, showSources, setShowSources, latestDate, from, sourceRows, summary, subjectName, load, openConfigure, createReport, pollReports, openReport, retryReport, exportReport } = useHealthReportsController();
 
+  const flattenBackendValue = (value: unknown, prefix = ''): string[] => {
+    if (value === null || value === undefined) return [];
+    if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
+      return [prefix ? `${prefix}: ${String(value)}` : String(value)];
+    }
+    if (Array.isArray(value)) return value.flatMap((item, index) => flattenBackendValue(item, prefix ? `${prefix} ${index + 1}` : String(index + 1)));
+    if (typeof value === 'object') {
+      return Object.entries(value as Record<string, unknown>).flatMap(([key, child]) =>
+        flattenBackendValue(child, prefix ? `${prefix} · ${key}` : key.replace(/_/g, ' ')));
+    }
+    return [];
+  };
+  const renderBackendReport = (report: ReportSnapshot) => {
+    const backend = report.backend;
+    const sections = backend?.sections ?? {};
+    const sectionLabels: Array<[string, string, string]> = [
+      ['overview', en ? 'Overview' : 'Tổng quan'],
+      ['cited_metrics', en ? 'Cited metrics' : 'Số liệu được trích dẫn'],
+      ['signals_and_cooccurring_factors', en ? 'Signals and co-occurring factors' : 'Tín hiệu và yếu tố xuất hiện cùng nhau'],
+      ['tracking_plan', en ? 'Tracking plan' : 'Kế hoạch theo dõi'],
+      ['specialist_next_steps', en ? 'Next steps with a specialist' : 'Bước tiếp theo khi trao đổi chuyên gia'],
+    ];
+    const statusLabel = backend?.status === 'READY' ? (en ? 'Ready' : 'Sẵn sàng')
+      : backend?.status === 'FAILED' ? (en ? 'Failed' : 'Thất bại')
+      : backend?.status === 'VALIDATING' ? (en ? 'Validating' : 'Đang kiểm chứng')
+      : backend?.status === 'GENERATING' ? (en ? 'Generating' : 'Đang tạo')
+      : (en ? 'Queued' : 'Đang chờ');
+    return <>
+      <View style={styles.reportHeading}>
+        <Text style={styles.eyebrow}>{en ? 'HEALMATA · BACKEND-VERIFIED REPORT' : 'HEALMATA · BÁO CÁO TỪ BACKEND'}</Text>
+        <Text style={styles.reportTitle}>{en ? 'AI health report' : 'Báo cáo sức khỏe AI'}</Text>
+        <Text style={styles.reportDate}>{report.from} – {report.to}</Text>
+        <Text style={styles.reportMeta}>{report.id} · {statusLabel}</Text>
+      </View>
+      {sectionLabels.map(([key, title, fallback]) => {
+        const lines = flattenBackendValue(sections[key]);
+        if (!lines.length) return null;
+        return <AppCard key={key}>
+          <Text style={styles.reportCardTitle}>{title}</Text>
+          {lines.map((line, index) => <Text key={`${key}-${index}`} style={styles.reportBodyText}>{line}</Text>)}
+        </AppCard>;
+      })}
+      {backend?.errorMessage ? <AppCard><Text style={styles.reportCardTitle}>{en ? 'Generation error' : 'Lỗi tạo báo cáo'}</Text><Text style={styles.reportBodyText}>{backend.errorMessage}</Text></AppCard> : null}
+      {backend?.provenance ? <AppCard>
+        <Text style={styles.reportCardTitle}>{en ? 'Validation and provenance' : 'Kiểm chứng và nguồn gốc dữ liệu'}</Text>
+        {flattenBackendValue(backend.provenance).map((line, index) => <Text key={`provenance-${index}`} style={styles.note}>{line}</Text>)}
+      </AppCard> : null}
+      {!Object.keys(sections).length && !backend?.errorMessage ? <AppCard><Text style={styles.note}>{en ? 'The report is ready, but the server did not return section content.' : 'Báo cáo đã sẵn sàng nhưng máy chủ chưa trả nội dung các phần.'}</Text></AppCard> : null}
+      <Text style={styles.note}>{en ? 'This report is generated and validated by the HealMata backend from the saved report snapshot. It is not a medical diagnosis.' : 'Báo cáo được Backend HealMata tạo và kiểm chứng từ snapshot đã lưu. Nội dung không thay thế chẩn đoán y khoa.'}</Text>
+    </>;
+  };
   const renderReport=(report:ReportSnapshot,preview=false)=>{
+    if (report.backend) return renderBackendReport(report);
     const data=report.ai;
     const comparison=data.sleepCount>=3&&report.previous.sleepCount>=3&&data.sleep!==null&&report.previous.sleep!==null
       ?(en?`Average self-reported sleep changed by ${formatReportNumber(data.sleep-report.previous.sleep,en)} hours compared with the previous equal-length period.`:`Thời lượng ngủ trung bình thay đổi ${formatReportNumber(data.sleep-report.previous.sleep,en)} giờ so với kỳ trước có cùng độ dài.`)
@@ -113,13 +165,13 @@ export default function HealthReportsScreen() {
                 {showPeriodOptions && <View style={styles.selectOptions}>{reportPeriods.map(days => <Pressable key={days} style={[styles.selectOption, period === days && styles.selectOptionActive]} onPress={() => selectPeriod(days)}>
                   <Text style={[styles.selectOptionText, period === days && styles.selectOptionTextActive]}>{days} {en ? 'days' : 'ngày'}</Text>
                 </Pressable>)}</View>}
-                <View style={styles.coverage}><View style={styles.dot}/><Text style={styles.coverageText}>{en ? `Check-in data on ${summary.covered} / ${summary.days} days` : `${summary.covered} / ${summary.days} ngày có dữ liệu hỏi đáp`}</Text></View>
-                <Text style={styles.note}>{en ? `Sample data anchor · ${DEMO_DATE}` : `Mốc dữ liệu mẫu · ${DEMO_DATE}`}</Text>
+                <View style={styles.coverage}><View style={styles.dot}/><Text style={styles.coverageText}>{apiProfileId ? (en ? 'The backend will snapshot the selected health and medication data.' : 'Backend sẽ chốt dữ liệu sức khỏe và thuốc đã chọn vào snapshot.') : (en ? `Check-in data on ${summary.covered} / ${summary.days} days` : `${summary.covered} / ${summary.days} ngày có dữ liệu hỏi đáp`)}</Text></View>
+                {!apiProfileId ? <Text style={styles.note}>{en ? `Sample data anchor · ${DEMO_DATE}` : `Mốc dữ liệu mẫu · ${DEMO_DATE}`}</Text> : null}
               </AppCard>
-              <Pressable style={styles.secondary} onPress={() => setMode('preview')}><Text style={styles.secondaryText}>{en ? 'Preview sample report' : 'Xem trước báo cáo mẫu'}</Text></Pressable>
+              {!apiProfileId ? <Pressable style={styles.secondary} onPress={() => setMode('preview')}><Text style={styles.secondaryText}>{en ? 'Preview sample report' : 'Xem trước báo cáo mẫu'}</Text></Pressable> : null}
               <Pressable style={styles.gradientButton} onPress={openConfigure}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={{ borderRadius: 15 }} style={styles.gradientFill}><Text style={styles.aiReportButtonText}>{en ? 'Create AI report' : 'Tạo báo cáo AI'}</Text></ImageBackground></Pressable>
               <Pressable style={styles.secondary} onPress={() => setMode('reports')}><Text style={styles.secondaryText}>{en ? 'Saved reports' : 'Báo cáo đã lưu'}</Text></Pressable>
-              {renderReport(previewReport, true)}
+              {!apiProfileId ? renderReport(previewReport, true) : null}
             </>}
             {mode === 'preview' && <>{renderReport(previewReport)}<Pressable style={styles.gradientButton} onPress={openConfigure}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={{ borderRadius: 15 }} style={styles.gradientFill}><Text style={styles.aiReportButtonText}>{en ? 'Create AI report' : 'Tạo báo cáo AI'}</Text></ImageBackground></Pressable></>}
             {mode === 'configure' && <>
@@ -161,10 +213,10 @@ export default function HealthReportsScreen() {
             {mode === 'reports' && <>
               <Pressable style={styles.gradientButton} onPress={openConfigure}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={{ borderRadius: 15 }} style={styles.gradientFill}><Text style={styles.aiReportButtonText}>{en ? 'Create AI report' : 'Tạo báo cáo AI'}</Text></ImageBackground></Pressable>
               <AppCard><Text style={styles.cardTitle}>{en ? 'Saved reports' : 'Báo cáo đã lưu'}</Text>
-                {reports.length ? reports.map((report, index) => <Pressable key={report.id} style={[styles.reportRow, index > 0 && styles.reportRowDivider]} onPress={() => { setSelected(report); setShowSources(false); setMode('detail'); }}>
+                {reports.length ? reports.map((report, index) => <Pressable key={report.id} style={[styles.reportRow, index > 0 && styles.reportRowDivider]} onPress={() => { void openReport(report); }}>
                   <View style={styles.reportIcon}><View style={styles.fileGlyph}><View style={styles.fileFold}/><View style={styles.fileLine}/><View style={[styles.fileLine, styles.fileLineShort]}/></View></View><View style={{ flex: 1, minWidth: 0 }}>
                     <Text style={styles.reportId}>{report.id}</Text>
-                    <Text style={styles.reportMeta}>{report.periodDays} {en ? 'days' : 'ngày'} · {report.status === 'ready' ? (en ? 'Ready' : 'Sẵn sàng') : (en ? 'Generating' : 'Đang tạo')}</Text>
+                    <Text style={styles.reportMeta}>{report.periodDays} {en ? 'days' : 'ngày'} · {report.status === 'ready' ? (en ? 'Ready' : 'Sẵn sàng') : report.status === 'failed' ? (en ? 'Failed' : 'Thất bại') : (en ? 'Generating' : 'Đang tạo')}</Text>
                     <Text style={styles.reportMeta}>{formatReportDate(report.createdAt.slice(0, 10), en)} · {report.createdAt.slice(11, 16)}</Text>
                   </View><LineIcon name="chevron" size={15} color="#A1B1A7"/>
                 </Pressable>) : <Text style={styles.note}>{en ? 'There are no reports yet.' : 'Chưa có báo cáo nào.'}</Text>}
@@ -172,7 +224,16 @@ export default function HealthReportsScreen() {
               <Pressable style={styles.secondary} onPress={() => void pollReports()}><Text style={styles.secondaryText}>{en ? 'Check progress' : 'Kiểm tra tiến độ'}</Text></Pressable>
             </>}
             {mode === 'detail' && selected && <>
-              {selected.status === 'processing' ? <AppCard><Text style={styles.cardTitle}>{en ? 'Report is being generated' : 'Báo cáo đang được tạo'}</Text><Text style={styles.bodyText}>{en ? 'The report job has been saved. Check its status to open the completed snapshot.' : 'Job báo cáo đã được lưu. Kiểm tra tiến độ để mở snapshot sau khi hoàn tất.'}</Text><Pressable style={styles.primary} onPress={() => void pollReports()}><Text style={styles.primaryText}>{en ? 'Check progress' : 'Kiểm tra tiến độ'}</Text></Pressable></AppCard> : <>
+              {selected.status === 'processing' ? <AppCard>
+                <Text style={styles.cardTitle}>{en ? 'Report is being generated' : 'Báo cáo đang được tạo'}</Text>
+                <Text style={styles.bodyText}>{selected.backend?.status === 'VALIDATING' ? (en ? 'The backend is validating the report and its cited sources.' : 'Backend đang kiểm chứng báo cáo và các nguồn số liệu.') : (en ? 'The report job has been saved. The screen will check its status automatically.' : 'Job báo cáo đã được lưu. Màn hình sẽ tự động kiểm tra tiến độ.')}</Text>
+                <Pressable style={styles.primary} onPress={() => void pollReports()}><Text style={styles.primaryText}>{en ? 'Check progress' : 'Kiểm tra tiến độ'}</Text></Pressable>
+              </AppCard> : selected.status === 'failed' ? <AppCard>
+                <Text style={styles.cardTitle}>{en ? 'Report generation failed' : 'Tạo báo cáo thất bại'}</Text>
+                <Text style={styles.bodyText}>{selected.backend?.errorMessage || (en ? 'The backend could not complete this report.' : 'Backend chưa thể hoàn tất báo cáo này.')}</Text>
+                {selected.backend?.errorCode ? <Text style={styles.note}>{selected.backend.errorCode}</Text> : null}
+                <Pressable disabled={saving} style={[styles.primary, saving && styles.disabled]} onPress={() => void retryReport(selected)}><Text style={styles.primaryText}>{saving ? (en ? 'Retrying…' : 'Đang thử lại…') : (en ? 'Retry report' : 'Thử tạo lại báo cáo')}</Text></Pressable>
+              </AppCard> : <>
                 {renderReport(selected)}
                 <Pressable style={styles.gradientButton} onPress={() => setMode('share')}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={{ borderRadius: 15 }} style={styles.gradientFill}><Text style={styles.aiReportButtonText}>{en ? 'Review file before sharing' : 'Xem lại tệp báo cáo'}</Text></ImageBackground></Pressable>
                 <Text style={styles.note}>{en ? 'Saved reports keep their data and content. Create a new report to include updated records.' : 'Bản đã lưu giữ nguyên dữ liệu và nội dung. Tạo báo cáo mới để lấy dữ liệu vừa cập nhật.'}</Text>
