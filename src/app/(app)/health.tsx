@@ -116,6 +116,19 @@ export default function HealthScreen() {
       .catch((error) => { if (active) Alert.alert(en ? 'Analysis unavailable' : 'Chưa tải được phân tích', error instanceof Error ? error.message : ''); });
     return () => { active = false; };
   }, [apiProfileId, analysisPeriodDays, chartPeriod, en, mode]);
+  useEffect(() => {
+    if (typeof params.profileId === 'string' && params.profileId && activeProfileId !== params.profileId) {
+      setActiveProfileId(params.profileId);
+      return;
+    }
+    if (isCaregiver && activeProfileId === 'local' && typeof params.profileId !== 'string') {
+      setActiveProfileId('prototype-mai');
+      return;
+    }
+    if (!isCaregiver && user?.profileId && (activeProfileId === 'local' || activeProfileId === user.userId)) {
+      setActiveProfileId(user.profileId);
+    }
+  }, [activeProfileId, isCaregiver, params.profileId, user?.profileId, user?.userId]);
   useFocusEffect(useCallback(() => { void load(); }, [load]));
   useEffect(() => {
     if (params.mode === 'choose') setMode('choose');
