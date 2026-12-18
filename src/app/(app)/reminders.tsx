@@ -12,7 +12,7 @@ import { useAuthStore } from '../../features/auth/stores/authStore';
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 import { ApiClientError } from '../../services/apiClient';
-import { reminderApi, revokeCurrentDevice, type ReminderPreference } from '../../features/settings/api/reminderApi';
+import { reminderApi, type ReminderPreference } from '../../features/settings/api/reminderApi';
 import { colors } from '../../theme';
 
 type ReminderView = 'settings' | 'devices' | 'result';
@@ -84,11 +84,10 @@ export default function RemindersScreen() {
         snooze_minutes: snoozeMinutes,
         quiet_hours_start: quietStart || null,
         quiet_hours_end: quietEnd || null,
-        channels: enabled ? (preference.channels.length ? preference.channels : ['LOCAL']) : [],
+        channels: preference.channels,
         expected_version: preference.version,
       });
       applyPreference(updated);
-      if (!enabled) await revokeCurrentDevice().catch(() => undefined);
       setSavedAt(new Date().toLocaleTimeString(en ? 'en-US' : 'vi-VN', { hour: '2-digit', minute: '2-digit' }));
       setView('result');
     } catch (cause) {
@@ -203,7 +202,7 @@ export default function RemindersScreen() {
           </> : null}
           {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
         </AppCard>
-        <Text style={styles.footnote}>{en ? 'App preference, operating-system permission, scheduled request and a notification actually seen are separate results.' : 'Tùy chọn app, quyền iOS, request đã đặt và thông báo đã nhìn thấy là các kết quả riêng.'}</Text>
+        <Text style={styles.footnote}>{en ? 'App preference, operating-system permission, scheduled request and a notification actually seen are separate results.' : 'Tùy chọn app, quyền hệ điều hành, request đã đặt và việc hiển thị thông báo là các trạng thái riêng.'}</Text>
       </> : null}
 
       {!loading && view === 'devices' ? <AppCard variant="flat" style={styles.card}>
@@ -244,7 +243,7 @@ export default function RemindersScreen() {
         <StatusRow label={en ? 'Notification seen' : 'Thông báo đã nhìn thấy'} value={en ? 'Not confirmed' : 'Chưa xác nhận'} detail={en ? 'Delivery and display must be tested on a real device.' : 'Cần kiểm thử việc gửi và hiển thị trên thiết bị thật.'} />
         <View style={styles.infoBox}>
           <Text style={styles.infoTitle}>{en ? 'Next step' : 'Bước tiếp theo'}</Text>
-          <Text style={styles.infoText}>{en ? 'You can still open a medication dose from the app. Opening a reminder does not automatically record that the medicine was taken.' : 'Bạn vẫn có thể mở lần dùng thuốc trong ứng dụng. Mở lời nhắc không tự động ghi nhận đã uống thuốc.'}</Text>
+          <Text style={styles.infoText}>{en ? 'Turning reminders off does not stop the medication schedule. Opening or dismissing a reminder does not record medication as taken.' : 'Tắt lời nhắc không dừng lịch thuốc. Mở hoặc bỏ thông báo không tự động ghi nhận đã uống thuốc.'}</Text>
         </View>
         <Pressable onPress={() => router.push('/(app)/medication-log')} style={styles.saveButton}>
           <Text style={styles.saveText}>{en ? 'Open medication dose' : 'Mở đúng lần dùng thuốc'}</Text>
