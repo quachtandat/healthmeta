@@ -239,6 +239,7 @@ export default function HealthScreen() {
     key: activeApiQuestion.question_id,
     title: activeApiQuestion.prompt,
     options: (activeApiQuestion.options ?? []).map((option) => option.label),
+    inputType: activeApiQuestion.input_type,
   } : questions[aiIndex];
   const activeOptionValues = activeApiQuestion
     ? (activeApiQuestion.options ?? []).map((option) => option.code ?? option.numeric_value ?? option.label)
@@ -262,7 +263,7 @@ export default function HealthScreen() {
     try {
     const question = activeApiQuestion;
     const answer = override===undefined ? answers[question?.question_id ?? questions[aiIndex].key] : override;
-    if(answer===undefined){Alert.alert(en?'Choose an answer':'Hãy chọn câu trả lời',en?'Select an answer or skip this question.':'Chọn câu trả lời hoặc bỏ qua câu hỏi.');return}
+    if(answer===undefined || (question?.input_type.toUpperCase().includes('NUMBER') && answer === '')){Alert.alert(en?'Enter an answer':'Hãy nhập câu trả lời',en?'Enter a number or skip this question.':'Nhập một con số hoặc bỏ qua câu hỏi.');return}
     if (apiProfileId && checkInSession && question) {
       const option = question.options?.find((item) => (item.code ?? item.numeric_value ?? item.label) === answer);
       const numericQuestion = question.input_type.toUpperCase().includes('NUMBER')
