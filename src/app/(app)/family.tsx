@@ -100,7 +100,7 @@ export default function FamilyScreen() {
     }
     setSharedView(true);
     try {
-      setSharedEntries(await readStoredHealthEntries(ownerId));
+      setSharedEntries((await readStoredHealthEntries(ownerId)) ?? []);
     } catch { setSharedEntries([]); }
   };
   const create = () => {
