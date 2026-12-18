@@ -13,6 +13,7 @@ import { useLanguage } from '../../i18n/LanguageProvider';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 import { HealthEntryHistory } from '../../features/health/components/HealthEntryHistory';
 import { HealthCheckInQuestionCard } from '../../features/health/components/HealthCheckInQuestionCard';
+import { HealthEntryDetailCard } from '../../features/health/components/HealthEntryDetailCard';
 import { buildBloodPressureChart, buildHealthAnalysis } from '../../features/health/services/healthAnalytics';
 import { getHealthCheckInQuestions, HEALTH_CHECK_IN_QUESTION_VALUES } from '../../features/health/services/healthCheckIn';
 import { amendHealthEntry, createHealthCheckInEntry, createHealthMeasurementEntry, validateHealthMeasurement } from '../../features/health/services/healthEntryActions';
@@ -293,24 +294,22 @@ const goBack=()=>{if(mode==='list')router.back();else if(mode==='profile')setMod
       </Modal>}
     {mode === 'review' && <AppCard variant="soft"><Text style={s.cardTitle}>{en?'Data for':'Dữ liệu của'} {user?.fullName || 'Ngọc Mai'}</Text><View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Type':'Loại'}</Text><Text style={s.answerText}>{metric}</Text></View><View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Value':'Giá trị'}</Text><Text style={s.answerText}>{value} {unit}</Text></View><View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Time':'Thời điểm'}</Text><Text style={s.answerText}>{formatTime(time)}</Text></View><View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Source':'Nguồn'}</Text><Text style={s.answerText}>{source}</Text></View><View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Operator':'Người thao tác'}</Text><Text style={s.answerText}>{user?.fullName || user?.email || '—'}</Text></View><Pressable style={s.primary} onPress={() => void save()}><Text style={s.primaryText}>{en?'Confirm save':'Xác nhận lưu'}</Text></Pressable><Pressable style={s.secondary} onPress={()=>setMode('measure')}><Text style={s.secondaryText}>{en?'Back':'Quay lại'}</Text></Pressable></AppCard>}
     {mode === 'ai-review' && <AppCard variant="soft"><Text style={s.cardTitle}>{en?'Review your answers':'Xem lại câu trả lời'}</Text>{answerLabels({answers})}<Text style={s.fieldLabel}>{en?'Check-in time':'Thời điểm ghi nhận'}</Text><TextInput value={time} onChangeText={setTime} style={s.input} placeholder="20:45"/><Pressable style={s.primary} onPress={()=>void saveAI()}><Text style={s.primaryText}>{en?'Confirm and save answers':'Xác nhận lưu câu trả lời'}</Text></Pressable><Pressable style={s.secondary} onPress={()=>{setAiIndex(0);setMode('ai')}}><Text style={s.secondaryText}>{en?'Edit answers':'Chỉnh lại câu trả lời'}</Text></Pressable></AppCard>}
-    {mode === 'detail'&&selectedEntry&&(selectedEntry.answers ? <AppCard variant="soft">
-      <Text style={s.cardTitle}>{en?'AI health check-in':'AI hỏi thăm sức khỏe'}</Text>
-      <View style={s.recordBadge}><View style={s.pillDot}/><Text style={s.recordBadgeText}>{selectedEntry.sample?(en?'AI simulation · Sample data':'AI mô phỏng · Dữ liệu mẫu'):(en?`Answered ${Object.values(selectedEntry.answers).filter(answer=>answer!==null).length} questions`:`Đã trả lời ${Object.values(selectedEntry.answers).filter(answer=>answer!==null).length} câu`)}</Text></View>
-      <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Record ID':'Mã bản ghi'}</Text><Text style={s.answerText}>{selectedEntry.id}</Text></View>
-      <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Date and time':'Ngày và giờ'}</Text><Text style={s.answerText}>{formatDateDisplay(selectedEntry.date)} · {selectedEntry.time}</Text></View>
-      {answerLabels(selectedEntry)}
-      <Pressable style={s.secondary} onPress={()=>setMode('list')}><Text style={s.secondaryText}>{en?'Health history':'Lịch sử sức khỏe'}</Text></Pressable>
-    </AppCard> : <AppCard variant="soft">
-      <Text style={s.cardTitle}>{selectedEntry.metric}</Text>
-      <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Value':'Giá trị'}</Text><Text style={s.answerText}>{selectedEntry.value} {selectedEntry.unit}</Text></View>
-      <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Time':'Thời điểm'}</Text><Text style={s.answerText}>{selectedEntry.date} · {selectedEntry.time}</Text></View>
-      <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Source':'Nguồn'}</Text><Text style={s.answerText}>{selectedEntry.source}</Text></View>
-      <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Author':'Tác giả'}</Text><Text style={s.answerText}>{selectedEntry.actor}</Text></View>
-      <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Version':'Phiên bản'}</Text><Text style={s.answerText}>v{selectedEntry.version}</Text></View>
-      {selectedEntry.previous?<><Text style={s.section}>{en?'Previous version':'Bản trước'}</Text><Text style={s.muted}>{selectedEntry.previous.value} · {selectedEntry.previous.time} · {selectedEntry.reason}</Text></>:null}
-      <Pressable style={s.primary} onPress={()=>{setEditValue(selectedEntry.value);setEditTime(selectedEntry.time);setEditReason('Nhập nhầm giá trị');setMode('edit')}}><Text style={s.primaryText}>{en?'Amend record':'Hiệu chỉnh dữ liệu'}</Text></Pressable>
-      <Pressable style={s.secondary} onPress={()=>setMode('chart')}><Text style={s.secondaryText}>{en?'View chart':'Về biểu đồ'}</Text></Pressable>
-    </AppCard>)}
+    {mode === 'detail' && selectedEntry && (
+      <HealthEntryDetailCard
+        entry={selectedEntry}
+        english={en}
+        formattedDate={formatDateDisplay(selectedEntry.date)}
+        answerLabels={answerLabels(selectedEntry)}
+        onBackToHistory={() => setMode('list')}
+        onAmend={() => {
+          setEditValue(selectedEntry.value);
+          setEditTime(selectedEntry.time);
+          setEditReason('Nhập nhầm giá trị');
+          setMode('edit');
+        }}
+        onViewChart={() => setMode('chart')}
+      />
+    )}
     {mode==='edit'&&selectedEntry&&<AppCard variant="soft"><Text style={s.cardTitle}>{en?'Before and after':'Dữ liệu trước / sau'}</Text><Text style={s.muted}>{en?'The original remains in the history.':'Bản gốc vẫn được giữ trong lịch sử.'}</Text><Text style={s.fieldLabel}>{en?'New value':'Giá trị mới'}</Text><TextInput value={editValue} onChangeText={setEditValue} style={s.input}/><Text style={s.fieldLabel}>{en?'Measurement time':'Thời điểm đo'}</Text><TextInput value={editTime} onChangeText={setEditTime} style={s.input}/><Text style={s.fieldLabel}>{en?'Reason':'Lý do sửa'}</Text><TextInput value={editReason} onChangeText={setEditReason} style={s.input}/><Pressable style={s.primary} onPress={()=>void saveEdit()}><Text style={s.primaryText}>{en?'Save amendment':'Lưu hiệu chỉnh'}</Text></Pressable></AppCard>}
     {mode==='chart'&&<>
       <AppCard variant="soft">
