@@ -141,7 +141,7 @@ export default function MedicationLogScreen() {
     if (!doseDetail) return;
     const detail = await doseEventsApi.detail(account, doseDetail.occurrence_id);
     setDoseDetail(detail); setSelected(mapOccurrenceToSchedule(detail));
-    setReceipts([{ scheduleId: detail.schedule_id, date: getTodayInTimezone(detail.timezone), events: [...detail.events].reverse().map(toHistoryEvent) }]);
+    setReceipts([{ scheduleId: detail.schedule_id, date: getTodayInTimezone(detail.timezone), events: [...detail.events].reverse().map((event) => toHistoryEvent(event, doseDetail?.timezone || 'Asia/Ho_Chi_Minh')) }]);
     setCanWrite(canWritePermission && detail.allowed_actions.includes('CONFIRM_TAKEN'));
     setCanEdit(canEditPermission && (detail.allowed_actions.includes('AMEND') || detail.allowed_actions.includes('UNCONFIRM')));
   };
