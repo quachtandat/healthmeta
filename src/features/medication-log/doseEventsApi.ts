@@ -70,12 +70,15 @@ function profilePath(profileId: string) {
 }
 
 function fingerprint(value: string) {
-  let hash = 2166136261;
-  for (let i = 0; i < value.length; i += 1) {
-    hash ^= value.charCodeAt(i);
-    hash = Math.imul(hash, 16777619);
-  }
-  return (hash >>> 0).toString(16);
+  const seeds = [2166136261, 2246822519, 3266489917, 668265263];
+  return seeds.map((seed) => {
+    let hash = seed;
+    for (let index = 0; index < value.length; index += 1) {
+      hash ^= value.charCodeAt(index);
+      hash = Math.imul(hash, 16777619);
+    }
+    return (hash >>> 0).toString(16).padStart(8, '0');
+  }).join('');
 }
 
 function isAmbiguousFailure(error: unknown) {
