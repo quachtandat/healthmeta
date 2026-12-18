@@ -139,15 +139,26 @@ export default function HealthScreen() {
   const confirmTimePicker=()=>{setTime(timeFromDate(timeDraftDate));setTimePickerOpen(false)};
   const selectMetric = (name: string, u: string) => { setMetric(name); setUnit(u); setValue(name==='Blood pressure'||name==='Huyết áp'?'118 / 76':name==='Heart rate'||name==='Nhịp tim'?'72':name==='Weight'||name==='Cân nặng'?'65':'36.5'); setMode('measure'); setMetricOpen(false); };
   const save = async (v = value, m = metric, u = unit, src = source) => {
+    if (apiProfileId) {
+      const isPressure = metricTypeFor(m) === 'BLOOD_PRESSURE';
+      const parsed = parseMeasurement(v, isPressure);
+      const record = await healthApi.createMeasurement(apiProfileId, {
+        metric_type: metricTypeFor(m),
+        value_primary: parsed.primary,
+        ...(parsed.secondary !== undefined ? { value_secondary: parsed.secondary } : {}),
+        unit: u,
+        recorded_for_at: toReportedAt(healthDate(), time),
+        note: src,
+      });
+      const entry = mapHealthRecord(record, en ? 'en' : 'vi', user?.fullName || '—');
+      setEntries((current) => [entry, ...current]);
+      setSelectedEntry(null);
+      setMode('list');
+      return;
+    }
     const entry = createHealthMeasurementEntry({
-      id: String(Date.now()),
-      metric: m,
-      value: v,
-      unit: u,
-      time,
-      source: src,
-      date: healthDate(),
-      actor: user?.fullName || user?.email || '—',
+      id: String(Date.now()), metric: m, value: v, unit: u, time, source: src,
+      date: healthDate(), actor: user?.fullName || user?.email || '—',
     });
     const next = [entry, ...entries];
     setEntries(next);
@@ -155,26 +166,28 @@ export default function HealthScreen() {
     setMode('list');
   };
   const saveAI = async () => {
-    if (!/^\d{2}:\d{2}$/.test(time)) {
+    if (!/^\\d{2}:\\d{2}$/.test(time)) {
       Alert.alert(en ? 'Check the time' : 'Kiểm tra thời điểm', en ? 'Use HH:mm format.' : 'Nhập giờ theo định dạng HH:mm.');
+      return;
+    }
+    if (apiProfileId && checkInSession) {
+      const submitted = await healthApi.submitCheckIn(apiProfileId, checkInSession.session_id, checkInSession.version, en ? 'en' : 'vi', toReportedAt(healthDate(), time));
+      if (submitted.health_record_id) {
+        const record = await healthApi.getRecord(apiProfileId, submitted.health_record_id, en ? 'en' : 'vi');
+        setEntries((current) => [mapHealthRecord(record, en ? 'en' : 'vi', user?.fullName || '—'), ...current]);
+      }
+      await clearHealthCheckInDraft(account);
+      setCheckInSession(null); setAnswers({}); setAiIndex(0); setMode('list');
       return;
     }
     const answersToSave = { ...answers };
     await clearHealthCheckInDraft(account);
-    setAnswers({});
-    setAiIndex(0);
+    setAnswers({}); setAiIndex(0);
     const entry = createHealthCheckInEntry({
-      id: String(Date.now()),
-      answers: answersToSave,
-      time,
-      date: healthDate(),
-      actor: user?.fullName || user?.email || '—',
-      isEnglish: en,
+      id: String(Date.now()), answers: answersToSave, time, date: healthDate(),
+      actor: user?.fullName || user?.email || '—', isEnglish: en,
     });
-    if (!entry) {
-      setMode('list');
-      return;
-    }
+    if (!entry) { setMode('list'); return; }
     const next = [entry, ...entries];
     setEntries(next);
     await saveHealthEntries(account, next);
@@ -182,10 +195,23 @@ export default function HealthScreen() {
   };
   const saveEdit = async () => {
     if (!selectedEntry) return;
+    if (apiProfileId) {
+      const isPressure = metricTypeFor(selectedEntry.metric) === 'BLOOD_PRESSURE';
+      const parsed = parseMeasurement(editValue, isPressure);
+      const amended = await healthApi.amendMeasurement(apiProfileId, selectedEntry.id, {
+        expected_version: selectedEntry.version,
+        value_primary: parsed.primary,
+        ...(parsed.secondary !== undefined ? { value_secondary: parsed.secondary } : {}),
+        reason: editReason,
+      });
+      const mapped = { ...mapHealthRecord(amended, en ? 'en' : 'vi', user?.fullName || '—'), previous: selectedEntry, reason: editReason };
+      setEntries((current) => current.map((entry) => entry.id === selectedEntry.id ? mapped : entry));
+      setSelectedEntry(mapped);
+      setMode('detail');
+      return;
+    }
     const amended = amendHealthEntry(selectedEntry, {
-      value: editValue,
-      time: editTime,
-      reason: editReason,
+      value: editValue, time: editTime, reason: editReason,
       actor: user?.fullName || user?.email || '—',
     });
     const next = entries.map((entry) => entry.id === selectedEntry.id ? amended : entry);
@@ -194,10 +220,91 @@ export default function HealthScreen() {
     setSelectedEntry(amended);
     setMode('detail');
   };
-  const answerQuestion=(answer:number|string|null)=>{const next={...answers,[questions[aiIndex].key]:answer};setAnswers(next);void saveHealthCheckInDraft(account, { answers: next, index: aiIndex, time });};
-  const previousQuestion=()=>{const nextIndex=Math.max(0,aiIndex-1);setAiIndex(nextIndex);void saveHealthCheckInDraft(account, { answers, index: nextIndex, time });};
-  const continueQuestion=(override?:number|string|null)=>{const q=questions[aiIndex];const answer=override===undefined?answers[q.key]:override;if(answer===undefined){Alert.alert(en?'Choose an answer':'Hãy chọn câu trả lời',en?'Select an answer or skip this question.':'Chọn câu trả lời hoặc bỏ qua câu hỏi.');return}const next={...answers,[q.key]:answer};if(q.key==='symptom'&&(answer===null||answer==='none'))delete next.severity;setAnswers(next);const limit=next.symptom&&next.symptom!=='none'?7:6;const nextIndex=aiIndex+1>=limit?aiIndex:aiIndex+1;void saveHealthCheckInDraft(account, { answers: next, index: nextIndex, time });if(aiIndex+1>=limit)setMode('ai-review');else setAiIndex(aiIndex+1)};
-  const startAI=()=>{if(!Object.keys(answers).length){setAnswers({});setAiIndex(0);setTime(clockNow());}setMode('ai')};
+    const activeApiQuestion = checkInSession?.next_question ?? null;
+  const activeQuestion = activeApiQuestion ? {
+    key: activeApiQuestion.question_id,
+    title: activeApiQuestion.prompt,
+    options: (activeApiQuestion.options ?? []).map((option) => option.label),
+  } : questions[aiIndex];
+  const activeOptionValues = activeApiQuestion
+    ? (activeApiQuestion.options ?? []).map((option) => option.code ?? option.numeric_value ?? option.label)
+    : questionValues[aiIndex];
+  const answerQuestion=(answer:number|string|null)=>{
+    const key = activeApiQuestion?.question_id ?? questions[aiIndex].key;
+    const next={...answers,[key]:answer}; setAnswers(next);
+    void saveHealthCheckInDraft(account, {
+      answers: next, index: aiIndex, time,
+      ...(checkInSession ? { sessionId: checkInSession.session_id, version: checkInSession.version,
+        answeredCount: checkInSession.answered_count, totalActiveQuestions: checkInSession.total_active_questions,
+        readyForReview: checkInSession.ready_for_review, locale: en ? 'en' : 'vi' } : {}),
+    });
+  };
+  const previousQuestion=()=>{
+    if (apiProfileId) return;
+    const nextIndex=Math.max(0,aiIndex-1); setAiIndex(nextIndex);
+    void saveHealthCheckInDraft(account, { answers, index: nextIndex, time });
+  };
+  const continueQuestion=async (override?:number|string|null)=>{
+    const question = activeApiQuestion;
+    const answer = override===undefined ? answers[question?.question_id ?? questions[aiIndex].key] : override;
+    if(answer===undefined){Alert.alert(en?'Choose an answer':'Hãy chọn câu trả lời',en?'Select an answer or skip this question.':'Chọn câu trả lời hoặc bỏ qua câu hỏi.');return}
+    if (apiProfileId && checkInSession && question) {
+      const option = question.options?.find((item) => (item.code ?? item.numeric_value ?? item.label) === answer);
+      const result = await healthApi.answerCheckIn(apiProfileId, checkInSession.session_id, {
+        question_id: question.question_id,
+        ...(answer !== null && option?.code ? { answer_code: option.code } : {}),
+        ...(answer !== null && typeof option?.numeric_value === 'number' ? { numeric_value: option.numeric_value } : {}),
+        ...(answer !== null && !option ? (typeof answer === 'number' ? { numeric_value: answer } : { answer_code: String(answer) }) : {}),
+        skipped: answer === null,
+        expected_version: checkInSession.version,
+        locale: en ? 'en' : 'vi',
+      });
+      setCheckInSession(result);
+      const nextAnswers = { ...answers, [question.question_id]: option?.label ?? answer };
+      setAnswers(nextAnswers);
+      setAiIndex(result.answered_count);
+      await saveHealthCheckInDraft(account, {
+        answers: nextAnswers, index: result.answered_count, time,
+        sessionId: result.session_id, version: result.version,
+        answeredCount: result.answered_count, totalActiveQuestions: result.total_active_questions,
+        readyForReview: result.ready_for_review, locale: en ? 'en' : 'vi',
+      });
+      if (result.ready_for_review || !result.next_question) setMode('ai-review');
+      return;
+    }
+    const q=questions[aiIndex];
+    const next={...answers,[q.key]:answer};
+    if(q.key==='symptom'&&(answer===null||answer==='none'))delete next.severity;
+    setAnswers(next);
+    const limit=next.symptom&&next.symptom!=='none'?7:6;
+    const nextIndex=aiIndex+1>=limit?aiIndex:aiIndex+1;
+    void saveHealthCheckInDraft(account, { answers: next, index: nextIndex, time });
+    if(aiIndex+1>=limit)setMode('ai-review');else setAiIndex(aiIndex+1);
+  };
+  const startAI=async()=>{
+    if (apiProfileId) {
+      const session = checkInSession?.status === 'DRAFT'
+        ? await healthApi.getCheckIn(apiProfileId, checkInSession.session_id, en ? 'en' : 'vi')
+        : await healthApi.createCheckIn(apiProfileId, en ? 'en' : 'vi');
+      setCheckInSession(session);
+      setAiIndex(session.answered_count);
+      const sessionAnswers = Object.fromEntries(session.answers.map((answer) => [
+        answer.question_id, answer.skipped ? null : answer.numeric_value ?? answer.answer_code ?? null,
+      ]));
+      setAnswers(sessionAnswers);
+      await saveHealthCheckInDraft(account, {
+        answers: sessionAnswers, index: session.answered_count, time: clockNow(),
+        sessionId: session.session_id, version: session.version,
+        answeredCount: session.answered_count, totalActiveQuestions: session.total_active_questions,
+        readyForReview: session.ready_for_review, locale: en ? 'en' : 'vi',
+      });
+      setMode(session.ready_for_review ? 'ai-review' : 'ai');
+      return;
+    }
+    if(!Object.keys(answers).length){setAnswers({});setAiIndex(0);setTime(clockNow());}
+    setMode('ai');
+  };
+    const startAI=()=>{if(!Object.keys(answers).length){setAnswers({});setAiIndex(0);setTime(clockNow());}setMode('ai')};
   const review = () => {
     const validationError = validateHealthMeasurement(value, metric, unit, time);
     if (validationError === 'empty-value') {
