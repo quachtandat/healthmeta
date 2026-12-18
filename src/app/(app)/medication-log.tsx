@@ -3,7 +3,6 @@ import { AppScreenHeader } from '../../components/AppScreenHeader';
 import { useCallback, useMemo, useState } from 'react';
 import { AppProfileStrip } from '../../components/AppProfileStrip';
 import { formatDateDisplay } from '../../utils/dateFormat';
-import * as SecureStore from 'expo-secure-store';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, Alert, ImageBackground, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -14,6 +13,7 @@ import { useLanguage } from '../../i18n/LanguageProvider';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 import { getFamilyPermissions } from '../../features/family/services/familyPermissions';
 import type { HistoryEvent, MedicationReceipt } from '../../features/medication-log/types/medicationLogTypes';
+import { loadMedicationReceipts, saveMedicationReceipts } from '../../features/medication-log/services/medicationReceiptStorage';
 import { MedicationDoseDetailScreen } from '../../features/medication-log/screens/MedicationDoseDetailScreen';
 import { MedicationHistoryScreen } from '../../features/medication-log/screens/MedicationHistoryScreen';
 import { MedicationAmendmentScreen } from '../../features/medication-log/screens/MedicationAmendmentScreen';
@@ -22,7 +22,6 @@ import { MedicationReviewSheet } from '../../features/medication-log/components/
 type Stage = 'detail' | 'history' | 'amend' | 'empty' | 'denied';
 const ink = colors.textHeading;
 const green = colors.brand;
-const storageKey = (id: string) => `HEALMATA_MEDICATION_RECEIPTS_${id}`;
 const dateKey = () => {
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Ho_Chi_Minh',
@@ -99,16 +98,16 @@ export default function MedicationLogScreen() {
         setSelected(null); setReceipts([]); setStage('denied');
         return;
       }
-      const [list, raw] = await Promise.all([
+      const [list, loadedReceipts] = await Promise.all([
         medicationApi.list(account),
-        SecureStore.getItemAsync(storageKey(account)),
+        loadMedicationReceipts(account),
       ]);
       const requestedSchedule = requestedScheduleId
         ? list.items.find((item) => item.schedule_id === requestedScheduleId) ?? null
         : null;
       const activeSchedule = requestedScheduleId ? requestedSchedule : (list.items.find((item) => item.status === 'ACTIVE') ?? null);
       setSelected(activeSchedule);
-      setReceipts(raw ? JSON.parse(raw) as MedicationReceipt[] : []);
+      setReceipts(loadedReceipts);
       setStage(activeSchedule ? (requestedView === 'history' ? 'history' : 'detail') : 'empty');
       if (requestedScheduleId && !requestedSchedule) setError(en ? 'The selected medication schedule could not be found.' : 'Không tìm thấy lịch thuốc được chọn.');
     } catch (cause) {
@@ -128,7 +127,7 @@ export default function MedicationLogScreen() {
   const latest: HistoryEvent | undefined = events[events.length - 1];
 
   const saveReceipts = async (next: MedicationReceipt[]) => {
-    await SecureStore.setItemAsync(storageKey(account), JSON.stringify(next));
+    await saveMedicationReceipts(account, next);
     setReceipts(next);
   };
 
