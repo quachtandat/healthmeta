@@ -4,13 +4,14 @@ import { useCallback, useState } from 'react';
 import { ActivityIndicator, Alert, Image, ImageBackground, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useFocusEffect, type Href } from 'expo-router';
-import * as SecureStore from 'expo-secure-store';
 import { useAuthStore } from '../../features/auth/stores/authStore';
 import { authPalette, LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { LineIcon, type LineIconName } from '../../components/LineIcon';
 import { AppProfileStrip } from '../../components/AppProfileStrip';
 import { medicationApi, type MedicationSchedule } from '../../features/medications/medicationApi';
+import { loadMedicationReceipts } from '../../features/medication-log/services/medicationReceiptStorage';
+import { readStoredHealthEntries } from '../../features/health/services/healthEntryStorage';
 
 const logo = require('../../assets/healmata-logo.png');
 const mascot = require('../../assets/healmata-mascot.png');
@@ -76,10 +77,10 @@ export default function HomeScreen() {
           throw new Error('Tài khoản chưa có hồ sơ sức khỏe (Profile ID). Vui lòng hoàn tất hồ sơ hoặc đăng nhập lại.');
         }
 
-        const [allSchedules, rawReceipts, rawHealth] = await Promise.all([
+        const [allSchedules, savedReceipts, savedHealth] = await Promise.all([
           listAllMedicationSchedules(profileId),
-          SecureStore.getItemAsync(`HEALMATA_MEDICATION_RECEIPTS_${profileId}`),
-          SecureStore.getItemAsync(`HEALMATA_HEALTH_${healthAccount}`),
+          loadMedicationReceipts(profileId),
+          readStoredHealthEntries(healthAccount),
         ]);
 
         const targetDate = getTodayInVietnam();
@@ -103,8 +104,6 @@ export default function HomeScreen() {
           }
         });
 
-        const savedReceipts: Array<{ scheduleId?: string; date?: string; events?: Array<{ status?: string }> }> =
-          rawReceipts ? JSON.parse(rawReceipts) : [];
         const status: Record<string, boolean> = {};
         due.forEach((schedule) => {
           const receipt = savedReceipts.find((entry) =>
@@ -114,7 +113,6 @@ export default function HomeScreen() {
           status[schedule.schedule_id] = latest?.status === 'taken';
         });
 
-        const savedHealth = rawHealth ? JSON.parse(rawHealth) : null;
         if (active) {
           setTodaySchedules(due);
           setConfirmedDoses(status);
