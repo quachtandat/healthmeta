@@ -164,6 +164,7 @@ export default function RemindersScreen() {
         ) : null}
 
         {view === 'plan' ? (
+          <>
           <AppCard variant="flat" style={styles.card}>
             <Text style={styles.cardTitle}>{en ? 'Reminder at 08:00' : 'Lời nhắc lúc 08:00'}</Text>
             <View style={styles.summary}>
@@ -194,7 +195,7 @@ export default function RemindersScreen() {
                 : 'Mở lời nhắc chỉ điều hướng; việc ghi nhận thuốc là thao tác riêng.'}
             </Text>
           </View>
-          </AppCard>
+          </>
         ) : null}
 
         {view === 'devices' ? (
