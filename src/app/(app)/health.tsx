@@ -15,6 +15,7 @@ import { HealthEntryHistory } from '../../features/health/components/HealthEntry
 import { HealthCheckInQuestionCard } from '../../features/health/components/HealthCheckInQuestionCard';
 import { HealthEntryDetailCard } from '../../features/health/components/HealthEntryDetailCard';
 import { buildBloodPressureChart, buildHealthAnalysis } from '../../features/health/services/healthAnalytics';
+import { healthApi, mapHealthRecord, type CheckInSession, type HealthApiQuestion, type HealthRecord, type HealthAnalysis } from '../../features/health/api/healthApi';
 import { getHealthCheckInQuestions, HEALTH_CHECK_IN_QUESTION_VALUES } from '../../features/health/services/healthCheckIn';
 import { amendHealthEntry, createHealthCheckInEntry, createHealthMeasurementEntry, validateHealthMeasurement } from '../../features/health/services/healthEntryActions';
 import { getFamilyPermissions } from '../../features/family/services/familyPermissions';
@@ -23,19 +24,27 @@ import { clearHealthCheckInDraft, loadHealthEntries, saveHealthCheckInDraft, sav
 type Entry = HealthEntry;
 const green = colors.brand;
 const mascot = require('../../assets/healmata-mascot.png');
-const PROTOTYPE_DATE = '2026-10-28';
-const healthDate = () => PROTOTYPE_DATE;
-const clockNow=()=> '20:45';
+const healthDate = () => new Intl.DateTimeFormat('en-CA').format(new Date());
+const clockNow=()=> new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date());
+const toReportedAt = (date: string, time: string) => new Date(`${date}T${time}:00`).toISOString();
+const metricTypeFor = (metric: string) => metric === 'Blood pressure' || metric === 'Huyết áp' ? 'BLOOD_PRESSURE'
+  : metric === 'Heart rate' || metric === 'Nhịp tim' ? 'HEART_RATE'
+  : metric === 'Weight' || metric === 'Cân nặng' ? 'WEIGHT' : 'TEMPERATURE';
+const parseMeasurement = (raw: string, isPressure: boolean) => {
+  const values = raw.split('/').map((part) => Number(part.trim().replace(',', '.')));
+  return { primary: values[0], secondary: isPressure ? values[1] : undefined };
+};
 
 export default function HealthScreen() {
   const params = useLocalSearchParams<{ mode?: string; profileId?: string; proxy?: string }>();
   const { language } = useLanguage(); const en = language === 'en';
   const user = useAuthStore((state) => state.currentUser);
   const isCaregiver = user?.role === 'caregiver' || user?.role === 'caregiver2' || user?.userId === 'prototype-minh';
-  const [activeProfileId, setActiveProfileId] = useState((typeof params.profileId === 'string' && params.profileId) || (isCaregiver ? 'prototype-mai' : user?.userId ?? 'local'));
+  const [activeProfileId, setActiveProfileId] = useState((typeof params.profileId === 'string' && params.profileId) || (isCaregiver ? 'prototype-mai' : user?.profileId ?? 'local'));
   const viewingSharedProfile = isCaregiver && activeProfileId === 'prototype-mai';
   const proxyEntry = params.proxy === '1';
   const account = activeProfileId;
+  const apiProfileId = activeProfileId && activeProfileId !== 'local' && !activeProfileId.startsWith('prototype-') ? activeProfileId : null;
   const profileName = viewingSharedProfile ? (en ? 'Ngoc Mai' : 'Ngọc Mai') : (user?.fullName || (en ? 'My profile' : 'Của tôi'));
   const actorName = user?.role === 'caregiver2' ? 'Lan' : (user?.fullName || 'Minh');
   const [canRead, setCanRead] = useState(!viewingSharedProfile); const [canWrite, setCanWrite] = useState(!viewingSharedProfile); const [canEdit, setCanEdit] = useState(!viewingSharedProfile); const [accessLoading, setAccessLoading] = useState(true);
@@ -44,7 +53,7 @@ export default function HealthScreen() {
   const [metric, setMetric] = useState(en ? 'Blood pressure' : 'Huyết áp'); const [value, setValue] = useState(''); const [unit, setUnit] = useState('mmHg'); const [time, setTime] = useState('09:30'); const [source, setSource] = useState(proxyEntry ? (en ? 'Family member entry' : 'Người thân nhập hộ') : (en ? 'Self-reported' : 'Tự nhập'));
   const [metricOpen, setMetricOpen] = useState(false); const [unitOpen, setUnitOpen] = useState(false); const [sourceOpen, setSourceOpen] = useState(false); const [timePickerOpen,setTimePickerOpen]=useState(false); const [timeDraftDate,setTimeDraftDate]=useState(()=>{const date=new Date();date.setHours(9,30,0,0);return date}); const [selectedHour,setSelectedHour]=useState('09'); const [selectedMinute,setSelectedMinute]=useState('30'); const [selectedPeriod,setSelectedPeriod]=useState<'SA'|'CH'>('SA');
   const [chartPeriod,setChartPeriod]=useState('Tuần'); const [chartPeriodOpen,setChartPeriodOpen]=useState(false);
-  const [aiIndex,setAiIndex]=useState(0);const [answers,setAnswers]=useState<Record<string,number|string|null>>({});const [selectedEntry,setSelectedEntry]=useState<Entry|null>(null);const [editValue,setEditValue]=useState('');const [editTime,setEditTime]=useState('');const [editReason,setEditReason]=useState('');
+  const [aiIndex,setAiIndex]=useState(0);const [answers,setAnswers]=useState<Record<string,number|string|null>>({});const [checkInSession,setCheckInSession]=useState<CheckInSession|null>(null);const [backendAnalysis,setBackendAnalysis]=useState<HealthAnalysis|null>(null);const [selectedEntry,setSelectedEntry]=useState<Entry|null>(null);const [editValue,setEditValue]=useState('');const [editTime,setEditTime]=useState('');const [editReason,setEditReason]=useState('');
   const questions = getHealthCheckInQuestions(en);
   const questionValues = HEALTH_CHECK_IN_QUESTION_VALUES;
   const load = useCallback(async () => {
@@ -59,19 +68,45 @@ export default function HealthScreen() {
       }
       setCanRead(readAllowed); setCanWrite(writeAllowed); setCanEdit(editAllowed);
       if (!readAllowed) { setEntries([]); return; }
-      const { entries: loadedEntries, draft } = await loadHealthEntries(
-        account,
-        user?.fullName || 'Ngọc Mai',
-      );
-      setEntries(loadedEntries);
+
+      const { draft } = await loadHealthEntries(account, user?.fullName || 'Ngọc Mai', !apiProfileId);
+      if (apiProfileId) {
+        const records: HealthRecord[] = [];
+        let cursor: string | undefined;
+        let hasMore = true;
+        for (let page = 0; page < 10 && hasMore; page += 1) {
+          const result = await healthApi.listRecords(apiProfileId, { cursor, limit: 100 });
+          records.push(...result.items);
+          cursor = result.next_cursor ?? undefined;
+          hasMore = result.has_more && Boolean(cursor);
+        }
+        setEntries(records.map((record) => mapHealthRecord(record, en ? 'en' : 'vi', user?.fullName || '—')));
+        if (draft?.sessionId) {
+          const session = await healthApi.getCheckIn(apiProfileId, draft.sessionId, en ? 'en' : 'vi');
+          if (session.status === 'DRAFT') {
+            setCheckInSession(session);
+            setAnswers(Object.fromEntries(session.answers.map((answer) => [answer.question_id, answer.skipped ? null : answer.numeric_value ?? answer.answer_code ?? null])));
+            setAiIndex(session.answered_count);
+          } else {
+            setCheckInSession(null);
+            await clearHealthCheckInDraft(account);
+          }
+        }
+      } else {
+        const local = await loadHealthEntries(account, user?.fullName || 'Ngọc Mai', true);
+        setEntries(local.entries);
+        setCheckInSession(null);
+      }
       if (draft) {
         setAnswers(draft.answers || {});
         setAiIndex(Math.max(0, draft.index || 0));
         if (draft.time) setTime(draft.time);
       }
-    } catch { setEntries([]); }
-    finally { setAccessLoading(false); }
-  }, [account, viewingSharedProfile]);
+    } catch (error) {
+      setEntries([]);
+      if (apiProfileId) Alert.alert(en ? 'Health data unavailable' : 'Không tải được dữ liệu sức khỏe', error instanceof Error ? error.message : (en ? 'Please try again.' : 'Vui lòng thử lại.'));
+    } finally { setAccessLoading(false); }
+  }, [account, apiProfileId, en, user?.fullName, viewingSharedProfile]);
   useFocusEffect(useCallback(() => { void load(); }, [load]));
   useEffect(() => {
     if (params.mode === 'choose') setMode('choose');
