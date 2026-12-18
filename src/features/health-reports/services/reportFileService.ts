@@ -33,7 +33,7 @@ export async function createAndShareReportFile(
     const result = await Print.printToFileAsync({ html, base64: false });
     uri = result.uri;
     const target = FileSystem.documentDirectory
-      ? FileSystem.documentDirectory + safeId + '.pdf'
+      ? FileSystem.documentDirectory + safeId + '-' + Date.now() + '.pdf'
       : null;
     if (target) {
       await FileSystem.copyAsync({ from: uri, to: target });
