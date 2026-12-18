@@ -13,6 +13,7 @@ import { useLanguage } from '../../i18n/LanguageProvider';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 import { buildBloodPressureChart, buildHealthAnalysis } from '../../features/health/services/healthAnalytics';
 import { getHealthCheckInQuestions, HEALTH_CHECK_IN_QUESTION_VALUES } from '../../features/health/services/healthCheckIn';
+import { amendHealthEntry, createHealthCheckInEntry, createHealthMeasurementEntry, validateHealthMeasurement } from '../../features/health/services/healthEntryActions';
 import { getFamilyPermissions } from '../../features/family/services/familyPermissions';
 import { clearHealthCheckInDraft, loadHealthEntries, saveHealthCheckInDraft, saveHealthEntries, type HealthEntry } from '../../features/health/services/healthEntryStorage';
 
@@ -100,23 +101,87 @@ export default function HealthScreen() {
   const confirmTimePicker=()=>{setTime(timeFromDate(timeDraftDate));setTimePickerOpen(false)};
   const selectMetric = (name: string, u: string) => { setMetric(name); setUnit(u); setValue(name==='Blood pressure'||name==='Huyết áp'?'118 / 76':name==='Heart rate'||name==='Nhịp tim'?'72':name==='Weight'||name==='Cân nặng'?'65':'36.5'); setMode('measure'); setMetricOpen(false); };
   const save = async (v = value, m = metric, u = unit, src = source) => {
-    const next = [{ id: String(Date.now()), metric: m, value: v, unit: u, time, source: src, date:healthDate(), actor:user?.fullName||user?.email||'—', version:1 }, ...entries];
-    setEntries(next); await saveHealthEntries(account, next); setMode('list');
+    const entry = createHealthMeasurementEntry({
+      id: String(Date.now()),
+      metric: m,
+      value: v,
+      unit: u,
+      time,
+      source: src,
+      date: healthDate(),
+      actor: user?.fullName || user?.email || '—',
+    });
+    const next = [entry, ...entries];
+    setEntries(next);
+    await saveHealthEntries(account, next);
+    setMode('list');
   };
-  const saveAI=async()=>{if(!/^\d{2}:\d{2}$/.test(time)){Alert.alert(en?'Check the time':'Kiểm tra thời điểm',en?'Use HH:mm format.':'Nhập giờ theo định dạng HH:mm.');return}const answersToSave={...answers};await clearHealthCheckInDraft(account);setAnswers({});setAiIndex(0);if(Object.values(answersToSave).every(answer=>answer===null)){setMode('list');return}const stamp=String(Date.now());const entry:Entry={id:stamp,metric:en?'AI check-in':'AI hỏi đáp',value:en?'Health check-in':'Lượt hỏi đáp sức khỏe',unit:'',time,source:en?'Self-reported':'Tự báo',date:healthDate(),actor:user?.fullName||user?.email||'—',version:1,answers:answersToSave};const next=[entry,...entries];setEntries(next);await saveHealthEntries(account, next);setMode('list')};
-  const saveEdit=async()=>{if(!selectedEntry)return;const amended:Entry={...selectedEntry,value:editValue,time:editTime,version:selectedEntry.version+1,previous:selectedEntry,reason:editReason,actor:user?.fullName||user?.email||'—'};const next=entries.map(x=>x.id===selectedEntry.id?amended:x);setEntries(next);await saveHealthEntries(account, next);setSelectedEntry(amended);setMode('detail')};
+  const saveAI = async () => {
+    if (!/^\d{2}:\d{2}$/.test(time)) {
+      Alert.alert(en ? 'Check the time' : 'Kiểm tra thời điểm', en ? 'Use HH:mm format.' : 'Nhập giờ theo định dạng HH:mm.');
+      return;
+    }
+    const answersToSave = { ...answers };
+    await clearHealthCheckInDraft(account);
+    setAnswers({});
+    setAiIndex(0);
+    const entry = createHealthCheckInEntry({
+      id: String(Date.now()),
+      answers: answersToSave,
+      time,
+      date: healthDate(),
+      actor: user?.fullName || user?.email || '—',
+      isEnglish: en,
+    });
+    if (!entry) {
+      setMode('list');
+      return;
+    }
+    const next = [entry, ...entries];
+    setEntries(next);
+    await saveHealthEntries(account, next);
+    setMode('list');
+  };
+  const saveEdit = async () => {
+    if (!selectedEntry) return;
+    const amended = amendHealthEntry(selectedEntry, {
+      value: editValue,
+      time: editTime,
+      reason: editReason,
+      actor: user?.fullName || user?.email || '—',
+    });
+    const next = entries.map((entry) => entry.id === selectedEntry.id ? amended : entry);
+    setEntries(next);
+    await saveHealthEntries(account, next);
+    setSelectedEntry(amended);
+    setMode('detail');
+  };
   const answerQuestion=(answer:number|string|null)=>{const next={...answers,[questions[aiIndex].key]:answer};setAnswers(next);void saveHealthCheckInDraft(account, { answers: next, index: aiIndex, time });};
   const previousQuestion=()=>{const nextIndex=Math.max(0,aiIndex-1);setAiIndex(nextIndex);void saveHealthCheckInDraft(account, { answers, index: nextIndex, time });};
   const continueQuestion=(override?:number|string|null)=>{const q=questions[aiIndex];const answer=override===undefined?answers[q.key]:override;if(answer===undefined){Alert.alert(en?'Choose an answer':'Hãy chọn câu trả lời',en?'Select an answer or skip this question.':'Chọn câu trả lời hoặc bỏ qua câu hỏi.');return}const next={...answers,[q.key]:answer};if(q.key==='symptom'&&(answer===null||answer==='none'))delete next.severity;setAnswers(next);const limit=next.symptom&&next.symptom!=='none'?7:6;const nextIndex=aiIndex+1>=limit?aiIndex:aiIndex+1;void saveHealthCheckInDraft(account, { answers: next, index: nextIndex, time });if(aiIndex+1>=limit)setMode('ai-review');else setAiIndex(aiIndex+1)};
   const startAI=()=>{if(!Object.keys(answers).length){setAnswers({});setAiIndex(0);setTime(clockNow());}setMode('ai')};
   const review = () => {
-    if (!value.trim()) { Alert.alert(en ? 'Enter a value' : 'Nhập giá trị', en ? 'Add a value before reviewing.' : 'Hãy nhập giá trị trước khi xem lại.'); return; }
-    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) { Alert.alert(en ? 'Check the time' : 'Kiểm tra thời điểm', en ? 'Use 24-hour HH:mm format.' : 'Nhập giờ theo định dạng 24 giờ HH:mm.'); return; }
-    const expectedUnit:Record<string,string>={'Blood pressure':'mmHg','Huyết áp':'mmHg','Heart rate':'bpm','Nhịp tim':'bpm','Weight':'kg','Cân nặng':'kg','Temperature':'°C','Nhiệt độ':'°C'};
-    if(expectedUnit[metric]!==unit){Alert.alert(en?'Check the unit':'Kiểm tra đơn vị',en?'Choose the unit that matches the measurement.':'Đơn vị chưa phù hợp với chỉ số đã chọn.');return}
-    const isPressure=metric==='Blood pressure'||metric==='Huyết áp';
-    if (isPressure && !/^\d+\s*\/\s*\d+$/.test(value)) { Alert.alert(en ? 'Check the value' : 'Kiểm tra giá trị', en ? 'Enter both values, for example 118 / 76.' : 'Nhập đủ hai số, ví dụ 118 / 76.'); return; }
-    if (!isPressure && !Number.isFinite(Number(value.replace(',', '.')))) { Alert.alert(en ? 'Check the value' : 'Kiểm tra giá trị', en ? 'Enter a valid number.' : 'Nhập một số hợp lệ.'); return; }
+    const validationError = validateHealthMeasurement(value, metric, unit, time);
+    if (validationError === 'empty-value') {
+      Alert.alert(en ? 'Enter a value' : 'Nhập giá trị', en ? 'Add a value before reviewing.' : 'Hãy nhập giá trị trước khi xem lại.');
+      return;
+    }
+    if (validationError === 'invalid-time') {
+      Alert.alert(en ? 'Check the time' : 'Kiểm tra thời điểm', en ? 'Use 24-hour HH:mm format.' : 'Nhập giờ theo định dạng 24 giờ HH:mm.');
+      return;
+    }
+    if (validationError === 'unit-mismatch') {
+      Alert.alert(en ? 'Check the unit' : 'Kiểm tra đơn vị', en ? 'Choose the unit that matches the measurement.' : 'Đơn vị chưa phù hợp với chỉ số đã chọn.');
+      return;
+    }
+    if (validationError === 'invalid-pressure') {
+      Alert.alert(en ? 'Check the value' : 'Kiểm tra giá trị', en ? 'Enter both values, for example 118 / 76.' : 'Nhập đủ hai số, ví dụ 118 / 76.');
+      return;
+    }
+    if (validationError === 'invalid-number') {
+      Alert.alert(en ? 'Check the value' : 'Kiểm tra giá trị', en ? 'Enter a valid number.' : 'Nhập một số hợp lệ.');
+      return;
+    }
     setMode('review');
   };
   const title = en ? 'Health' : (viewingSharedProfile ? 'Sức khỏe của mẹ' : 'Sức khỏe của tôi');
