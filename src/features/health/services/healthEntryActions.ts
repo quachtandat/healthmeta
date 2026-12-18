@@ -54,7 +54,7 @@ export function createHealthCheckInEntry(input: {
   if (Object.values(input.answers).every((answer) => answer === null)) return null;
   return {
     id: input.id,
-    metric: input.isEnglish ? 'AI check-in' : 'AI hỏi đáp',
+    metric: input.isEnglish ? 'AI check-in' : 'AI hỏi đáp sức khỏe',
     value: input.isEnglish ? 'Health check-in' : 'Lượt hỏi đáp sức khỏe',
     unit: '',
     time: input.time,
