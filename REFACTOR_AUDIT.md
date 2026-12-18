@@ -341,7 +341,8 @@ Reviewed the source tree and the main runtime paths across routing, Auth, API cl
 
 ### Validation
 
-- The previous code commit `b99f824d` passed TypeScript, Android bundle export, and Android native-config checks.
-- The follow-up removal of obsolete no-op/import code is committed after that validation; its own CI result must be checked before this audit pass is marked validated.
+- Code commit `b99f824d` passed TypeScript, Android bundle export, and Android native-config checks.
+- Follow-up code commit `3be4235b` also passed all three Quality Check stages after removing obsolete no-op/import code.
+- This audit-documentation update is on commit `60adc7c3`; its documentation-only CI run is still pending.
 - PR #14 remains Draft and has not been merged.
 
