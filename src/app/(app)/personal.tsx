@@ -211,7 +211,7 @@ export default function PersonalScreen() {
         </AppCard>
 
         <AppCard variant="flat" style={styles.menuCard}>
-          <MenuRow icon="bell" title="Lời nhắc" subtitle="Thông báo và thiết bị" onPress={() => router.push('/medications' as Href)} scaleFont={scaleFont} />
+          <MenuRow icon="bell" title="Lời nhắc" subtitle="Thông báo và thiết bị" onPress={() => router.push('/reminders' as Href)} scaleFont={scaleFont} />
           <MenuRow icon="family" title="Gia đình và quyền" subtitle="Kết nối và ngừng chia sẻ" onPress={() => router.push('/family' as Href)} scaleFont={scaleFont} />
           <MenuRow icon="globe" title="Đồng bộ" subtitle="Thao tác đang chờ trên thiết bị" onPress={openSync} scaleFont={scaleFont} />
           <MenuRow icon="user" title="Dữ liệu và tài khoản" subtitle="Xuất dữ liệu / Yêu cầu xóa" onPress={() => showAppToast('Mục quản lý dữ liệu đang được hoàn thiện.')} scaleFont={scaleFont} />
