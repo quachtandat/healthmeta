@@ -15,10 +15,10 @@ import { addCalendarDays } from '../../features/health/utils/healthDemoData';
 import type { Aggregate, HealthEntry, ReportSnapshot, ReportMode } from '../../features/health-reports/types/reportTypes';
 import { aggregate } from '../../features/health-reports/services/reportAnalytics';
 import { createReportSnapshot } from '../../features/health-reports/services/reportFactory';
-import { markProcessingReportsReady, reportPeriods, validateReportDateRange } from '../../features/health-reports/services/reportWorkflow';
+import { reportPeriods, validateReportDateRange } from '../../features/health-reports/services/reportWorkflow';
 import { createAndShareReportFile } from '../../features/health-reports/services/reportFileService';
 import { buildReportHtml } from '../../features/health-reports/services/reportExport';
-import { reportStorageKey, writeStoredJson } from '../../features/health-reports/services/reportStorage';
+import { createAndSaveReport, resolveAndSaveProcessingReports } from '../../features/health-reports/services/reportPersistenceService';
 import { loadHealthReportsData } from '../../features/health-reports/services/reportLoadService';
 type Mode = ReportMode;
 const DEMO_DATE = '2026-10-28';
@@ -84,15 +84,32 @@ export default function HealthReportsScreen() {
     }
     if(!includeHealth){Alert.alert(en?'Select health data':'Chọn dữ liệu sức khỏe',en?'Select health data to create an AI report.':'Chọn dữ liệu sức khỏe để tạo báo cáo AI.');return;}
     setSaving(true);
-    try{const report=createReportSnapshot({entries,account,subjectName,periodDays:draftPeriod,from:draftFrom,to:draftTo,includeHealth,includeMedication,english:en});
-      const next=[report,...reports];await writeStoredJson(reportStorageKey(account),next);setReports(next);setSelected(report);setMode('reports');
-    }catch{Alert.alert(en?'Could not save report':'Không thể lưu báo cáo',en?'Check device storage and try again.':'Kiểm tra bộ nhớ thiết bị rồi thử lại.');}
-    finally{setSaving(false);}
+    try {
+      const result = await createAndSaveReport({
+        entries,
+        existingReports: reports,
+        account,
+        subjectName,
+        periodDays: draftPeriod,
+        from: draftFrom,
+        to: draftTo,
+        includeHealth,
+        includeMedication,
+        english: en,
+      });
+      setReports(result.reports);
+      setSelected(result.report);
+      setMode('reports');
+    } catch {
+      Alert.alert(en ? 'Could not save report' : 'Không thể lưu báo cáo', en ? 'Check device storage and try again.' : 'Kiểm tra bộ nhớ thiết bị rồi thử lại.');
+    } finally {
+      setSaving(false);
+    }
   };
-  const pollReports=async()=>{
-    const next = markProcessingReportsReady(reports);
-    await writeStoredJson(reportStorageKey(account),next);setReports(next);
-    if(selected)setSelected(next.find(report=>report.id===selected.id)||selected);
+  const pollReports = async () => {
+    const next = await resolveAndSaveProcessingReports(account, reports);
+    setReports(next);
+    if (selected) setSelected(next.find((report) => report.id === selected.id) || selected);
   };
 
   const exportReport = async (report: ReportSnapshot, format: 'html' | 'pdf') => {
