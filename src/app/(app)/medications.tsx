@@ -6,7 +6,6 @@ import { AppAction } from '../../components/AppAction';
 import { AppInfoRow } from '../../components/AppInfoRow';
 import { AppProfileStrip } from '../../components/AppProfileStrip';
 import { AppConfirmDialog, AppDialogRow } from '../../components/AppConfirmDialog';
-import * as SecureStore from 'expo-secure-store';
 import { ActivityIndicator, Alert, ImageBackground, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
