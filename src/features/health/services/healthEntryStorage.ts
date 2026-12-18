@@ -1,0 +1,130 @@
+import * as SecureStore from 'expo-secure-store';
+import { createHealthDemoRecords } from '../utils/healthDemoData';
+import { healthEntriesStorageKey } from '../storageKeys';
+
+export type HealthEntry = {
+  id: string;
+  metric: string;
+  value: string;
+  unit: string;
+  time: string;
+  source: string;
+  date: string;
+  actor: string;
+  version: number;
+  sample?: boolean;
+  answers?: Record<string, number | string | null>;
+  previous?: HealthEntry;
+  reason?: string;
+};
+
+export type HealthCheckInDraft = {
+  answers?: Record<string, number | string | null>;
+  index?: number;
+  time?: string;
+};
+
+const PROTOTYPE_DATE = '2026-10-28';
+const draftStorageKey = (profileId: string) => `HEALMATA_HEALTH_DRAFT_${profileId}`;
+
+function createPrototypeAIRecords(actor: string): HealthEntry[] {
+  return createHealthDemoRecords(actor, PROTOTYPE_DATE).map((record) => ({
+    ...record,
+    version: 1,
+  }));
+}
+
+/**
+ * Loads a profile's health entries and check-in draft.
+ * Keeps the prototype's existing normalization, sample restoration and ordering.
+ */
+export async function loadHealthEntries(
+  profileId: string,
+  actor: string,
+): Promise<{ entries: HealthEntry[]; draft: HealthCheckInDraft | null }> {
+  const [rawEntries, rawDraft] = await Promise.all([
+    SecureStore.getItemAsync(healthEntriesStorageKey(profileId)),
+    SecureStore.getItemAsync(draftStorageKey(profileId)),
+  ]);
+
+  const parsed = JSON.parse(rawEntries || '[]') as Partial<HealthEntry>[];
+  const normalized = Array.isArray(parsed)
+    ? parsed.map((entry) => ({
+        ...entry,
+        id: entry.id || String(Date.now()),
+        metric: entry.metric || 'Sức khỏe',
+        value: entry.value || '',
+        unit: entry.unit || '',
+        time: entry.time || '—',
+        source: entry.source || 'Tự báo',
+        date: entry.date || new Date().toISOString().slice(0, 10),
+        actor: entry.actor || '—',
+        version: entry.version || 1,
+      }))
+    : [];
+
+  // Restore the complete AI sample history from the mentor prototype (180-day range, 166 rows).
+  const userEntries = normalized.filter((entry) => !entry.id.startsWith('AI-DEMO-MAI-'));
+  const baseEntries: HealthEntry[] = userEntries.length
+    ? userEntries
+    : [
+        {
+          id: 'h1',
+          metric: 'Huyết áp',
+          value: '118 / 76',
+          unit: 'mmHg',
+          date: PROTOTYPE_DATE,
+          time: '07:30',
+          source: 'Tự nhập',
+          actor: actor || 'Ngọc Mai',
+          version: 1,
+        },
+        {
+          id: 'h2',
+          metric: 'Cảm nhận',
+          value: 'Bình thường',
+          unit: '',
+          date: PROTOTYPE_DATE,
+          time: '08:15',
+          source: 'Tự báo',
+          actor: actor || 'Ngọc Mai',
+          version: 1,
+        },
+      ];
+  const aiSamples = normalized.some((entry) => entry.id.startsWith('AI-DEMO-MAI-'))
+    ? normalized.filter((entry) => entry.id.startsWith('AI-DEMO-MAI-'))
+    : createPrototypeAIRecords(actor || 'Ngọc Mai');
+  const entries = [...baseEntries, ...aiSamples].sort((a, b) =>
+    (b.date + b.time).localeCompare(a.date + a.time),
+  );
+
+  if (
+    entries.length !== normalized.length ||
+    entries.some((entry, index) => entry.id !== normalized[index]?.id)
+  ) {
+    await saveHealthEntries(profileId, entries);
+  }
+
+  return {
+    entries,
+    draft: rawDraft ? (JSON.parse(rawDraft) as HealthCheckInDraft) : null,
+  };
+}
+
+export async function saveHealthEntries(
+  profileId: string,
+  entries: HealthEntry[],
+): Promise<void> {
+  await SecureStore.setItemAsync(healthEntriesStorageKey(profileId), JSON.stringify(entries));
+}
+
+export async function saveHealthCheckInDraft(
+  profileId: string,
+  draft: HealthCheckInDraft,
+): Promise<void> {
+  await SecureStore.setItemAsync(draftStorageKey(profileId), JSON.stringify(draft));
+}
+
+export async function clearHealthCheckInDraft(profileId: string): Promise<void> {
+  await SecureStore.deleteItemAsync(draftStorageKey(profileId));
+}
