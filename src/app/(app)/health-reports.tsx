@@ -11,7 +11,8 @@ import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 import { addCalendarDays } from '../../features/health/utils/healthDemoData';
 import { useHealthReportsController } from '../../features/health-reports/hooks/useHealthReportsController';
 
-import type { Aggregate, ReportSnapshot } from '../../features/health-reports/types/reportTypes';
+import type { ReportSnapshot } from '../../features/health-reports/types/reportTypes';
+import { ReportScoreCard } from '../../features/health-reports/components/ReportScoreCard';
 import { createReportSnapshot } from '../../features/health-reports/services/reportFactory';
 import { reportPeriods } from '../../features/health-reports/services/reportWorkflow';
 const DEMO_DATE = '2026-10-28';
@@ -20,17 +21,6 @@ const number = (value: number | null, en: boolean) => value === null ? '—' : v
 export default function HealthReportsScreen() {
   const { en, user, account, isShared, entries, reports, setReports, period, setPeriod, mode, setMode, selected, setSelected, canRead, loading, saving, exporting, includeHealth, setIncludeHealth, includeMedication, setIncludeMedication, draftPeriod, setDraftPeriod, draftFrom, setDraftFrom, draftTo, setDraftTo, showPeriodOptions, setShowPeriodOptions, datePicker, setDatePicker, showSources, setShowSources, latestDate, from, sourceRows, summary, subjectName, load, openConfigure, createReport, pollReports, exportReport } = useHealthReportsController();
 
-  const renderScore=(data:Aggregate)=>(
-    <AppCard><Text style={styles.reportCardTitle}>{en?'Sample tracking score':'Điểm theo dõi mẫu'}</Text>
-      <View style={styles.scoreLayout}><View style={styles.scoreRing}>
-        {Array.from({length:120},(_,index)=><View key={index} style={[styles.scoreSegment,{backgroundColor:data.score!==null&&index<Math.round(data.score*1.2)?'#2077D5':'#DFEAF4',transform:[{rotate:String(index*3)+'deg'},{translateY:-45}]}]}/>)}
-        <View style={styles.scoreCenter}><Text style={styles.scoreNumber}>{data.score===null?'—':data.score}</Text><Text style={styles.scoreDenom}>/100</Text></View>
-      </View>
-        <View style={styles.scoreBars}>{(en?['Sleep','Activity','Well-being','Stress balance']:['Giấc ngủ','Vận động','Cảm nhận','Cân bằng căng thẳng']).map((label,index)=><View key={label} style={styles.scoreItem}>
-          <View style={styles.scoreLabelRow}><Text style={styles.scoreLabel}>{label}</Text><Text style={styles.scoreValue}>{data.categoryScores[index]===null?'—':Math.round(data.categoryScores[index] as number)}</Text></View>
-          <View style={styles.barTrack}><View style={[styles.barFill,{width:`${data.categoryScores[index]||0}%`}]}/></View></View>)}</View></View>
-      <Text style={styles.note}>{en?'An illustrative score derived from self-reported answers. The sample formula is listed in report sources.':'Thang điểm minh họa từ câu trả lời tự báo. Công thức mẫu nằm trong phần nguồn báo cáo.'}</Text>
-    </AppCard>);
   const renderReport=(report:ReportSnapshot,preview=false)=>{
     const data=report.ai;
     const comparison=data.sleepCount>=3&&report.previous.sleepCount>=3&&data.sleep!==null&&report.previous.sleep!==null
@@ -80,7 +70,7 @@ export default function HealthReportsScreen() {
         <Text style={styles.reportBodyText}>• {en?`Fatigue was reported on ${data.fatigue} days with data.`:`Có ghi nhận mệt mỏi trong ${data.fatigue} ngày có dữ liệu.`}</Text>
         <Text style={styles.reportSubheading}>{en?'Current focus':'Trọng tâm theo dõi'}</Text><Text style={styles.reportBodyText}>{en?'Keep recording how you feel, your sleep and symptoms to compare periods.':'Tiếp tục ghi cảm nhận, giấc ngủ và biểu hiện để có thể đối chiếu giữa các kỳ.'}</Text>
       </AppCard>
-      {renderScore(data)}
+      <ReportScoreCard data={data} english={en} />
       <AppCard><Text style={styles.reportCardTitle}>{en?'Trends over time':'Xu hướng theo thời gian'}</Text>
         {renderTrendChart('sleepHours', 10, en ? 'Self-reported sleep duration' : 'Thời lượng ngủ tự báo')}
         {renderTrendChart('feeling', 5, en ? 'Self-reported well-being · scale 1–5' : 'Cảm nhận tự báo · thang 1–5')}
