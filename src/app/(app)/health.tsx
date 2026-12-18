@@ -107,6 +107,14 @@ export default function HealthScreen() {
       if (apiProfileId) Alert.alert(en ? 'Health data unavailable' : 'Không tải được dữ liệu sức khỏe', error instanceof Error ? error.message : (en ? 'Please try again.' : 'Vui lòng thử lại.'));
     } finally { setAccessLoading(false); }
   }, [account, apiProfileId, en, user?.fullName, viewingSharedProfile]);
+  useEffect(() => {
+    if (!apiProfileId || (mode !== 'analysis' && mode !== 'chart')) return;
+    let active = true;
+    void healthApi.getAnalysis(apiProfileId, analysisPeriodDays, healthDate(), en ? 'en' : 'vi')
+      .then((result) => { if (active) setBackendAnalysis(result); })
+      .catch((error) => { if (active) Alert.alert(en ? 'Analysis unavailable' : 'Chưa tải được phân tích', error instanceof Error ? error.message : ''); });
+    return () => { active = false; };
+  }, [apiProfileId, analysisPeriodDays, en, mode]);
   useFocusEffect(useCallback(() => { void load(); }, [load]));
   useEffect(() => {
     if (params.mode === 'choose') setMode('choose');
@@ -332,6 +340,15 @@ export default function HealthScreen() {
   const modeTitle=mode==='list'?title:mode==='profile'?(en?'Choose profile':'Chọn hồ sơ'):mode==='analysis'?(en?'AI analysis & reports':'Phân tích & báo cáo AI'):mode==='choose'?(en?'AI health check-in':'AI hỏi thăm sức khỏe'):mode==='ai'?(en?'Health check-in':'AI hỏi thăm sức khỏe'):mode==='ai-review'?(en?'Review answers':'Xem lại câu trả lời'):mode==='measure'?(en?'Add a measurement':'Nhập số đo'):mode==='review'?(en?'Review entry':'Xem lại ghi nhận'):mode==='detail'?(en?'Health record':'Chi tiết sức khỏe'):mode==='edit'||mode==='edit-review'?(en?'Amend record':'Hiệu chỉnh sức khỏe'):mode==='chart'?(en?'Health chart':'Biểu đồ sức khỏe'):(en?'How are you feeling?':'Bạn cảm thấy thế nào?');
 const goBack=()=>{if(mode==='list')router.back();else if(mode==='profile')setMode('list');else if(mode==='analysis')setMode(analysisReturnMode);else if(mode==='choose')router.back();else if(mode==='ai-review')setMode('ai');else if(mode==='ai'){if(aiIndex>0)previousQuestion();else setMode('choose')}else if(mode==='measure'||mode==='feeling')setMode('choose');else if(mode==='edit')setMode('detail');else if(mode==='detail')setMode('list');else if(mode==='chart')setMode('list');else setMode(mode==='review'?'measure':'list')};
   const answerLabel=(key:string,raw:number|string|null|undefined)=>{if(raw===null||raw===undefined)return en?'Skipped':'Đã bỏ qua';const index=questions.findIndex(q=>q.key===key);if(index<0)return String(raw);if(key==='sleepHours')return String(raw)+' '+(en?'hours':'giờ');if(key==='activityMinutes')return String(raw)+' '+(en?'minutes':'phút');const optionIndex=questionValues[index].findIndex(value=>String(value)===String(raw));return optionIndex>=0?questions[index].options[optionIndex]:String(raw)};
+  const selectHealthEntry = async (entry: Entry) => {
+    if (apiProfileId) {
+      const detail = await healthApi.getRecord(apiProfileId, entry.id, en ? 'en' : 'vi');
+      setSelectedEntry(mapHealthRecord(detail, en ? 'en' : 'vi', user?.fullName || '—'));
+    } else {
+      setSelectedEntry(entry);
+    }
+    setMode('detail');
+  };
   const answerLabels=(entry:Pick<Entry,'answers'>)=>{if(!entry.answers)return null;return questions.filter(q=>entry.answers?.[q.key]!==undefined&&(q.key!=='severity'||entry.answers?.symptom&&entry.answers.symptom!=='none')).map(q=><View key={q.key} style={s.answerRow}><Text style={s.answerQuestion}>{q.title}</Text><Text style={s.answerText}>{answerLabel(q.key,entry.answers?.[q.key])}</Text></View>)};
   const {
     chartFrom,
@@ -341,7 +358,7 @@ const goBack=()=>{if(mode==='list')router.back();else if(mode==='profile')setMod
     chartHigh,
     chartY,
     chartPoints,
-  } = buildBloodPressureChart(entries, chartPeriod as 'Ngày' | 'Tuần' | 'Tháng' | 'Quý' | 'Năm', PROTOTYPE_DATE);
+  } = buildBloodPressureChart(entries, chartPeriod as 'Ngày' | 'Tuần' | 'Tháng' | 'Quý' | 'Năm', healthDate());
   const chartPeriodLabel = en
     ? ({ Ngày: 'Day', Tuần: 'Week', Tháng: 'Month', Quý: 'Quarter', Năm: 'Year' } as Record<string, string>)[chartPeriod]
     : chartPeriod;
@@ -351,11 +368,11 @@ const goBack=()=>{if(mode==='list')router.back();else if(mode==='profile')setMod
     analysisAverage,
     analysisSymptomDays,
     analysisFatigueDays,
-  } = buildHealthAnalysis(entries, analysisPeriodDays, PROTOTYPE_DATE);
+  } = buildHealthAnalysis(entries, analysisPeriodDays, healthDate());
   return <ImageBackground source={require('../../assets/background-mint.png')} resizeMode="stretch" style={s.background}><SafeAreaView style={s.safe} edges={[]}><AppScreenHeader variant="standard"><Pressable onPress={goBack} style={s.backButton}><LineIcon name="chevron" size={20} color={green} style={{ transform: [{ rotate: "180deg" }] }} /></Pressable><Text style={s.head}>{modeTitle}</Text><Pressable accessibilityRole="button" onPress={()=>router.push('/help' as never)} style={s.help}><Text style={s.helpText}>?</Text></Pressable><LanguagePicker placement="home" /></AppScreenHeader>
   <View style={s.contextStrip}><Pressable accessibilityRole="button" onPress={()=>setMode('profile')} style={s.profileSwitch}><View style={{flex:1,minWidth:0}}><Text numberOfLines={1} style={s.profileName}>{profileName}</Text><Text numberOfLines={1} style={s.profileSubtitle}>{en?'Switch profile · '+actorName:'Đổi hồ sơ · '+actorName}</Text></View><LineIcon name="chevron" size={16} color={colors.textMuted} /></Pressable></View>
   <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
-    {mode === 'profile' && <AppCard variant="soft"><Text style={s.cardTitle}>{en?'Who are you viewing?':'Bạn đang xem ai?'}</Text><Pressable style={s.secondary} onPress={()=>{setActiveProfileId(user?.userId||'local');setMode('list')}}><Text style={s.secondaryText}>{en?'My profile':'Hồ sơ của tôi'}</Text></Pressable>{isCaregiver?<Pressable style={s.secondary} onPress={()=>{setActiveProfileId('prototype-mai');setMode('list')}}><Text style={s.secondaryText}>{en?'Ngoc Mai':'Ngọc Mai'}</Text></Pressable>:null}<Text style={s.muted}>{en?'Records and drafts remain separate for each profile.':'Dữ liệu và bản nháp được giữ riêng theo từng hồ sơ.'}</Text></AppCard>}
+    {mode === 'profile' && <AppCard variant="soft"><Text style={s.cardTitle}>{en?'Who are you viewing?':'Bạn đang xem ai?'}</Text><Pressable style={s.secondary} onPress={()=>{setActiveProfileId(user?.profileId||'local');setMode('list')}}><Text style={s.secondaryText}>{en?'My profile':'Hồ sơ của tôi'}</Text></Pressable>{isCaregiver?<Pressable style={s.secondary} onPress={()=>{setActiveProfileId('prototype-mai');setMode('list')}}><Text style={s.secondaryText}>{en?'Ngoc Mai':'Ngọc Mai'}</Text></Pressable>:null}<Text style={s.muted}>{en?'Records and drafts remain separate for each profile.':'Dữ liệu và bản nháp được giữ riêng theo từng hồ sơ.'}</Text></AppCard>}
     {mode === 'list' && <>
       <Pressable onPress={startAI}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={s.gradientImage} style={s.gradientAction}><Text style={s.gradientActionText}>{en?'Start AI check-in':'Bắt đầu hỏi đáp'}</Text></ImageBackground></Pressable>
       <Pressable style={s.secondary} onPress={()=>selectMetric(en?'Blood pressure':'Huyết áp','mmHg')}><Text style={s.secondaryText}>{en?'Enter an existing measurement':'Nhập số đo đã có'}</Text></Pressable>
@@ -366,7 +383,7 @@ const goBack=()=>{if(mode==='list')router.back();else if(mode==='profile')setMod
         english={en}
         answerLabel={answerLabel}
         onToggle={() => setShowAllEntries(value => !value)}
-        onSelect={(entry) => { setSelectedEntry(entry); setMode('detail'); }}
+        onSelect={(entry) => { void selectHealthEntry(entry); }}
       />
       <Pressable onPress={() => router.push({ pathname: '/health-reports', params: { profileId: account, proxy: proxyEntry ? '1' : '0' } } as never)}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={s.gradientImage} style={[s.gradientAction,{marginTop:10}]}><Text style={s.gradientActionText}>{en?'AI analysis & reports':'Phân tích & báo cáo AI'}</Text></ImageBackground></Pressable>
       <Pressable style={s.secondary} onPress={()=>setMode('chart')}><Text style={s.secondaryText}>{en?'View basic chart':'Xem biểu đồ cơ bản'}</Text></Pressable>
@@ -474,7 +491,7 @@ const goBack=()=>{if(mode==='list')router.back();else if(mode==='profile')setMod
           </View>
         </View>
         <Text style={s.chartNote}>{en?'Green markers: systolic. Brown markers: diastolic. Missing dates remain empty; they are not replaced with zero.':'Dấu xanh: thành phần thứ nhất. Dấu nâu: thành phần thứ hai. Ngày không có bản ghi được giữ trống; không bù bằng 0.'}</Text>
-        {chartRows.length?<View style={s.table}><View style={s.tableHeader}><Text style={s.tableHeaderText}>{en?'Date / time':'Ngày / Giờ'}</Text><Text style={s.tableHeaderText}>{en?'Blood pressure':'Huyết áp'}</Text></View>{chartRows.map(entry=><Pressable key={entry.id} style={s.tableRow} onPress={()=>{setSelectedEntry(entry);setMode('detail')}}><Text style={s.tableCell}>{formatDateDisplay(entry.date)} · {entry.time}</Text><Text style={s.tableCell}>{entry.value} mmHg</Text></Pressable>)}</View>:<Text style={s.muted}>{en?'No measurements in this period.':'Chưa có ghi nhận trong kỳ này.'}</Text>}
+        {chartRows.length?<View style={s.table}><View style={s.tableHeader}><Text style={s.tableHeaderText}>{en?'Date / time':'Ngày / Giờ'}</Text><Text style={s.tableHeaderText}>{en?'Blood pressure':'Huyết áp'}</Text></View>{chartRows.map(entry=><Pressable key={entry.id} style={s.tableRow} onPress={()=>{void selectHealthEntry(entry)}}><Text style={s.tableCell}>{formatDateDisplay(entry.date)} · {entry.time}</Text><Text style={s.tableCell}>{entry.value} mmHg</Text></Pressable>)}</View>:<Text style={s.muted}>{en?'No measurements in this period.':'Chưa có ghi nhận trong kỳ này.'}</Text>}
       </AppCard>
       <Pressable onPress={() => router.push({ pathname: '/health-reports', params: { profileId: account, proxy: proxyEntry ? '1' : '0' } } as never)}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={s.gradientImage} style={s.gradientAction}><Text style={s.gradientActionText}>{en?'Multi-period analysis and reports':'Phân tích nhiều kỳ và báo cáo'}</Text></ImageBackground></Pressable>
     </>}
@@ -484,12 +501,12 @@ const goBack=()=>{if(mode==='list')router.back();else if(mode==='profile')setMod
         <Text style={s.fieldLabel}>{en?'Analysis period':'Kỳ phân tích'}</Text>
         <Pressable style={s.selectBox} onPress={()=>setAnalysisPeriodOpen(!analysisPeriodOpen)}><Text style={s.selectText}>{analysisPeriodDays} {en?'days':'ngày'}</Text><Text style={s.selectCaret}>⌄</Text></Pressable>
         {analysisPeriodOpen?<View style={s.selectOptions}>{[3,7,30,60,90].map(days=><Pressable key={days} onPress={()=>{setAnalysisPeriodDays(days);setAnalysisPeriodOpen(false)}} style={[s.selectOption,analysisPeriodDays===days&&s.selectOptionSelected]}><Text style={s.selectText}>{days} {en?'days':'ngày'}</Text></Pressable>)}</View>:null}
-        <View style={s.recordBadge}><View style={s.pillDot}/><Text style={s.recordBadgeText}>{analysisCoveredDays+'/'+analysisPeriodDays+(en?' days with records':' ngày có dữ liệu')}</Text></View>
-        <Text style={s.chartNote}>{en?'Sample analysis based on saved check-ins through 27/10/2026.':'Phân tích mẫu dựa trên các lượt hỏi đáp đã lưu đến ngày 27/10/2026.'}</Text>
+        <View style={s.recordBadge}><View style={s.pillDot}/><Text style={s.recordBadgeText}>{(backendAnalysis?.answered_days ?? analysisCoveredDays)+'/'+analysisPeriodDays+(en?' days with records':' ngày có dữ liệu')}</Text></View>
+        <Text style={s.chartNote}>{en?'Analysis based on records saved to your profile.':'Phân tích dựa trên dữ liệu đã lưu trong hồ sơ của bạn.'}</Text>
       </AppCard>
       <AppCard variant="soft">
         <Text style={s.cardTitle}>{en?'Overview':'Tổng quan'}</Text>
-        <Text style={s.muted}>{en?'There are '+analysisEntries.length+' check-ins across '+analysisCoveredDays+' recorded days in this '+analysisPeriodDays+'-day period.':'Có '+analysisEntries.length+' lượt hỏi đáp trong '+analysisCoveredDays+' ngày có dữ liệu thuộc kỳ '+analysisPeriodDays+' ngày.'}</Text>
+        <Text style={s.muted}>{en?'There are '+(backendAnalysis?.answered_days ?? analysisEntries.length)+' days with check-in data in this '+analysisPeriodDays+'-day period.':'Có '+(backendAnalysis?.answered_days ?? analysisEntries.length)+' ngày có dữ liệu hỏi đáp trong kỳ '+analysisPeriodDays+' ngày.'}</Text>
         <Text style={s.section}>{en?'Findings':'Phát hiện'}</Text>
         <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Average sleep':'Thời lượng ngủ trung bình'}</Text><Text style={s.answerText}>{analysisAverage('sleepHours')===null?'—':analysisAverage('sleepHours')!.toFixed(1)+' '+(en?'hours':'giờ')}</Text></View>
         <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Symptom days':'Ngày có biểu hiện'}</Text><Text style={s.answerText}>{analysisSymptomDays}</Text></View>
