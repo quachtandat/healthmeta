@@ -1,5 +1,6 @@
 import * as Crypto from 'expo-crypto';
-import { apiClient } from '../../../services/apiClient';
+import { apiClient, ApiClientError } from '../../../services/apiClient';
+import { deleteStoredValue, readStoredJson, writeStoredJson } from '../../../utils/secureStorage';
 
 export type BackendReportStatus = 'QUEUED' | 'GENERATING' | 'VALIDATING' | 'READY' | 'FAILED';
 export type BackendReportListItem = {
@@ -44,14 +45,48 @@ export type CreateBackendReportResult = {
 
 const profileReportsPath = (profileId: string) => `profiles/${encodeURIComponent(profileId)}/reports`;
 
+function fingerprint(value: unknown) {
+  const source = JSON.stringify(value) ?? String(value);
+  const seeds = [2166136261, 2246822519, 3266489917, 668265263];
+  return seeds.map((seed) => {
+    let hash = seed;
+    for (let index = 0; index < source.length; index += 1) {
+      hash ^= source.charCodeAt(index);
+      hash = Math.imul(hash, 16777619);
+    }
+    return (hash >>> 0).toString(16).padStart(8, '0');
+  }).join('');
+}
+
+async function withReportIdempotency<T>(
+  profileId: string,
+  operation: string,
+  payload: unknown,
+  send: (key: string) => Promise<T>,
+) {
+  const storageKey = `HEALMATA_REPORT_OPERATION_${profileId}_${operation}`;
+  const payloadFingerprint = fingerprint(payload);
+  const previous = await readStoredJson(storageKey, null as { key: string; fingerprint: string } | null);
+  const key = previous?.fingerprint === payloadFingerprint ? previous.key : Crypto.randomUUID();
+  await writeStoredJson(storageKey, { key, fingerprint: payloadFingerprint });
+  try {
+    const result = await send(key);
+    await deleteStoredValue(storageKey).catch(() => undefined);
+    return result;
+  } catch (error) {
+    const ambiguous = error instanceof ApiClientError && (error.code === 'NETWORK_ERROR' || error.code === 'TIMEOUT_ERROR');
+    if (!ambiguous) await deleteStoredValue(storageKey).catch(() => undefined);
+    throw error;
+  }
+}
+
 export const reportApi = {
   create(profileId: string, input: CreateBackendReportInput) {
-    return apiClient.request<CreateBackendReportResult>(profileReportsPath(profileId), {
-      method: 'POST',
-      requiresAuth: true,
-      headers: { 'Idempotency-Key': Crypto.randomUUID() },
-      body: input,
-    });
+    return withReportIdempotency(profileId, 'create', input, (key) =>
+      apiClient.request<CreateBackendReportResult>(profileReportsPath(profileId), {
+        method: 'POST', requiresAuth: true, headers: { 'Idempotency-Key': key }, body: input,
+      }),
+    );
   },
   list(profileId: string, cursor?: string) {
     const query = new URLSearchParams({ limit: '20' });
@@ -68,9 +103,11 @@ export const reportApi = {
     );
   },
   retry(profileId: string, reportId: string) {
-    return apiClient.request<{ operation_id?: string; report_id: string; status: BackendReportStatus }>(
-      `${profileReportsPath(profileId)}/${encodeURIComponent(reportId)}/retry`,
-      { method: 'POST', requiresAuth: true, headers: { 'Idempotency-Key': Crypto.randomUUID() }, body: {} },
+    return withReportIdempotency(profileId, `retry-${reportId}`, {}, (key) =>
+      apiClient.request<{ operation_id?: string; report_id: string; status: BackendReportStatus }>(
+        `${profileReportsPath(profileId)}/${encodeURIComponent(reportId)}/retry`,
+        { method: 'POST', requiresAuth: true, headers: { 'Idempotency-Key': key }, body: {} },
+      ),
     );
   },
   getFileHTML(profileId: string, reportId: string, locale: 'vi' | 'en') {
