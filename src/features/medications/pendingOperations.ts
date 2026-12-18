@@ -13,6 +13,8 @@ export type PendingOperation = {
   body: unknown;
   createdAt: string;
   state: 'pending' | 'conflict';
+  /** Secure-storage key holding the idempotency value used for this request. */
+  idempotencyStorageKey?: string;
 };
 
 async function readAll(): Promise<PendingOperation[]> {
@@ -46,6 +48,10 @@ export async function enqueuePendingOperation(operation: PendingOperation) {
 
 export async function resolvePendingOperation(idempotencyKey: string) {
   const items = await readAll();
+  const operation = items.find((item) => item.id === idempotencyKey);
+  if (operation?.idempotencyStorageKey) {
+    await deleteStoredValue(operation.idempotencyStorageKey).catch(() => undefined);
+  }
   await writeAll(items.filter((item) => item.id !== idempotencyKey));
 }
 
@@ -63,6 +69,9 @@ export async function syncPendingOperations(accountId: string) {
         requiresAuth: true,
         headers: { 'Idempotency-Key': operation.id },
       });
+      if (operation.idempotencyStorageKey) {
+        await deleteStoredValue(operation.idempotencyStorageKey).catch(() => undefined);
+      }
       const current = await readAll();
       await writeAll(current.filter((item) => item.id !== operation.id));
       operationResolvedHandler?.(operation.id);
@@ -81,12 +90,20 @@ export async function syncPendingOperations(accountId: string) {
 
 export async function discardPendingOperations(accountId: string) {
   const items = await readAll();
+  const discarded = items.filter((item) => item.accountId === accountId);
+  await Promise.all(discarded.map((item) => item.idempotencyStorageKey ? deleteStoredValue(item.idempotencyStorageKey).catch(() => undefined) : Promise.resolve()));
   await writeAll(items.filter((item) => item.accountId !== accountId));
 }
 
 export async function discardPendingOperation(accountId: string, idempotencyKey: string) {
   const items = await readAll();
+  const discarded = items.find((item) => item.accountId === accountId && item.id === idempotencyKey);
+  if (discarded?.idempotencyStorageKey) await deleteStoredValue(discarded.idempotencyStorageKey).catch(() => undefined);
   await writeAll(items.filter((item) => !(item.accountId === accountId && item.id === idempotencyKey)));
 }
 
-export async function clearAllPendingOperations() { await deleteStoredValue(STORAGE_KEY); }
+export async function clearAllPendingOperations() {
+  const items = await readAll();
+  await Promise.all(items.map((item) => item.idempotencyStorageKey ? deleteStoredValue(item.idempotencyStorageKey).catch(() => undefined) : Promise.resolve()));
+  await deleteStoredValue(STORAGE_KEY);
+}
