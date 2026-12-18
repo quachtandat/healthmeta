@@ -4,13 +4,13 @@ import { useCallback, useState } from 'react';
 import { ActivityIndicator, Alert, Image, ImageBackground, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useFocusEffect, type Href } from 'expo-router';
-import * as SecureStore from 'expo-secure-store';
 import { useAuthStore } from '../../features/auth/stores/authStore';
 import { authPalette, LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { LineIcon, type LineIconName } from '../../components/LineIcon';
 import { AppProfileStrip } from '../../components/AppProfileStrip';
-import { medicationApi, type MedicationSchedule } from '../../features/medications/medicationApi';
+import type { MedicationSchedule } from '../../features/medications/medicationApi';
+import { loadHomeDashboardData } from '../../features/home/services/homeDashboardService';
 
 const logo = require('../../assets/healmata-logo.png');
 const mascot = require('../../assets/healmata-mascot.png');
@@ -22,35 +22,6 @@ const makeGradientColors = (start: [number, number, number], end: [number, numbe
   });
 
 const statGradientColors = makeGradientColors([232, 249, 242], [255, 255, 255]);
-
-/** Calendar date in the product's operating timezone, independent of device timezone. */
-function getTodayInVietnam() {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Ho_Chi_Minh',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(new Date());
-  const value = (type: string) => parts.find((part) => part.type === type)?.value ?? '';
-  return `${value('year')}-${value('month')}-${value('day')}`;
-}
-
-async function listAllMedicationSchedules(profileId: string) {
-  const items: MedicationSchedule[] = [];
-  let page = 1;
-  let hasMore = true;
-
-  // The API currently defaults to 20 items per page. Keep requesting pages
-  // until the server says there are no more results.
-  while (hasMore && page <= 100) {
-    const result = await medicationApi.list(profileId, undefined, page, 20);
-    items.push(...result.items);
-    hasMore = result.pagination?.has_more === true;
-    page += 1;
-  }
-
-  return items;
-}
 
 export default function HomeScreen() {
   const { t } = useLanguage();
@@ -76,49 +47,11 @@ export default function HomeScreen() {
           throw new Error('Tài khoản chưa có hồ sơ sức khỏe (Profile ID). Vui lòng hoàn tất hồ sơ hoặc đăng nhập lại.');
         }
 
-        const [allSchedules, rawReceipts, rawHealth] = await Promise.all([
-          listAllMedicationSchedules(profileId),
-          SecureStore.getItemAsync(`HEALMATA_MEDICATION_RECEIPTS_${profileId}`),
-          SecureStore.getItemAsync(`HEALMATA_HEALTH_${healthAccount}`),
-        ]);
-
-        const targetDate = getTodayInVietnam();
-        // The API stores weekdays as ISO values: Monday=1 ... Sunday=7.
-        const jsWeekday = new Date(`${targetDate}T12:00:00.000Z`).getUTCDay();
-        const weekday = jsWeekday === 0 ? 7 : jsWeekday;
-        const due = allSchedules.filter((schedule) => {
-          if (schedule.status !== 'ACTIVE') return false;
-          const recurrence = schedule.recurrence;
-          if (recurrence.start_date > targetDate || (recurrence.end_date && recurrence.end_date < targetDate)) return false;
-
-          switch (recurrence.type) {
-            case 'ONE_TIME':
-              return recurrence.start_date === targetDate;
-            case 'WEEKDAYS':
-              return (recurrence.days_of_week ?? []).includes(weekday);
-            case 'DAILY':
-              return true;
-            default:
-              return false;
-          }
-        });
-
-        const savedReceipts: Array<{ scheduleId?: string; date?: string; events?: Array<{ status?: string }> }> =
-          rawReceipts ? JSON.parse(rawReceipts) : [];
-        const status: Record<string, boolean> = {};
-        due.forEach((schedule) => {
-          const receipt = savedReceipts.find((entry) =>
-            entry.scheduleId === schedule.schedule_id && entry.date === targetDate
-          );
-          const latest = receipt?.events?.[receipt.events.length - 1];
-          status[schedule.schedule_id] = latest?.status === 'taken';
-        });
-
-        const savedHealth = rawHealth ? JSON.parse(rawHealth) : null;
+        const dashboard = await loadHomeDashboardData(profileId, healthAccount);
         if (active) {
-          setTodaySchedules(due);
-          setConfirmedDoses(status);
-          setHealthEntryCount(Array.isArray(savedHealth) ? savedHealth.length : 168);
+          setTodaySchedules(dashboard.todaySchedules);
+          setConfirmedDoses(dashboard.confirmedDoses);
+          setHealthEntryCount(dashboard.healthEntryCount);
         }
       } catch (error) {
         if (active) {

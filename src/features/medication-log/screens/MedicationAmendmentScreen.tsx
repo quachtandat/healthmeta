@@ -2,13 +2,8 @@ import { colors } from '../../../theme';
 import { useState } from 'react';
 import { StyleSheet, Text, TextInput, View, Pressable } from 'react-native';
 import { MedicationCard, MedicationScreenTitle, MedicationAction } from '../components/MedicationScreenUI';
+import { formatTime12Hour } from '../utils/medicationTime';
 
-const toDisplayTime = (value: string) => {
-  const match = /^(\d{1,2}):(\d{2})$/.exec(value);
-  if (!match) return value;
-  const hour = Number(match[1]);
-  return `${String(hour % 12 || 12).padStart(2, '0')}:${match[2]} ${hour >= 12 ? 'PM' : 'AM'}`;
-};
 const fromDisplayTime = (value: string) => {
   const match = /^(\d{1,2}):(\d{2})(?:\s*(AM|PM))?$/i.exec(value.trim());
   if (!match) return value;
@@ -35,7 +30,7 @@ export function MedicationAmendmentScreen({ en, time, status, reason, onTimeChan
     <Text style={styles.description}>{en ? 'The original entry keeps its author and audit trail. An amendment adds a new event.' : 'Bản gốc giữ nguyên tác giả và dấu vết. Hiệu chỉnh tạo một sự kiện mới.'}</Text>
     <Text style={styles.label}>{en ? 'Self-reported time' : 'Thời điểm tự báo'}</Text>
     <View style={styles.inputWrap}>
-      <TextInput value={toDisplayTime(time)} onChangeText={(value) => onTimeChange(fromDisplayTime(value))} placeholder="08:05 AM" keyboardType="numbers-and-punctuation" style={styles.input} />
+      <TextInput value={formatTime12Hour(time)} onChangeText={(value) => onTimeChange(fromDisplayTime(value))} placeholder="08:05 AM" keyboardType="numbers-and-punctuation" style={styles.input} />
       <Text style={styles.clock}>◷</Text>
     </View>
     <Text style={styles.label}>{en ? 'Status' : 'Trạng thái'}</Text>

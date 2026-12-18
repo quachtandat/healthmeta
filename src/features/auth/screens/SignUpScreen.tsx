@@ -4,24 +4,9 @@ import { StyleSheet, View } from 'react-native';
 import { AuthCard, AuthFlowLayout, AuthHeading } from '../components/AuthFlowLayout';
 import { AuthCheckBox, AuthField, AuthPrimaryButton, isValidEmail } from '../components/AuthFlowControls';
 import { authFlowDraft } from '../services/authFlowDraft';
+import { isStrongPassword } from '../validations/authValidators';
 import { authService } from '../services/authService';
 import { showAppToast } from '../../../components/AppToast';
-
-function utf8ByteLength(value: string) {
-  return Array.from(value).reduce((total, character) => {
-    const point = character.codePointAt(0) ?? 0;
-    return total + (point <= 0x7f ? 1 : point <= 0x7ff ? 2 : point <= 0xffff ? 3 : 4);
-  }, 0);
-}
-
-function isStrongPassword(value: string) {
-  const bytes = utf8ByteLength(value);
-  return bytes >= 8 && bytes <= 72
-    && /[A-Z]/.test(value)
-    && /[a-z]/.test(value)
-    && /[0-9]/.test(value)
-    && /[^A-Za-z0-9]/.test(value);
-}
 
 function registrationErrorMessage(error: unknown) {
   const code = error && typeof error === 'object' && 'code' in error

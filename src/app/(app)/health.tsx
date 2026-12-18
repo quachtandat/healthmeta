@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { AppCard } from '../../components/AppCard';
 import { formatDateDisplay } from '../../utils/dateFormat';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import * as SecureStore from 'expo-secure-store';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Alert, Image, ImageBackground, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -12,29 +11,22 @@ import { useAuthStore } from '../../features/auth/stores/authStore';
 import { LineIcon } from '../../components/LineIcon';
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
+import { HealthEntryHistory } from '../../features/health/components/HealthEntryHistory';
+import { HealthCheckInQuestionCard } from '../../features/health/components/HealthCheckInQuestionCard';
+import { HealthEntryDetailCard } from '../../features/health/components/HealthEntryDetailCard';
+import { buildBloodPressureChart, buildHealthAnalysis } from '../../features/health/services/healthAnalytics';
+import { getHealthCheckInQuestions, HEALTH_CHECK_IN_QUESTION_VALUES } from '../../features/health/services/healthCheckIn';
+import { amendHealthEntry, createHealthCheckInEntry, createHealthMeasurementEntry, validateHealthMeasurement } from '../../features/health/services/healthEntryActions';
+import { getFamilyPermissions } from '../../features/family/services/familyPermissions';
+import { clearHealthCheckInDraft, loadHealthEntries, saveHealthCheckInDraft, saveHealthEntries, type HealthEntry } from '../../features/health/services/healthEntryStorage';
 
-type Entry = { id: string; metric: string; value: string; unit: string; time: string; source: string; date: string; actor: string; version: number; sample?: boolean; answers?: Record<string, number | string | null>; previous?: Entry; reason?: string };
-const keyFor = (id: string) => `HEALMATA_HEALTH_${id}`;
-const draftKeyFor = (id: string) => `HEALMATA_HEALTH_DRAFT_${id}`;
+type Entry = HealthEntry;
 const green = colors.brand;
 const mascot = require('../../assets/healmata-mascot.png');
-const PROTOTYPE_DATE = '2026-10-27';
+const PROTOTYPE_DATE = '2026-10-28';
 const healthDate = () => PROTOTYPE_DATE;
 const clockNow=()=> '20:45';
 
-const dateOffset=(date:string,offset:number)=>{const value=new Date(date+'T12:00:00Z');value.setUTCDate(value.getUTCDate()+offset);return value.toISOString().slice(0,10)};
-
-const createPrototypeAIRecords=(actor:string):Entry[]=>{
-  const rows:Entry[]=[];
-  for(let index=0;index<180;index++){
-    if(index%13===0&&index<177)continue;
-    const stress=1+((index*3+Math.floor(index/8))%5);
-    const sleepHours=5+((index+Math.floor(index/7))%5);
-    const symptom=index%5===0?'headache':index%9===0?'fatigue':'none';
-    rows.push({id:'AI-DEMO-MAI-'+index,metric:'AI hỏi đáp',value:'Lượt hỏi đáp sức khỏe',unit:'',date:dateOffset(PROTOTYPE_DATE,index-179),time:'20:30',source:'Dữ liệu mẫu',actor,version:1,sample:true,answers:{feeling:2+index%4,sleepHours,sleepQuality:2+index%4,activityMinutes:[0,15,30,45,60][index%5],stress,symptom,severity:symptom==='none'?null:1+index%3}});
-  }
-  return rows;
-};
 export default function HealthScreen() {
   const params = useLocalSearchParams<{ mode?: string; profileId?: string; proxy?: string }>();
   const { language } = useLanguage(); const en = language === 'en';
@@ -53,41 +45,26 @@ export default function HealthScreen() {
   const [metricOpen, setMetricOpen] = useState(false); const [unitOpen, setUnitOpen] = useState(false); const [sourceOpen, setSourceOpen] = useState(false); const [timePickerOpen,setTimePickerOpen]=useState(false); const [timeDraftDate,setTimeDraftDate]=useState(()=>{const date=new Date();date.setHours(9,30,0,0);return date}); const [selectedHour,setSelectedHour]=useState('09'); const [selectedMinute,setSelectedMinute]=useState('30'); const [selectedPeriod,setSelectedPeriod]=useState<'SA'|'CH'>('SA');
   const [chartPeriod,setChartPeriod]=useState('Tuần'); const [chartPeriodOpen,setChartPeriodOpen]=useState(false);
   const [aiIndex,setAiIndex]=useState(0);const [answers,setAnswers]=useState<Record<string,number|string|null>>({});const [selectedEntry,setSelectedEntry]=useState<Entry|null>(null);const [editValue,setEditValue]=useState('');const [editTime,setEditTime]=useState('');const [editReason,setEditReason]=useState('');
-  const questions=[{key:'feeling',title:en?'How do you feel today?':'Hôm nay bạn cảm thấy thế nào?',options:en?['Very energetic','Quite comfortable','Okay','A little tired','Very tired']:['Rất khỏe khoắn','Khá thoải mái','Bình thường','Hơi mệt','Rất mệt']},{key:'sleepHours',title:en?'About how long did you sleep last night?':'Đêm qua bạn ngủ khoảng bao lâu?',options:[4,5,6,7,8,9].map(value=>String(value)+(en?' hours':' giờ'))},{key:'sleepQuality',title:en?'How was your sleep last night?':'Bạn thấy giấc ngủ đêm qua thế nào?',options:en?['Very poor','Not restful','Fair','Quite good','Very good']:['Rất khó ngủ','Ngủ chưa ngon','Tạm ổn','Ngủ khá ngon','Rất ngon giấc']},{key:'activityMinutes',title:en?'About how long were you active today?':'Hôm nay bạn vận động khoảng bao lâu?',options:en?['0 minutes','15 minutes','30 minutes','45 minutes','60 minutes']:['0 phút','15 phút','30 phút','45 phút','60 phút']},{key:'stress',title:en?'How stressed did you feel today?':'Mức căng thẳng bạn cảm nhận hôm nay?',options:en?['Very relaxed','A little stressed','Moderately stressed','Quite stressed','Very stressed']:['Rất thư giãn','Ít căng thẳng','Căng thẳng vừa','Khá căng thẳng','Rất căng thẳng']},{key:'symptom',title:en?'What symptom would you like to record today?':'Bạn muốn ghi lại biểu hiện nào hôm nay?',options:en?['No symptom to record','Headache','Fatigue','Other discomfort']:['Không có biểu hiện muốn ghi','Đau đầu','Mệt mỏi','Khó chịu khác']},{key:'severity',title:en?'How uncomfortable was that symptom?':'Biểu hiện đó gây khó chịu ở mức nào?',options:en?['Very mild','Mild','Moderate','Quite a lot','Very strong']:['Rất nhẹ','Nhẹ','Vừa','Khá nhiều','Rất nhiều']}];
-  const questionValues:(number|string)[][]=[[5,4,3,2,1],[4,5,6,7,8,9],[1,2,3,4,5],[0,15,30,45,60],[1,2,3,4,5],['none','headache','fatigue','other'],[1,2,3,4,5]];
+  const questions = getHealthCheckInQuestions(en);
+  const questionValues = HEALTH_CHECK_IN_QUESTION_VALUES;
   const load = useCallback(async () => {
     setAccessLoading(true);
     try {
       let readAllowed = true, writeAllowed = true, editAllowed = true;
       if (viewingSharedProfile) {
-        const rawInvite = await SecureStore.getItemAsync('HEALMATA_FAMILY_SHARED_INVITE');
-        const invite = rawInvite ? JSON.parse(rawInvite) as { status?: string; scopes?: string[] } : null;
-        const scopes = (invite?.scopes || []).map(scope => scope.toLocaleLowerCase());
-        const has = (...terms: string[]) => scopes.some(scope => terms.some(term => scope.includes(term)));
-        readAllowed = invite?.status === 'active' && has('dữ liệu sức khỏe', 'health records');
-        writeAllowed = readAllowed && has('nhập hộ', 'on your behalf');
-        editAllowed = readAllowed && has('hiệu chỉnh', 'amend');
+        const permissions = await getFamilyPermissions();
+        readAllowed = permissions.healthRecords.read;
+        writeAllowed = permissions.healthRecords.write;
+        editAllowed = permissions.healthRecords.edit;
       }
       setCanRead(readAllowed); setCanWrite(writeAllowed); setCanEdit(editAllowed);
       if (!readAllowed) { setEntries([]); return; }
-      const [rawEntries, rawDraft] = await Promise.all([
-        SecureStore.getItemAsync(keyFor(account)),
-        SecureStore.getItemAsync(draftKeyFor(account)),
-      ]);
-      const parsed = JSON.parse(rawEntries || '[]') as Partial<Entry>[];
-      const normalized = Array.isArray(parsed) ? parsed.map(entry => ({ ...entry, id: entry.id || String(Date.now()), metric: entry.metric || 'Sức khỏe', value: entry.value || '', unit: entry.unit || '', time: entry.time || '—', source: entry.source || 'Tự báo', date: entry.date || new Date().toISOString().slice(0, 10), actor: entry.actor || '—', version: entry.version || 1 })) : [];
-      // Restore the complete AI sample history from the mentor prototype (180-day range, 166 rows).
-      const userEntries = normalized.filter(entry => !entry.id.startsWith('AI-DEMO-MAI-'));
-      const baseEntries:Entry[] = userEntries.length ? userEntries : [
-        { id:'h1',metric:'Huyết áp',value:'118 / 76',unit:'mmHg',date:PROTOTYPE_DATE,time:'07:30',source:'Tự nhập',actor:user?.fullName||'Ngọc Mai',version:1 },
-        { id:'h2',metric:'Cảm nhận',value:'Bình thường',unit:'',date:PROTOTYPE_DATE,time:'08:15',source:'Tự báo',actor:user?.fullName||'Ngọc Mai',version:1 }
-      ];
-      const aiSamples=normalized.some(entry=>entry.id.startsWith('AI-DEMO-MAI-'))?normalized.filter(entry=>entry.id.startsWith('AI-DEMO-MAI-')):createPrototypeAIRecords(user?.fullName||'Ngọc Mai');
-      const completeEntries=[...baseEntries,...aiSamples].sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
-      if(completeEntries.length!==normalized.length||completeEntries.some((entry,index)=>entry.id!==normalized[index]?.id))await SecureStore.setItemAsync(keyFor(account),JSON.stringify(completeEntries));
-      setEntries(completeEntries);
-      if (rawDraft) {
-        const draft = JSON.parse(rawDraft) as { answers?: Record<string, number | string | null>; index?: number; time?: string };
+      const { entries: loadedEntries, draft } = await loadHealthEntries(
+        account,
+        user?.fullName || 'Ngọc Mai',
+      );
+      setEntries(loadedEntries);
+      if (draft) {
         setAnswers(draft.answers || {});
         setAiIndex(Math.max(0, draft.index || 0));
         if (draft.time) setTime(draft.time);
@@ -127,23 +104,87 @@ export default function HealthScreen() {
   const confirmTimePicker=()=>{setTime(timeFromDate(timeDraftDate));setTimePickerOpen(false)};
   const selectMetric = (name: string, u: string) => { setMetric(name); setUnit(u); setValue(name==='Blood pressure'||name==='Huyết áp'?'118 / 76':name==='Heart rate'||name==='Nhịp tim'?'72':name==='Weight'||name==='Cân nặng'?'65':'36.5'); setMode('measure'); setMetricOpen(false); };
   const save = async (v = value, m = metric, u = unit, src = source) => {
-    const next = [{ id: String(Date.now()), metric: m, value: v, unit: u, time, source: src, date:healthDate(), actor:user?.fullName||user?.email||'—', version:1 }, ...entries];
-    setEntries(next); await SecureStore.setItemAsync(keyFor(account), JSON.stringify(next)); setMode('list');
+    const entry = createHealthMeasurementEntry({
+      id: String(Date.now()),
+      metric: m,
+      value: v,
+      unit: u,
+      time,
+      source: src,
+      date: healthDate(),
+      actor: user?.fullName || user?.email || '—',
+    });
+    const next = [entry, ...entries];
+    setEntries(next);
+    await saveHealthEntries(account, next);
+    setMode('list');
   };
-  const saveAI=async()=>{if(!/^\d{2}:\d{2}$/.test(time)){Alert.alert(en?'Check the time':'Kiểm tra thời điểm',en?'Use HH:mm format.':'Nhập giờ theo định dạng HH:mm.');return}const answersToSave={...answers};await SecureStore.deleteItemAsync(draftKeyFor(account));setAnswers({});setAiIndex(0);if(Object.values(answersToSave).every(answer=>answer===null)){setMode('list');return}const stamp=String(Date.now());const entry:Entry={id:stamp,metric:en?'AI check-in':'AI hỏi đáp',value:en?'Health check-in':'Lượt hỏi đáp sức khỏe',unit:'',time,source:en?'Self-reported':'Tự báo',date:healthDate(),actor:user?.fullName||user?.email||'—',version:1,answers:answersToSave};const next=[entry,...entries];setEntries(next);await SecureStore.setItemAsync(keyFor(account),JSON.stringify(next));setMode('list')};
-  const saveEdit=async()=>{if(!selectedEntry)return;const amended:Entry={...selectedEntry,value:editValue,time:editTime,version:selectedEntry.version+1,previous:selectedEntry,reason:editReason,actor:user?.fullName||user?.email||'—'};const next=entries.map(x=>x.id===selectedEntry.id?amended:x);setEntries(next);await SecureStore.setItemAsync(keyFor(account),JSON.stringify(next));setSelectedEntry(amended);setMode('detail')};
-  const answerQuestion=(answer:number|string|null)=>{const next={...answers,[questions[aiIndex].key]:answer};setAnswers(next);void SecureStore.setItemAsync(draftKeyFor(account),JSON.stringify({answers:next,index:aiIndex,time}));};
-  const previousQuestion=()=>{const nextIndex=Math.max(0,aiIndex-1);setAiIndex(nextIndex);void SecureStore.setItemAsync(draftKeyFor(account),JSON.stringify({answers,index:nextIndex,time}));};
-  const continueQuestion=(override?:number|string|null)=>{const q=questions[aiIndex];const answer=override===undefined?answers[q.key]:override;if(answer===undefined){Alert.alert(en?'Choose an answer':'Hãy chọn câu trả lời',en?'Select an answer or skip this question.':'Chọn câu trả lời hoặc bỏ qua câu hỏi.');return}const next={...answers,[q.key]:answer};if(q.key==='symptom'&&(answer===null||answer==='none'))delete next.severity;setAnswers(next);const limit=next.symptom&&next.symptom!=='none'?7:6;const nextIndex=aiIndex+1>=limit?aiIndex:aiIndex+1;void SecureStore.setItemAsync(draftKeyFor(account),JSON.stringify({answers:next,index:nextIndex,time}));if(aiIndex+1>=limit)setMode('ai-review');else setAiIndex(aiIndex+1)};
+  const saveAI = async () => {
+    if (!/^\d{2}:\d{2}$/.test(time)) {
+      Alert.alert(en ? 'Check the time' : 'Kiểm tra thời điểm', en ? 'Use HH:mm format.' : 'Nhập giờ theo định dạng HH:mm.');
+      return;
+    }
+    const answersToSave = { ...answers };
+    await clearHealthCheckInDraft(account);
+    setAnswers({});
+    setAiIndex(0);
+    const entry = createHealthCheckInEntry({
+      id: String(Date.now()),
+      answers: answersToSave,
+      time,
+      date: healthDate(),
+      actor: user?.fullName || user?.email || '—',
+      isEnglish: en,
+    });
+    if (!entry) {
+      setMode('list');
+      return;
+    }
+    const next = [entry, ...entries];
+    setEntries(next);
+    await saveHealthEntries(account, next);
+    setMode('list');
+  };
+  const saveEdit = async () => {
+    if (!selectedEntry) return;
+    const amended = amendHealthEntry(selectedEntry, {
+      value: editValue,
+      time: editTime,
+      reason: editReason,
+      actor: user?.fullName || user?.email || '—',
+    });
+    const next = entries.map((entry) => entry.id === selectedEntry.id ? amended : entry);
+    setEntries(next);
+    await saveHealthEntries(account, next);
+    setSelectedEntry(amended);
+    setMode('detail');
+  };
+  const answerQuestion=(answer:number|string|null)=>{const next={...answers,[questions[aiIndex].key]:answer};setAnswers(next);void saveHealthCheckInDraft(account, { answers: next, index: aiIndex, time });};
+  const previousQuestion=()=>{const nextIndex=Math.max(0,aiIndex-1);setAiIndex(nextIndex);void saveHealthCheckInDraft(account, { answers, index: nextIndex, time });};
+  const continueQuestion=(override?:number|string|null)=>{const q=questions[aiIndex];const answer=override===undefined?answers[q.key]:override;if(answer===undefined){Alert.alert(en?'Choose an answer':'Hãy chọn câu trả lời',en?'Select an answer or skip this question.':'Chọn câu trả lời hoặc bỏ qua câu hỏi.');return}const next={...answers,[q.key]:answer};if(q.key==='symptom'&&(answer===null||answer==='none'))delete next.severity;setAnswers(next);const limit=next.symptom&&next.symptom!=='none'?7:6;const nextIndex=aiIndex+1>=limit?aiIndex:aiIndex+1;void saveHealthCheckInDraft(account, { answers: next, index: nextIndex, time });if(aiIndex+1>=limit)setMode('ai-review');else setAiIndex(aiIndex+1)};
   const startAI=()=>{if(!Object.keys(answers).length){setAnswers({});setAiIndex(0);setTime(clockNow());}setMode('ai')};
   const review = () => {
-    if (!value.trim()) { Alert.alert(en ? 'Enter a value' : 'Nhập giá trị', en ? 'Add a value before reviewing.' : 'Hãy nhập giá trị trước khi xem lại.'); return; }
-    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) { Alert.alert(en ? 'Check the time' : 'Kiểm tra thời điểm', en ? 'Use 24-hour HH:mm format.' : 'Nhập giờ theo định dạng 24 giờ HH:mm.'); return; }
-    const expectedUnit:Record<string,string>={'Blood pressure':'mmHg','Huyết áp':'mmHg','Heart rate':'bpm','Nhịp tim':'bpm','Weight':'kg','Cân nặng':'kg','Temperature':'°C','Nhiệt độ':'°C'};
-    if(expectedUnit[metric]!==unit){Alert.alert(en?'Check the unit':'Kiểm tra đơn vị',en?'Choose the unit that matches the measurement.':'Đơn vị chưa phù hợp với chỉ số đã chọn.');return}
-    const isPressure=metric==='Blood pressure'||metric==='Huyết áp';
-    if (isPressure && !/^\d+\s*\/\s*\d+$/.test(value)) { Alert.alert(en ? 'Check the value' : 'Kiểm tra giá trị', en ? 'Enter both values, for example 118 / 76.' : 'Nhập đủ hai số, ví dụ 118 / 76.'); return; }
-    if (!isPressure && !Number.isFinite(Number(value.replace(',', '.')))) { Alert.alert(en ? 'Check the value' : 'Kiểm tra giá trị', en ? 'Enter a valid number.' : 'Nhập một số hợp lệ.'); return; }
+    const validationError = validateHealthMeasurement(value, metric, unit, time);
+    if (validationError === 'empty-value') {
+      Alert.alert(en ? 'Enter a value' : 'Nhập giá trị', en ? 'Add a value before reviewing.' : 'Hãy nhập giá trị trước khi xem lại.');
+      return;
+    }
+    if (validationError === 'invalid-time') {
+      Alert.alert(en ? 'Check the time' : 'Kiểm tra thời điểm', en ? 'Use 24-hour HH:mm format.' : 'Nhập giờ theo định dạng 24 giờ HH:mm.');
+      return;
+    }
+    if (validationError === 'unit-mismatch') {
+      Alert.alert(en ? 'Check the unit' : 'Kiểm tra đơn vị', en ? 'Choose the unit that matches the measurement.' : 'Đơn vị chưa phù hợp với chỉ số đã chọn.');
+      return;
+    }
+    if (validationError === 'invalid-pressure') {
+      Alert.alert(en ? 'Check the value' : 'Kiểm tra giá trị', en ? 'Enter both values, for example 118 / 76.' : 'Nhập đủ hai số, ví dụ 118 / 76.');
+      return;
+    }
+    if (validationError === 'invalid-number') {
+      Alert.alert(en ? 'Check the value' : 'Kiểm tra giá trị', en ? 'Enter a valid number.' : 'Nhập một số hợp lệ.');
+      return;
+    }
     setMode('review');
   };
   const title = en ? 'Health' : (viewingSharedProfile ? 'Sức khỏe của mẹ' : 'Sức khỏe của tôi');
@@ -151,23 +192,25 @@ export default function HealthScreen() {
 const goBack=()=>{if(mode==='list')router.back();else if(mode==='profile')setMode('list');else if(mode==='analysis')setMode(analysisReturnMode);else if(mode==='choose')router.back();else if(mode==='ai-review')setMode('ai');else if(mode==='ai'){if(aiIndex>0)previousQuestion();else setMode('choose')}else if(mode==='measure'||mode==='feeling')setMode('choose');else if(mode==='edit')setMode('detail');else if(mode==='detail')setMode('list');else if(mode==='chart')setMode('list');else setMode(mode==='review'?'measure':'list')};
   const answerLabel=(key:string,raw:number|string|null|undefined)=>{if(raw===null||raw===undefined)return en?'Skipped':'Đã bỏ qua';const index=questions.findIndex(q=>q.key===key);if(index<0)return String(raw);if(key==='sleepHours')return String(raw)+' '+(en?'hours':'giờ');if(key==='activityMinutes')return String(raw)+' '+(en?'minutes':'phút');const optionIndex=questionValues[index].findIndex(value=>String(value)===String(raw));return optionIndex>=0?questions[index].options[optionIndex]:String(raw)};
   const answerLabels=(entry:Pick<Entry,'answers'>)=>{if(!entry.answers)return null;return questions.filter(q=>entry.answers?.[q.key]!==undefined&&(q.key!=='severity'||entry.answers?.symptom&&entry.answers.symptom!=='none')).map(q=><View key={q.key} style={s.answerRow}><Text style={s.answerQuestion}>{q.title}</Text><Text style={s.answerText}>{answerLabel(q.key,entry.answers?.[q.key])}</Text></View>)};
-  const chartTo=PROTOTYPE_DATE;
-  const chartStart=new Date(chartTo+'T12:00:00Z');
-  if(chartPeriod==='Ngày'){}else if(chartPeriod==='Tuần')chartStart.setUTCDate(chartStart.getUTCDate()-6);else if(chartPeriod==='Tháng')chartStart.setUTCDate(1);else if(chartPeriod==='Quý')chartStart.setUTCMonth(Math.floor(chartStart.getUTCMonth()/3)*3,1);else if(chartPeriod==='Năm')chartStart.setUTCMonth(0,1);
-  const chartFrom=chartStart.toISOString().slice(0,10);
-  const chartPeriodLabel=en?({'Ngày':'Day','Tuần':'Week','Tháng':'Month','Quý':'Quarter','Năm':'Year'} as Record<string,string>)[chartPeriod]:chartPeriod;
-  const chartRows=entries.filter(entry=>(entry.metric==='Huyết áp'||entry.metric==='Blood pressure')&&entry.date>=chartFrom&&entry.date<=chartTo&&/^\d+\s*\/\s*\d+$/.test(entry.value)).slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
-  const chartMinutes=Math.max(1,(Date.parse(chartTo)-Date.parse(chartFrom))/60000+1439);
-  const chartValues=chartRows.flatMap(entry=>entry.value.split('/').map(Number));
-  const chartLow=Math.floor(Math.min(50,...chartValues)/10)*10-10,chartHigh=Math.ceil(Math.max(140,...chartValues)/10)*10+10;
-  const chartY=(value:number)=>135-100*(value-chartLow)/(chartHigh-chartLow);
-  const chartPoints=chartRows.map(entry=>{const values=entry.value.split('/').map(Number);const [hours,mins]=entry.time.split(':').map(Number);const offset=(Date.parse(entry.date)-Date.parse(chartFrom))/60000+hours*60+mins;return {entry,x:45+250*offset/chartMinutes,values,top:chartY(values[0]),bottom:chartY(values[1])}});
-  const analysisFrom=dateOffset(PROTOTYPE_DATE,1-analysisPeriodDays);
-  const analysisEntries=entries.filter(entry=>entry.answers&&entry.date>=analysisFrom&&entry.date<=PROTOTYPE_DATE);
-  const analysisCoveredDays=new Set(analysisEntries.map(entry=>entry.date)).size;
-  const analysisAverage=(key:string)=>{const values=analysisEntries.map(entry=>Number(entry.answers?.[key])).filter(value=>Number.isFinite(value));return values.length?values.reduce((sum,value)=>sum+value,0)/values.length:null};
-  const analysisSymptomDays=new Set(analysisEntries.filter(entry=>entry.answers?.symptom&&entry.answers.symptom!=='none').map(entry=>entry.date)).size;
-  const analysisFatigueDays=new Set(analysisEntries.filter(entry=>entry.answers?.symptom==='fatigue').map(entry=>entry.date)).size;
+  const {
+    chartFrom,
+    chartTo,
+    chartRows,
+    chartLow,
+    chartHigh,
+    chartY,
+    chartPoints,
+  } = buildBloodPressureChart(entries, chartPeriod as 'Ngày' | 'Tuần' | 'Tháng' | 'Quý' | 'Năm', PROTOTYPE_DATE);
+  const chartPeriodLabel = en
+    ? ({ Ngày: 'Day', Tuần: 'Week', Tháng: 'Month', Quý: 'Quarter', Năm: 'Year' } as Record<string, string>)[chartPeriod]
+    : chartPeriod;
+  const {
+    analysisEntries,
+    analysisCoveredDays,
+    analysisAverage,
+    analysisSymptomDays,
+    analysisFatigueDays,
+  } = buildHealthAnalysis(entries, analysisPeriodDays, PROTOTYPE_DATE);
   return <ImageBackground source={require('../../assets/background-mint.png')} resizeMode="stretch" style={s.background}><SafeAreaView style={s.safe} edges={[]}><AppScreenHeader variant="standard"><Pressable onPress={goBack} style={s.backButton}><LineIcon name="chevron" size={20} color={green} style={{ transform: [{ rotate: "180deg" }] }} /></Pressable><Text style={s.head}>{modeTitle}</Text><Pressable accessibilityRole="button" onPress={()=>router.push('/help' as never)} style={s.help}><Text style={s.helpText}>?</Text></Pressable><LanguagePicker placement="home" /></AppScreenHeader>
   <View style={s.contextStrip}><Pressable accessibilityRole="button" onPress={()=>setMode('profile')} style={s.profileSwitch}><View style={{flex:1,minWidth:0}}><Text numberOfLines={1} style={s.profileName}>{profileName}</Text><Text numberOfLines={1} style={s.profileSubtitle}>{en?'Switch profile · '+actorName:'Đổi hồ sơ · '+actorName}</Text></View><LineIcon name="chevron" size={16} color={colors.textMuted} /></Pressable></View>
   <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
@@ -176,11 +219,14 @@ const goBack=()=>{if(mode==='list')router.back();else if(mode==='profile')setMod
       <Pressable onPress={startAI}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={s.gradientImage} style={s.gradientAction}><Text style={s.gradientActionText}>{en?'Start AI check-in':'Bắt đầu hỏi đáp'}</Text></ImageBackground></Pressable>
       <Pressable style={s.secondary} onPress={()=>selectMetric(en?'Blood pressure':'Huyết áp','mmHg')}><Text style={s.secondaryText}>{en?'Enter an existing measurement':'Nhập số đo đã có'}</Text></Pressable>
       <View style={s.sectionHeading}><Text style={s.section}>{en?'Recent health entries':'Các ghi nhận gần đây'}</Text></View>
-      {entries.length ? <View style={s.historyCard}>{(showAllEntries?entries:entries.slice(0,8)).map((e,index,visible) => <Pressable key={e.id} style={[s.historyRow,index===visible.length-1&&{borderBottomWidth:0}]} onPress={()=>{setSelectedEntry(e);setMode('detail')}}>
-        <View style={s.historyIcon}><LineIcon name="heart" size={20} color={colors.iconBrand} /></View>
-        <View style={{flex:1,minWidth:0}}><Text style={s.historyTitle}>{e.metric}</Text><Text style={s.historyMeta}>{e.date} · {e.time}</Text><Text style={s.historyMeta}>{e.answers?answerLabel('feeling',e.answers.feeling):e.value+(e.unit?' '+e.unit:'')}</Text></View><LineIcon name="chevron" size={15} color={colors.iconMuted} />
-      </Pressable>)}</View> : <AppCard variant="soft"><Text style={s.cardTitle}>{en?'No entries in this period':'Chưa có ghi nhận trong kỳ này'}</Text></AppCard>}
-      {entries.length>8&&<Pressable style={s.link} onPress={()=>setShowAllEntries(!showAllEntries)}><Text style={s.linkText}>{showAllEntries?(en?'Show less history':'Thu gọn lịch sử'):(en?'Show all '+entries.length+' records':'Xem tất cả '+entries.length+' ghi nhận')}</Text></Pressable>}
+      <HealthEntryHistory
+        entries={entries}
+        showAll={showAllEntries}
+        english={en}
+        answerLabel={answerLabel}
+        onToggle={() => setShowAllEntries(value => !value)}
+        onSelect={(entry) => { setSelectedEntry(entry); setMode('detail'); }}
+      />
       <Pressable style={s.secondary} onPress={()=>setMode('chart')}><Text style={s.secondaryText}>{en?'View basic chart':'Xem biểu đồ cơ bản'}</Text></Pressable>
       <Pressable onPress={() => router.push({ pathname: '/health-reports', params: { profileId: account, proxy: proxyEntry ? '1' : '0' } } as never)}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={s.gradientImage} style={[s.gradientAction,{marginTop:10}]}><Text style={s.gradientActionText}>{en?'AI analysis & reports':'Phân tích & báo cáo AI'}</Text></ImageBackground></Pressable>
     </>}
@@ -213,7 +259,18 @@ const goBack=()=>{if(mode==='list')router.back();else if(mode==='profile')setMod
       </AppCard>
       <Text style={s.disclaimer}>{en?'Sample questions branch based on your answers. You can skip any question.':'Câu hỏi mẫu có nhánh theo câu trả lời. Bạn có thể bỏ qua từng câu.'}</Text>
     </>}
-    {mode === 'ai' && <><View style={s.aiQuestionTop}><Image source={mascot} resizeMode="contain" style={s.aiMascot}/><View style={{flex:1}}><View style={s.progressPill}><View style={s.pillDot}/><Text style={s.progressText}>{en?`Question ${aiIndex+1} of ${answers.symptom&&answers.symptom!=='none'?7:6}`:`Câu ${aiIndex+1} / ${answers.symptom&&answers.symptom!=='none'?7:6}`}</Text></View><Text style={s.muted}>{en?'Sample questions branch based on your answers. You can skip any question.':'Câu hỏi mẫu có nhánh theo câu trả lời. Bạn có thể bỏ qua từng câu.'}</Text></View></View><View style={s.progressTrack}><View style={[s.progressFill,{width:`${(aiIndex+1)/(answers.symptom&&answers.symptom!=='none'?7:6)*100}%`}]}/></View><AppCard variant="soft"><Text style={s.aiQuestionTitle}>{questions[aiIndex].title}</Text>{aiIndex===6?<Text style={s.muted}>{en?'A follow-up about the symptom you selected.':'Câu hỏi thêm theo biểu hiện bạn vừa chọn.'}</Text>:null}{questions[aiIndex].options.map((option,optionIndex)=>{const optionValue=questionValues[aiIndex][optionIndex];return <Pressable key={String(optionValue)} style={[s.answerOption,optionIndex===0&&{marginTop:0},answers[questions[aiIndex].key]===optionValue&&s.answerOptionSelected]} onPress={()=>answerQuestion(optionValue)}><View style={[s.answerRadio,answers[questions[aiIndex].key]===optionValue&&s.answerRadioSelected]}>{answers[questions[aiIndex].key]===optionValue?<View style={s.answerRadioDot}/>:null}</View><Text style={[s.answerOptionText,answers[questions[aiIndex].key]===optionValue&&s.answerOptionTextSelected]}>{option}</Text></Pressable>})}<Pressable style={s.primary} onPress={()=>continueQuestion()}><Text style={s.primaryText}>{en?(aiIndex+1>=(answers.symptom&&answers.symptom!=='none'?7:6)?'Review answers':'Next question'):(aiIndex+1>=(answers.symptom&&answers.symptom!=='none'?7:6)?'Xem lại câu trả lời':'Câu tiếp theo')}</Text></Pressable><Pressable style={s.ghostAction} onPress={()=>continueQuestion(null)}><Text style={s.ghostActionText}>{en?'Skip this question':'Bỏ qua câu này'}</Text></Pressable>{aiIndex>0&&<Pressable style={s.secondary} onPress={previousQuestion}><Text style={s.secondaryText}>{en?'Previous question':'Câu trước'}</Text></Pressable>}</AppCard></>}
+    {mode === 'ai' && <HealthCheckInQuestionCard
+       question={questions[aiIndex]}
+       questionIndex={aiIndex}
+       questionCount={answers.symptom && answers.symptom !== 'none' ? 7 : 6}
+       answerValue={answers[questions[aiIndex].key]}
+       optionValues={questionValues[aiIndex]}
+       english={en}
+       onAnswer={answerQuestion}
+       onContinue={() => continueQuestion()}
+       onSkip={() => continueQuestion(null)}
+       onPrevious={previousQuestion}
+     />}
     {mode === 'feeling' && <><Text style={s.muted}>{en?'Choose the closest description.':'Chọn mô tả gần với bạn nhất.'}</Text>{(en?['Doing okay','A little tired','Need to rest']:['Bình thường','Hơi mệt','Cần nghỉ ngơi']).map((x,i)=><Pressable key={x} style={s.card} onPress={() => {setValue(x);setMetric(en?'How I feel':'Cảm nhận');setUnit('');setSource(en?'Self reported':'Tự báo');setMode('review')}}><Text style={s.cardTitle}>{x}</Text></Pressable>)}</>}
     {mode === 'measure' && <AppCard variant="soft">
       <Text style={s.fieldLabel}>{en?'Measurement':'Chỉ số'}</Text>
@@ -237,24 +294,22 @@ const goBack=()=>{if(mode==='list')router.back();else if(mode==='profile')setMod
       </Modal>}
     {mode === 'review' && <AppCard variant="soft"><Text style={s.cardTitle}>{en?'Data for':'Dữ liệu của'} {user?.fullName || 'Ngọc Mai'}</Text><View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Type':'Loại'}</Text><Text style={s.answerText}>{metric}</Text></View><View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Value':'Giá trị'}</Text><Text style={s.answerText}>{value} {unit}</Text></View><View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Time':'Thời điểm'}</Text><Text style={s.answerText}>{formatTime(time)}</Text></View><View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Source':'Nguồn'}</Text><Text style={s.answerText}>{source}</Text></View><View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Operator':'Người thao tác'}</Text><Text style={s.answerText}>{user?.fullName || user?.email || '—'}</Text></View><Pressable style={s.primary} onPress={() => void save()}><Text style={s.primaryText}>{en?'Confirm save':'Xác nhận lưu'}</Text></Pressable><Pressable style={s.secondary} onPress={()=>setMode('measure')}><Text style={s.secondaryText}>{en?'Back':'Quay lại'}</Text></Pressable></AppCard>}
     {mode === 'ai-review' && <AppCard variant="soft"><Text style={s.cardTitle}>{en?'Review your answers':'Xem lại câu trả lời'}</Text>{answerLabels({answers})}<Text style={s.fieldLabel}>{en?'Check-in time':'Thời điểm ghi nhận'}</Text><TextInput value={time} onChangeText={setTime} style={s.input} placeholder="20:45"/><Pressable style={s.primary} onPress={()=>void saveAI()}><Text style={s.primaryText}>{en?'Confirm and save answers':'Xác nhận lưu câu trả lời'}</Text></Pressable><Pressable style={s.secondary} onPress={()=>{setAiIndex(0);setMode('ai')}}><Text style={s.secondaryText}>{en?'Edit answers':'Chỉnh lại câu trả lời'}</Text></Pressable></AppCard>}
-    {mode === 'detail'&&selectedEntry&&(selectedEntry.answers ? <AppCard variant="soft">
-      <Text style={s.cardTitle}>{en?'AI health check-in':'AI hỏi thăm sức khỏe'}</Text>
-      <View style={s.recordBadge}><View style={s.pillDot}/><Text style={s.recordBadgeText}>{selectedEntry.sample?(en?'AI simulation · Sample data':'AI mô phỏng · Dữ liệu mẫu'):(en?`Answered ${Object.values(selectedEntry.answers).filter(answer=>answer!==null).length} questions`:`Đã trả lời ${Object.values(selectedEntry.answers).filter(answer=>answer!==null).length} câu`)}</Text></View>
-      <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Record ID':'Mã bản ghi'}</Text><Text style={s.answerText}>{selectedEntry.id}</Text></View>
-      <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Date and time':'Ngày và giờ'}</Text><Text style={s.answerText}>{formatDateDisplay(selectedEntry.date)} · {selectedEntry.time}</Text></View>
-      {answerLabels(selectedEntry)}
-      <Pressable style={s.secondary} onPress={()=>setMode('list')}><Text style={s.secondaryText}>{en?'Health history':'Lịch sử sức khỏe'}</Text></Pressable>
-    </AppCard> : <AppCard variant="soft">
-      <Text style={s.cardTitle}>{selectedEntry.metric}</Text>
-      <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Value':'Giá trị'}</Text><Text style={s.answerText}>{selectedEntry.value} {selectedEntry.unit}</Text></View>
-      <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Time':'Thời điểm'}</Text><Text style={s.answerText}>{selectedEntry.date} · {selectedEntry.time}</Text></View>
-      <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Source':'Nguồn'}</Text><Text style={s.answerText}>{selectedEntry.source}</Text></View>
-      <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Author':'Tác giả'}</Text><Text style={s.answerText}>{selectedEntry.actor}</Text></View>
-      <View style={s.answerRow}><Text style={s.answerQuestion}>{en?'Version':'Phiên bản'}</Text><Text style={s.answerText}>v{selectedEntry.version}</Text></View>
-      {selectedEntry.previous?<><Text style={s.section}>{en?'Previous version':'Bản trước'}</Text><Text style={s.muted}>{selectedEntry.previous.value} · {selectedEntry.previous.time} · {selectedEntry.reason}</Text></>:null}
-      <Pressable style={s.primary} onPress={()=>{setEditValue(selectedEntry.value);setEditTime(selectedEntry.time);setEditReason('Nhập nhầm giá trị');setMode('edit')}}><Text style={s.primaryText}>{en?'Amend record':'Hiệu chỉnh dữ liệu'}</Text></Pressable>
-      <Pressable style={s.secondary} onPress={()=>setMode('chart')}><Text style={s.secondaryText}>{en?'View chart':'Về biểu đồ'}</Text></Pressable>
-    </AppCard>)}
+    {mode === 'detail' && selectedEntry && (
+      <HealthEntryDetailCard
+        entry={selectedEntry}
+        english={en}
+        formattedDate={formatDateDisplay(selectedEntry.date)}
+        answerLabels={answerLabels(selectedEntry)}
+        onBackToHistory={() => setMode('list')}
+        onAmend={() => {
+          setEditValue(selectedEntry.value);
+          setEditTime(selectedEntry.time);
+          setEditReason('Nhập nhầm giá trị');
+          setMode('edit');
+        }}
+        onViewChart={() => setMode('chart')}
+      />
+    )}
     {mode==='edit'&&selectedEntry&&<AppCard variant="soft"><Text style={s.cardTitle}>{en?'Before and after':'Dữ liệu trước / sau'}</Text><Text style={s.muted}>{en?'The original remains in the history.':'Bản gốc vẫn được giữ trong lịch sử.'}</Text><Text style={s.fieldLabel}>{en?'New value':'Giá trị mới'}</Text><TextInput value={editValue} onChangeText={setEditValue} style={s.input}/><Text style={s.fieldLabel}>{en?'Measurement time':'Thời điểm đo'}</Text><TextInput value={editTime} onChangeText={setEditTime} style={s.input}/><Text style={s.fieldLabel}>{en?'Reason':'Lý do sửa'}</Text><TextInput value={editReason} onChangeText={setEditReason} style={s.input}/><Pressable style={s.primary} onPress={()=>void saveEdit()}><Text style={s.primaryText}>{en?'Save amendment':'Lưu hiệu chỉnh'}</Text></Pressable></AppCard>}
     {mode==='chart'&&<>
       <AppCard variant="soft">
@@ -348,13 +403,10 @@ profileOption:{minHeight:48,justifyContent:'center',paddingVertical:12,borderBot
 contextStrip:{minHeight:44,marginHorizontal:19,marginBottom:4,justifyContent:'center'},
 contextText:{fontSize:12,lineHeight:18,color:colors.textMuted,fontFamily:'LatoRegular'},
 sectionHeading:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginTop:20,marginBottom:12},
-historyCard:{backgroundColor:'#fff',borderRadius:23,borderWidth:1,borderColor:colors.borderCard,padding:18,marginBottom:14,shadowColor:colors.shadowColor,shadowOpacity:0.05,shadowRadius:18,shadowOffset:{width:0,height:4},elevation:1},
-historyRow:{minHeight:55,flexDirection:'row',alignItems:'center',gap:12,paddingVertical:13,borderBottomWidth:1,borderBottomColor:colors.borderSoft},
 historyIcon:{width:40,height:40,borderRadius:14,backgroundColor:colors.surfaceMint,alignItems:'center',justifyContent:'center'},
 plusMark:{width:20,height:20,alignItems:'center',justifyContent:'center'},
 plusHorizontal:{position:'absolute',width:16,height:2,borderRadius:2,backgroundColor:colors.iconBrand},
 plusVertical:{position:'absolute',width:2,height:16,borderRadius:2,backgroundColor:colors.iconBrand},
-historyMeta:{fontSize:14,color:colors.textMuted,fontFamily:'LatoRegular',marginTop:3},
 historyAction:{backgroundColor:'transparent',borderRadius:0,borderWidth:0,paddingHorizontal:0,paddingVertical:13,marginTop:0,marginBottom:0,flexDirection:'row',alignItems:'center',gap:12},
 background:{flex:1},
 safe:{flex:1,backgroundColor:'transparent'},
@@ -368,8 +420,6 @@ mascot:{width:74,height:78},
 heroCopy:{flex:1,minWidth:0},
 heroTitle:{fontSize:18,lineHeight:25,fontFamily:'LatoBold',color:colors.textHeading,marginBottom:4},
 heroCaption:{fontSize:16,lineHeight:25,color:colors.textMuted,fontFamily:'LatoRegular'},
-aiQuestionTop:{flexDirection:'row',alignItems:'center',gap:12,marginTop:4,marginBottom:12},
-aiMascot:{width:58,height:64},
 muted:{fontSize:14,lineHeight:22,color:colors.textMuted,fontFamily:'LatoRegular',marginTop:5},
 gradientAction:{minHeight:48,borderRadius:15,alignItems:'center',justifyContent:'center',paddingHorizontal:14,marginTop:10,marginBottom:0,overflow:'hidden'},
 gradientImage:{borderRadius:15},
@@ -378,7 +428,6 @@ primary:{minHeight:48,backgroundColor:colors.brand,borderRadius:15,alignItems:'c
 primaryText:{color:'#fff',fontSize:16,lineHeight:23,fontFamily:'LatoBold'},
 section:{fontSize:16,color:colors.textSection,fontFamily:'LatoBold',marginTop:0,marginBottom:0},
 cardTitle:{fontSize:18,lineHeight:25,fontFamily:'LatoBold',color:colors.textHeading},
-historyTitle:{fontSize:16,lineHeight:24,fontFamily:'LatoBold',color:colors.textHeading},
 rowTitle:{fontSize:16,lineHeight:24,fontFamily:'LatoBold',color:colors.textHeading},
 rowSubtitle:{fontSize:14,lineHeight:22,color:colors.textMuted,fontFamily:'LatoRegular',marginTop:4},
 time:{fontSize:14,color:colors.textMuted},
@@ -393,23 +442,9 @@ selectOptionSelected:{backgroundColor:'#E5F5EE'},
 input:{height:47,borderWidth:1,borderColor:colors.fieldBorder,backgroundColor:'#fff',borderRadius:13,paddingHorizontal:13,fontSize:16,color:colors.textHeading,fontFamily:'LatoRegular'},
 secondary:{minHeight:48,borderWidth:1,borderColor:colors.fieldBorder,backgroundColor:colors.surfaceSoft,borderRadius:15,justifyContent:'center',alignItems:'center',paddingHorizontal:14,marginTop:10,marginBottom:0},
 secondaryText:{fontSize:16,lineHeight:23,color:'#285E4C',fontFamily:'LatoBold'},
-link:{alignItems:'center',padding:10},
-linkText:{fontSize:16,lineHeight:23,color:colors.brandDark,fontFamily:'LatoRegular'},
 ghostAction:{minHeight:40,alignItems:'center',justifyContent:'center',paddingHorizontal:9,paddingVertical:9},
 ghostActionText:{fontSize:16,lineHeight:23,color:colors.brandDark,fontFamily:'LatoRegular'},
-progressPill:{alignSelf:'flex-start',flexDirection:'row',alignItems:'center',gap:5,paddingHorizontal:9,paddingVertical:5,borderRadius:20,backgroundColor:colors.surfaceSuccess},
 pillDot:{width:6,height:6,borderRadius:3,backgroundColor:'#126747'},
-progressText:{fontSize:12,lineHeight:18,color:'#126747',fontFamily:'LatoBold'},
-progressTrack:{height:7,backgroundColor:'#D8EEE6',borderRadius:5,overflow:'hidden',marginTop:12,marginBottom:20},
-progressFill:{height:7,backgroundColor:'#168775',borderRadius:5},
-aiQuestionTitle:{fontSize:20,lineHeight:29,fontFamily:'LatoBold',color:colors.textHeading,marginBottom:18},
-answerOption:{minHeight:50,padding:12,borderWidth:1,borderColor:'#B9D7CD',borderRadius:13,marginTop:10,flexDirection:'row',alignItems:'center',gap:10,backgroundColor:'#FFFFFF'},
-answerOptionSelected:{backgroundColor:'#E1F5EB',borderColor:'#14775E',borderWidth:2},
-answerRadio:{width:20,height:20,borderRadius:10,borderWidth:2,borderColor:'#B9D7CD',alignItems:'center',justifyContent:'center',flexShrink:0},
-answerRadioSelected:{borderColor:'#14775E'},
-answerRadioDot:{width:10,height:10,borderRadius:5,backgroundColor:'#14775E'},
-answerOptionText:{flex:1,fontSize:16,lineHeight:23,color:'#284E40'},
-answerOptionTextSelected:{color:'#14775E',fontFamily:'LatoBold'},
 disclaimer:{fontSize:14,lineHeight:22,color:colors.textMuted,fontFamily:'LatoRegular',marginTop:9,marginBottom:9},
 answerRow:{flexDirection:'row',alignItems:'flex-start',justifyContent:'space-between',gap:12,paddingVertical:9,borderBottomWidth:1,borderBottomColor:colors.borderDivider},
 answerQuestion:{flex:1,minWidth:0,fontSize:14,lineHeight:21,color:colors.textMuted,fontFamily:'LatoRegular'},

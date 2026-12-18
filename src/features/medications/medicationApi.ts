@@ -1,6 +1,7 @@
-import * as SecureStore from 'expo-secure-store';
+import { deleteStoredValue, readStoredValue, writeStoredValue } from '../../utils/secureStorage';
 import * as Crypto from 'expo-crypto';
-import { apiClient } from '../../services/apiClient';
+import { ApiClientError, apiClient } from '../../services/apiClient';
+import { enqueuePendingOperation } from './pendingOperations';
 
 export type Recurrence = {
   type: 'DAILY' | 'WEEKDAYS' | 'ONE_TIME';
@@ -64,17 +65,41 @@ function hashKey(value: string) {
   }).join('');
 }
 
+export class PendingOperationQueuedError extends Error {
+  readonly code = 'PENDING_SYNC';
+  constructor() {
+    super('Thao tác đã được lưu an toàn trên thiết bị và đang chờ đồng bộ.');
+    this.name = 'PendingOperationQueuedError';
+  }
+}
+
+function isRetryableWriteFailure(error: unknown): boolean {
+  if (!(error instanceof ApiClientError)) return false;
+  return error.code === 'NETWORK_ERROR'
+    || error.code === 'TIMEOUT_ERROR'
+    || (typeof error.httpStatus === 'number' && error.httpStatus >= 500);
+}
+
 /**
- * Persist an idempotency key per exact write payload. If a request times out,
- * the same payload reuses the same key on the next attempt, including after restart.
+ * Persists an idempotency key per exact write payload. Transient failures are
+ * stored in the account-scoped queue and replayed with the same key.
  */
-async function writeWithIdempotency<T>(path: string, method: 'POST' | 'PATCH', body: unknown): Promise<T> {
-  const fingerprint = hashKey(`${method}:${path}:${JSON.stringify(body)}`);
+async function writeWithIdempotency<T>(
+  accountId: string,
+  path: string,
+  method: 'POST' | 'PATCH',
+  body: unknown,
+): Promise<T> {
+  const normalizedAccountId = accountId.trim();
+  if (!normalizedAccountId) {
+    throw new Error('Thiếu Account ID. Không thể lưu thao tác chờ đồng bộ cho tài khoản.');
+  }
+  const fingerprint = hashKey(`${normalizedAccountId}:${method}:${path}:${JSON.stringify(body)}`);
   const storageKey = `HM_IDEMPOTENCY_${fingerprint}`;
-  let idempotencyKey = await SecureStore.getItemAsync(storageKey);
+  let idempotencyKey = await readStoredValue(storageKey);
   if (!idempotencyKey) {
     idempotencyKey = createUuidV4();
-    await SecureStore.setItemAsync(storageKey, idempotencyKey);
+    await writeStoredValue(storageKey, idempotencyKey);
   }
 
   try {
@@ -84,17 +109,35 @@ async function writeWithIdempotency<T>(path: string, method: 'POST' | 'PATCH', b
       requiresAuth: true,
       headers: { 'Idempotency-Key': idempotencyKey },
     });
-    await SecureStore.deleteItemAsync(storageKey).catch(() => undefined);
+    await deleteStoredValue(storageKey).catch(() => undefined);
     return result;
   } catch (error) {
+    if (isRetryableWriteFailure(error) && normalizedAccountId) {
+      try {
+        await enqueuePendingOperation({
+          id: idempotencyKey,
+          accountId: normalizedAccountId,
+          path,
+          method,
+          body,
+          createdAt: new Date().toISOString(),
+          state: 'pending',
+          idempotencyStorageKey: storageKey,
+        });
+      } catch {
+        // Do not report a queued operation unless the queue was persisted.
+        throw error;
+      }
+      throw new PendingOperationQueuedError();
+    }
+
     const status = error && typeof error === 'object' && 'httpStatus' in error
       ? Number((error as { httpStatus?: number }).httpStatus)
       : undefined;
-    // Keep the key for network/timeout/5xx outcomes because the server may
-    // already have committed the operation. A definitive 4xx can be retried
-    // with a corrected payload and therefore a new fingerprint.
+    // Keep the key for ambiguous network/timeout/5xx outcomes. A definitive
+    // client error can be corrected and submitted with a new idempotency key.
     if (status && status >= 400 && status < 500 && status !== 429) {
-      await SecureStore.deleteItemAsync(storageKey).catch(() => undefined);
+      await deleteStoredValue(storageKey).catch(() => undefined);
     }
     throw error;
   }
@@ -109,15 +152,6 @@ function profilePath(profileId: string) {
 }
 
 export const isMedicationMockModeActive = () => false;
-export function clearPendingWriteKeys() {
-  // Idempotency keys are intentionally retained until the matching write succeeds
-  // or the backend returns a definitive client error.
-}
-
-export class PendingOperationQueuedError extends Error {
-  readonly code = 'PENDING_SYNC';
-  constructor() { super('Không thể kết nối máy chủ để đồng bộ lịch thuốc.'); }
-}
 
 export const medicationApi = {
   async list(profileId: string, status?: 'ACTIVE' | 'STOPPED', page = 1, limit = 20): Promise<ScheduleList> {
@@ -133,22 +167,24 @@ export const medicationApi = {
     );
   },
 
-  async create(profileId: string, input: SaveScheduleInput): Promise<MedicationOperationResult> {
-    return writeWithIdempotency<MedicationOperationResult>(profilePath(profileId), 'POST', input);
+  async create(accountId: string, profileId: string, input: SaveScheduleInput): Promise<MedicationOperationResult> {
+    return writeWithIdempotency(accountId, profilePath(profileId), 'POST', input);
   },
 
-  async update(profileId: string, scheduleId: string, version: number, input: SaveScheduleInput): Promise<MedicationOperationResult> {
+  async update(accountId: string, profileId: string, scheduleId: string, version: number, input: SaveScheduleInput): Promise<MedicationOperationResult> {
     const body = { expected_version: version, ...input };
-    return writeWithIdempotency<MedicationOperationResult>(
+    return writeWithIdempotency(
+      accountId,
       `${profilePath(profileId)}/${encodeURIComponent(scheduleId)}`,
       'PATCH',
       body,
     );
   },
 
-  async stop(profileId: string, scheduleId: string, version: number): Promise<MedicationOperationResult> {
+  async stop(accountId: string, profileId: string, scheduleId: string, version: number): Promise<MedicationOperationResult> {
     const body = { expected_version: version };
-    return writeWithIdempotency<MedicationOperationResult>(
+    return writeWithIdempotency(
+      accountId,
       `${profilePath(profileId)}/${encodeURIComponent(scheduleId)}/stop`,
       'POST',
       body,

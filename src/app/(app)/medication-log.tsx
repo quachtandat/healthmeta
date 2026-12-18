@@ -3,16 +3,19 @@ import { AppScreenHeader } from '../../components/AppScreenHeader';
 import { useCallback, useMemo, useState } from 'react';
 import { AppProfileStrip } from '../../components/AppProfileStrip';
 import { formatDateDisplay } from '../../utils/dateFormat';
-import * as SecureStore from 'expo-secure-store';
+import { getCurrentTimeInVietnam, getTodayInVietnam } from '../../utils/vietnamDateTime';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, Alert, ImageBackground, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LineIcon } from '../../components/LineIcon';
 import { useAuthStore } from '../../features/auth/stores/authStore';
-import { medicationApi, isMedicationMockModeActive, type MedicationSchedule } from '../../features/medications/medicationApi';
+import { medicationApi, type MedicationSchedule } from '../../features/medications/medicationApi';
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
+import { getFamilyPermissions } from '../../features/family/services/familyPermissions';
 import type { HistoryEvent, MedicationReceipt } from '../../features/medication-log/types/medicationLogTypes';
+import { appendMedicationReceiptEvent, createMedicationReceiptEvent } from '../../features/medication-log/services/medicationReceiptService';
+import { loadMedicationReceipts, saveMedicationReceipts } from '../../features/medication-log/services/medicationReceiptStorage';
 import { MedicationDoseDetailScreen } from '../../features/medication-log/screens/MedicationDoseDetailScreen';
 import { MedicationHistoryScreen } from '../../features/medication-log/screens/MedicationHistoryScreen';
 import { MedicationAmendmentScreen } from '../../features/medication-log/screens/MedicationAmendmentScreen';
@@ -21,28 +24,6 @@ import { MedicationReviewSheet } from '../../features/medication-log/components/
 type Stage = 'detail' | 'history' | 'amend' | 'empty' | 'denied';
 const ink = colors.textHeading;
 const green = colors.brand;
-const storageKey = (id: string) => `HEALMATA_MEDICATION_RECEIPTS_${id}`;
-const dateKey = () => {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Ho_Chi_Minh',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(new Date());
-  const value = (type: string) => parts.find((part) => part.type === type)?.value ?? '';
-  return `${value('year')}-${value('month')}-${value('day')}`;
-};
-const clockNow = () => {
-  const parts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Asia/Ho_Chi_Minh',
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-  }).formatToParts(new Date());
-  const value = (type: string) => parts.find((part) => part.type === type)?.value ?? '00';
-  return `${value('hour')}:${value('minute')}`;
-};
-
 const displayTime = (value: string) => {
   const [hourText, minute] = value.split(':');
   const hour = Number(hourText);
@@ -75,8 +56,8 @@ export default function MedicationLogScreen() {
   const [showConfirm, setShowConfirm] = useState(false);
   const [showAmendReview, setShowAmendReview] = useState(false);
   const [canRead, setCanRead] = useState(!isCaregiver); const [canWrite, setCanWrite] = useState(!isCaregiver); const [canEdit, setCanEdit] = useState(!isCaregiver); const [canViewSchedule, setCanViewSchedule] = useState(!isCaregiver);
-  const [reportedAt, setReportedAt] = useState(clockNow());
-  const [proposedTime, setProposedTime] = useState(clockNow());
+  const [reportedAt, setReportedAt] = useState(getCurrentTimeInVietnam());
+  const [proposedTime, setProposedTime] = useState(getCurrentTimeInVietnam());
   const [proposedStatus, setProposedStatus] = useState<'taken' | 'not-taken'>('taken');
   const [reason, setReason] = useState(en ? 'Corrected an incorrectly entered time' : 'Sửa thời điểm nhập nhầm');
 
@@ -87,30 +68,27 @@ export default function MedicationLogScreen() {
     try {
       let readAllowed = true, writeAllowed = true, editAllowed = true, scheduleAllowed = true;
       if (isCaregiver) {
-        const rawInvite = await SecureStore.getItemAsync('HEALMATA_FAMILY_SHARED_INVITE');
-        const invite = rawInvite ? JSON.parse(rawInvite) as { status?: string; scopes?: string[] } : null;
-        const scopes = (invite?.scopes || []).map(scope => scope.toLocaleLowerCase());
-        const has = (...terms: string[]) => scopes.some(scope => terms.some(term => scope.includes(term)));
-        readAllowed = invite?.status === 'active' && has('ghi nhận thuốc', 'medication records');
-        writeAllowed = readAllowed && has('nhập hộ', 'on your behalf');
-        editAllowed = readAllowed && has('hiệu chỉnh', 'amend');
-        scheduleAllowed = invite?.status === 'active' && has('lịch thuốc', 'medication schedules');
+        const permissions = await getFamilyPermissions();
+        readAllowed = permissions.medicationRecords.read;
+        writeAllowed = permissions.medicationRecords.write;
+        editAllowed = permissions.medicationRecords.edit;
+        scheduleAllowed = permissions.medicationSchedules.read;
       }
       setCanRead(readAllowed); setCanWrite(writeAllowed); setCanEdit(editAllowed); setCanViewSchedule(scheduleAllowed);
       if (!readAllowed) {
         setSelected(null); setReceipts([]); setStage('denied');
         return;
       }
-      const [list, raw] = await Promise.all([
+      const [list, loadedReceipts] = await Promise.all([
         medicationApi.list(account),
-        SecureStore.getItemAsync(storageKey(account)),
+        loadMedicationReceipts(account),
       ]);
       const requestedSchedule = requestedScheduleId
         ? list.items.find((item) => item.schedule_id === requestedScheduleId) ?? null
         : null;
       const activeSchedule = requestedScheduleId ? requestedSchedule : (list.items.find((item) => item.status === 'ACTIVE') ?? null);
       setSelected(activeSchedule);
-      setReceipts(raw ? JSON.parse(raw) as MedicationReceipt[] : []);
+      setReceipts(loadedReceipts);
       setStage(activeSchedule ? (requestedView === 'history' ? 'history' : 'detail') : 'empty');
       if (requestedScheduleId && !requestedSchedule) setError(en ? 'The selected medication schedule could not be found.' : 'Không tìm thấy lịch thuốc được chọn.');
     } catch (cause) {
@@ -123,14 +101,14 @@ export default function MedicationLogScreen() {
   useFocusEffect(useCallback(() => { void load(); }, [load]));
 
   const receipt = useMemo(
-    () => receipts.find((item) => item.scheduleId === selected?.schedule_id && item.date === dateKey()),
+    () => receipts.find((item) => item.scheduleId === selected?.schedule_id && item.date === getTodayInVietnam()),
     [receipts, selected],
   );
   const events = receipt?.events ?? [];
   const latest: HistoryEvent | undefined = events[events.length - 1];
 
   const saveReceipts = async (next: MedicationReceipt[]) => {
-    await SecureStore.setItemAsync(storageKey(account), JSON.stringify(next));
+    await saveMedicationReceipts(account, next);
     setReceipts(next);
   };
 
@@ -139,16 +117,16 @@ export default function MedicationLogScreen() {
     if (!canWrite) { Alert.alert(en ? 'Permission required' : 'Chưa được cấp quyền', en ? 'You cannot enter a dose for this profile.' : 'Bạn chưa được cấp quyền ghi nhận thuốc hộ.'); return; }
     setBusy(true);
     try {
-      const current = receipts.find((item) => item.scheduleId === selected.schedule_id && item.date === dateKey())
-        ?? { scheduleId: selected.schedule_id, date: dateKey(), events: [] };
-      const event: HistoryEvent = {
-        id: `evt-${Date.now()}`, type: 'confirmed', time: reportedAt, status: 'taken',
-        createdAt: new Date().toISOString(), actor,
-      };
-      const next = [
-        ...receipts.filter((item) => !(item.scheduleId === current.scheduleId && item.date === current.date)),
-        { ...current, events: [...current.events, event] },
-      ];
+      const today = getTodayInVietnam();
+      const event = createMedicationReceiptEvent({
+        id: `evt-${Date.now()}`,
+        type: 'confirmed',
+        time: reportedAt,
+        status: 'taken',
+        createdAt: new Date().toISOString(),
+        actor,
+      });
+      const next = appendMedicationReceiptEvent(receipts, selected.schedule_id, today, event);
       await saveReceipts(next);
       setShowConfirm(false);
       setStage('detail');
@@ -161,7 +139,7 @@ export default function MedicationLogScreen() {
 
   const openConfirmation = () => {
     if (!canWrite) return;
-    setReportedAt(clockNow());
+    setReportedAt(getCurrentTimeInVietnam());
     setShowConfirm(true);
   };
 
@@ -177,16 +155,17 @@ export default function MedicationLogScreen() {
     if (!selected) return;
     setBusy(true);
     try {
-      const current = receipts.find((item) => item.scheduleId === selected.schedule_id && item.date === dateKey())
-        ?? { scheduleId: selected.schedule_id, date: dateKey(), events: [] };
-      const event: HistoryEvent = {
-        id: `evt-${Date.now()}`, type: 'amended', time: proposedTime, status: proposedStatus,
-        reason: reason.trim(), createdAt: new Date().toISOString(), actor,
-      };
-      const next = [
-        ...receipts.filter((item) => !(item.scheduleId === current.scheduleId && item.date === current.date)),
-        { ...current, events: [...current.events, event] },
-      ];
+      const today = getTodayInVietnam();
+      const event = createMedicationReceiptEvent({
+        id: `evt-${Date.now()}`,
+        type: 'amended',
+        time: proposedTime,
+        status: proposedStatus,
+        reason: reason.trim(),
+        createdAt: new Date().toISOString(),
+        actor,
+      });
+      const next = appendMedicationReceiptEvent(receipts, selected.schedule_id, today, event);
       await saveReceipts(next);
       setShowAmendReview(false);
       setStage('history');
@@ -237,7 +216,7 @@ export default function MedicationLogScreen() {
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
       {stage === 'detail' && selected ? <MedicationDoseDetailScreen
-        schedule={selected} latest={latest} en={en} date={dateKey()} actor={actor} profileName={profileName}
+        schedule={selected} latest={latest} en={en} actor={actor} profileName={profileName}
         canWrite={canWrite} canEdit={canEdit} canViewSchedule={canViewSchedule}
         saveState={en ? 'Received by system' : 'Đã được hệ thống nhận'}
         onConfirm={openConfirmation}
@@ -245,7 +224,7 @@ export default function MedicationLogScreen() {
         onSchedule={() => router.push(`/medications?profileId=${account}`)}
       /> : null}
       {stage === 'history' && selected ? <MedicationHistoryScreen
-        schedule={selected} events={events} en={en} date={formatDateDisplay(dateKey())} canEdit={canEdit} onAmend={openAmendment} onDoseDetail={() => { setDoseDetailReturnToHistory(true); setStage('detail'); }}
+        schedule={selected} events={events} en={en} date={formatDateDisplay(getTodayInVietnam())} canEdit={canEdit} onAmend={openAmendment} onDoseDetail={() => { setDoseDetailReturnToHistory(true); setStage('detail'); }}
       /> : null}
       {stage === 'amend' ? <MedicationAmendmentScreen
         en={en} time={proposedTime} status={proposedStatus} reason={reason}

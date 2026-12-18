@@ -1,10 +1,9 @@
 import { clearAuthFlowDraft } from './authFlowDraft';
-import { clearAllPendingOperations } from '../../medications/pendingOperations';
-import { clearPendingWriteKeys } from '../../medications/medicationApi';
+import { discardPendingOperations } from '../../medications/pendingOperations';
 
 /** Clears account-scoped transient data before another session can use it. */
-export async function clearAccountDataCache() {
+export async function clearAccountDataCache(accountId?: string) {
   clearAuthFlowDraft();
-  clearPendingWriteKeys();
-  await clearAllPendingOperations();
+  // Do not discard queued operations belonging to other accounts on this device.
+  if (accountId) await discardPendingOperations(accountId);
 }

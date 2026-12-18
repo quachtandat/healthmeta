@@ -7,6 +7,7 @@ import { LineIcon } from '../../../components/LineIcon';
 import { AppBottomNavigation } from '../../../components/AppBottomNavigation';
 import { AppProfileStrip } from '../../../components/AppProfileStrip';
 import { useLanguage } from '../../../i18n/LanguageProvider';
+import { getHelpTopics } from '../../support/helpTopics';
 
 
 type HelpRowIconKind = 'help' | 'file' | 'shield';
@@ -34,11 +35,7 @@ function HelpRowIcon({ icon }: { icon: HelpRowIconKind }) {
 export function HelpScreen() {
   const { language } = useLanguage();
   const isEnglish = language === 'en';
-  const helpItems = [
-    { icon: 'help' as const, title: isEnglish ? 'Send feedback' : 'Gửi phản ánh', subtitle: isEnglish ? 'Choose an issue and follow it in the app' : 'Chọn vấn đề và theo dõi trong app' },
-    { icon: 'file' as const, title: isEnglish ? 'My requests' : 'Yêu cầu của tôi', subtitle: isEnglish ? 'View updates and add information' : 'Xem cập nhật và bổ sung thông tin' },
-    { icon: 'shield' as const, title: isEnglish ? 'Data and privacy' : 'Dữ liệu và riêng tư', subtitle: isEnglish ? 'Export data or request deletion' : 'Xuất dữ liệu hoặc yêu cầu xóa' },
-  ];
+  const helpItems = getHelpTopics(isEnglish);
 
   return (
     <View style={styles.background}>
@@ -61,7 +58,7 @@ export function HelpScreen() {
                 <View style={styles.iconBox}><HelpRowIcon icon={item.icon} /></View>
                 <View style={styles.rowContent}>
                   <Text style={styles.rowTitle}>{item.title}</Text>
-                  <Text style={styles.rowSubtitle}>{item.subtitle}</Text>
+                  <Text style={styles.rowSubtitle}>{item.description}</Text>
                 </View>
                 <LineIcon name="chevron" size={16} color="#8A9B93" />
               </View>

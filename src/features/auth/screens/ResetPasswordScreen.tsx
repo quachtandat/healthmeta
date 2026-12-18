@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { AuthCard, AuthFlowLayout, AuthHeading } from '../components/AuthFlowLayout';
 import { AuthField, AuthPrimaryButton } from '../components/AuthFlowControls';
 import { authFlowDraft } from '../services/authFlowDraft';
+import { isStrongPassword } from '../validations/authValidators';
 import { authService } from '../services/authService';
 import { showAppToast } from '../../../components/AppToast';
 
@@ -24,8 +25,8 @@ export function ResetPasswordScreen() {
       showAppToast('Mã OTP phải gồm 6 chữ số.');
       return;
     }
-    if (password.length < 8 || password.length > 72 || !/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/\d/.test(password) || !/[^A-Za-z0-9]/.test(password)) {
-      showAppToast('Mật khẩu cần 8–72 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt.');
+    if (!isStrongPassword(password)) {
+      showAppToast('Mật khẩu cần 8–72 byte, gồm chữ hoa, chữ thường, số và ký tự đặc biệt.');
       return;
     }
     if (password !== confirmPassword) {

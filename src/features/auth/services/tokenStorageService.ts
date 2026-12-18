@@ -1,4 +1,4 @@
-import * as SecureStore from 'expo-secure-store';
+import { deleteStoredValue, readStoredValue, writeStoredValue } from '../../../utils/secureStorage';
 import type { AuthToken } from '../types/tokenTypes';
 
 const ACCESS_TOKEN_KEY = 'AUTH_ACCESS_TOKEN';
@@ -27,22 +27,22 @@ function safeStorageError(): Error {
 }
 
 export async function saveAccessToken(token: string): Promise<void> {
-  try { await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, token); }
+  try { await writeStoredValue(ACCESS_TOKEN_KEY, token); }
   catch { throw safeStorageError(); }
 }
 
 export async function saveRefreshToken(token: string): Promise<void> {
-  try { await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, token); }
+  try { await writeStoredValue(REFRESH_TOKEN_KEY, token); }
   catch { throw safeStorageError(); }
 }
 
 export async function getAccessToken(): Promise<string | null> {
-  try { return await SecureStore.getItemAsync(ACCESS_TOKEN_KEY); }
+  try { return await readStoredValue(ACCESS_TOKEN_KEY); }
   catch { throw safeStorageError(); }
 }
 
 export async function getRefreshToken(): Promise<string | null> {
-  try { return await SecureStore.getItemAsync(REFRESH_TOKEN_KEY); }
+  try { return await readStoredValue(REFRESH_TOKEN_KEY); }
   catch { throw safeStorageError(); }
 }
 
@@ -51,8 +51,8 @@ export async function saveTokenPair(token: AuthToken): Promise<void> {
     await Promise.all([
       saveAccessToken(token.accessToken),
       saveRefreshToken(token.refreshToken),
-      SecureStore.setItemAsync(EXPIRES_IN_KEY, String(token.expiresIn)),
-      token.userId ? SecureStore.setItemAsync(USER_ID_KEY, token.userId) : SecureStore.deleteItemAsync(USER_ID_KEY),
+      writeStoredValue(EXPIRES_IN_KEY, String(token.expiresIn)),
+      token.userId ? writeStoredValue(USER_ID_KEY, token.userId) : deleteStoredValue(USER_ID_KEY),
     ]);
   } catch {
     await clearTokens().catch(() => undefined);
@@ -65,8 +65,8 @@ export async function getTokenPair(): Promise<AuthToken | null> {
     const [accessToken, refreshToken, expiresIn, userId] = await Promise.all([
       getAccessToken(),
       getRefreshToken(),
-      SecureStore.getItemAsync(EXPIRES_IN_KEY),
-      SecureStore.getItemAsync(USER_ID_KEY),
+      readStoredValue(EXPIRES_IN_KEY),
+      readStoredValue(USER_ID_KEY),
     ]);
     if (!accessToken || !refreshToken || !expiresIn) return null;
     const parsedExpiresIn = Number(expiresIn);
@@ -83,10 +83,10 @@ export async function hasToken(): Promise<boolean> {
 
 export async function clearTokens(): Promise<void> {
   const results = await Promise.allSettled([
-    SecureStore.deleteItemAsync(ACCESS_TOKEN_KEY),
-    SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY),
-    SecureStore.deleteItemAsync(EXPIRES_IN_KEY),
-    SecureStore.deleteItemAsync(USER_ID_KEY),
+    deleteStoredValue(ACCESS_TOKEN_KEY),
+    deleteStoredValue(REFRESH_TOKEN_KEY),
+    deleteStoredValue(EXPIRES_IN_KEY),
+    deleteStoredValue(USER_ID_KEY),
   ]);
   if (results.some((result) => result.status === 'rejected')) throw safeStorageError();
 }

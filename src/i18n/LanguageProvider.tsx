@@ -1,4 +1,4 @@
-import * as SecureStore from 'expo-secure-store';
+import { readStoredValue, writeStoredValue } from '../utils/secureStorage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 export type Language = 'vi' | 'en';
@@ -107,14 +107,14 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<Language>('vi');
 
   useEffect(() => {
-    void SecureStore.getItemAsync(LANGUAGE_KEY)
+    void readStoredValue(LANGUAGE_KEY)
       .then((saved) => { if (saved === 'vi' || saved === 'en') setLanguageState(saved); })
       .catch(() => undefined);
   }, []);
 
   const setLanguage = useCallback((next: Language) => {
     setLanguageState(next);
-    void SecureStore.setItemAsync(LANGUAGE_KEY, next).catch(() => undefined);
+    void writeStoredValue(LANGUAGE_KEY, next).catch(() => undefined);
   }, []);
 
   const t = useCallback((key: MessageKey) => messages[language][key], [language]);

@@ -1,11 +1,11 @@
-import * as SecureStore from 'expo-secure-store';
+import { readStoredValue, writeStoredValue } from '../../utils/secureStorage';
 import type { MedicationSchedule, SaveScheduleInput, ScheduleList } from './medicationApi';
 
 const storageKey = (profileId: string) => `HEALMATA_MEDICATION_SCHEDULES_${profileId}`;
 
 async function readRecords(profileId: string): Promise<MedicationSchedule[]> {
   const key = storageKey(profileId);
-  const stored = await SecureStore.getItemAsync(key);
+  const stored = await readStoredValue(key);
   if (stored !== null) {
     try {
       const parsed: unknown = JSON.parse(stored);
@@ -35,7 +35,7 @@ async function readRecords(profileId: string): Promise<MedicationSchedule[]> {
 }
 
 async function writeRecords(profileId: string, records: MedicationSchedule[]) {
-  await SecureStore.setItemAsync(storageKey(profileId), JSON.stringify(records));
+  await writeStoredValue(storageKey(profileId), JSON.stringify(records));
 }
 
 function copy(item: MedicationSchedule): MedicationSchedule {
