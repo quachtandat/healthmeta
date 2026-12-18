@@ -183,12 +183,19 @@ export default function RemindersScreen() {
             <Pressable onPress={updateReminder} style={[styles.primaryButton, styles.scheduleButton]}>
               <Text style={[styles.primaryButtonText, styles.scheduleButtonText]}>{en ? 'Update reminder' : 'Cập nhật lời nhắc'}</Text>
             </Pressable>
-            <Pressable onPress={() => router.push('/medication-log')} style={[styles.primaryButton, styles.gradientButton]}>
-              <Text style={styles.gradientButtonText}>{en ? 'Open dose from notification' : 'Mở lần dùng từ thông báo'}</Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={en ? 'Open dose details from notification' : 'Mở chi tiết lần dùng từ thông báo'}
+              onPress={() => router.push('/medication-log')}
+              style={styles.openDoseButton}
+            >
+              <Text style={styles.openDoseButtonText}>
+                {en ? 'Open dose from notification' : 'Mở lần dùng từ thông báo'}
+              </Text>
             </Pressable>
           </AppCard>
           <View style={styles.infoBanner}>
-            <LineIcon name="shield-check" size={15} color="#557967" />
+            <Text accessibilityLabel={en ? 'Privacy and safety' : 'Bảo vệ quyền riêng tư'} style={styles.shieldIcon}>⛨</Text>
             <Text style={styles.infoText}>
               {en
                 ? 'Opening a reminder only navigates to the dose. Recording medication is a separate action.'
@@ -303,8 +310,8 @@ const styles = StyleSheet.create({
   primaryButton: { minHeight: 46, borderRadius: 15, paddingHorizontal: 14, justifyContent: 'center', alignItems: 'center', backgroundColor: '#20BFA5', marginTop: 10 },
   scheduleButton: { minHeight: 48, backgroundColor: '#087B68' },
   scheduleButtonText: { fontSize: 16 },
-  gradientButton: { minHeight: 48, backgroundColor: 'transparent', padding: 0, overflow: 'hidden' },
-  gradientButtonText: { color: '#254F3C', fontFamily: 'LatoBold', fontSize: 16, textAlign: 'center' },
+  openDoseButton: { minHeight: 48, borderRadius: 15, paddingHorizontal: 14, justifyContent: 'center', alignItems: 'center', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#C9DED3', marginTop: 10 },
+  openDoseButtonText: { color: '#526B61', fontFamily: 'LatoBold', fontSize: 14, textAlign: 'center' },
   planNote: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 18, marginTop: 8, marginBottom: 2 },
   
   primaryButtonText: { color: '#FFFFFF', fontFamily: 'LatoBold', fontSize: 13, textAlign: 'center' },
@@ -315,6 +322,7 @@ const styles = StyleSheet.create({
   note: { color: '#8D9D92', fontFamily: 'LatoRegular', fontSize: 10, lineHeight: 16, marginHorizontal: 0, marginTop: 0 },
   noteInside: { color: '#738781', fontFamily: 'LatoRegular', fontSize: 11, lineHeight: 17, marginTop: 12 },
   infoBanner: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, backgroundColor: '#EEF7F1', borderRadius: 13, padding: 11, marginTop: 13 },
+  shieldIcon: { color: '#557967', fontSize: 19, lineHeight: 21, fontFamily: 'LatoBold' },
 
   infoText: { color: '#5D7B6B', fontFamily: 'LatoRegular', fontSize: 11, lineHeight: 16 },
   deviceRow: { minHeight: 62, flexDirection: 'row', alignItems: 'center', gap: 12, borderBottomWidth: 1, borderBottomColor: '#EDF1EE', paddingVertical: 10 },
