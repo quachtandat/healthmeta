@@ -6,13 +6,15 @@ import { AppAction } from '../../components/AppAction';
 import { AppInfoRow } from '../../components/AppInfoRow';
 import { AppProfileStrip } from '../../components/AppProfileStrip';
 import { AppConfirmDialog, AppDialogRow } from '../../components/AppConfirmDialog';
-import { ActivityIndicator, Alert, ImageBackground, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, ImageBackground, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useMedicationController } from '../../features/medications/hooks/useMedicationController';
 import type { Recurrence } from '../../features/medications/medicationApi';
 import { LineIcon } from '../../components/LineIcon';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
+import { MedicationScheduleCard } from '../../features/medications/components/MedicationScheduleCard';
+import { MedicationConflictDialog } from '../../features/medications/components/MedicationConflictDialog';
 
 
 const ink = colors.textPrimary; const green = colors.brand;
@@ -62,27 +64,11 @@ export default function MedicationsScreen() {
         {canManageSchedules ? <Pressable onPress={startCreate}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={styles.gradientImage} style={styles.gradientAction}><Text style={styles.gradientActionText}>+ Tạo lịch thuốc</Text></ImageBackground></Pressable> : null}
         <View style={styles.sectionHeading}><Text style={styles.sectionTitle}>Lịch đang quản lý</Text></View>
         {items.length === 0 && !loading && !error ? <AppCard variant="soft"><Text style={styles.emptyTitle}>Chưa có lịch thuốc</Text><Text style={styles.info}>Tạo lịch để theo dõi giờ dùng thuốc của bạn.</Text></AppCard> : null}
-        {items.map((item) => <Pressable key={item.schedule_id} onPress={() => void openSchedule(item)} style={styles.card}>
-          <View style={styles.statusLine}><Text style={[styles.badge, item.status === 'STOPPED' && styles.badgeStopped]}>{item.status === 'ACTIVE' ? 'Đang hiệu lực' : 'Đã dừng'}</Text></View>
-          <View style={styles.scheduleRow}><View style={styles.medicineIcon}><LineIcon name="pill" size={22} color={colors.iconBrand} /></View><View style={{ flex: 1 }}><Text style={styles.medName}>{item.medication_name}</Text><Text style={styles.info}>{item.recurrence.local_times.join(', ')} · {item.recurrence.type === 'DAILY' ? 'Hằng ngày' : item.recurrence.type === 'ONE_TIME' ? 'Một lần' : 'Ngày trong tuần'}</Text></View><LineIcon name="chevron" size={16} color={colors.iconMuted} /></View>
-          {item.instructions ? <Text style={styles.info}>{item.instructions}</Text> : null}
-        </Pressable>)}
+        {items.map((item) => <MedicationScheduleCard key={item.schedule_id} item={item} onPress={(schedule) => void openSchedule(schedule)} />)}
         <Action label="Lịch sử ghi nhận" variant="secondary" onPress={() => items[0] ? router.push({ pathname: '/medication-log', params: { scheduleId: items[0].schedule_id } } as never) : Alert.alert('Chưa có lịch thuốc', 'Tạo lịch thuốc trước để xem lịch sử ghi nhận.')} />
       </>)}
     </ScrollView>
-  <Modal transparent visible={!!conflictLatest} animationType="fade" onRequestClose={() => undefined}>
-    <View style={styles.modalLayer}>
-      <View style={styles.dialog}>
-        <View style={styles.dialogGrip} />
-        <Text style={styles.dialogTag}>HM-POP-11 · XUNG ĐỘT PHIÊN BẢN</Text>
-        <Text style={styles.dialogTitle}>{conflictFromStop ? 'Lịch đã thay đổi trước khi dừng' : 'Lịch đã được thay đổi'}</Text>
-        <Text style={styles.dialogNote}>{conflictFromStop ? 'Không có lệnh dừng nào được áp dụng. Hãy kiểm tra trạng thái mới nhất trước khi tiếp tục.' : 'Bản hiện tại trên hệ thống khác với bản bạn đang sửa. Không có thay đổi nào bị ghi đè.'}</Text>
-        <View style={styles.dialogRow}><Text style={styles.dialogLabel}>Phiên bản hiện tại</Text><Text style={styles.dialogValue}>v{conflictLatest?.version ?? '—'}</Text></View>
-        <View style={styles.dialogRow}><Text style={styles.dialogLabel}>Trạng thái</Text><Text style={styles.dialogValue}>{conflictLatest?.status === 'ACTIVE' ? 'Đang hiệu lực' : 'Đã dừng'}</Text></View>
-        {conflictFromStop || conflictLatest?.status !== 'ACTIVE' ? <Pressable onPress={resolveStopConflict} style={styles.dialogConfirm}><Text style={styles.dialogConfirmText}>Tải trạng thái hiện tại</Text></Pressable> : <><View style={styles.dialogRow}><Text style={styles.dialogLabel}>Tên thuốc trên hệ thống</Text><Text style={styles.dialogValue}>{conflictLatest?.medication_name ?? '—'}</Text></View><View style={styles.dialogRow}><Text style={styles.dialogLabel}>Tên thuốc đang nhập</Text><Text style={styles.dialogValue}>{name || '—'}</Text></View><Pressable onPress={continueWithLatestVersion} style={styles.dialogConfirm}><Text style={styles.dialogConfirmText}>Giữ nội dung đang nhập và dùng phiên bản mới</Text></Pressable><Pressable onPress={replaceDraftWithLatest} style={styles.dialogCancel}><Text style={styles.dialogCancelText}>Tải bản hiện tại, bỏ nội dung đang nhập</Text></Pressable></>}
-      </View>
-    </View>
-  </Modal>
+  <MedicationConflictDialog schedule={conflictLatest} isStopping={conflictFromStop} draftName={name} onResolveStop={resolveStopConflict} onContinueWithLatest={continueWithLatestVersion} onReplaceWithLatest={replaceDraftWithLatest} />
   <AppConfirmDialog
       visible={!!stopTarget}
       presentation="edge"
