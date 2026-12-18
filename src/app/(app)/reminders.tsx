@@ -191,7 +191,7 @@ export default function RemindersScreen() {
             </Pressable>
 
             <Pressable onPress={() => setView('devices')} style={styles.deviceLink}>
-              <View style={styles.deviceIcon}><LineIcon name="smartphone" size={18} color={colors.brand} /></View>
+              <View style={styles.deviceIcon}><LineIcon name="bell" size={18} color={colors.brand} /></View>
               <View style={styles.permissionCopy}>
                 <Text style={styles.permissionTitle}>{en ? 'Devices receiving reminders' : 'Thiết bị nhận nhắc'}</Text>
                 <Text style={styles.hint}>{en ? 'Choose where reminders should appear.' : 'Chọn thiết bị nhận lời nhắc.'}</Text>
@@ -213,7 +213,7 @@ export default function RemindersScreen() {
         <Text style={styles.title}>{en ? 'Choose a device' : 'Chọn thiết bị nhận nhắc'}</Text>
         <Text style={styles.description}>{en ? 'This is the device currently being used.' : 'Đây là thiết bị đang sử dụng ứng dụng HealMata.'}</Text>
         <View style={styles.deviceCard}>
-          <View style={styles.deviceIconLarge}><LineIcon name="smartphone" size={25} color={colors.brand} /></View>
+          <View style={styles.deviceIconLarge}><LineIcon name="bell" size={25} color={colors.brand} /></View>
           <View style={styles.deviceDetails}>
             <Text style={styles.deviceName}>{en ? 'This device' : 'Thiết bị hiện tại'}</Text>
             <Text style={styles.deviceMeta}>{en ? 'HealMata on this phone' : 'HealMata trên điện thoại này'}</Text>
@@ -330,7 +330,7 @@ const styles = StyleSheet.create({
   textButton: { alignItems: 'center', paddingVertical: 14 },
   textButtonLabel: { color: colors.brand, fontFamily: 'LatoBold', fontSize: 13 },
   modalBackdrop: { flex: 1, backgroundColor: 'rgba(14, 35, 29, 0.42)', justifyContent: 'center', padding: 22 },
-  permissionModal: { backgroundColor: colors.card, borderRadius: 22, padding: 21 },
+  permissionModal: { backgroundColor: colors.surface, borderRadius: 22, padding: 21 },
   modalIcon: { width: 48, height: 48, borderRadius: 16, backgroundColor: colors.surfaceSoft, alignItems: 'center', justifyContent: 'center', marginBottom: 13 },
   modalTitle: { color: colors.textHeading, fontFamily: 'LatoBold', fontSize: 19, lineHeight: 26 },
   modalBody: { color: colors.textMuted, fontFamily: 'LatoRegular', fontSize: 13, lineHeight: 20, marginTop: 11 },
