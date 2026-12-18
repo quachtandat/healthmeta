@@ -241,3 +241,7 @@ Health entries/drafts, medication receipts, family invitations, text-scale prefe
 
 Added `features/health/services/healthCheckIn.ts` to keep the bilingual question definitions and answer-value mapping outside the Health route. The route continues to own answer state, draft persistence, navigation, and localized interaction alerts.
 
+### Shared Vietnam date/time helpers
+
+Added `src/utils/vietnamDateTime.ts` for the product timezone's current date and 24-hour time. Home dashboard and Medication Log now use the same date/time implementation instead of maintaining duplicate `Intl.DateTimeFormat` logic.
+
