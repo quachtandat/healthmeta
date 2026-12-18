@@ -78,7 +78,7 @@ export function ReportSourceSnapshot({ report, english, expanded, onToggle, onOp
                   <Text style={[styles.cell, styles.dateCell]}>{day.date.slice(5)}</Text>
                   <Text style={[styles.cell, styles.sleepCell]}>{day.answers.sleepHours ?? '—'}</Text>
                   <Text style={[styles.cell, styles.stressCell]}>{day.answers.stress ?? '—'}</Text>
-                  <Text style={[styles.cell, styles.symptomCell, styles.lastDataCell]}>
+                  <Text style={[styles.cell, styles.symptomCell]}>
                     {day.symptoms.length
                       ? day.symptoms.map(symptomLabel).join(', ')
                       : day.answers.symptom === 'none'
@@ -173,7 +173,6 @@ const styles = StyleSheet.create({
   sleepCell: { flex: 1.1 },
   stressCell: { flex: 1.35 },
   symptomCell: { flex: 1.55 },
-  lastDataCell: { textAlign: 'right' },
   sourceButton: {
     width: '100%',
     minHeight: 48,
