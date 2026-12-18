@@ -304,7 +304,6 @@ export default function HealthScreen() {
     if(!Object.keys(answers).length){setAnswers({});setAiIndex(0);setTime(clockNow());}
     setMode('ai');
   };
-    const startAI=()=>{if(!Object.keys(answers).length){setAnswers({});setAiIndex(0);setTime(clockNow());}setMode('ai')};
   const review = () => {
     const validationError = validateHealthMeasurement(value, metric, unit, time);
     if (validationError === 'empty-value') {
@@ -402,11 +401,12 @@ const goBack=()=>{if(mode==='list')router.back();else if(mode==='profile')setMod
       <Text style={s.disclaimer}>{en?'Sample questions branch based on your answers. You can skip any question.':'Câu hỏi mẫu có nhánh theo câu trả lời. Bạn có thể bỏ qua từng câu.'}</Text>
     </>}
     {mode === 'ai' && <HealthCheckInQuestionCard
-       question={questions[aiIndex]}
+       question={activeQuestion}
        questionIndex={aiIndex}
-       questionCount={answers.symptom && answers.symptom !== 'none' ? 7 : 6}
-       answerValue={answers[questions[aiIndex].key]}
-       optionValues={questionValues[aiIndex]}
+       questionCount={checkInSession?.total_active_questions ?? (answers.symptom && answers.symptom !== 'none' ? 7 : 6)}
+       answerValue={answers[activeApiQuestion?.question_id ?? questions[aiIndex]?.key]}
+       optionValues={activeOptionValues}
+       showPrevious={!apiProfileId}
        english={en}
        onAnswer={answerQuestion}
        onContinue={() => continueQuestion()}
