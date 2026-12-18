@@ -73,7 +73,7 @@ export default function MedicationLogScreen() {
   const [busy, setBusy] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [showAmendReview, setShowAmendReview] = useState(false);
-  const [canRead, setCanRead] = useState(!isCaregiver); const [canWrite, setCanWrite] = useState(!isCaregiver); const [canEdit, setCanEdit] = useState(!isCaregiver); const [canViewSchedule, setCanViewSchedule] = useState(!isCaregiver);
+  const [canRead, setCanRead] = useState(!isCaregiver); const [canWrite, setCanWrite] = useState(!isCaregiver); const [canEdit, setCanEdit] = useState(!isCaregiver); const [canViewSchedule, setCanViewSchedule] = useState(!isCaregiver);\n  const [canWritePermission, setCanWritePermission] = useState(!isCaregiver); const [canEditPermission, setCanEditPermission] = useState(!isCaregiver);
   const [reportedAt, setReportedAt] = useState(getCurrentTimeInVietnam());
   const [proposedTime, setProposedTime] = useState(getCurrentTimeInVietnam());
   const [proposedStatus, setProposedStatus] = useState<'taken' | 'not-taken'>('taken');
@@ -92,7 +92,7 @@ export default function MedicationLogScreen() {
         editAllowed = permissions.medicationRecords.edit;
         scheduleAllowed = permissions.medicationSchedules.read;
       }
-      setCanRead(readAllowed); setCanWrite(writeAllowed); setCanEdit(editAllowed); setCanViewSchedule(scheduleAllowed);
+      setCanRead(readAllowed); setCanWritePermission(writeAllowed); setCanEditPermission(editAllowed); setCanViewSchedule(scheduleAllowed);
       if (!readAllowed) { setSelected(null); setDoseDetail(null); setReceipts([]); setStage('denied'); return; }
 
       const today = await doseEventsApi.today(account);
