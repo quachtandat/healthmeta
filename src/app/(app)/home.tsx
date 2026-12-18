@@ -97,8 +97,8 @@ export default function HomeScreen() {
           <View style={styles.sectionHeading}><Text style={styles.sectionTitle}>{t('todaySchedule')}</Text><Pressable onPress={() => router.push('/medications' as Href)}><Text style={styles.seeAll}>{t('seeAll')}</Text></Pressable></View>
           {loadingSchedules ? <ActivityIndicator color={authPalette.brand} style={{ marginVertical: 18 }} /> : null}
           {scheduleError ? <View style={styles.scheduleError}><Text accessibilityRole="alert" style={styles.scheduleErrorText}>{scheduleError}</Text></View> : null}
-          {!loadingSchedules && !scheduleError && todaySchedules.length ? todaySchedules.map((schedule) => {
-            const confirmed = confirmedDoses[schedule.schedule_id] === true;
+          {!loadingSchedules && !scheduleError && todaySchedules.length ? todaySchedules.map((occurrence) => {
+            const confirmed = confirmedDoses[occurrence.occurrence_id] === true;
             return <Pressable key={occurrence.occurrence_id} style={styles.scheduleCard} onPress={() => router.push({ pathname: '/medication-log', params: { occurrenceId: occurrence.occurrence_id, profileId } } as Href)}>
               <View style={[styles.pendingPill, confirmed && styles.confirmedPill]}><View style={[styles.pendingDot, confirmed && styles.confirmedDot]} /><Text style={[styles.pendingText, confirmed && styles.confirmedText]}>{confirmed ? 'Đã xác nhận' : 'Chưa xác nhận'}</Text></View>
               <View style={styles.scheduleRow}>
