@@ -123,9 +123,10 @@ export function createSessionService(dependencies: SessionServiceDependencies): 
   }
 
   async function logout(accountId?: string, accessToken?: string | null): Promise<void> {
+    let resolvedAccountId = accountId;
     try {
       const saved = await dependencies.tokenStorage.getToken().catch(() => null);
-      const resolvedAccountId = accountId ?? saved?.userId;
+      resolvedAccountId = resolvedAccountId ?? saved?.userId;
       const refreshToken = saved?.refreshToken;
       if ((saved?.accessToken || accessToken) && refreshToken) {
         await dependencies.authApi.logout({
@@ -133,10 +134,10 @@ export function createSessionService(dependencies: SessionServiceDependencies): 
           all_devices: false,
         });
       }
-      await clearLocal(resolvedAccountId);
     } catch {
-      // Logout must complete locally even when the device is offline or the API is down.
-      await clearLocal(accountId).catch(() => undefined);
+      // The remote revoke is best-effort; local sign-out must still complete.
+    } finally {
+      await clearLocal(resolvedAccountId).catch(() => undefined);
     }
   }
 
