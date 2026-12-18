@@ -4,9 +4,8 @@ import type { MedicationSchedule } from '../../medications/medicationApi';
 import { MedicationAction, MedicationCard, MedicationInfoRow } from '../components/MedicationScreenUI';
 
 type Entry = { time: string; status: 'taken' | 'not-taken'; actor: string };
-const dateLabel = (value: string, en: boolean) => value ? (en ? 'Today' : 'Hôm nay') : (en ? 'Today' : 'Hôm nay');
 export function MedicationDoseDetailScreen({ schedule, latest, en, date, actor, profileName, saveState, canWrite, canEdit, canViewSchedule, onConfirm, onHistory, onSchedule }: {
-  schedule: MedicationSchedule; latest?: Entry; en: boolean; date: string; actor: string; profileName: string; saveState: string;
+  schedule: MedicationSchedule; latest?: Entry; en: boolean; actor: string; profileName: string; saveState: string;
   canWrite: boolean; canEdit: boolean; canViewSchedule: boolean;
   onConfirm: () => void; onHistory: () => void; onSchedule: () => void;
 }) {
@@ -20,7 +19,7 @@ export function MedicationDoseDetailScreen({ schedule, latest, en, date, actor, 
         </Text>
       </View>
       <Text style={styles.medicineName}>{schedule.medication_name}</Text>
-      <MedicationInfoRow label={en ? 'Scheduled time' : 'Giờ theo lịch'} value={`${schedule.recurrence.local_times.join(', ')} · ${dateLabel(date, en)}`} />
+      <MedicationInfoRow label={en ? 'Scheduled time' : 'Giờ theo lịch'} value={`${schedule.recurrence.local_times.join(', ')} · ${en ? 'Today' : 'Hôm nay'}`} />
       <MedicationInfoRow label={en ? 'Instructions' : 'Hướng dẫn'} value={schedule.instructions || (en ? 'No instructions entered' : 'Theo hướng dẫn bạn đã nhập')} />
       <MedicationInfoRow label={en ? 'Profile' : 'Hồ sơ'} value={profileName} />
       <MedicationInfoRow label={en ? 'Recorded by' : 'Người ghi'} value={actor} />
