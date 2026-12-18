@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { useAuthStore } from '../../auth/stores/authStore';
@@ -88,6 +88,7 @@ export function useHealthReportsController() {
   const [showPeriodOptions, setShowPeriodOptions] = useState(false);
   const [datePicker, setDatePicker] = useState<'from' | 'to' | null>(null);
   const [showSources, setShowSources] = useState(false);
+  const pollingRef = useRef(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -215,23 +216,29 @@ export function useHealthReportsController() {
   };
 
   const pollReports = useCallback(async () => {
-    if (apiProfileId) {
-      const next = await Promise.all(reports.map(async (report) => {
-        if (!report.backend || ['READY', 'FAILED'].includes(report.backend.status)) return report;
-        try {
-          const detail = await reportApi.get(apiProfileId, report.id, en ? 'en' : 'vi');
-          return mapBackendReport(detail, apiProfileId, subjectName);
-        } catch {
-          return report;
-        }
-      }));
+    if (pollingRef.current) return;
+    pollingRef.current = true;
+    try {
+      if (apiProfileId) {
+        const next = await Promise.all(reports.map(async (report) => {
+          if (!report.backend || ['READY', 'FAILED'].includes(report.backend.status)) return report;
+          try {
+            const detail = await reportApi.get(apiProfileId, report.id, en ? 'en' : 'vi');
+            return mapBackendReport(detail, apiProfileId, subjectName);
+          } catch {
+            return report;
+          }
+        }));
+        setReports(next);
+        if (selected) setSelected(next.find((report) => report.id === selected.id) || selected);
+        return;
+      }
+      const next = await resolveAndSaveProcessingReports(account, reports);
       setReports(next);
       if (selected) setSelected(next.find((report) => report.id === selected.id) || selected);
-      return;
+    } finally {
+      pollingRef.current = false;
     }
-    const next = await resolveAndSaveProcessingReports(account, reports);
-    setReports(next);
-    if (selected) setSelected(next.find((report) => report.id === selected.id) || selected);
   }, [account, apiProfileId, en, reports, selected, subjectName]);
 
   const hasPendingReports = reports.some((report) => report.backend && ['QUEUED', 'GENERATING', 'VALIDATING'].includes(report.backend.status));
