@@ -16,7 +16,7 @@ import { reminderApi, revokeCurrentDevice, type ReminderPreference } from '../..
 import { colors } from '../../theme';
 
 type ReminderView = 'settings' | 'devices' | 'result';
-const validTime = (value: string) => /^([01]\\d|2[0-3]):[0-5]\\d$/.test(value);
+const validTime = (value: string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
 const parseMinutes = (value: string) => Number(value.trim());
 
 export default function RemindersScreen() {
