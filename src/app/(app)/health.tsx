@@ -176,7 +176,7 @@ export default function HealthScreen() {
   };
   const saveAI = async () => {
     try {
-    if (!/^\\d{2}:\\d{2}$/.test(time)) {
+    if (!/^\d{2}:\\d{2}$/.test(time)) {
       Alert.alert(en ? 'Check the time' : 'Kiểm tra thời điểm', en ? 'Use HH:mm format.' : 'Nhập giờ theo định dạng HH:mm.');
       return;
     }
