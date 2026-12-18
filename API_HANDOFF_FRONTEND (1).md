@@ -41,6 +41,9 @@ Trong thư mục [`/postman`](./postman) của mã nguồn backend đã có sẵ
 | `HealMata_Flow_02_List_Medication_Schedules.postman_collection.json` | Flow 02: Lấy danh sách lịch thuốc có phân trang (`page`, `limit`) & lọc theo `status` |
 | `HealMata_Flow_02_Update_Medication_Schedule.postman_collection.json` | Flow 02: Cập nhật thông tin lịch thuốc (Kiểm soát xung đột OCC & Idempotency) |
 | `HealMata_Flow_02_Stop_Medication_Schedule.postman_collection.json` | Flow 02: Dừng lịch uống thuốc trong app (Popup HM-POP-04, bảo tồn lịch sử) |
+| `HealMata_Flow_03_Dose_Events_And_Today.postman_collection.json` | **Flow 03 (`s04`, `s12`, `s13`) & Flow 09 (`s38`):** Lấy lịch Hôm nay, chi tiết lần dùng, ghi nhận Đã uống/Hiệu chỉnh, Idempotency retry/conflict, Lịch sử cursor & Tra kết quả Operation |
+| `HealMata_Flow_04_08_Health_And_Reminders.postman_collection.json` | **Flow 04 (`s14`, `s15`, `s29`, `s30`, `s31`) & Flow 08 (Reminders & Devices):** Check-in VI/EN giữ tiến độ, câu hỏi điều kiện `severity`, số đo nhập tay + revision, phân tích `analysis` 30 ngày, đồng bộ tùy chọn nhắc & đăng ký thiết bị |
+| `HealMata_Flow_12_AI_Reports.postman_collection.json` | **Flow 12 (`s32`, `s33`, `s34`, `s33-share`):** Tạo job báo cáo AI (`202 Accepted`), kiểm tra `end_date`/`scope`, danh sách job, chi tiết báo cáo VI/EN & tải file HTML A4 để xuất PDF |
 
 > [!TIP] **Cấu hình Collection Variables trong Postman (`HealMata_Auth_Contract`):**  
 > - **`baseUrl`**: `https://healthmata-api.onrender.com` *(hoặc `http://localhost:8080` khi chạy local — **KHÔNG** thêm `/api/v1` vào biến này)*.  
@@ -965,6 +968,223 @@ Dừng một lịch thuốc đang hiệu lực. Hệ thống sẽ chuyển trạ
 
 ---
 
+# PHẦN 3: FLOW 03 & TRA CỨU OPERATION — HÔM NAY, GHI NHẬN & HIỆU CHỈNH THUỐC
+*(Đối chiếu Prototype Flow 03: `s04`, `s12`, `s13`, `s13-edit`, `s38`)*
+
+## 1. Chi tiết các API Endpoints (Flow 03 & Flow 09 Operation Lookup)
+
+### 3.1. Lịch Hôm nay của Hồ sơ (`s04`)
+Lấy toàn bộ các lần dùng thuốc (`DoseOccurrence`) trong một ngày theo **múi giờ của hồ sơ**, kèm tổng hợp số lượng và các thao tác hợp lệ (`allowed_actions`).
+- **Method:** `GET`
+- **Route:** `https://healthmata-api.onrender.com/api/v1/profiles/{profileId}/today?date=YYYY-MM-DD` *(bỏ trống `date` mặc định lấy hôm nay theo múi giờ hồ sơ)*
+- **Headers:** `Authorization: Bearer <access_token>`
+- **Response `200 OK` (`TODAY_SCHEDULE_FOUND`):**
+  ```json
+  {
+    "success": true,
+    "data": {
+      "profile_id": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
+      "date": "2026-12-15",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "summary": {
+        "total": 2,
+        "confirmed": 1,
+        "unconfirmed": 1,
+        "skipped": 0
+      },
+      "items": [
+        {
+          "occurrence_id": "occ_7e8f9a10b2c3d4e5f6071829",
+          "schedule_id": "18f99e3d-71b3-4638-b7eb-d119fcdae580",
+          "schedule_version": 1,
+          "medication_name": "Amlodipine 5mg",
+          "instructions": "Uống 1 viên sau bữa ăn sáng",
+          "scheduled_at": "2026-12-15T01:00:00Z",
+          "timezone": "Asia/Ho_Chi_Minh",
+          "status": "PENDING",
+          "report_status": "UNCONFIRMED",
+          "version": 1,
+          "allowed_actions": ["CONFIRM_TAKEN", "SKIP"]
+        }
+      ]
+    },
+    "message": "TODAY_SCHEDULE_FOUND"
+  }
+  ```
+
+---
+
+### 3.2. Chi tiết Lần dùng Thuốc (`s12`)
+- **Method:** `GET`
+- **Route:** `https://healthmata-api.onrender.com/api/v1/profiles/{profileId}/dose-occurrences/{occurrenceId}`
+- **Headers:** `Authorization: Bearer <access_token>`
+- **Response `200 OK` (`DOSE_OCCURRENCE_FOUND`):**
+```json
+{
+  "success": true,
+  "message": "DOSE_OCCURRENCE_FOUND",
+  "data": {
+    "occurrence_id": "occ_01J...",
+    "profile_id": "prof_01J...",
+    "schedule_id": "sched_01J...",
+    "schedule_version": 1,
+    "medication_name": "Metformin 500mg",
+    "instructions": "Uống sau bữa sáng",
+    "scheduled_at": "2026-12-15T08:00:00+07:00",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "status": "ACTIVE",
+    "report_status": "CONFIRMED",
+    "version": 2,
+    "current_event": {
+      "event_id": "evt_01J...",
+      "occurrence_id": "occ_01J...",
+      "operation_id": "op_01J...",
+      "actor_account_id": "acc_01J...",
+      "type": "CONFIRM_TAKEN",
+      "reported_taken_at": "2026-12-15T08:12:00+07:00",
+      "recorded_at": "2026-12-15T08:12:05Z",
+      "note": "Đã uống sau ăn"
+    },
+    "events": [
+      {
+        "event_id": "evt_01J...",
+        "occurrence_id": "occ_01J...",
+        "operation_id": "op_01J...",
+        "actor_account_id": "acc_01J...",
+        "type": "CONFIRM_TAKEN",
+        "reported_taken_at": "2026-12-15T08:12:00+07:00",
+        "recorded_at": "2026-12-15T08:12:05Z",
+        "note": "Đã uống sau ăn"
+      }
+    ],
+    "allowed_actions": ["AMEND"]
+  }
+}
+```
+> **Lưu ý:** `events[]` sắp xếp mới nhất trước. Khi `report_status = "UNCONFIRMED"`, `allowed_actions` là `["CONFIRM_TAKEN", "SKIP"]`; khi đã ghi nhận (`CONFIRMED` hoặc `SKIPPED`), `allowed_actions` là `["AMEND"]`.
+
+---
+
+### 3.3. Ghi nhận / Bỏ qua / Hiệu chỉnh / Bỏ xác nhận (`s12`, `s13-edit`)
+- **Method:** `POST`
+- **Route:** `https://healthmata-api.onrender.com/api/v1/profiles/{profileId}/dose-occurrences/{occurrenceId}/events`
+- **Headers:**
+  - `Authorization: Bearer <access_token>`
+  - `Idempotency-Key: <UUID>` *(nên luôn gửi để chống ghi trùng khi mất mạng/retry)*
+  - `Content-Type: application/json`
+- **Các loại `type` hợp lệ:**
+  - `"CONFIRM_TAKEN"`: Xác nhận đã uống khi `status == "PENDING"` (`reported_taken_at` tùy chọn chuẩn RFC3339, bỏ trống mặc định `NOW()`).
+  - `"SKIP"`: Đánh dấu bỏ qua khi `status == "PENDING"`.
+  - `"AMEND"`: Hiệu chỉnh giờ uống khi `status == "TAKEN"` — **bắt buộc** truyền `target_event_id` (UUID của `current_event.event_id`) và `reported_taken_at`.
+  - `"UNCONFIRM"`: Bỏ xác nhận nhầm khi `status` là `TAKEN` hoặc `SKIPPED` — **bắt buộc** truyền `target_event_id` (đưa lần dùng về `UNCONFIRMED` và vẫn giữ dấu vết event).
+- **Chính sách cửa sổ thời gian:** Chỉ cho ghi nhận sớm tối đa **`2 giờ`** trước `scheduled_at`, ghi bù/hiệu chỉnh trong vòng **`7 ngày`**, và `reported_taken_at <= NOW() + 5 phút`.
+- **Request Body ví dụ (`CONFIRM_TAKEN`):**
+  ```json
+  {
+    "type": "CONFIRM_TAKEN",
+    "expected_version": 1,
+    "reported_taken_at": "2026-12-15T08:02:00+07:00",
+    "note": "Đã uống sau ăn sáng"
+  }
+  ```
+- **Response `201 Created` (`DOSE_EVENT_RECORDED`):**
+  ```json
+  {
+    "success": true,
+    "data": {
+      "operation_id": "29f9d15d-c6c1-4564-b0e0-0b29cebd4a90",
+      "operation_status": "SUCCEEDED",
+      "profile_id": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
+      "occurrence_id": "occ_7e8f9a10b2c3d4e5f6071829",
+      "event_id": "e1a2b3c4-d5e6-4f78-9012-abcdef123456",
+      "actor_account_id": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
+      "occurrence_version": 2,
+      "scheduled_at": "2026-12-15T01:00:00Z",
+      "reported_taken_at": "2026-12-15T01:02:00Z",
+      "recorded_at": "2026-12-15T01:03:11Z",
+      "report_status": "CONFIRMED"
+    },
+    "message": "DOSE_EVENT_RECORDED"
+  }
+  ```
+
+---
+
+### 3.4. Lịch sử Ghi nhận Thuốc (`s13` — Cursor Pagination)
+- **Method:** `GET`
+- **Route:** `https://healthmata-api.onrender.com/api/v1/profiles/{profileId}/dose-history?from=YYYY-MM-DD&to=YYYY-MM-DD&cursor=<opaque>&limit=20`
+- **Headers:** `Authorization: Bearer <access_token>`
+- **Ràng buộc:** Mặc định 30 ngày gần nhất, khoảng `from`–`to` tối đa `90 ngày`, `limit` mặc định `20` (tối đa `100`).
+- **Response `200 OK` (`DOSE_HISTORY_FOUND`):**
+  ```json
+  {
+    "success": true,
+    "data": {
+      "profile_id": "prof_01J...",
+      "from": "2026-12-08",
+      "to": "2026-12-15",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "items": [
+        {
+          "event_id": "evt_02J...",
+          "occurrence_id": "occ_01J...",
+          "schedule_id": "sched_01J...",
+          "schedule_version": 1,
+          "medication_name": "Metformin 500mg",
+          "scheduled_at": "2026-12-15T08:00:00+07:00",
+          "timezone": "Asia/Ho_Chi_Minh",
+          "actor_account_id": "acc_01J...",
+          "type": "AMEND",
+          "reported_taken_at": "2026-12-15T08:30:00+07:00",
+          "recorded_at": "2026-12-15T09:00:00Z",
+          "target_event_id": "evt_01J...",
+          "note": "Sửa lại giờ uống thực tế"
+        }
+      ],
+      "pagination": {
+        "limit": 20,
+        "next_cursor": "MjAyNi0xMi0xNVQwOTowMDowMFo=",
+        "has_more": true
+      }
+    },
+    "message": "DOSE_HISTORY_FOUND"
+  }
+  ```
+  > **Lưu ý:** `items[]` sắp xếp mới nhất trước; `target_event_id` chỉ có khi bản ghi là hiệu chỉnh (`AMEND`).
+
+---
+
+### 3.5. Tra cứu Kết quả Thao tác (`s38` — Operation Lookup)
+Dùng khi app mất mạng ngay lúc gửi lệnh tạo/sửa/dừng lịch hoặc ghi nhận uống thuốc để kiểm tra server đã commit chưa trước khi thử lại.
+- **Method:** `GET`
+- **Route:** `https://healthmata-api.onrender.com/api/v1/operations/{operationId}`
+- **Headers:** `Authorization: Bearer <access_token>`
+- **Response `200 OK` (`OPERATION_FOUND`):**
+  ```json
+  {
+    "success": true,
+    "data": {
+      "operation_id": "op_01J...",
+      "operation_status": "SUCCEEDED",
+      "resource_scope": "MEDICATION",
+      "command_type": "RECORD_DOSE_EVENT",
+      "result": {
+        "operation_id": "op_01J...",
+        "operation_status": "SUCCEEDED",
+        "profile_id": "prof_01J...",
+        "occurrence_id": "occ_01J...",
+        "event_id": "evt_01J...",
+        "report_status": "CONFIRMED"
+      },
+      "created_at": "2026-12-15T01:03:11Z"
+    },
+    "message": "OPERATION_FOUND"
+  }
+  ```
+  > **Lưu ý:** `resource_scope` có thể là `MEDICATION`, `HEALTH` hoặc `REPORT`. Chỉ tài khoản đã tạo operation mới xem được (sai tài khoản trả `404 RESOURCE_NOT_FOUND`).
+
+---
+
 ## 4. Bảng Mã Lỗi Chuẩn Hóa của Module Thuốc (Medication Error Codes)
 
 | Error Code | HTTP Status | Nguyên nhân | Hướng dẫn xử lý cho Frontend |
@@ -977,3 +1197,373 @@ Dừng một lịch thuốc đang hiệu lực. Hệ thống sẽ chuyển trạ
 | `OPERATION_KEY_REUSED` | 409 | `Idempotency-Key` này đã từng được sử dụng trước đó nhưng với một payload nội dung khác. | Tạo một UUID mới cho `Idempotency-Key` và thử lại. |
 | `VALIDATION_FAILED` | 422 | Thiếu tên thuốc, sai định dạng ngày/giờ (`local_times`, `start_date`), `end_date < start_date`, hoặc `expected_version <= 0`. | Hiển thị thông báo chi tiết trong trường `error.message` cho người dùng sửa form. |
 | `INTERNAL_ERROR` | 500 | Lỗi xử lý cơ sở dữ liệu nội bộ. | Hiển thị: *"Hệ thống gián đoạn. Vui lòng thử lại sau giây lát."* |
+
+
+---
+
+# PHẦN 4: FLOW 04 (SỨC KHỎE & CHECK-IN) & FLOW 08 (NHẮC UỐNG & THIẾT BỊ)
+*(Đối chiếu Prototype Flow 04: `s14`, `s15`, `s15-question`, `s15-ai-review`, `s15-measure`, `s29`, `s29-edit`, `s30`, `s31` và Flow 08: Local-First Reminders + Device Sync)*
+
+Tất cả endpoint dưới đây đều nằm dưới prefix `/api/v1` và yêu cầu header `Authorization: Bearer <access_token>`.
+
+## 1. Flow 04 — Phiên Check-in Sức khỏe AI (13 câu DB song ngữ `vi` / `en`, hỏi động 6–9 câu/phiên)
+- Ngân hàng câu hỏi `v1` lưu dưới PostgreSQL (`question_bank_versions` + `question_bank_questions` dạng `JSONB i18n`) gồm tổng **13 câu**, nhưng **KHÔNG hỏi hết 13 câu mỗi lượt**, mỗi phiên chỉ hỏi từ **6 đến tối đa 9 câu** chia 3 tầng:
+  1. **6 câu Core (luôn hỏi):** `feeling`, `sleepHours`, `sleepQuality`, `activityMinutes`, `stress`, `symptom`. Ngày bình thường khỏe mạnh (`symptom: "none"`, ngủ đủ, không stress) sẽ dừng ngay ở câu 6 (0ms, không gọi AI).
+  2. **1 câu Điều kiện bắt buộc:** `severity` (tự bật khi `symptom != "none"`, tự gỡ nếu user quay lại chọn `"none"`).
+  3. **6 câu Đào sâu thích ứng (chọn động tối đa 2 câu bởi Gemini AI):** `symptomOnset`, `symptomContext`, `sleepDisruption`, `stressSource`, `hydrationNutrition`, `activityBarrier`. Khi kết thúc nhóm neo và có ít nhất 1 câu thỏa điều kiện, Gemini (`gemini-flash-lite-latest`, prompt `checkin-selector-v1`) dựa trên đáp án hiện tại + tóm tắt 7 ngày gần nhất (Zero PII) để chọn **tối đa 2 câu** đắt giá nhất hoặc trả `"NONE"` để kết thúc sớm.
+- **Cách Frontend điều khiển vòng lặp hỏi đáp:** Frontend **không hardcode số câu**, chỉ cần render `data.next_question` sau mỗi lần `POST /answers` cho đến khi `data.ready_for_review === true` (hoặc `data.next_question === null`) thì chuyển sang màn `s15-ai-review`.
+- Client gửi `locale=vi` hoặc `locale=en` (query/body hoặc header `Accept-Language`). Đáp án lưu mã ổn định (`answer_code`), nên đổi ngôn ngữ giữa phiên qua `GET /check-ins/{sessionId}?locale=en` vẫn giữ nguyên tiến độ.
+- **Biến môi trường AI trên Backend:** `AI_PROVIDER=GEMINI` (hoặc `RULE`), `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-flash-lite-latest`, `GEMINI_BASE_URL`. Nếu thiếu key hoặc Gemini lỗi/429/timeout > `3s`, hệ thống tự động fallback an toàn về rule-based (`selector_source: "RULE_FALLBACK"`).
+
+### 1.1. Tạo phiên Check-in mới (`s15` → `s15-question`)
+- **Method:** `POST`
+- **Route:** `https://healthmata-api.onrender.com/api/v1/profiles/{profileId}/check-ins`
+- **Headers:**
+  - `Authorization: Bearer <access_token>`
+  - `Idempotency-Key: <UUID>` *(khuyên dùng)*
+  - `Content-Type: application/json`
+- **Request Body (tùy chọn):**
+  ```json
+  {
+    "locale": "vi"
+  }
+  ```
+- **Response `201 Created` (`CHECKIN_SESSION_CREATED`):**
+  ```json
+  {
+    "success": true,
+    "data": {
+      "operation_id": "op_01J...",
+      "session_id": "chk_01J...",
+      "profile_id": "prof_01J...",
+      "questionnaire_version": "v1",
+      "status": "DRAFT",
+      "version": 1,
+      "locale": "vi",
+      "answered_count": 0,
+      "total_active_questions": 6,
+      "ready_for_review": false,
+      "selector_source": "CORE_ANCHOR",
+      "next_question": {
+        "question_id": "feeling",
+        "prompt": "Hôm nay bạn cảm thấy thế nào?",
+        "input_type": "SINGLE_CHOICE",
+        "options": [
+          { "code": "great", "numeric_value": 5, "label": "Rất khỏe" },
+          { "code": "good", "numeric_value": 4, "label": "Ổn" },
+          { "code": "tired", "numeric_value": 2, "label": "Hơi mệt" },
+          { "code": "unwell", "numeric_value": 1, "label": "Không khỏe" }
+        ]
+      },
+      "answers": []
+    },
+    "message": "CHECKIN_SESSION_CREATED"
+  }
+  ```
+
+### 1.2. Xem lại / Khôi phục nháp Check-in (`s15-question`, `s15-ai-review`)
+- **Method:** `GET`
+- **Route:** `https://healthmata-api.onrender.com/api/v1/profiles/{profileId}/check-ins/{sessionId}?locale=vi`
+- **Headers:** `Authorization: Bearer <access_token>`
+- **Response `200 OK` (`CHECKIN_SESSION_FOUND`):** Trả cùng cấu trúc JSON như mục `1.1` (kèm mảng `answers[]` đã lưu, `total_active_questions`, `ready_for_review`, `selector_source`, `ai_model_version`, `prompt_version`, và `next_question` theo `locale` mới nhất).
+
+### 1.3. Gửi hoặc sửa đáp án từng câu (`s15-question`)
+- **Method:** `POST`
+- **Route:** `https://healthmata-api.onrender.com/api/v1/profiles/{profileId}/check-ins/{sessionId}/answers`
+- **Headers:**
+  - `Authorization: Bearer <access_token>`
+  - `Idempotency-Key: <UUID>` *(khuyên dùng để retry khi mất mạng không bị `409 VERSION_CONFLICT`)*
+  - `Content-Type: application/json`
+- **Request Body:**
+  ```json
+  {
+    "question_id": "symptom",
+    "answer_code": "headache",
+    "skipped": false,
+    "expected_version": 6,
+    "locale": "vi"
+  }
+  ```
+  > *(Với câu nhập số như `sleepHours`, `activityMinutes`: truyền `"numeric_value": 7.5` thay cho `answer_code`. Nếu `"skipped": true`, có thể bỏ trống `answer_code` và `numeric_value`.)*
+- **Response `200 OK` (`CHECKIN_ANSWER_RECORDED`):** Trả về `CheckinSessionResponse` cập nhật `version` mới, `answered_count`, `total_active_questions`, `ready_for_review`, `selector_source` (`GEMINI_ADAPTIVE` hoặc `RULE_FALLBACK` khi sang tầng 3), `answers[]` và `next_question` tiếp theo (hoặc `null` nếu đã `ready_for_review: true`).
+- **Lưu ý:** Hỗ trợ quay lại sửa câu cũ bất kỳ trong cùng session; nếu sửa `symptom` thành `"none"` (hoặc skip), server tự xóa đáp án `severity` cũ nếu có.
+
+### 1.4. Xác nhận & Hoàn tất phiên Check-in (`s15-ai-review`)
+- **Method:** `POST`
+- **Route:** `https://healthmata-api.onrender.com/api/v1/profiles/{profileId}/check-ins/{sessionId}/submit`
+- **Headers:**
+  - `Authorization: Bearer <access_token>`
+  - `Idempotency-Key: <UUID>`
+  - `Content-Type: application/json`
+- **Request Body:**
+  ```json
+  {
+    "expected_version": 7,
+    "reported_at": "2026-12-15T20:45:00+07:00",
+    "locale": "vi"
+  }
+  ```
+  > *(`reported_at` tùy chọn, mặc định `NOW()`, không vượt quá hiện tại + `5 phút`.)*
+- **Response `201 Created` (`CHECKIN_SUBMITTED`):**
+  ```json
+  {
+    "success": true,
+    "data": {
+      "operation_id": "op_01J...",
+      "session_id": "chk_01J...",
+      "profile_id": "prof_01J...",
+      "status": "SUBMITTED",
+      "session_version": 8,
+      "health_record_id": "hrec_01J...",
+      "record_version": 1,
+      "reported_at": "2026-12-15T13:45:00Z",
+      "answered_count": 7
+    },
+    "message": "CHECKIN_SUBMITTED"
+  }
+  ```
+  - Nếu bỏ qua toàn bộ câu hỏi → `status: "SKIPPED"`, `health_record_id: null` (không chèn vào nguồn thống kê `health_records`).
+
+---
+
+## 2. Flow 04 — Số đo Nhập tay, Lịch sử & Hiệu chỉnh (`s15-measure`, `s14`, `s29`, `s29-edit`)
+
+### 2.1. Tạo số đo nhập tay
+- **Method:** `POST`
+- **Route:** `https://healthmata-api.onrender.com/api/v1/profiles/{profileId}/health-records`
+- **Headers:**
+  - `Authorization: Bearer <access_token>`
+  - `Idempotency-Key: <UUID>`
+  - `Content-Type: application/json`
+- **Request Body (ví dụ Huyết áp):**
+  ```json
+  {
+    "metric_type": "BLOOD_PRESSURE",
+    "value_primary": 122,
+    "value_secondary": 78,
+    "unit": "mmHg",
+    "recorded_for_at": "2026-12-15T07:30:00+07:00",
+    "note": "Đo trước khi ăn sáng"
+  }
+  ```
+- **4 cặp `(metric_type, unit)` & ngưỡng hợp lệ:**
+  - `BLOOD_PRESSURE` (`mmHg`): `value_primary` (tâm thu `[50, 300]`), bắt buộc `value_secondary` (tâm trương `[30, 200]`), và **`value_primary > value_secondary`**.
+  - `HEART_RATE` (`bpm`): `value_primary` `[25, 250]`.
+  - `WEIGHT` (`kg`): `value_primary` `[1.0, 500.0]`.
+  - `TEMPERATURE` (`°C`): `value_primary` `[30.0, 45.0]`.
+- **Response `201 Created` (`HEALTH_MEASUREMENT_CREATED`):** Trả `HealthRecordItem` kèm `id`, `operation_id`, `record_type: "MEASUREMENT"`, `metric_type`, `value_primary`, `value_secondary`, `unit`, `version: 1`, `recorded_for_at`.
+- Sai đơn vị trả `422 INVALID_METRIC_UNIT`; thời điểm tương lai quá 5 phút trả `422 FUTURE_TIMESTAMP_NOT_ALLOWED`.
+
+### 2.2. Danh sách & Chi tiết kèm Revision
+- **Danh sách:** `GET /api/v1/profiles/{profileId}/health-records?record_type=MEASUREMENT&metric_type=BLOOD_PRESSURE&from=YYYY-MM-DD&to=YYYY-MM-DD&cursor=<opaque>&limit=20` → `200 OK` (`HEALTH_RECORDS_FOUND`) trả `items[]`, `next_cursor`, `has_more`.
+- **Chi tiết:** `GET /api/v1/profiles/{profileId}/health-records/{recordId}?locale=vi` → `200 OK` (`HEALTH_RECORD_FOUND`) trả kèm `answers[]` (nếu là Check-in) hoặc `revisions[]` (lịch sử sửa số đo).
+
+### 2.3. Hiệu chỉnh số đo tay (bảo tồn Revision gốc — `s29-edit`)
+- **Method:** `PATCH`
+- **Route:** `https://healthmata-api.onrender.com/api/v1/profiles/{profileId}/health-records/{recordId}`
+- **Headers:** `Authorization: Bearer <access_token>`, `Content-Type: application/json`
+- **Request Body:**
+  ```json
+  {
+    "expected_version": 1,
+    "value_primary": 118,
+    "value_secondary": 78,
+    "reason": "Đo lại sau nghỉ 5 phút"
+  }
+  ```
+- **Response `200 OK` (`HEALTH_MEASUREMENT_AMENDED`):** Trả `HealthRecordItem` với `version` tăng lên và mảng `revisions[]` mới nhất. Sai `expected_version` trả `409 VERSION_CONFLICT`.
+
+---
+
+## 3. Flow 04 — Phân tích & Dữ liệu Biểu đồ (`s30`, `s31`)
+- **Method:** `GET`
+- **Route:** `https://healthmata-api.onrender.com/api/v1/profiles/{profileId}/analysis?period_days=30&end_date=YYYY-MM-DD&locale=vi`
+- **Headers:** `Authorization: Bearer <access_token>`
+- **`period_days` hợp lệ:** `3`, `7`, `30`, `60`, `90` (mặc định `30`).
+- **Response `200 OK` (`HEALTH_ANALYSIS_FOUND`):** Trả `period_days`, `from_date`, `to_date`, `answered_days`, `tracking_score` (kèm `is_demo_metric: true`), `daily_checkin_series[]`, `measurement_series[]` (cho `s30`), và `period_comparison` (`eligible: true` chỉ khi **cả kỳ hiện tại lẫn kỳ trước đều có ≥ 3 ngày trả lời**).
+- **Quy tắc dữ liệu chuẩn xác:** Dùng giá trị hợp lệ **mới nhất trong ngày** nếu 1 ngày check-in nhiều lần; ngày không có dữ liệu giữ `null` (không điền `0`).
+
+---
+
+## 4. Flow 08 — Cài đặt Nhắc uống & Đồng bộ Thiết bị (`Local-First`)
+
+### 4.1. Xem Cấu hình Nhắc nhở (`s24`)
+- **Method:** `GET`
+- **Route:** `https://healthmata-api.onrender.com/api/v1/profiles/{profileId}/reminder-preferences`
+- **Headers:** `Authorization: Bearer <access_token>`
+- **Response `200 OK` (`REMINDER_PREFERENCE_FOUND`):**
+  ```json
+  {
+    "success": true,
+    "data": {
+      "profile_id": "prof_01J...",
+      "account_id": "acc_01J...",
+      "enabled": true,
+      "lead_time_minutes": 10,
+      "snooze_minutes": 10,
+      "quiet_hours_start": null,
+      "quiet_hours_end": null,
+      "channels": ["LOCAL"],
+      "version": 0,
+      "is_default": true
+    },
+    "message": "REMINDER_PREFERENCE_FOUND"
+  }
+  ```
+
+### 4.2. Cập nhật Cấu hình Nhắc nhở (`s25`)
+- **Method:** `PUT`
+- **Route:** `https://healthmata-api.onrender.com/api/v1/profiles/{profileId}/reminder-preferences`
+- **Headers:** `Authorization: Bearer <access_token>`, `Content-Type: application/json`
+- **Request Body:**
+  ```json
+  {
+    "enabled": true,
+    "lead_time_minutes": 15,
+    "snooze_minutes": 10,
+    "quiet_hours_start": "22:30",
+    "quiet_hours_end": "06:30",
+    "channels": ["LOCAL", "PUSH"],
+    "expected_version": 0
+  }
+  ```
+- **Response `200 OK` (`REMINDER_PREFERENCE_UPDATED`):** Trả `ReminderPreference` đã lưu với `version` tăng lên `1`, `is_default: false`, `updated_at`.
+
+### 4.3. Đăng ký & Thu hồi Thiết bị (`s26`)
+- **Đăng ký / Cập nhật thiết bị:** `PUT /api/v1/devices/{deviceId}`
+  - **Request Body:** `{ "platform": "ANDROID", "push_token": "fcm_...", "locale": "vi", "timezone": "Asia/Ho_Chi_Minh", "notifications_enabled": true }` (`platform`: `IOS` | `ANDROID` | `WEB`).
+  - **Response `200 OK` (`DEVICE_REGISTERED`):** Trả `{ "id", "account_id", "device_id", "platform", "has_push_token", "locale", "timezone", "notifications_enabled" }`.
+- **Thu hồi thiết bị (khi đăng xuất / tắt thông báo):** `DELETE /api/v1/devices/{deviceId}`
+  - **Response `200 OK` (`DEVICE_REVOKED`):** Trả `{ "device_id", "revoked": true }`.
+
+
+---
+
+## 5. Bảng Mã Lỗi Chuẩn Hóa (Flow 04 & Flow 08)
+
+| Error Code | HTTP | Nguyên nhân | Hướng dẫn xử lý Frontend |
+| :--- | :---: | :--- | :--- |
+| `VALIDATION_FAILED` | 422 | Thiếu trường bắt buộc, sai `period_days`, `systolic <= diastolic`, câu hỏi chưa được kích hoạt | Hiển thị thông báo chi tiết trong `error.message` |
+| `INVALID_METRIC_UNIT` | 422 | Đơn vị không khớp `metric_type` (vd: `BLOOD_PRESSURE` phải dùng `mmHg`) | Khóa dropdown `unit` theo `metric_type` trên UI |
+| `FUTURE_TIMESTAMP_NOT_ALLOWED` | 422 | `reported_at` / `recorded_for_at` vượt quá hiện tại > `5 phút` | Báo user chọn lại thời điểm hợp lệ |
+| `VERSION_CONFLICT` | 409 | `expected_version` cũ hơn server (Check-in, Measurement, Reminder Preference) | Gọi lại `GET` để đồng bộ `version` mới nhất |
+| `SESSION_ALREADY_FINALIZED` | 409 | Gửi `answers` vào phiên check-in đã `SUBMITTED` hoặc `SKIPPED` | Chuyển sang xem chi tiết hoặc tạo phiên mới |
+| `OPERATION_KEY_REUSED` | 409 | Dùng lại `Idempotency-Key` cũ nhưng khác nội dung payload | Sinh UUID mới cho `Idempotency-Key` |
+| `ACCESS_DENIED` / `RESOURCE_NOT_FOUND` | 403 / 404 | Không có quyền truy cập `profileId` hoặc bản ghi không tồn tại | Quay lại màn chọn hồ sơ `s03`/`s05` |
+
+
+---
+
+# PHẦN 5: FLOW 12 — BÁO CÁO AI & XUẤT PDF (`s32`, `s33`, `s34`, `s33-share`)
+
+Tất cả endpoint dưới đây đều nằm dưới prefix `/api/v1` và yêu cầu header `Authorization: Bearer <access_token>`.
+
+> **Luồng chạy nền & Kiểm chứng Y khoa:**
+> 1. `POST .../reports` chốt toàn bộ số liệu + `source_ids` vào `ReportSnapshot` bất biến, lưu `report_jobs` (`QUEUED`) và trả ngay `202 Accepted` để app mobile không bị đơ chờ AI.
+> 2. App poll `GET .../reports/{reportId}` mỗi `2`–`3` giây cho đến khi `status` chuyển `READY` (hoặc `FAILED`).
+> 3. Worker nền gọi Gemini và chạy **4 lớp kiểm chứng** (đối chiếu số liệu, `source_ids`, định dạng 4 phần, từ ngữ an toàn) trước khi mở khóa `READY`.
+
+## 1. Tạo Job Báo cáo AI (`s32` — `202 Accepted`)
+- **Method:** `POST`
+- **Route:** `https://healthmata-api.onrender.com/api/v1/profiles/{profileId}/reports`
+- **Headers:**
+  - `Authorization: Bearer <access_token>`
+  - `Idempotency-Key: <UUID>`
+  - `Content-Type: application/json`
+- **Request Body:**
+  ```json
+  {
+    "period_days": 30,
+    "end_date": "2026-12-15",
+    "locale": "vi",
+    "scope": { "health": true, "medication": true }
+  }
+  ```
+- **Ràng buộc:** `period_days` thuộc `{3, 7, 30, 60, 90}`, `end_date <= hôm nay` (theo timezone hồ sơ), và `scope.health` bắt buộc `true`.
+- **Response `202 Accepted` (`REPORT_GENERATION_ACCEPTED`):**
+  ```json
+  {
+    "success": true,
+    "data": {
+      "operation_id": "op_01J...",
+      "report_id": "rep_01J...",
+      "profile_id": "prof_01J...",
+      "status": "QUEUED",
+      "period_days": 30,
+      "from_date": "2026-11-16",
+      "to_date": "2026-12-15",
+      "locale": "vi"
+    },
+    "message": "REPORT_GENERATION_ACCEPTED"
+  }
+  ```
+
+## 2. Danh sách, Chi tiết & Thử lại (`s32`, `s33`)
+
+### 2.1. Danh sách Lịch sử Báo cáo (Cursor Pagination)
+- **Method:** `GET`
+- **Route:** `https://healthmata-api.onrender.com/api/v1/profiles/{profileId}/reports?cursor=<opaque>&limit=20`
+- **Headers:** `Authorization: Bearer <access_token>`
+- **Response `200 OK` (`REPORTS_FOUND`):**
+  ```json
+  {
+    "success": true,
+    "data": {
+      "items": [
+        {
+          "report_id": "rep_01J...",
+          "period_days": 30,
+          "from_date": "2026-11-16",
+          "to_date": "2026-12-15",
+          "status": "READY",
+          "default_locale": "vi",
+          "include_health": true,
+          "include_medication": true,
+          "created_at": "2026-12-15T09:20:00Z",
+          "completed_at": "2026-12-15T09:20:04Z"
+        }
+      ],
+      "next_cursor": null,
+      "has_more": false
+    },
+    "message": "REPORTS_FOUND"
+  }
+  ```
+
+### 2.2. Chi tiết Báo cáo & Polling Trạng thái (`s33`)
+- **Method:** `GET`
+- **Route:** `https://healthmata-api.onrender.com/api/v1/profiles/{profileId}/reports/{reportId}?locale=vi`
+- **Headers:** `Authorization: Bearer <access_token>`
+- **Response `200 OK` (`REPORT_FOUND`):**
+  - Trả `status`: `QUEUED` | `GENERATING` | `VALIDATING` | `READY` | `FAILED`.
+  - Khi `READY`, trả đủ `snapshot`, `sections` (`cited_metrics`, `overview`, `signals_and_cooccurring_factors`, `tracking_plan`, `specialist_next_steps`), và `provenance` (`generation_source`, `model_version`, `prompt_version`, `schema_version`, `validation_result`, `source_ids`).
+  - Hỗ trợ truyền `locale=en` để sinh thêm bản tiếng Anh từ cùng 1 `ReportSnapshot` gốc.
+  - Khi `FAILED`, trả kèm `error_code` và `error_message` để app hiển thị nút Thử lại.
+
+### 2.3. Thử lại Báo cáo Thất bại / Treo (`s34`)
+- **Method:** `POST`
+- **Route:** `https://healthmata-api.onrender.com/api/v1/profiles/{profileId}/reports/{reportId}/retry`
+- **Headers:** `Authorization: Bearer <access_token>`, `Idempotency-Key: <UUID>` *(tùy chọn)*
+- **Request Body:** Không cần (`{}` hoặc rỗng).
+- **Response `202 Accepted` (`REPORT_RETRY_ACCEPTED`):** Thử lại trên **cùng `report_id` và `ReportSnapshot`** nếu job bị `FAILED` hoặc treo quá `60s` (`status` chuyển về `QUEUED`). Nếu job đang `READY` hoặc đang chạy hợp lệ, trả `409 RETRY_NOT_ALLOWED`.
+
+## 3. Tải file Báo cáo & Xuất PDF trên Mobile (`s33-share`)
+- **Method:** `GET`
+- **Route:** `https://healthmata-api.onrender.com/api/v1/profiles/{profileId}/reports/{reportId}/file?locale=vi`
+- **Headers:** `Authorization: Bearer <access_token>`
+- **Yêu cầu:** `status == "READY"` (nếu chưa xong trả `409 REPORT_NOT_READY`).
+- **Response `200 OK` (`text/html; charset=utf-8`):** Tự chứa 100%, khổ A4 `@media print`, nhúng sẵn biểu đồ SVG. Trên React Native Expo, dùng trực tiếp để xuất file **`.pdf`**:
+  ```ts
+  const html = await api.getReportFileHTML(profileId, reportId, locale);
+  const { uri } = await Print.printToFileAsync({ html });
+  await Sharing.shareAsync(uri, { mimeType: 'application/pdf' });
+  ```
+
+## 4. Bảng Mã Lỗi Chuẩn Hóa (Flow 12)
+| Error Code | HTTP | Nguyên nhân | Hướng dẫn xử lý cho Frontend |
+| :--- | :---: | :--- | :--- |
+| `VALIDATION_FAILED` | 422 | `period_days` không thuộc `{3,7,30,60,90}`, `end_date > hôm nay`, hoặc `scope.health != true` | Hiển thị thông báo chi tiết trong `error.message` |
+| `REPORT_NOT_READY` | 409 | Gọi `/file` khi báo cáo chưa đạt trạng thái `READY` | Tiếp tục poll `GET /reports/{reportId}` |
+| `RETRY_NOT_ALLOWED` | 409 | Gọi `/retry` khi báo cáo đang `READY` hoặc chưa quá hạn treo | Ẩn nút thử lại khi báo cáo đã hoàn tất |
+| `OPERATION_KEY_REUSED` | 409 | Gửi trùng `Idempotency-Key` với payload khác ban đầu | Tạo UUID mới cho `Idempotency-Key` |
+| `AUTH_REQUIRED` / `ACCESS_DENIED` / `RESOURCE_NOT_FOUND` | 401 / 403 / 404 | Token hết hạn hoặc không có quyền với `profileId`/`reportId` | Refresh session hoặc quay lại danh sách |
