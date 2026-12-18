@@ -56,6 +56,7 @@ export default function MedicationsScreen() {
   // profileId comes from the backend auth/profile response or an explicit
   // profile route parameter. Never infer it from the account/user ID.
   const profileId = (typeof requestedProfileId === 'string' && requestedProfileId) || user?.profileId || '';
+  const accountId = user?.userId ?? '';
   const subjectName = isCaregiver ? 'Mẹ · Ngọc Mai' : 'Của tôi';
   const [canViewSchedules, setCanViewSchedules] = useState(!isCaregiver);
   const [canManageSchedules, setCanManageSchedules] = useState(!isCaregiver);
@@ -131,15 +132,20 @@ export default function MedicationsScreen() {
     setSaving(true); setError(''); setNotice('');
     try {
       const saved = selected
-        ? await medicationApi.update(profileId, selected.schedule_id, selected.version, input)
-        : await medicationApi.create(profileId, input);
+        ? await medicationApi.update(accountId, profileId, selected.schedule_id, selected.version, input)
+        : await medicationApi.create(accountId, profileId, input);
       const savedScheduleId = selected?.schedule_id ?? saved.schedule_id;
       const updatedSchedule = await medicationApi.detail(profileId, savedScheduleId);
       setSelected(updatedSchedule);
       setEditing(false); setReviewing(false); await load();
     } catch (cause) {
       const issue = cause as { code?: string; message?: string };
-      if (issue.code === 'PENDING_SYNC') { setEditing(false); setSelected(null); setNotice(issue.message ?? 'Thao tác đã được lưu an toàn trên thiết bị và đang chờ đồng bộ.'); await load(); }
+      if (issue.code === 'PENDING_SYNC') {
+        setEditing(false);
+        setReviewing(false);
+        if (!selected) setSelected(null);
+        setNotice(issue.message ?? 'Thao tác đã được lưu an toàn trên thiết bị và đang chờ đồng bộ.');
+      }
       else if (issue.code === 'VERSION_CONFLICT' && selected) {
         try {
           const latest = await medicationApi.detail(profileId, selected.schedule_id);
@@ -199,7 +205,7 @@ export default function MedicationsScreen() {
     const item = stopTarget;
     setSaving(true); setError('');
     try {
-      await medicationApi.stop(profileId, item.schedule_id, item.version);
+      await medicationApi.stop(accountId, profileId, item.schedule_id, item.version);
       const updated = await medicationApi.detail(profileId, item.schedule_id);
       setSelected(updated);
       setStopTarget(null);
@@ -207,7 +213,9 @@ export default function MedicationsScreen() {
     } catch (cause) {
       const issue = cause as { code?: string; message?: string };
       setStopTarget(null);
-      if (issue.code === 'VERSION_CONFLICT') {
+      if (issue.code === 'PENDING_SYNC') {
+        setNotice(issue.message ?? 'Lệnh dừng đã được lưu trên thiết bị và đang chờ đồng bộ.');
+      } else if (issue.code === 'VERSION_CONFLICT') {
         try {
           const latest = await medicationApi.detail(profileId, item.schedule_id);
           setConflictLatest(latest);
