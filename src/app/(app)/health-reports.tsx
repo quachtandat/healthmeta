@@ -1,4 +1,4 @@
-import { Fragment, useMemo } from 'react';
+import { useMemo } from 'react';
 import { Image, ImageBackground, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import DateTimePicker from '@react-native-community/datetimepicker';
@@ -13,6 +13,7 @@ import { useHealthReportsController } from '../../features/health-reports/hooks/
 
 import type { ReportSnapshot } from '../../features/health-reports/types/reportTypes';
 import { ReportScoreCard } from '../../features/health-reports/components/ReportScoreCard';
+import { ReportTrendChart } from '../../features/health-reports/components/ReportTrendChart';
 import { formatReportDate, formatReportNumber } from '../../features/health-reports/utils/reportFormatting';
 import { createReportSnapshot } from '../../features/health-reports/services/reportFactory';
 import { reportPeriods } from '../../features/health-reports/services/reportWorkflow';
@@ -26,38 +27,6 @@ export default function HealthReportsScreen() {
       ?(en?`Average self-reported sleep changed by ${formatReportNumber(data.sleep-report.previous.sleep,en)} hours compared with the previous equal-length period.`:`Thời lượng ngủ trung bình thay đổi ${formatReportNumber(data.sleep-report.previous.sleep,en)} giờ so với kỳ trước có cùng độ dài.`)
       :(en?'At least 3 days of sleep answers in each period are needed for this sample comparison.':'Cần ít nhất 3 ngày trả lời về giấc ngủ ở mỗi kỳ để hiển thị so sánh mẫu.');
     const symptoms=[{key:'headache',label:en?'Headache':'Đau đầu'},{key:'fatigue',label:en?'Fatigue':'Mệt mỏi'},{key:'other',label:en?'Other discomfort':'Khó chịu khác'}];
-    const renderTrendChart = (field: 'sleepHours' | 'feeling', maximum: number, label: string) => {
-      const width = 330;
-      const plotLeft = 40;
-      const plotRight = 302;
-      const plotTop = 35;
-      const plotBottom = 135;
-      const points = data.daily.filter(day => typeof day.answers[field] === 'number').map(day => ({
-        date: day.date,
-        value: day.answers[field] as number,
-        x: plotLeft + ((Date.parse(day.date + 'T12:00:00Z') - Date.parse(report.from + 'T12:00:00Z')) / 86400000) / Math.max(1, report.periodDays - 1) * (plotRight - plotLeft),
-        y: plotBottom - (day.answers[field] as number) / maximum * (plotBottom - plotTop),
-      }));
-      const segments = points.slice(1).map((point, index) => {
-        const previous = points[index];
-        const gap = (Date.parse(point.date + 'T12:00:00Z') - Date.parse(previous.date + 'T12:00:00Z')) / 86400000;
-        if (gap !== 1) return null;
-        const dx = point.x - previous.x;
-        const dy = point.y - previous.y;
-        const length = Math.sqrt(dx * dx + dy * dy);
-        return <View key={point.date} style={[styles.chartLine, { left: previous.x + dx / 2 - length / 2, top: previous.y + dy / 2 - 1, width: length, transform: [{ rotate: `${Math.atan2(dy, dx)}rad` }] }]} />;
-      });
-      return <View style={styles.chartBlock}>
-        <Text style={styles.chartTitle}>{label}</Text>
-        <View style={[styles.lineChart, { width }]}> 
-          {[0, 0.5, 1].map((ratio, index) => <Fragment key={index}><View style={[styles.chartGridLine, { top: plotBottom - ratio * (plotBottom - plotTop) }]} /><Text style={[styles.chartAxisLabel, { top: plotBottom - ratio * (plotBottom - plotTop) - 7 }]}>{maximum * ratio}</Text></Fragment>)}
-          {segments}
-          {points.map(point => <View key={point.date} style={[styles.chartPoint, { left: point.x - 3, top: point.y - 3 }]} />)}
-          <Text style={[styles.chartDateLabel, { left: plotLeft }]}>{report.from.slice(5)}</Text>
-          <Text style={[styles.chartDateLabel, { right: 28 }]}>{report.to.slice(5)}</Text>
-        </View>
-      </View>;
-    };
     return <>
       <View style={styles.reportHeading}><Text style={styles.eyebrow}>{en?'AI simulated · Sample data':'AI mô phỏng · Dữ liệu mẫu'}</Text><Text style={styles.reportTitle}>{en?'AI health report':'Báo cáo sức khỏe AI'}</Text><Text style={styles.reportDate}>{report.from} – {report.to}</Text></View>
       <AppCard><Text style={styles.reportCardTitle}>{en?'Overview for this period':'Tổng quan trong kỳ'}</Text>
@@ -71,8 +40,8 @@ export default function HealthReportsScreen() {
       </AppCard>
       <ReportScoreCard data={data} english={en} />
       <AppCard><Text style={styles.reportCardTitle}>{en?'Trends over time':'Xu hướng theo thời gian'}</Text>
-        {renderTrendChart('sleepHours', 10, en ? 'Self-reported sleep duration' : 'Thời lượng ngủ tự báo')}
-        {renderTrendChart('feeling', 5, en ? 'Self-reported well-being · scale 1–5' : 'Cảm nhận tự báo · thang 1–5')}
+        <ReportTrendChart report={report} field="sleepHours" maximum={10} label={en ? 'Self-reported sleep duration' : 'Thời lượng ngủ tự báo'} />
+        <ReportTrendChart report={report} field="feeling" maximum={5} label={en ? 'Self-reported well-being · scale 1–5' : 'Cảm nhận tự báo · thang 1–5'} />
         <Text style={styles.reportSubheading}>{en?'Days with reported symptoms':'Số ngày ghi nhận biểu hiện'}</Text>
         {symptoms.map(item=>{const count=data.daily.filter(day=>day.symptoms.includes(item.key)).length;return <View key={item.key} style={styles.symptomRow}><View style={styles.metricRow}><Text style={styles.metricLabel}>{item.label}</Text><Text style={styles.metricValue}>{count}</Text></View><View style={styles.barTrack}><View style={[styles.barFill,{width:`${count/Math.max(1,report.periodDays)*100}%`}]}/></View></View>;})}
         <Text style={styles.reportBodyText}>{comparison}</Text><Text style={styles.note}>{en?'Missing days remain empty. Averages use valid answers within the selected period.':'Ngày trống được giữ nguyên. Các số trung bình dùng những câu trả lời hợp lệ trong kỳ.'}</Text>
