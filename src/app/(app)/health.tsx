@@ -16,6 +16,7 @@ import { HealthCheckInQuestionCard } from '../../features/health/components/Heal
 import { HealthEntryDetailCard } from '../../features/health/components/HealthEntryDetailCard';
 import { buildBloodPressureChart, buildHealthAnalysis } from '../../features/health/services/healthAnalytics';
 import { healthApi, mapHealthRecord, type CheckInSession, type HealthRecord, type HealthAnalysis } from '../../features/health/api/healthApi';
+import { ApiClientError } from '../../services/apiClient';
 import { getHealthCheckInQuestions, HEALTH_CHECK_IN_QUESTION_VALUES } from '../../features/health/services/healthCheckIn';
 import { amendHealthEntry, createHealthCheckInEntry, createHealthMeasurementEntry, validateHealthMeasurement } from '../../features/health/services/healthEntryActions';
 import { getFamilyPermissions } from '../../features/family/services/familyPermissions';
@@ -71,7 +72,7 @@ export default function HealthScreen() {
 
       const { draft } = await loadHealthEntries(account, user?.fullName || 'Ngọc Mai', !apiProfileId);
       if (apiProfileId) {
-        setCheckInSession(null);
+        setCheckInSession(null); setAnswers({}); setAiIndex(0); setBackendAnalysis(null);
         const records: HealthRecord[] = [];
         let cursor: string | undefined;
         let hasMore = true;
@@ -183,12 +184,17 @@ export default function HealthScreen() {
     }
     if (apiProfileId && checkInSession) {
       const submitted = await healthApi.submitCheckIn(apiProfileId, checkInSession.session_id, checkInSession.version, en ? 'en' : 'vi', toReportedAt(healthDate(), time));
-      if (submitted.health_record_id) {
-        const record = await healthApi.getRecord(apiProfileId, submitted.health_record_id, en ? 'en' : 'vi');
-        setEntries((current) => [mapHealthRecord(record, en ? 'en' : 'vi', user?.fullName || '—'), ...current]);
-      }
       await clearHealthCheckInDraft(account);
       setCheckInSession(null); setAnswers({}); setAiIndex(0); setMode('list');
+      if (submitted.health_record_id) {
+        try {
+          const record = await healthApi.getRecord(apiProfileId, submitted.health_record_id, en ? 'en' : 'vi');
+          setEntries((current) => [mapHealthRecord(record, en ? 'en' : 'vi', user?.fullName || '—'), ...current]);
+        } catch {
+          const refreshed = await healthApi.listRecords(apiProfileId, { limit: 100 });
+          setEntries(refreshed.items.map((record) => mapHealthRecord(record, en ? 'en' : 'vi', user?.fullName || '—')));
+        }
+      }
       return;
     }
     const answersToSave = { ...answers };
@@ -207,6 +213,8 @@ export default function HealthScreen() {
   };
   const saveEdit = async () => {
     if (!selectedEntry) return;
+    const editValidation = validateHealthMeasurement(editValue, selectedEntry.metric, selectedEntry.unit, editTime || selectedEntry.time);
+    if (editValidation) { Alert.alert(en ? 'Check the new value' : 'Kiểm tra giá trị mới', en ? 'Enter a valid value and unit.' : 'Giá trị hoặc đơn vị chưa hợp lệ.'); return; }
     try {
     if (apiProfileId) {
       const isPressure = metricTypeFor(selectedEntry.metric) === 'BLOOD_PRESSURE';
@@ -297,7 +305,18 @@ export default function HealthScreen() {
     const nextIndex=aiIndex+1>=limit?aiIndex:aiIndex+1;
     void saveHealthCheckInDraft(account, { answers: next, index: nextIndex, time });
     if(aiIndex+1>=limit)setMode('ai-review');else setAiIndex(aiIndex+1);
-    } catch (error) { Alert.alert(en ? 'Could not save answer' : 'Không lưu được câu trả lời', error instanceof Error ? error.message : ''); }
+    } catch (error) {
+      if (error instanceof ApiClientError && error.code === 'VERSION_CONFLICT' && apiProfileId && checkInSession) {
+        try {
+          const latest = await healthApi.getCheckIn(apiProfileId, checkInSession.session_id, en ? 'en' : 'vi');
+          setCheckInSession(latest);
+          setAiIndex(latest.answered_count);
+          Alert.alert(en ? 'Check-in updated' : 'Phiên hỏi đáp đã thay đổi', en ? 'The latest server state has been reloaded.' : 'Đã tải lại tiến độ mới nhất từ máy chủ.');
+          return;
+        } catch { /* show the original error below */ }
+      }
+      Alert.alert(en ? 'Could not save answer' : 'Không lưu được câu trả lời', error instanceof Error ? error.message : '');
+    }
   };
   const startAI=async()=>{
     try {
@@ -502,7 +521,7 @@ const goBack=()=>{if(mode==='list')router.back();else if(mode==='profile')setMod
         onViewChart={() => setMode('chart')}
       />
     )}
-    {mode==='edit'&&selectedEntry&&<AppCard variant="soft"><Text style={s.cardTitle}>{en?'Before and after':'Dữ liệu trước / sau'}</Text><Text style={s.muted}>{en?'The original remains in the history.':'Bản gốc vẫn được giữ trong lịch sử.'}</Text><Text style={s.fieldLabel}>{en?'New value':'Giá trị mới'}</Text><TextInput value={editValue} onChangeText={setEditValue} style={s.input}/><Text style={s.fieldLabel}>{en?'Measurement time':'Thời điểm đo'}</Text><TextInput value={editTime} onChangeText={setEditTime} style={s.input}/><Text style={s.fieldLabel}>{en?'Reason':'Lý do sửa'}</Text><TextInput value={editReason} onChangeText={setEditReason} style={s.input}/><Pressable style={s.primary} onPress={()=>void saveEdit()}><Text style={s.primaryText}>{en?'Save amendment':'Lưu hiệu chỉnh'}</Text></Pressable></AppCard>}
+    {mode==='edit'&&selectedEntry&&<AppCard variant="soft"><Text style={s.cardTitle}>{en?'Before and after':'Dữ liệu trước / sau'}</Text><Text style={s.muted}>{en?'The original remains in the history.':'Bản gốc vẫn được giữ trong lịch sử.'}</Text><Text style={s.fieldLabel}>{en?'New value':'Giá trị mới'}</Text><TextInput value={editValue} onChangeText={setEditValue} style={s.input}/>{!apiProfileId ? <><Text style={s.fieldLabel}>{en?'Measurement time':'Thời điểm đo'}</Text><TextInput value={editTime} onChangeText={setEditTime} style={s.input}/></> : null}<Text style={s.fieldLabel}>{en?'Reason':'Lý do sửa'}</Text><TextInput value={editReason} onChangeText={setEditReason} style={s.input}/><Pressable style={s.primary} onPress={()=>void saveEdit()}><Text style={s.primaryText}>{en?'Save amendment':'Lưu hiệu chỉnh'}</Text></Pressable></AppCard>}
     {mode==='chart'&&<>
       <AppCard variant="soft">
         <Text style={s.cardTitle}>{en?'Measurements in period':'Số đo trong kỳ'}</Text>
