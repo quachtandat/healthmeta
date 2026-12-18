@@ -62,8 +62,8 @@ export default function RemindersScreen() {
     if (!preference || !profileId) return;
     const lead = parseMinutes(leadTime);
     const snoozeMinutes = parseMinutes(snooze);
-    if (!Number.isInteger(lead) || lead < 0 || lead > 120 || !Number.isInteger(snoozeMinutes) || snoozeMinutes < 1 || snoozeMinutes > 120) {
-      Alert.alert(en ? 'Check reminder timing' : 'Kiểm tra thời gian nhắc', en ? 'Lead time must be 0–120 minutes and snooze must be 1–120 minutes.' : 'Thời gian nhắc trước phải từ 0–120 phút và hoãn nhắc từ 1–120 phút.');
+    if (!Number.isInteger(lead) || lead < 0 || !Number.isInteger(snoozeMinutes) || snoozeMinutes < 1) {
+      Alert.alert(en ? 'Check reminder timing' : 'Kiểm tra thời gian nhắc', en ? 'Enter whole minutes; lead time must be zero or more and snooze must be at least one minute.' : 'Nhập số phút nguyên; thời gian nhắc trước phải từ 0 trở lên và hoãn nhắc ít nhất 1 phút.');
       return;
     }
     if ((quietStart && !validTime(quietStart)) || (quietEnd && !validTime(quietEnd)) || Boolean(quietStart) !== Boolean(quietEnd)) {
