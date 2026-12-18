@@ -42,7 +42,7 @@ export function HealthEntryDetailCard({ entry, english, formattedDate, answerLab
       {entry.previous ? <><Text style={styles.section}>{english ? 'Previous version' : 'Bản trước'}</Text><Text style={styles.muted}>{entry.previous.value} · {entry.previous.time} · {entry.reason}</Text></> : null}
       <ActionButton onPress={onAmend}>{english ? 'Amend record' : 'Hiệu chỉnh dữ liệu'}</ActionButton>
       <ActionButton secondary onPress={onViewChart}>{english ? 'View chart' : 'Về biểu đồ'}</ActionButton>
-      <ActionButton onPress={onViewAnalysis}>{english ? 'AI analysis & reports' : 'Phân tích & báo cáo AI'}</ActionButton>
+      <GradientActionButton onPress={onViewAnalysis}>{english ? 'AI analysis & reports' : 'Phân tích & báo cáo AI'}</GradientActionButton>
     </AppCard>
   );
 }
