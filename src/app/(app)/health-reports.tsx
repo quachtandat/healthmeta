@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, useMemo } from 'react';
 import { Image, ImageBackground, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import DateTimePicker from '@react-native-community/datetimepicker';
@@ -8,9 +8,13 @@ import { AppCard } from '../../components/AppCard';
 import { AppProfileStrip } from '../../components/AppProfileStrip';
 import { LineIcon } from '../../components/LineIcon';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
+import { addCalendarDays } from '../../features/health/utils/healthDemoData';
 import { useHealthReportsController } from '../../features/health-reports/hooks/useHealthReportsController';
 
 import type { Aggregate, ReportSnapshot } from '../../features/health-reports/types/reportTypes';
+import { createReportSnapshot } from '../../features/health-reports/services/reportFactory';
+import { reportPeriods } from '../../features/health-reports/services/reportWorkflow';
+const DEMO_DATE = '2026-10-28';
 const formatDate = (value: string, en: boolean) => { const [year, month, day] = value.split('-'); return en ? `${month}/${day}/${year}` : `${day}/${month}/${year}`; };
 const number = (value: number | null, en: boolean) => value === null ? '—' : value.toFixed(1).replace('.', en ? '.' : ',');
 export default function HealthReportsScreen() {
