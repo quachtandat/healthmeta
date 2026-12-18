@@ -11,7 +11,7 @@ import { useAuthStore } from '../../features/auth/stores/authStore';
 import { LineIcon } from '../../components/LineIcon';
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
-import { addCalendarDays } from '../../features/health/utils/healthDemoData';
+import { buildBloodPressureChart, buildHealthAnalysis } from '../../features/health/services/healthAnalytics';
 import { getFamilyPermissions } from '../../features/family/services/familyPermissions';
 import { clearHealthCheckInDraft, loadHealthEntries, saveHealthCheckInDraft, saveHealthEntries, type HealthEntry } from '../../features/health/services/healthEntryStorage';
 
@@ -123,23 +123,26 @@ export default function HealthScreen() {
 const goBack=()=>{if(mode==='list')router.back();else if(mode==='profile')setMode('list');else if(mode==='analysis')setMode(analysisReturnMode);else if(mode==='choose')router.back();else if(mode==='ai-review')setMode('ai');else if(mode==='ai'){if(aiIndex>0)previousQuestion();else setMode('choose')}else if(mode==='measure'||mode==='feeling')setMode('choose');else if(mode==='edit')setMode('detail');else if(mode==='detail')setMode('list');else if(mode==='chart')setMode('list');else setMode(mode==='review'?'measure':'list')};
   const answerLabel=(key:string,raw:number|string|null|undefined)=>{if(raw===null||raw===undefined)return en?'Skipped':'Đã bỏ qua';const index=questions.findIndex(q=>q.key===key);if(index<0)return String(raw);if(key==='sleepHours')return String(raw)+' '+(en?'hours':'giờ');if(key==='activityMinutes')return String(raw)+' '+(en?'minutes':'phút');const optionIndex=questionValues[index].findIndex(value=>String(value)===String(raw));return optionIndex>=0?questions[index].options[optionIndex]:String(raw)};
   const answerLabels=(entry:Pick<Entry,'answers'>)=>{if(!entry.answers)return null;return questions.filter(q=>entry.answers?.[q.key]!==undefined&&(q.key!=='severity'||entry.answers?.symptom&&entry.answers.symptom!=='none')).map(q=><View key={q.key} style={s.answerRow}><Text style={s.answerQuestion}>{q.title}</Text><Text style={s.answerText}>{answerLabel(q.key,entry.answers?.[q.key])}</Text></View>)};
-  const chartTo=PROTOTYPE_DATE;
-  const chartStart=new Date(chartTo+'T12:00:00Z');
-  if(chartPeriod==='Ngày'){}else if(chartPeriod==='Tuần')chartStart.setUTCDate(chartStart.getUTCDate()-6);else if(chartPeriod==='Tháng')chartStart.setUTCDate(1);else if(chartPeriod==='Quý')chartStart.setUTCMonth(Math.floor(chartStart.getUTCMonth()/3)*3,1);else if(chartPeriod==='Năm')chartStart.setUTCMonth(0,1);
-  const chartFrom=chartStart.toISOString().slice(0,10);
-  const chartPeriodLabel=en?({'Ngày':'Day','Tuần':'Week','Tháng':'Month','Quý':'Quarter','Năm':'Year'} as Record<string,string>)[chartPeriod]:chartPeriod;
-  const chartRows=entries.filter(entry=>(entry.metric==='Huyết áp'||entry.metric==='Blood pressure')&&entry.date>=chartFrom&&entry.date<=chartTo&&/^\d+\s*\/\s*\d+$/.test(entry.value)).slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
-  const chartMinutes=Math.max(1,(Date.parse(chartTo)-Date.parse(chartFrom))/60000+1439);
-  const chartValues=chartRows.flatMap(entry=>entry.value.split('/').map(Number));
-  const chartLow=Math.floor(Math.min(50,...chartValues)/10)*10-10,chartHigh=Math.ceil(Math.max(140,...chartValues)/10)*10+10;
-  const chartY=(value:number)=>135-100*(value-chartLow)/(chartHigh-chartLow);
-  const chartPoints=chartRows.map(entry=>{const values=entry.value.split('/').map(Number);const [hours,mins]=entry.time.split(':').map(Number);const offset=(Date.parse(entry.date)-Date.parse(chartFrom))/60000+hours*60+mins;return {entry,x:45+250*offset/chartMinutes,values,top:chartY(values[0]),bottom:chartY(values[1])}});
-  const analysisFrom=addCalendarDays(PROTOTYPE_DATE,1-analysisPeriodDays);
-  const analysisEntries=entries.filter(entry=>entry.answers&&entry.date>=analysisFrom&&entry.date<=PROTOTYPE_DATE);
-  const analysisCoveredDays=new Set(analysisEntries.map(entry=>entry.date)).size;
-  const analysisAverage=(key:string)=>{const values=analysisEntries.map(entry=>Number(entry.answers?.[key])).filter(value=>Number.isFinite(value));return values.length?values.reduce((sum,value)=>sum+value,0)/values.length:null};
-  const analysisSymptomDays=new Set(analysisEntries.filter(entry=>entry.answers?.symptom&&entry.answers.symptom!=='none').map(entry=>entry.date)).size;
-  const analysisFatigueDays=new Set(analysisEntries.filter(entry=>entry.answers?.symptom==='fatigue').map(entry=>entry.date)).size;
+  const {
+    chartFrom,
+    chartTo,
+    chartRows,
+    chartMinutes,
+    chartLow,
+    chartHigh,
+    chartY,
+    chartPoints,
+  } = buildBloodPressureChart(entries, chartPeriod as 'Ngày' | 'Tuần' | 'Tháng' | 'Quý' | 'Năm', PROTOTYPE_DATE);
+  const chartPeriodLabel = en
+    ? ({ Ngày: 'Day', Tuần: 'Week', Tháng: 'Month', Quý: 'Quarter', Năm: 'Year' } as Record<string, string>)[chartPeriod]
+    : chartPeriod;
+  const {
+    analysisEntries,
+    analysisCoveredDays,
+    analysisAverage,
+    analysisSymptomDays,
+    analysisFatigueDays,
+  } = buildHealthAnalysis(entries, analysisPeriodDays, PROTOTYPE_DATE);
   return <ImageBackground source={require('../../assets/background-mint.png')} resizeMode="stretch" style={s.background}><SafeAreaView style={s.safe} edges={[]}><AppScreenHeader variant="standard"><Pressable onPress={goBack} style={s.backButton}><LineIcon name="chevron" size={20} color={green} style={{ transform: [{ rotate: "180deg" }] }} /></Pressable><Text style={s.head}>{modeTitle}</Text><Pressable accessibilityRole="button" onPress={()=>router.push('/help' as never)} style={s.help}><Text style={s.helpText}>?</Text></Pressable><LanguagePicker placement="home" /></AppScreenHeader>
   <View style={s.contextStrip}><Pressable accessibilityRole="button" onPress={()=>setMode('profile')} style={s.profileSwitch}><View style={{flex:1,minWidth:0}}><Text numberOfLines={1} style={s.profileName}>{profileName}</Text><Text numberOfLines={1} style={s.profileSubtitle}>{en?'Switch profile · '+actorName:'Đổi hồ sơ · '+actorName}</Text></View><LineIcon name="chevron" size={16} color={colors.textMuted} /></Pressable></View>
   <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
