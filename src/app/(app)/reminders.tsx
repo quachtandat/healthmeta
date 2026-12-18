@@ -22,7 +22,7 @@ export default function RemindersScreen() {
   const [enabled, setEnabled] = useState(false);
   const [permissionAllowed, setPermissionAllowed] = useState(false);
   const [scheduled, setScheduled] = useState(false);
-  const [device, setDevice] = useState('iPhone của tôi');
+  const [device, setDevice] = useState('iPad ở nhà');
   const [message, setMessage] = useState('');
 
   const updateReminder = () => {
@@ -48,7 +48,7 @@ export default function RemindersScreen() {
   };
 
   const headerTitle = view === 'plan'
-    ? (en ? 'Reminder status' : 'Trạng thái lời nhắc')
+    ? (en ? 'Reminder status' : 'Trạng thái lịch nhắc')
     : view === 'devices'
       ? (en ? 'Reminder devices' : 'Thiết bị nhận nhắc')
       : (en ? 'Medication reminders' : 'Lời nhắc thuốc');
@@ -78,7 +78,7 @@ export default function RemindersScreen() {
         <LanguagePicker placement="home" />
       </AppScreenHeader>
 
-      {view === 'settings' ? <AppProfileStrip /> : null}
+      {view !== 'devices' ? <AppProfileStrip /> : null}
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {view === 'settings' ? (
@@ -165,30 +165,35 @@ export default function RemindersScreen() {
 
         {view === 'plan' ? (
           <AppCard variant="flat" style={styles.card}>
-            <Text style={styles.cardTitle}>{en ? 'Reminder schedule status' : 'Trạng thái lịch nhắc'}</Text>
-            <Text style={styles.sectionTitle}>{en ? 'Dose at 08:00' : 'Lần dùng 08:00'}</Text>
+            <Text style={styles.cardTitle}>{en ? 'Reminder at 08:00' : 'Lời nhắc lúc 08:00'}</Text>
             <View style={styles.summary}>
-              <StatusRow label={en ? 'Source' : 'Nguồn'} value={en ? 'Medication schedule' : 'Lịch thuốc'} />
+              <StatusRow label={en ? 'Medication schedule' : 'Lịch thuốc'} value={en ? 'Medication A' : 'Thuốc A'} />
+              <StatusRow label={en ? 'Receiving device' : 'Thiết bị nhận'} value={en ? (device === 'iPad ở nhà' ? 'Home iPad' : 'My iPhone') : device} />
               <StatusRow
-                label={en ? 'Request placed' : 'Đặt request'}
-                value={scheduled ? (en ? 'Placed on sample device' : 'Đã đặt trên thiết bị mẫu') : (en ? 'Not updated yet' : 'Chưa cập nhật')}
+                label={en ? 'Reminder preparation' : 'Chuẩn bị lời nhắc'}
+                value={en ? 'Prepared on sample device' : 'Đã chuẩn bị trên thiết bị mẫu'}
               />
-              <StatusRow label={en ? 'Displayed' : 'Đã hiển thị'} value={en ? 'No evidence yet' : 'Chưa có bằng chứng'} />
-              <StatusRow label={en ? 'Opened' : 'Đã mở'} value={en ? 'Only known when you open it' : 'Chỉ biết khi bạn mở'} />
             </View>
-            <Pressable onPress={updateReminder} style={styles.primaryButton}>
-              <Text style={styles.primaryButtonText}>{en ? 'Update reminder schedule' : 'Cập nhật lịch nhắc'}</Text>
+            <Text style={styles.planNote}>
+              {en
+                ? 'The sample cannot verify whether the notification was actually displayed on the device.'
+                : 'Bản mẫu chưa kiểm tra được thông báo có thực sự hiện trên thiết bị.'}
+            </Text>
+            <Pressable onPress={updateReminder} style={[styles.primaryButton, styles.scheduleButton]}>
+              <Text style={[styles.primaryButtonText, styles.scheduleButtonText]}>{en ? 'Update reminder' : 'Cập nhật lời nhắc'}</Text>
             </Pressable>
-            <Pressable onPress={() => router.push('/medication-log')} style={styles.secondaryButton}>
-              <Text style={styles.secondaryButtonText}>{en ? 'Open dose from notification' : 'Mở lần dùng từ thông báo'}</Text>
+            <Pressable onPress={() => router.push('/medication-log')} style={[styles.primaryButton, styles.gradientButton]}>
+              <Text style={styles.gradientButtonText}>{en ? 'Open dose from notification' : 'Mở lần dùng từ thông báo'}</Text>
             </Pressable>
-            <View style={styles.infoBanner}>
-              <Text style={styles.infoText}>
-                {en
-                  ? 'Opening a reminder only navigates to the dose. Recording medication is a separate action.'
-                  : 'Mở lời nhắc chỉ điều hướng; việc ghi nhận thuốc là thao tác riêng.'}
-              </Text>
-            </View>
+          </AppCard>
+          <View style={styles.infoBanner}>
+            <LineIcon name="shield-check" size={15} color="#557967" />
+            <Text style={styles.infoText}>
+              {en
+                ? 'Opening a reminder only navigates to the dose. Recording medication is a separate action.'
+                : 'Mở lời nhắc chỉ điều hướng; việc ghi nhận thuốc là thao tác riêng.'}
+            </Text>
+          </View>
           </AppCard>
         ) : null}
 
@@ -283,7 +288,7 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 19, paddingTop: 8, paddingBottom: 22 },
   card: { padding: 18, borderRadius: 23, marginHorizontal: 0, marginBottom: 14, shadowOpacity: 0.05, elevation: 1 },
   cardTitle: { color: '#334844', fontFamily: 'LatoBold', fontSize: 17, lineHeight: 23, marginBottom: 13 },
-  sectionTitle: { color: '#334844', fontFamily: 'LatoBold', fontSize: 15, lineHeight: 21, marginBottom: 4 },
+
   toggleRow: { minHeight: 27, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginVertical: 12 },
   toggleLabel: { flex: 1, color: '#526D63', fontFamily: 'LatoRegular', fontSize: 13, lineHeight: 19 },
   toggleTrack: { width: 45, height: 27, borderRadius: 20, padding: 3, justifyContent: 'center', backgroundColor: '#DCE5DF' },
@@ -297,6 +302,10 @@ const styles = StyleSheet.create({
   primaryButton: { minHeight: 46, borderRadius: 15, paddingHorizontal: 14, justifyContent: 'center', alignItems: 'center', backgroundColor: '#20BFA5', marginTop: 10 },
   scheduleButton: { minHeight: 48, backgroundColor: '#087B68' },
   scheduleButtonText: { fontSize: 16 },
+  gradientButton: { minHeight: 48, backgroundColor: 'transparent', padding: 0, overflow: 'hidden' },
+  gradientButtonText: { color: '#254F3C', fontFamily: 'LatoBold', fontSize: 16, textAlign: 'center' },
+  planNote: { color: '#526D63', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 18, marginTop: 8, marginBottom: 2 },
+  
   primaryButtonText: { color: '#FFFFFF', fontFamily: 'LatoBold', fontSize: 13, textAlign: 'center' },
   secondaryButton: { minHeight: 46, borderRadius: 15, paddingHorizontal: 14, justifyContent: 'center', alignItems: 'center', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#DFE9E3', marginTop: 10 },
   secondaryButtonText: { color: '#526B61', fontFamily: 'LatoBold', fontSize: 13, textAlign: 'center' },
@@ -304,7 +313,8 @@ const styles = StyleSheet.create({
   deviceLinkText: { color: '#167C70', fontFamily: 'LatoRegular', fontSize: 12 },
   note: { color: '#8D9D92', fontFamily: 'LatoRegular', fontSize: 10, lineHeight: 16, marginHorizontal: 0, marginTop: 0 },
   noteInside: { color: '#738781', fontFamily: 'LatoRegular', fontSize: 11, lineHeight: 17, marginTop: 12 },
-  infoBanner: { backgroundColor: '#EEF7F1', borderRadius: 13, padding: 11, marginTop: 13 },
+  infoBanner: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, backgroundColor: '#EEF7F1', borderRadius: 13, padding: 11, marginTop: 13 },
+
   infoText: { color: '#5D7B6B', fontFamily: 'LatoRegular', fontSize: 11, lineHeight: 16 },
   deviceRow: { minHeight: 62, flexDirection: 'row', alignItems: 'center', gap: 12, borderBottomWidth: 1, borderBottomColor: '#EDF1EE', paddingVertical: 10 },
   deviceIcon: { width: 40, height: 40, borderRadius: 14, backgroundColor: '#E6F6EE', alignItems: 'center', justifyContent: 'center' },
