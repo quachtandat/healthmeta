@@ -14,6 +14,7 @@ import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 import { LineIcon, type LineIconName } from '../../components/LineIcon';
 import { showAppToast } from '../../components/AppToast';
 import { loadTextScale, saveTextScale } from '../../features/settings/services/textScaleStorage';
+import { revokeCurrentDevice } from '../../features/settings/api/reminderApi';
 
 const green = '#087B68';
 const ink = '#29483E';
@@ -123,6 +124,7 @@ export default function PersonalScreen() {
   const completeLogout = async () => {
     setBusy(true); setError('');
     try {
+      await revokeCurrentDevice().catch(() => undefined);
       await authStore.logout();
       router.replace('/login');
     } catch (cause) { setError((cause as Error).message || t('pendingSyncFailed')); }
