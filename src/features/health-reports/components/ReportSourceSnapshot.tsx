@@ -1,6 +1,5 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { AppCard } from '../../../components/AppCard';
-import { colors } from '../../../theme';
 import type { ReportSnapshot } from '../types/reportTypes';
 
 type Props = {
@@ -26,10 +25,16 @@ export function ReportSourceSnapshot({ report, english, expanded, onToggle, onOp
 
   return (
     <AppCard style={styles.card}>
-      <Pressable style={styles.toggle} onPress={onToggle} accessibilityRole="button" accessibilityState={{ expanded }}>
+      <Pressable
+        style={styles.toggle}
+        onPress={onToggle}
+        accessibilityRole="button"
+        accessibilityState={{ expanded }}
+      >
         <View style={[styles.chevron, expanded && styles.chevronExpanded]} />
         <Text style={styles.title}>{english ? 'Data and aggregation' : 'Dữ liệu và cách tổng hợp'}</Text>
       </Pressable>
+
       {expanded && (
         <>
           <Text style={styles.paragraph}>
@@ -52,8 +57,8 @@ export function ReportSourceSnapshot({ report, english, expanded, onToggle, onOp
           </Text>
 
           <View style={styles.summary}>
-            {sourceRows.map((row, index) => (
-              <View key={row.label} style={[styles.summaryRow, index === sourceRows.length - 1 && styles.summaryRowLast]}>
+            {sourceRows.map(row => (
+              <View key={row.label} style={styles.summaryRow}>
                 <Text style={styles.summaryLabel}>{row.label}</Text>
                 <Text style={styles.summaryValue}>{row.value}</Text>
               </View>
@@ -62,18 +67,18 @@ export function ReportSourceSnapshot({ report, english, expanded, onToggle, onOp
 
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
             <View style={styles.table}>
-              <View style={[styles.tableRow, styles.tableHeader]}>
-                <Text style={[styles.cell, styles.dateCell]}>{english ? 'Date' : 'Ngày'}</Text>
-                <Text style={[styles.cell, styles.sleepCell]}>{english ? 'Sleep (hours)' : 'Ngủ (giờ)'}</Text>
-                <Text style={[styles.cell, styles.stressCell]}>{english ? 'Stress (1–5)' : 'Căng thẳng (1–5)'}</Text>
-                <Text style={[styles.cell, styles.symptomCell]}>{english ? 'Symptom' : 'Biểu hiện'}</Text>
+              <View style={styles.tableRow}>
+                <Text style={[styles.cell, styles.headerCell, styles.dateCell]}>{english ? 'Date' : 'Ngày'}</Text>
+                <Text style={[styles.cell, styles.headerCell, styles.sleepCell]}>{english ? 'Sleep (hours)' : 'Ngủ (giờ)'}</Text>
+                <Text style={[styles.cell, styles.headerCell, styles.stressCell]}>{english ? 'Stress (1–5)' : 'Căng thẳng (1–5)'}</Text>
+                <Text style={[styles.cell, styles.headerCell, styles.symptomCell]}>{english ? 'Symptom' : 'Biểu hiện'}</Text>
               </View>
               {data.daily.map(day => (
                 <View key={day.date} style={styles.tableRow}>
                   <Text style={[styles.cell, styles.dateCell]}>{day.date.slice(5)}</Text>
                   <Text style={[styles.cell, styles.sleepCell]}>{day.answers.sleepHours ?? '—'}</Text>
                   <Text style={[styles.cell, styles.stressCell]}>{day.answers.stress ?? '—'}</Text>
-                  <Text style={[styles.cell, styles.symptomCell]}>
+                  <Text style={[styles.cell, styles.symptomCell, styles.lastDataCell]}>
                     {day.symptoms.length
                       ? day.symptoms.map(symptomLabel).join(', ')
                       : day.answers.symptom === 'none'
@@ -134,12 +139,25 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#EFF3EF',
   },
-  summaryRowLast: { borderBottomWidth: 0 },
-  summaryLabel: { flex: 1, minWidth: 80, fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 17, color: '#738781' },
-  summaryValue: { maxWidth: '65%', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 17, color: '#334844', textAlign: 'right' },
+  summaryLabel: {
+    flex: 1,
+    minWidth: 0,
+    fontFamily: 'LatoRegular',
+    fontSize: 14,
+    lineHeight: 21,
+    color: '#526D63',
+  },
+  summaryValue: {
+    flex: 1.3,
+    maxWidth: '62%',
+    fontFamily: 'LatoRegular',
+    fontSize: 14,
+    lineHeight: 21,
+    color: '#29483E',
+    textAlign: 'right',
+  },
   table: { minWidth: 270, width: '100%', marginTop: 12 },
   tableRow: { flexDirection: 'row' },
-  tableHeader: { borderBottomWidth: 1, borderBottomColor: '#EDF2EE' },
   cell: {
     paddingVertical: 9,
     paddingHorizontal: 5,
@@ -147,16 +165,18 @@ const styles = StyleSheet.create({
     borderBottomColor: '#EDF2EE',
     color: '#526D63',
     fontFamily: 'LatoRegular',
-    fontSize: 11,
-    lineHeight: 16,
+    fontSize: 14,
+    lineHeight: 21,
   },
+  headerCell: { color: '#82968A', fontWeight: '400', textAlign: 'left' },
   dateCell: { flex: 0.8 },
   sleepCell: { flex: 1.1 },
   stressCell: { flex: 1.35 },
-  symptomCell: { flex: 1.55, textAlign: 'right' },
+  symptomCell: { flex: 1.55 },
+  lastDataCell: { textAlign: 'right' },
   sourceButton: {
     width: '100%',
-    minHeight: 46,
+    minHeight: 48,
     borderWidth: 1,
     borderColor: '#DFE9E3',
     borderRadius: 15,
@@ -166,5 +186,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     marginTop: 10,
   },
-  sourceButtonText: { color: '#285E4C', fontFamily: 'LatoBold', fontWeight: '700', fontSize: 13, lineHeight: 18 },
+  sourceButtonText: { color: '#285E4C', fontFamily: 'LatoBold', fontWeight: '700', fontSize: 16, lineHeight: 23 },
 });
