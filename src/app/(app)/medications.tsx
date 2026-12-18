@@ -14,9 +14,10 @@ import { medicationApi, type MedicationSchedule, type Recurrence, type SaveSched
 import { LineIcon } from '../../components/LineIcon';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 import { getFamilyPermissions } from '../../features/family/services/familyPermissions';
+import { getTodayInVietnam } from '../../utils/vietnamDateTime';
 
 const ink = colors.textPrimary; const green = colors.brand;
-const today = () => { const date = new Date(); return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`; };
+
 const repeatLabel = (recurrence: Recurrence) => recurrence.type === 'DAILY' ? 'Hằng ngày' : recurrence.type === 'ONE_TIME' ? 'Một lần' : `Ngày trong tuần · ${(recurrence.days_of_week ?? []).slice().sort((a,b)=>a-b).map(day => day === 7 ? 'CN' : `T${day + 1}`).join(', ')}`;
 const isValidDate = (value: string) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -70,7 +71,7 @@ export default function MedicationsScreen() {
   const [stopTarget, setStopTarget] = useState<MedicationSchedule | null>(null);
   const [conflictLatest, setConflictLatest] = useState<MedicationSchedule | null>(null);
   const [conflictFromStop, setConflictFromStop] = useState(false);
-  const [startDate, setStartDate] = useState(today());
+  const [startDate, setStartDate] = useState(getTodayInVietnam());
   const [endDate, setEndDate] = useState('');
   const [days, setDays] = useState<number[]>([]);
   const [name, setName] = useState('');
@@ -117,7 +118,7 @@ export default function MedicationsScreen() {
   };
 
   const startCreate = () => {
-    if (!canManageSchedules) return; setRepeatOpen(false); setSelected(null); setEditing(true); setReviewing(false); setName('Thuốc B'); setInstructions('Theo hướng dẫn đã có'); setTime('20:00'); setRepeat('DAILY'); setStartDate(today()); setEndDate(''); setDays([]); };
+    if (!canManageSchedules) return; setRepeatOpen(false); setSelected(null); setEditing(true); setReviewing(false); setName('Thuốc B'); setInstructions('Theo hướng dẫn đã có'); setTime('20:00'); setRepeat('DAILY'); setStartDate(getTodayInVietnam()); setEndDate(''); setDays([]); };
   const startEdit = (item: MedicationSchedule) => {
     if (!canManageSchedules) return; setRepeatOpen(false); setName(item.medication_name); setInstructions(item.instructions ?? ''); setTime(item.recurrence.local_times[0] ?? '08:00'); setRepeat(item.recurrence.type); setStartDate(item.recurrence.start_date); setEndDate(item.recurrence.end_date ?? ''); setDays(item.recurrence.days_of_week ?? []); setReviewing(false); setEditing(true); };
   const save = async () => {
