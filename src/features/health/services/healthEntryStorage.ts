@@ -1,4 +1,4 @@
-import * as SecureStore from 'expo-secure-store';
+import { deleteStoredValue, readStoredJson, writeStoredJson } from '../../../utils/secureStorage';
 import { createHealthDemoRecords } from '../utils/healthDemoData';
 import { healthEntriesStorageKey } from '../storageKeys';
 
@@ -36,8 +36,7 @@ function createPrototypeAIRecords(actor: string): HealthEntry[] {
 
 /** Reads persisted health entries without applying prototype sample initialization. */
 export async function readStoredHealthEntries(profileId: string): Promise<HealthEntry[] | null> {
-  const raw = await SecureStore.getItemAsync(healthEntriesStorageKey(profileId));
-  return raw ? (JSON.parse(raw) as HealthEntry[]) : null;
+  return readStoredJson(healthEntriesStorageKey(profileId), null as HealthEntry[] | null);
 }
 
 /**
@@ -48,12 +47,10 @@ export async function loadHealthEntries(
   profileId: string,
   actor: string,
 ): Promise<{ entries: HealthEntry[]; draft: HealthCheckInDraft | null }> {
-  const [rawEntries, rawDraft] = await Promise.all([
-    SecureStore.getItemAsync(healthEntriesStorageKey(profileId)),
-    SecureStore.getItemAsync(draftStorageKey(profileId)),
+  const [parsed, draft] = await Promise.all([
+    readStoredJson(healthEntriesStorageKey(profileId), [] as Partial<HealthEntry>[]),
+    readStoredJson(draftStorageKey(profileId), null as HealthCheckInDraft | null),
   ]);
-
-  const parsed = JSON.parse(rawEntries || '[]') as Partial<HealthEntry>[];
   const normalized = Array.isArray(parsed)
     ? parsed.map((entry) => ({
         ...entry,
@@ -113,7 +110,7 @@ export async function loadHealthEntries(
 
   return {
     entries,
-    draft: rawDraft ? (JSON.parse(rawDraft) as HealthCheckInDraft) : null,
+    draft,
   };
 }
 
@@ -121,16 +118,16 @@ export async function saveHealthEntries(
   profileId: string,
   entries: HealthEntry[],
 ): Promise<void> {
-  await SecureStore.setItemAsync(healthEntriesStorageKey(profileId), JSON.stringify(entries));
+  await writeStoredJson(healthEntriesStorageKey(profileId), entries);
 }
 
 export async function saveHealthCheckInDraft(
   profileId: string,
   draft: HealthCheckInDraft,
 ): Promise<void> {
-  await SecureStore.setItemAsync(draftStorageKey(profileId), JSON.stringify(draft));
+  await writeStoredJson(draftStorageKey(profileId), draft);
 }
 
 export async function clearHealthCheckInDraft(profileId: string): Promise<void> {
-  await SecureStore.deleteItemAsync(draftStorageKey(profileId));
+  await deleteStoredValue(draftStorageKey(profileId));
 }
