@@ -14,6 +14,7 @@ import { useHealthReportsController } from '../../features/health-reports/hooks/
 import type { ReportSnapshot } from '../../features/health-reports/types/reportTypes';
 import { ReportScoreCard } from '../../features/health-reports/components/ReportScoreCard';
 import { ReportTrendChart } from '../../features/health-reports/components/ReportTrendChart';
+import { ReportSourceSnapshot } from '../../features/health-reports/components/ReportSourceSnapshot';
 import { formatReportDate, formatReportNumber } from '../../features/health-reports/utils/reportFormatting';
 import { createReportSnapshot } from '../../features/health-reports/services/reportFactory';
 import { reportPeriods } from '../../features/health-reports/services/reportWorkflow';
@@ -60,42 +61,13 @@ export default function HealthReportsScreen() {
             {name:'BS. Chris Tan',specialty:'Y học gia đình',image:require('../../assets/doctor-chris.png')},
           ].map((doctor,index)=><View key={doctor.name} style={styles.expertRow}><View style={styles.expertPhotoFrame}><Image source={doctor.image} style={index === 0 ? styles.expertPhotoCindy : styles.expertPhoto}/></View><View style={styles.expertCopy}><Text style={styles.expertName}>{doctor.name}</Text><Text style={styles.expertMeta}>{doctor.specialty}</Text></View><Pressable style={styles.expertScheduleButton} onPress={() => router.push({pathname:'/consultation',params:{doctor:String(index)}} as Href)}><Text style={styles.expertScheduleText}>{en?'View consultation schedule':'Xem lịch tư vấn'}</Text></Pressable></View>)}</AppCard>
         <AppCard><Text style={styles.reportCardTitle}>{en?'Your health, going forward':'Sức khỏe của bạn trong thời gian tới'}</Text><View style={styles.forwardRow}><Image source={require('../../assets/mascot-large-original.png')} style={styles.forwardMascot} accessibilityLabel="HealMata"/><Text style={styles.forwardText}>{en?'Keep recording to give future reports more context. Each saved report retains the data captured when it was created.':'Tiếp tục ghi nhận để báo cáo kỳ sau có thêm thông tin. Mỗi bản báo cáo đã lưu giữ nguyên dữ liệu tại thời điểm tạo.'}</Text></View></AppCard>
-        <AppCard style={styles.sourceCard}>
-          <Pressable style={styles.sourceToggle} onPress={() => setShowSources(value => !value)}>
-            <View style={{ width: 0, height: 0, borderLeftWidth: 6, borderTopWidth: 4, borderBottomWidth: 4, borderLeftColor: "#111111", borderTopColor: "transparent", borderBottomColor: "transparent", transform: [{ rotate: showSources ? "90deg" : "0deg" }] }}/>
-            <Text style={styles.sourceTitle}>{en?'Data and aggregation':'Dữ liệu và cách tổng hợp'}</Text>
-          </Pressable>
-          {showSources && <>
-            <Text style={styles.sourceParagraph}>{en?`Check-in data on ${data.covered} / ${report.periodDays} days`:`${data.covered} / ${report.periodDays} ngày có dữ liệu hỏi đáp`}</Text>
-            <Text style={styles.sourceParagraph}>{en?`${data.sampleCount} check-ins are sample data`:`${data.sampleCount} lượt là dữ liệu mẫu`}</Text>
-            <Text style={styles.sourceParagraph}>{en?'Charts use the latest valid answer to each question per day. Symptom-day counts consider all check-ins. The report retains the source entries.':'Biểu đồ dùng giá trị hợp lệ gần nhất cho từng câu trong ngày. Số ngày có biểu hiện tính trên toàn bộ lượt trả lời. Bản báo cáo giữ các lượt nguồn.'}</Text>
-            <Text style={styles.sourceParagraph}>{en?'The sample score averages sleep quality, well-being, relaxation and activity on a 0–100 scale. The 30-minute activity reference is an illustrative parameter.':'Điểm mẫu lấy trung bình của chất lượng ngủ, cảm nhận, mức thư giãn và mức vận động đã quy về 0–100. Mốc vận động 30 phút là tham số minh họa.'}</Text>
-            <View style={styles.sourceSummary}>
-              {metricRow('ID',report.id)}
-              {metricRow('AI',report.aiVersion)}
-              {metricRow('Timezone','Asia/Ho_Chi_Minh')}
-            </View>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-              <View style={styles.sourceTable}>
-                <View style={styles.sourceTableHeader}>
-                  <Text style={[styles.sourceCell,styles.sourceDateCell]}>{en?'Date':'Ngày'}</Text>
-                  <Text style={[styles.sourceCell,styles.sourceSleepCell]}>{en?'Sleep (hours)':'Ngủ (giờ)'}</Text>
-                  <Text style={[styles.sourceCell,styles.sourceStressCell]}>{en?'Stress (1–5)':'Căng thẳng (1–5)'}</Text>
-                  <Text style={[styles.sourceCell,styles.sourceSymptomCell]}>{en?'Symptom':'Biểu hiện'}</Text>
-                </View>
-                {data.daily.map(day=><View key={day.date} style={styles.sourceTableRow}>
-                  <Text style={[styles.sourceCell,styles.sourceDateCell]}>{day.date.slice(5)}</Text>
-                  <Text style={[styles.sourceCell,styles.sourceSleepCell]}>{day.answers.sleepHours??'—'}</Text>
-                  <Text style={[styles.sourceCell,styles.sourceStressCell]}>{day.answers.stress??'—'}</Text>
-                  <Text style={[styles.sourceCell,styles.sourceSymptomCell]}>{day.symptoms.length?day.symptoms.map(symptom=>symptom==='headache'?(en?'Headache':'Đau đầu'):symptom==='fatigue'?(en?'Fatigue':'Mệt mỏi'):(en?'Other discomfort':'Khó chịu khác')).join(', '):(day.answers.symptom==='none'?(en?'No symptom reported':'Không có biểu hiện muốn ghi'):'—')}</Text>
-                </View>)}
-              </View>
-            </ScrollView>
-            <Pressable style={styles.sourceButton} onPress={() => router.push('/health')}>
-              <Text style={styles.sourceButtonText}>{en?'Open source records':'Mở ghi nhận nguồn'}</Text>
-            </Pressable>
-          </>}
-        </AppCard>
+        <ReportSourceSnapshot
+          report={report}
+          english={en}
+          expanded={showSources}
+          onToggle={() => setShowSources(value => !value)}
+          onOpenSource={() => router.push('/health')}
+        />
       </>}
       {report.medicineSnapshot && <AppCard><Text style={styles.reportCardTitle}>{en?'Medication':'Thuốc'}</Text><Text style={styles.reportBodyText}>{en?'Medication schedules':'Số lịch thuốc'}: {report.medicineSnapshot.schedules.length}</Text><Text style={styles.reportBodyText}>{en?'Medication events':'Số sự kiện thuốc'}: {report.medicineSnapshot.history.length}</Text>{report.medicineSnapshot.schedules.map(item=><Text key={item.name} style={styles.reportBodyText}>{item.name} · {item.time}</Text>)}</AppCard>}
     </>;
