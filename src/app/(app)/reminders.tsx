@@ -1,88 +1,31 @@
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import {
-  ActivityIndicator, Alert, Linking, Modal, Pressable, ScrollView, StyleSheet,
+  Linking, Modal, Pressable, ScrollView, StyleSheet,
   Switch, Text, View,
 } from 'react-native';
-import { router, useFocusEffect } from 'expo-router';
+import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppScreenHeader } from '../../components/AppScreenHeader';
 import { AppCard } from '../../components/AppCard';
 import { LineIcon } from '../../components/LineIcon';
-import { useAuthStore } from '../../features/auth/stores/authStore';
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
-import { ApiClientError } from '../../services/apiClient';
-import { reminderApi, type ReminderPreference } from '../../features/settings/api/reminderApi';
 import { colors } from '../../theme';
 
 type ReminderView = 'settings' | 'result';
 export default function RemindersScreen() {
-  const user = useAuthStore((state) => state.currentUser);
   const { language } = useLanguage();
   const en = language === 'en';
-  const profileId = user?.profileId || '';
-  const profileName = user?.fullName || (en ? 'My profile' : 'Hồ sơ của tôi');
+  const profileName = en ? 'My profile' : 'Hồ sơ của tôi';
   const [view, setView] = useState<ReminderView>('settings');
   const [permissionInfoVisible, setPermissionInfoVisible] = useState(false);
-  const [preference, setPreference] = useState<ReminderPreference | null>(null);
   const [enabled, setEnabled] = useState(true);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
   const [savedAt, setSavedAt] = useState('');
 
-  const applyPreference = (value: ReminderPreference) => {
-    setPreference(value);
-    setEnabled(value.enabled);
-  };
-
-  const load = useCallback(async () => {
-    if (!profileId) {
-      setLoading(false);
-      setError(en ? 'No active health profile was found.' : 'Không tìm thấy hồ sơ sức khỏe đang sử dụng.');
-      return;
-    }
-    setLoading(true);
-    setError('');
-    try {
-      applyPreference(await reminderApi.getPreferences(profileId));
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : (en ? 'Could not load reminder settings.' : 'Không tải được cài đặt nhắc nhở.'));
-    } finally {
-      setLoading(false);
-    }
-  }, [en, profileId]);
-
-  useFocusEffect(useCallback(() => { void load(); }, [load]));
-
-  const save = async () => {
-    if (!preference || !profileId) return;
-    setSaving(true);
-    setError('');
-    try {
-      const updated = await reminderApi.updatePreferences(profileId, {
-        enabled,
-        // Preserve legacy API values; these options are outside the approved Flow 08 UI.
-        lead_time_minutes: preference.lead_time_minutes,
-        snooze_minutes: preference.snooze_minutes,
-        quiet_hours_start: preference.quiet_hours_start,
-        quiet_hours_end: preference.quiet_hours_end,
-        channels: preference.channels,
-        expected_version: preference.version,
-      });
-      applyPreference(updated);
-      setSavedAt(new Date().toLocaleTimeString(en ? 'en-US' : 'vi-VN', { hour: '2-digit', minute: '2-digit' }));
-      setView('result');
-    } catch (cause) {
-      if (cause instanceof ApiClientError && cause.code === 'VERSION_CONFLICT') {
-        await load();
-        Alert.alert(en ? 'Settings updated elsewhere' : 'Cài đặt đã thay đổi', en ? 'The latest server settings have been reloaded. Review and save again.' : 'Đã tải cài đặt mới nhất từ máy chủ. Vui lòng kiểm tra và lưu lại.');
-      } else {
-        setError(cause instanceof Error ? cause.message : (en ? 'Could not save reminder settings.' : 'Không lưu được cài đặt nhắc nhở.'));
-      }
-    } finally {
-      setSaving(false);
-    }
+  // Flow 08 is temporarily UI-only. No reminder API is called from this screen.
+  const save = () => {
+    setSavedAt(new Date().toLocaleTimeString(en ? 'en-US' : 'vi-VN', { hour: '2-digit', minute: '2-digit' }));
+    setView('result');
   };
 
   const goBack = () => {
@@ -117,16 +60,13 @@ export default function RemindersScreen() {
     <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       <View style={styles.eyebrowRow}>
         <Text style={styles.screenCode}>HM-SCR-18</Text>
-        <Text style={styles.profileTag}>{profileName} · {en ? 'Profile owner' : 'Chủ hồ sơ'}</Text>
+        <Text style={styles.profileTag}>{profileName}</Text>
       </View>
 
-      {loading ? <ActivityIndicator color={colors.brand} style={styles.loading} /> : null}
-
-      {!loading && view === 'settings' ? <>
+      {view === 'settings' ? <>
         <AppCard variant="flat" style={styles.card}>
           <Text style={styles.title}>{en ? 'Reminder settings' : 'Cài đặt lời nhắc'}</Text>
           <Text style={styles.description}>{en ? 'Choose how the app prepares medication reminders for this profile.' : 'Tùy chỉnh cách ứng dụng chuẩn bị lời nhắc uống thuốc cho hồ sơ này.'}</Text>
-          {preference ? <>
             <View style={styles.switchRow}>
               <View style={styles.copy}>
                 <Text style={styles.label}>{en ? 'Medication reminders' : 'Nhắc thuốc trong ứng dụng'}</Text>
@@ -144,18 +84,16 @@ export default function RemindersScreen() {
               <LineIcon name="chevron" size={17} color={colors.textMuted} />
             </Pressable>
 
-            <Pressable disabled={saving} onPress={() => void save()} style={[styles.saveButton, saving && styles.disabled]}>
-              {saving ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.saveText}>{en ? 'Save reminder preference' : 'Lưu tùy chọn nhắc'}</Text>}
+            <Pressable onPress={save} style={styles.saveButton}>
+              <Text style={styles.saveText}>{en ? 'Save reminder preference' : 'Lưu tùy chọn nhắc'}</Text>
             </Pressable>
-            <Text style={styles.version}>{en ? 'Server version' : 'Phiên bản máy chủ'}: {preference.version}</Text>
-          </> : null}
-          {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
+          </>
         </AppCard>
         <Text style={styles.footnote}>{en ? 'App preference, operating-system permission, scheduled request and a notification actually seen are separate results.' : 'Tùy chọn app, quyền hệ điều hành, request đã đặt và việc hiển thị thông báo là các trạng thái riêng.'}</Text>
       </> : null}
 
 
-      {!loading && view === 'result' ? <AppCard variant="flat" style={styles.card}>
+      {view === 'result' ? <AppCard variant="flat" style={styles.card}>
         <View style={styles.resultHeader}>
           <View style={styles.resultIcon}><LineIcon name="bell" size={25} color={colors.brand} /></View>
           <View style={styles.resultHeading}>
@@ -207,7 +145,6 @@ const styles = StyleSheet.create({
   card: { padding: 18, borderRadius: 22 },
   title: { color: colors.textHeading, fontFamily: 'LatoBold', fontSize: 20, lineHeight: 28 },
   description: { color: colors.textMuted, fontFamily: 'LatoRegular', fontSize: 13, lineHeight: 20, marginTop: 5, marginBottom: 16 },
-  loading: { marginVertical: 22 },
   switchRow: { minHeight: 66, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: 1, borderBottomColor: colors.borderSoft, paddingVertical: 10 },
   copy: { flex: 1, paddingRight: 12 },
   label: { color: colors.textHeading, fontFamily: 'LatoBold', fontSize: 14, lineHeight: 20 },
@@ -218,8 +155,6 @@ const styles = StyleSheet.create({
   permissionTitle: { color: colors.textHeading, fontFamily: 'LatoBold', fontSize: 14 },
   saveButton: { minHeight: 49, borderRadius: 14, backgroundColor: colors.brand, justifyContent: 'center', alignItems: 'center', marginTop: 18, paddingHorizontal: 16 },
   saveText: { color: '#FFFFFF', fontFamily: 'LatoBold', fontSize: 14 },
-  version: { color: colors.textSecondary, fontFamily: 'LatoRegular', fontSize: 11, marginTop: 10, textAlign: 'right' },
-  error: { color: colors.danger, fontFamily: 'LatoRegular', backgroundColor: colors.errorSurface, borderRadius: 11, padding: 12, marginTop: 14 },
   footnote: { color: colors.textMuted, fontFamily: 'LatoRegular', fontSize: 11, lineHeight: 17, marginHorizontal: 4, marginTop: 12 },
   infoBox: { backgroundColor: colors.surfaceSoft, borderRadius: 13, padding: 13, marginTop: 17 },
   infoTitle: { color: colors.textHeading, fontFamily: 'LatoBold', fontSize: 13 },
@@ -240,5 +175,4 @@ const styles = StyleSheet.create({
   modalIcon: { width: 48, height: 48, borderRadius: 16, backgroundColor: colors.surfaceSoft, alignItems: 'center', justifyContent: 'center', marginBottom: 13 },
   modalTitle: { color: colors.textHeading, fontFamily: 'LatoBold', fontSize: 19, lineHeight: 26 },
   modalBody: { color: colors.textMuted, fontFamily: 'LatoRegular', fontSize: 13, lineHeight: 20, marginTop: 11 },
-  disabled: { opacity: 0.55 },
 });
