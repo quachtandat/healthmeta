@@ -13,13 +13,13 @@
   - Extracted `MedicationScheduleForm`, including its field/date/time input presentation.
   - The screen now composes feature components and retains navigation, controller callbacks, and existing feature-level shared primitives.
 - `src/app/(app)/health-reports.tsx`
-  - Extracted `ReportScoreCard`.
-  - Extracted `ReportTrendChart`.
-  - Removed the corresponding component-owned styles from the route screen.
+  - Extracted `ReportScoreCard` and `ReportTrendChart`.
+  - Extracted `ReportSourceSnapshot`, including the source summary and horizontally scrollable daily aggregation table.
+  - The route now passes report data, language, expansion state, and navigation callbacks into the source component.
 - `src/app/(app)/health.tsx`
   - Extracted `HealthEntryHistory` for the recent-record list, empty state, and show-more interaction.
   - Extracted `HealthCheckInQuestionCard` for question progress, answer options, and question navigation controls.
-  - Removed the moved styles from the route screen.
+  - Extracted `HealthEntryDetailCard` for AI check-in and measurement detail presentation, with callbacks for history, amendment, and chart navigation.
 - `src/app/(app)/family.tsx`
   - Extracted `AccessControls` (permission reduction/review and confirmation flow) into `features/family/components/AccessControls.tsx`.
   - Reused the existing `FamilyPermission`, `AppCard`, and `AppConfirmDialog` components; route retains navigation and persistence callbacks.
@@ -46,16 +46,17 @@
 
 | Area | Finding | Next action |
 |---|---|---|
-| Health screen | The route is reduced to about 48.9 KB; history and AI question card are extracted. | Extract measurement form/time-picker and entry/detail panels. |
+| Health screen | The route is now about 46.9 KB; history, AI question card, and entry detail card are extracted. | Measurement form/time-picker and edit/review panels remain in the route; extract only if it can be done without passing a large style object or moving workflow state into presentation code. |
 | Family screen | The route is reduced from about 33.6 KB to about 24.4 KB after extracting access controls; invite/connection branches remain. | Split invite, connection, and permission panels while preserving route state. |
-| Health reports | Route is smaller after extraction (about 40.6 KB) but still owns report preview/detail/source-table JSX. | Extract report sections and source snapshot table. |
+| Health reports | Route is now about 37.4 KB; score, trend, and source snapshot/table are separate components. | Preview/detail narrative sections remain composed in the route; review for a clean data/props boundary before further extraction. |
 | Medication log | Several screens share `MedicationScreenUI`; verify each screen uses those primitives consistently. | Audit detail/history/review sheet composition. |
 | Authentication | Session restoration is delegated to `sessionService`, while profile resolution still partly exists in `authStore`. | Review profile-service boundary before moving logic. |
 | Shared components | A few legacy or feature-level components may overlap in intent. | Confirm actual imports and visual contracts before deleting or replacing any component. |
 
-## Validation still required
+## Validation ownership and remaining work
 
-- GitHub Actions TypeScript check, Android bundle, and native config checks must pass on the latest branch head.
-- No emulator/physical-device visual regression test was run during this source-only refactor.
-- Test medication create/edit/stop, offline queue sync, conflict dialog actions, report preview/export, and both Help routes.
+- Source refactor pass completed for the scoped UI and duplicate-logic items above; the remaining extraction candidates are listed in the table and are not safe mechanical duplicates.
+- The user will perform application testing. No emulator/physical-device visual regression testing is claimed in this pass.
+- Please test medication create/edit/stop, offline queue sync, conflict dialog actions, report preview/export, health measurement/detail/edit flows, family invite/connection flows, and both Help routes.
+- Backend Family Sharing API contract remains a blocker for secure server-backed family permissions; do not treat local Secure Storage permissions as authorization.
 - PR #14 remains Draft and must not be merged as part of this work.
