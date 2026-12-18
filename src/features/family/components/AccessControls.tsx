@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 import { AppCard } from '../../../components/AppCard';
 import { AppConfirmDialog, AppDialogRow } from '../../../components/AppConfirmDialog';
 import { FamilyPermission } from './FamilyFlowUI';
+import { colors } from '../../../theme';
 
 function Permission({ label, value, onChange }: { label: string; value: boolean; onChange: (value: boolean) => void }) {
   return <FamilyPermission label={label} value={value} onChange={onChange} variant="owner" />;
@@ -96,19 +97,19 @@ function AccessControls({ scopes, en, recipient, onSave, onLeave, embedded = fal
 }
 
 const styles = StyleSheet.create({
-  cardTitle: { fontSize: 17, lineHeight: 24, fontFamily: 'LatoBold', color: '#183D34', marginBottom: 8 },
+  cardTitle: { fontSize: 17, lineHeight: 24, fontFamily: 'LatoBold', color: colors.textPrimary, marginBottom: 8 },
   muted: { fontSize: 13, lineHeight: 20, color: '#738781', fontFamily: 'LatoRegular', marginTop: 5 },
-  primary: { minHeight: 46, backgroundColor: '#20BFA5', borderRadius: 15, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 12, marginTop: 10 },
+  primary: { minHeight: 46, backgroundColor: colors.brand, borderRadius: 15, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 12, marginTop: 10 },
   primaryText: { color: '#FFFFFF', fontSize: 13, fontFamily: 'LatoBold', textAlign: 'center' },
   secondary: { borderWidth: 1, borderColor: '#DCE9E2', backgroundColor: '#FFFFFF', borderRadius: 15, minHeight: 46, alignItems: 'center', justifyContent: 'center', marginTop: 10, paddingHorizontal: 14 },
-  secondaryText: { color: '#20BFA5', fontFamily: 'LatoBold', fontSize: 13 },
+  secondaryText: { color: colors.brand, fontFamily: 'LatoBold', fontSize: 13 },
   danger: { borderWidth: 1, borderColor: '#E4CBC8', backgroundColor: '#FFFFFF', borderRadius: 15, minHeight: 46, alignItems: 'center', justifyContent: 'center', marginTop: 10, paddingHorizontal: 14 },
   dangerText: { color: '#A63D3D', fontFamily: 'LatoBold', fontSize: 13 },
-  scope: { fontSize: 12, color: '#7A8A83', lineHeight: 22 },
+  scope: { fontSize: 12, color: colors.textMuted, lineHeight: 22 },
   link: { alignItems: 'center', padding: 10 },
   linkText: { color: '#20BFA5', fontFamily: 'LatoBold', fontSize: 13 },
-  prototypeSecondary: { minHeight: 48, borderRadius: 15, backgroundColor: '#EDF5EF', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, marginTop: 10 },
+  prototypeSecondary: { minHeight: 48, borderRadius: 15, backgroundColor: colors.surfaceSoft, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, marginTop: 10 },
   prototypeSecondaryText: { color: '#285E4C', fontFamily: 'LatoBold', fontSize: 16, lineHeight: 23, textAlign: 'center' },
   prototypeGhost: { minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, marginTop: 4 },
-  prototypeGhostText: { color: '#24675E', fontFamily: 'LatoBold', fontSize: 15, lineHeight: 22, textAlign: 'center' },
+  prototypeGhostText: { color: colors.brandDark, fontFamily: 'LatoBold', fontSize: 15, lineHeight: 22, textAlign: 'center' },
 });
