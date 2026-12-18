@@ -38,7 +38,13 @@ function mapOccurrenceToSchedule(detail: DoseOccurrenceDetail): MedicationSchedu
     medication_name: detail.medication_name, instructions: detail.instructions || undefined,
     recurrence: { type: 'ONE_TIME', local_times: [time], start_date: date }, timezone: detail.timezone };
 }
-function toReportedAt(date: string, time: string) { return `${date}T${time}:00+07:00`; }
+function toReportedAt(date: string, time: string, timezone = 'Asia/Ho_Chi_Minh') {
+  const probe = new Date(`${date}T${time}:00Z`);
+  const zone = new Intl.DateTimeFormat('en-US', { timeZone: timezone, timeZoneName: 'longOffset' })
+    .formatToParts(probe).find((part) => part.type === 'timeZoneName')?.value ?? 'GMT+07:00';
+  const offset = zone === 'GMT' || zone === 'UTC' ? '+00:00' : zone.replace(/^GMT/, '');
+  return `${date}T${time}:00${/^[-+]\\d{2}:\\d{2}$/.test(offset) ? offset : '+07:00'}`;
+}
 
 const displayTime = (value: string) => {
   const [hourText, minute] = value.split(':');
@@ -150,7 +156,7 @@ export default function MedicationLogScreen() {
     try {
       const result = await doseEventsApi.record(account, doseDetail.occurrence_id, {
         type: 'CONFIRM_TAKEN', expected_version: doseDetail.version,
-        reported_taken_at: toReportedAt(getTodayInVietnam(), reportedAt),
+        reported_taken_at: toReportedAt(getTodayInVietnam(), reportedAt, doseDetail.timezone),
       });
       await resolveOperationIfNeeded(result.operation_id, result.operation_status);
       await refreshDoseDetail(); setShowConfirm(false); setStage('detail');
@@ -184,7 +190,7 @@ export default function MedicationLogScreen() {
       const type = proposedStatus === 'taken' ? 'AMEND' : 'UNCONFIRM';
       const result = await doseEventsApi.record(account, doseDetail.occurrence_id, {
         type, expected_version: doseDetail.version, target_event_id: doseDetail.current_event.event_id,
-        ...(type === 'AMEND' ? { reported_taken_at: toReportedAt(getTodayInVietnam(), proposedTime) } : {}),
+        ...(type === 'AMEND' ? { reported_taken_at: toReportedAt(getTodayInVietnam(), proposedTime, doseDetail.timezone) } : {}),
         note: reason.trim(),
       });
       await resolveOperationIfNeeded(result.operation_id, result.operation_status);
