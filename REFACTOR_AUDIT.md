@@ -225,7 +225,7 @@ Storage remains in feature services, where it belongs. Auth token storage, famil
 ### Validation
 
 - The Quality Check workflow passed on commit `8e312c24c022bfe1c8a9fbddc622fcf9161e7cee`, covering the cross-screen storage extraction and family scope reuse completed up to that commit.
-- The subsequent health analytics and Home dashboard service extraction are awaiting the latest TypeScript, Android bundle export, and native-config workflow checks.
+- The complete Quality Check workflow passed on code commit `0c63a9f6b1209a26523bb058853f181c50c0b0d9`, covering TypeScript, Android bundle export, and Android native-config checks after the health analytics, Home dashboard, check-in question, shared storage, and Vietnam date/time extractions. The later audit update changes documentation only.
 - No emulator, physical-device, or visual prototype regression test is claimed.
 
 ### Shared SecureStore adapter
