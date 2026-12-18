@@ -60,7 +60,9 @@ export function buildHealthAnalysis(
   const analysisCoveredDays = new Set(analysisEntries.map((entry) => entry.date)).size;
   const analysisAverage = (key: string) => {
     const values = analysisEntries
-      .map((entry) => Number(entry.answers?.[key]))
+      .map((entry) => entry.answers?.[key])
+      .filter((value) => value !== null && value !== undefined && value !== '')
+      .map(Number)
       .filter((value) => Number.isFinite(value));
     return values.length
       ? values.reduce((sum, value) => sum + value, 0) / values.length
