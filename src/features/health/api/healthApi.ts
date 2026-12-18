@@ -69,7 +69,7 @@ export function createHealthIdempotencyKey() {
 }
 const profilePath = (profileId: string) => `profiles/${encodeURIComponent(profileId)}`;
 function fingerprint(value: unknown) {
-  const source = JSON.stringify(value);
+  const source = JSON.stringify(value) ?? String(value);
   let hash = 2166136261;
   for (let index = 0; index < source.length; index += 1) {
     hash ^= source.charCodeAt(index);
@@ -90,11 +90,11 @@ async function withIdempotency<T>(
   await writeStoredJson(storageKey, { key, fingerprint: payloadFingerprint });
   try {
     const result = await send(key);
-    await deleteStoredValue(storageKey);
+    await deleteStoredValue(storageKey).catch(() => undefined);
     return result;
   } catch (error) {
     const ambiguous = error instanceof ApiClientError && (error.code === 'NETWORK_ERROR' || error.code === 'TIMEOUT_ERROR');
-    if (!ambiguous) await deleteStoredValue(storageKey);
+    if (!ambiguous) await deleteStoredValue(storageKey).catch(() => undefined);
     throw error;
   }
 }
