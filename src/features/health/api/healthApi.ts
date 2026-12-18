@@ -11,6 +11,8 @@ export type HealthApiQuestion = {
 export type HealthApiAnswer = {
   question_id: string;
   answer_code?: string | null;
+  answer_label?: string | null;
+  label?: string | null;
   numeric_value?: number | null;
   skipped?: boolean;
   [key: string]: unknown;
@@ -164,7 +166,7 @@ export function mapHealthRecord(record: HealthRecord, locale: HealthLocale, acto
     actor,
     version: record.version || 1,
     answers: record.answers?.reduce<Record<string, number | string | null>>((result, answer) => {
-      result[answer.question_id] = answer.skipped ? null : answer.numeric_value ?? answer.answer_code ?? null;
+      result[answer.question_id] = answer.skipped ? null : answer.answer_label ?? answer.label ?? answer.numeric_value ?? answer.answer_code ?? null;
       return result;
     }, {}),
   };
