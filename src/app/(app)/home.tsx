@@ -99,8 +99,9 @@ export default function HomeScreen() {
           {scheduleError ? <View style={styles.scheduleError}><Text accessibilityRole="alert" style={styles.scheduleErrorText}>{scheduleError}</Text></View> : null}
           {!loadingSchedules && !scheduleError && todaySchedules.length ? todaySchedules.map((occurrence) => {
             const confirmed = confirmedDoses[occurrence.occurrence_id] === true;
+            const skipped = occurrence.report_status === 'SKIPPED';
             return <Pressable key={occurrence.occurrence_id} style={styles.scheduleCard} onPress={() => router.push({ pathname: '/medication-log', params: { occurrenceId: occurrence.occurrence_id, profileId } } as Href)}>
-              <View style={[styles.pendingPill, confirmed && styles.confirmedPill]}><View style={[styles.pendingDot, confirmed && styles.confirmedDot]} /><Text style={[styles.pendingText, confirmed && styles.confirmedText]}>{confirmed ? 'Đã xác nhận' : 'Chưa xác nhận'}</Text></View>
+              <View style={[styles.pendingPill, confirmed && styles.confirmedPill]}><View style={[styles.pendingDot, confirmed && styles.confirmedDot]} /><Text style={[styles.pendingText, confirmed && styles.confirmedText]}>{confirmed ? 'Đã xác nhận' : skipped ? 'Đã bỏ qua' : 'Chưa xác nhận'}</Text></View>
               <View style={styles.scheduleRow}>
                 <View style={styles.pillIcon}><LineIcon name="pill" size={20} color={colors.iconBrand} /></View>
                 <View style={styles.scheduleCopy}>
