@@ -267,9 +267,18 @@ export function useHealthReportsController() {
     if (!apiProfileId || !report.backend || saving) return;
     setSaving(true);
     try {
-      await reportApi.retry(apiProfileId, report.id);
-      const detail = await reportApi.get(apiProfileId, report.id, en ? 'en' : 'vi');
-      const updated = mapBackendReport(detail, apiProfileId, subjectName);
+      const result = await reportApi.retry(apiProfileId, report.id);
+      const updated: ReportSnapshot = {
+        ...report,
+        status: 'processing',
+        backend: {
+          ...report.backend,
+          status: result.status,
+          operationId: result.operation_id,
+          errorCode: null,
+          errorMessage: null,
+        },
+      };
       setSelected(updated);
       setReports(current => current.map(item => item.id === updated.id ? updated : item));
     } catch (error) {
