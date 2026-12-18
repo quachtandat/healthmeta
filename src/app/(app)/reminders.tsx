@@ -130,9 +130,15 @@ export default function RemindersScreen() {
 
               <Pressable
                 onPress={updateReminder}
-                style={[styles.primaryButton, !permissionAllowed && styles.secondaryButton]}
+                style={[
+                  styles.primaryButton,
+                  permissionAllowed ? styles.scheduleButton : styles.secondaryButton,
+                ]}
               >
-                <Text style={[styles.primaryButtonText, !permissionAllowed && styles.secondaryButtonText]}>
+                <Text style={[
+                  styles.primaryButtonText,
+                  permissionAllowed ? styles.scheduleButtonText : styles.secondaryButtonText,
+                ]}>
                   {!permissionAllowed
                     ? (en ? 'Check notification permission' : 'Kiểm tra quyền thông báo')
                     : (en ? 'Update reminder schedule' : 'Cập nhật lịch nhắc')}
@@ -289,6 +295,8 @@ const styles = StyleSheet.create({
   summaryLabel: { flex: 1, minWidth: 80, color: '#738781', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 17 },
   summaryValue: { maxWidth: '65%', color: '#334844', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 17, textAlign: 'right' },
   primaryButton: { minHeight: 46, borderRadius: 15, paddingHorizontal: 14, justifyContent: 'center', alignItems: 'center', backgroundColor: '#20BFA5', marginTop: 10 },
+  scheduleButton: { minHeight: 48, backgroundColor: '#087B68' },
+  scheduleButtonText: { fontSize: 16 },
   primaryButtonText: { color: '#FFFFFF', fontFamily: 'LatoBold', fontSize: 13, textAlign: 'center' },
   secondaryButton: { minHeight: 46, borderRadius: 15, paddingHorizontal: 14, justifyContent: 'center', alignItems: 'center', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#DFE9E3', marginTop: 10 },
   secondaryButtonText: { color: '#526B61', fontFamily: 'LatoBold', fontSize: 13, textAlign: 'center' },
