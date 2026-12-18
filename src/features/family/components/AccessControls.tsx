@@ -49,7 +49,7 @@ export function AccessControls({ scopes, en, recipient, onSave, onLeave, embedde
         setConfirmReduce(true);
       }}><Text style={styles.primaryText}>{en ? 'Review impact' : 'Xem lại tác động'}</Text></Pressable>
       </AppCard>
-      <Text style={styles.muted}>{en ? 'You can only remove current permissionstyles. Adding access requires a new invitation and consent.' : 'Chỉ bỏ quyền đang có. Muốn thêm quyền cần lời mời/đồng ý mới.'}</Text>
+      <Text style={styles.muted}>{en ? 'You can only remove current permissions. Adding access requires a new invitation and consent.' : 'Chỉ bỏ quyền đang có. Muốn thêm quyền cần lời mời/đồng ý mới.'}</Text>
     </>}
     <AppConfirmDialog
       visible={confirmReduce}
