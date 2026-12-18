@@ -1,4 +1,4 @@
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { AppCard } from '../../../components/AppCard';
 import { colors } from '../../../theme';
 import type { HealthCheckInQuestion } from '../services/healthCheckIn';
@@ -45,6 +45,15 @@ export function HealthCheckInQuestionCard({
         <Text style={styles.questionTitle}>{question.title}</Text>
         {questionIndex === 6 ? (
           <Text style={styles.muted}>{english ? 'A follow-up about the symptom you selected.' : 'Câu hỏi thêm theo biểu hiện bạn vừa chọn.'}</Text>
+        ) : null}
+        {question.inputType?.toUpperCase().includes('NUMBER') ? (
+          <TextInput
+            value={answerValue === null || answerValue === undefined ? '' : String(answerValue)}
+            onChangeText={(text) => onAnswer(text === '' ? '' : Number(text))}
+            keyboardType="decimal-pad"
+            placeholder={english ? 'Enter a number' : 'Nhập một con số'}
+            style={styles.numericInput}
+          />
         ) : null}
         {question.options.map((option, optionIndex) => {
           const optionValue = optionValues[optionIndex];
@@ -97,6 +106,7 @@ const styles = StyleSheet.create({
   progressTrack: { height: 7, backgroundColor: '#D8EEE6', borderRadius: 5, overflow: 'hidden', marginTop: 12, marginBottom: 20 },
   progressFill: { height: 7, backgroundColor: '#168775', borderRadius: 5 },
   questionTitle: { fontSize: 20, lineHeight: 29, fontFamily: 'LatoBold', color: colors.textHeading, marginBottom: 18 },
+  numericInput: { minHeight: 50, borderWidth: 1, borderColor: '#B9D7CD', borderRadius: 13, paddingHorizontal: 14, fontSize: 17, color: colors.textHeading, backgroundColor: '#FFFFFF', marginBottom: 12 },
   answerOption: { minHeight: 50, padding: 12, borderWidth: 1, borderColor: '#B9D7CD', borderRadius: 13, marginTop: 10, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#FFFFFF' },
   firstOption: { marginTop: 0 },
   answerOptionSelected: { backgroundColor: '#E1F5EB', borderColor: '#14775E', borderWidth: 2 },
