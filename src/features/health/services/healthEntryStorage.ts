@@ -22,6 +22,12 @@ export type HealthCheckInDraft = {
   answers?: Record<string, number | string | null>;
   index?: number;
   time?: string;
+  sessionId?: string;
+  version?: number;
+  answeredCount?: number;
+  totalActiveQuestions?: number;
+  readyForReview?: boolean;
+  locale?: 'vi' | 'en';
 };
 
 const PROTOTYPE_DATE = '2026-10-28';
@@ -46,6 +52,7 @@ export async function readStoredHealthEntries(profileId: string): Promise<Health
 export async function loadHealthEntries(
   profileId: string,
   actor: string,
+  includePrototypeSamples = true,
 ): Promise<{ entries: HealthEntry[]; draft: HealthCheckInDraft | null }> {
   const [parsed, draft] = await Promise.all([
     readStoredJson(healthEntriesStorageKey(profileId), [] as Partial<HealthEntry>[]),
@@ -65,6 +72,11 @@ export async function loadHealthEntries(
         version: entry.version || 1,
       }))
     : [];
+
+  if (!includePrototypeSamples) {
+    const entries = normalized as HealthEntry[];
+    return { entries, draft };
+  }
 
   // Restore the complete AI sample history from the mentor prototype (180-day range, 166 rows).
   const userEntries = normalized.filter((entry) => !entry.id.startsWith('AI-DEMO-MAI-'));

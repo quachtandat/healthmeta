@@ -2,6 +2,7 @@ export type HealthCheckInQuestion = {
   key: string;
   title: string;
   options: string[];
+  inputType?: string;
 };
 
 export const HEALTH_CHECK_IN_QUESTION_VALUES: readonly (readonly (number | string)[])[] = [
