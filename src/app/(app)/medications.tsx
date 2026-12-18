@@ -101,40 +101,6 @@ export default function MedicationsScreen() {
   </SafeAreaView></ImageBackground>;
 }
 
-function formatDateForDisplay(value: string) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-  return match ? `${match[2]}/${match[3]}/${match[1]}` : value;
-}
-function parseDateInput(value: string) {
-  const match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(value.trim());
-  return match ? `${match[3]}-${match[1].padStart(2,'0')}-${match[2].padStart(2,'0')}` : value;
-}
-function parseTimeInput(value: string) {
-  const match = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(value.trim());
-  if (match) {
-    let hour = Number(match[1]) % 12;
-    if (match[3].toUpperCase() === 'PM') hour += 12;
-    return `${String(hour).padStart(2,'0')}:${match[2]}`;
-  }
-  return value;
-}
-function MedicationField({ label, value, onChangeText, placeholder, multiline, kind }: { label: string; value: string; onChangeText: (value: string) => void; placeholder?: string; multiline?: boolean; kind?: 'date' | 'time' }) {
-  const displayValue = kind === 'date' ? formatDateForDisplay(value) : kind === 'time' ? formatTime12Hour(value) : value;
-  const displayPlaceholder = placeholder ?? (kind === 'date' ? 'MM/DD/YYYY' : kind === 'time' ? '08:00 AM' : undefined);
-  return <View style={styles.field}>
-    <Text style={styles.label}>{label}</Text>
-    <View style={styles.inputWrap}>
-      <TextInput value={displayValue} onChangeText={(next) => onChangeText(kind === 'date' ? parseDateInput(next) : kind === 'time' ? parseTimeInput(next) : next)} placeholder={displayPlaceholder} placeholderTextColor="#93A49B" multiline={multiline} textAlignVertical={multiline ? 'top' : 'center'} style={[styles.input, multiline && styles.textArea, kind && styles.inputWithIcon]} />
-      {kind === 'time' ? <ClockGlyph /> : kind === 'date' ? <CalendarGlyph /> : null}
-    </View>
-  </View>;
-}
-function ClockGlyph() {
-  return <View pointerEvents="none" style={styles.fieldIcon}><View style={styles.clockFace}><View style={styles.clockHour} /><View style={styles.clockMinute} /></View></View>;
-}
-function CalendarGlyph() {
-  return <View pointerEvents="none" style={styles.fieldIcon}><View style={styles.calendarFace}><View style={styles.calendarTop} /><View style={styles.calendarRingLeft} /><View style={styles.calendarRingRight} /></View></View>;
-}
 function Action({ label, onPress, variant = 'primary', disabled }: { label: string; onPress: () => void; variant?: 'primary' | 'gradient' | 'secondary' | 'ghost' | 'danger'; disabled?: boolean }) {
   if (variant === 'gradient') return <Pressable disabled={disabled} onPress={onPress} style={[styles.gradientActionButton, disabled && styles.disabledAction]}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={styles.gradientImage} style={styles.gradientActionImage}><Text style={styles.gradientButtonText}>{label}</Text></ImageBackground></Pressable>;
   return <AppAction label={label} onPress={onPress} variant={variant} styleVariant="medication" disabled={disabled} />;
@@ -142,6 +108,8 @@ function Action({ label, onPress, variant = 'primary', disabled }: { label: stri
 function Info({ label, value }: { label: string; value: string }) { return <AppInfoRow label={label} value={value} variant="medication" />; }
 
 const styles = StyleSheet.create({
+gradientImage: { borderRadius: 15 },
+disabledAction: { opacity: 0.48 },
 background:{flex:1},
 safe:{flex:1,backgroundColor:'transparent'},
 gradientAction:{minHeight:48,borderRadius:15,alignItems:'center',justifyContent:'center',paddingHorizontal:14,marginTop:0,marginBottom:10,overflow:'hidden'},
