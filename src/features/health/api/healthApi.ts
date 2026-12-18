@@ -56,11 +56,10 @@ export type HealthAnalysis = {
 };
 
 function createIdempotencyKey() {
-  const random = () => Math.floor(Math.random() * 0x10000).toString(16).padStart(4, '0');
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (character) => {
     const value = Math.floor(Math.random() * 16);
     return (character === 'x' ? value : (value & 0x3) | 0x8).toString(16);
-  }) || random();
+  });
 }
 const profilePath = (profileId: string) => `profiles/${encodeURIComponent(profileId)}`;
 const idempotencyHeaders = () => ({ 'Idempotency-Key': createIdempotencyKey() });
