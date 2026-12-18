@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import {
   ActivityIndicator, Alert, Linking, Modal, Pressable, ScrollView, StyleSheet,
-  Switch, Text, View,
+  Switch, Text, TextInput, View,
 } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
