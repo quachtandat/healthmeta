@@ -15,6 +15,7 @@ import { LineIcon } from '../../components/LineIcon';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 import { MedicationScheduleCard } from '../../features/medications/components/MedicationScheduleCard';
 import { MedicationConflictDialog } from '../../features/medications/components/MedicationConflictDialog';
+import { formatTime12Hour } from '../../features/medication-log/utils/medicationTime';
 
 
 const ink = colors.textPrimary; const green = colors.brand;
@@ -98,12 +99,6 @@ function parseDateInput(value: string) {
   const match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(value.trim());
   return match ? `${match[3]}-${match[1].padStart(2,'0')}-${match[2].padStart(2,'0')}` : value;
 }
-function formatTimeForDisplay(value: string) {
-  const match = /^(\d{2}):(\d{2})$/.exec(value);
-  if (!match) return value;
-  const hour = Number(match[1]);
-  return `${String(hour % 12 || 12).padStart(2,'0')}:${match[2]} ${hour >= 12 ? 'PM' : 'AM'}`;
-}
 function parseTimeInput(value: string) {
   const match = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(value.trim());
   if (match) {
@@ -114,7 +109,7 @@ function parseTimeInput(value: string) {
   return value;
 }
 function MedicationField({ label, value, onChangeText, placeholder, multiline, kind }: { label: string; value: string; onChangeText: (value: string) => void; placeholder?: string; multiline?: boolean; kind?: 'date' | 'time' }) {
-  const displayValue = kind === 'date' ? formatDateForDisplay(value) : kind === 'time' ? formatTimeForDisplay(value) : value;
+  const displayValue = kind === 'date' ? formatDateForDisplay(value) : kind === 'time' ? formatTime12Hour(value) : value;
   const displayPlaceholder = placeholder ?? (kind === 'date' ? 'MM/DD/YYYY' : kind === 'time' ? '08:00 AM' : undefined);
   return <View style={styles.field}>
     <Text style={styles.label}>{label}</Text>
