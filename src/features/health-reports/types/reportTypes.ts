@@ -58,7 +58,17 @@ export type ReportSnapshot = {
   ai: Aggregate;
   previous: Aggregate;
   aiVersion: string;
-  status: 'ready' | 'processing';
+  status: 'ready' | 'processing' | 'failed';
+  backend?: {
+    status: 'QUEUED' | 'GENERATING' | 'VALIDATING' | 'READY' | 'FAILED';
+    operationId?: string;
+    sections?: Record<string, unknown>;
+    snapshot?: unknown;
+    provenance?: Record<string, unknown>;
+    errorCode?: string | null;
+    errorMessage?: string | null;
+    locale?: 'vi' | 'en';
+  };
   medicineSnapshot?: {
     schedules: { name: string; time: string }[];
     history: { date: string; status: string }[];
