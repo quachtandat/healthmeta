@@ -46,9 +46,9 @@
 
 | Area | Finding | Next action |
 |---|---|---|
-| Health screen | The route is reduced to about 49.5 KB; history and AI question card are extracted. | Extract measurement form/time-picker and entry/detail panels. |
-| Family screen | The route is reduced from about 33.6 KB to about 25.7 KB after extracting access controls; invite/connection branches remain. | Split invite, connection, and permission panels while preserving route state. |
-| Health reports | Route is smaller after extraction (about 40 KB) but still owns report preview/detail/source-table JSX. | Extract report sections and source snapshot table. |
+| Health screen | The route is reduced to about 48.9 KB; history and AI question card are extracted. | Extract measurement form/time-picker and entry/detail panels. |
+| Family screen | The route is reduced from about 33.6 KB to about 24.4 KB after extracting access controls; invite/connection branches remain. | Split invite, connection, and permission panels while preserving route state. |
+| Health reports | Route is smaller after extraction (about 40.6 KB) but still owns report preview/detail/source-table JSX. | Extract report sections and source snapshot table. |
 | Medication log | Several screens share `MedicationScreenUI`; verify each screen uses those primitives consistently. | Audit detail/history/review sheet composition. |
 | Authentication | Session restoration is delegated to `sessionService`, while profile resolution still partly exists in `authStore`. | Review profile-service boundary before moving logic. |
 | Shared components | A few legacy or feature-level components may overlap in intent. | Confirm actual imports and visual contracts before deleting or replacing any component. |
