@@ -37,7 +37,7 @@ export default function HealthReportsScreen() {
   const renderBackendReport = (report: ReportSnapshot) => {
     const backend = report.backend;
     const sections = backend?.sections ?? {};
-    const sectionLabels: Array<[string, string, string]> = [
+    const sectionLabels: Array<[string, string]> = [
       ['overview', en ? 'Overview' : 'Tổng quan'],
       ['cited_metrics', en ? 'Cited metrics' : 'Số liệu được trích dẫn'],
       ['signals_and_cooccurring_factors', en ? 'Signals and co-occurring factors' : 'Tín hiệu và yếu tố xuất hiện cùng nhau'],
@@ -56,7 +56,7 @@ export default function HealthReportsScreen() {
         <Text style={styles.reportDate}>{report.from} – {report.to}</Text>
         <Text style={styles.reportMeta}>{report.id} · {statusLabel}</Text>
       </View>
-      {sectionLabels.map(([key, title, fallback]) => {
+      {sectionLabels.map(([key, title]) => {
         const lines = flattenBackendValue(sections[key]);
         if (!lines.length) return null;
         return <AppCard key={key}>
