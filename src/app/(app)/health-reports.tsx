@@ -21,6 +21,7 @@ import { reportPeriods } from '../../features/health-reports/services/reportWork
 const DEMO_DATE = '2026-10-28';
 export default function HealthReportsScreen() {
   const { en, user, account, apiProfileId, isShared, entries, reports, setReports, period, setPeriod, mode, setMode, selected, setSelected, canRead, loading, saving, exporting, includeHealth, setIncludeHealth, includeMedication, setIncludeMedication, draftPeriod, setDraftPeriod, draftFrom, setDraftFrom, draftTo, setDraftTo, showPeriodOptions, setShowPeriodOptions, datePicker, setDatePicker, showSources, setShowSources, latestDate, from, sourceRows, summary, subjectName, load, openConfigure, createReport, pollReports, openReport, retryReport, exportReport } = useHealthReportsController();
+  const canRetrySelected = Boolean(apiProfileId && selected?.backend && (selected.status === 'failed' || (selected.status === 'processing' && Number.isFinite(Date.parse(selected.createdAt)) && Date.now() - Date.parse(selected.createdAt) > 60000)));
 
   const flattenBackendValue = (value: unknown, prefix = ''): string[] => {
     if (value === null || value === undefined) return [];
@@ -228,6 +229,7 @@ export default function HealthReportsScreen() {
                 <Text style={styles.cardTitle}>{en ? 'Report is being generated' : 'Báo cáo đang được tạo'}</Text>
                 <Text style={styles.bodyText}>{selected.backend?.status === 'VALIDATING' ? (en ? 'The backend is validating the report and its cited sources.' : 'Backend đang kiểm chứng báo cáo và các nguồn số liệu.') : (en ? 'The report job has been saved. The screen will check its status automatically.' : 'Job báo cáo đã được lưu. Màn hình sẽ tự động kiểm tra tiến độ.')}</Text>
                 <Pressable style={styles.primary} onPress={() => void pollReports()}><Text style={styles.primaryText}>{en ? 'Check progress' : 'Kiểm tra tiến độ'}</Text></Pressable>
+                {canRetrySelected ? <Pressable disabled={saving} style={[styles.secondary, saving && styles.disabled]} onPress={() => void retryReport(selected)}><Text style={styles.secondaryText}>{saving ? (en ? 'Retrying…' : 'Đang thử lại…') : (en ? 'Retry stalled report' : 'Thử lại báo cáo đang treo')}</Text></Pressable> : null}
               </AppCard> : selected.status === 'failed' ? <AppCard>
                 <Text style={styles.cardTitle}>{en ? 'Report generation failed' : 'Tạo báo cáo thất bại'}</Text>
                 <Text style={styles.bodyText}>{selected.backend?.errorMessage || (en ? 'The backend could not complete this report.' : 'Backend chưa thể hoàn tất báo cáo này.')}</Text>
