@@ -14,8 +14,7 @@ import { useLanguage } from '../../i18n/LanguageProvider';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 import { getFamilyPermissions } from '../../features/family/services/familyPermissions';
 import type { HistoryEvent, MedicationReceipt } from '../../features/medication-log/types/medicationLogTypes';
-import { appendMedicationReceiptEvent, createMedicationReceiptEvent } from '../../features/medication-log/services/medicationReceiptService';
-import { loadMedicationReceipts, saveMedicationReceipts } from '../../features/medication-log/services/medicationReceiptStorage';
+import { doseEventsApi, type DoseEvent, type DoseOccurrenceDetail } from '../../features/medication-log/doseEventsApi';
 import { MedicationDoseDetailScreen } from '../../features/medication-log/screens/MedicationDoseDetailScreen';
 import { MedicationHistoryScreen } from '../../features/medication-log/screens/MedicationHistoryScreen';
 import { MedicationAmendmentScreen } from '../../features/medication-log/screens/MedicationAmendmentScreen';
@@ -24,6 +23,22 @@ import { MedicationReviewSheet } from '../../features/medication-log/components/
 type Stage = 'detail' | 'history' | 'amend' | 'empty' | 'denied';
 const ink = colors.textHeading;
 const green = colors.brand;
+function toHistoryEvent(event: DoseEvent): HistoryEvent {
+  const timestamp = event.reported_taken_at || event.recorded_at;
+  const time = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(timestamp));
+  return { id: event.event_id, type: event.type === 'CONFIRM_TAKEN' ? 'confirmed' : 'amended', time,
+    status: event.type === 'CONFIRM_TAKEN' || event.type === 'AMEND' ? 'taken' : 'not-taken',
+    reason: event.note || event.type, createdAt: event.recorded_at, actor: event.actor_account_id };
+}
+function mapOccurrenceToSchedule(detail: DoseOccurrenceDetail): MedicationSchedule {
+  const date = new Intl.DateTimeFormat('en-CA', { timeZone: detail.timezone || 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(detail.scheduled_at));
+  const time = new Intl.DateTimeFormat('en-GB', { timeZone: detail.timezone || 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(detail.scheduled_at));
+  return { schedule_id: detail.schedule_id, profile_id: detail.profile_id, status: 'ACTIVE', version: detail.schedule_version,
+    medication_name: detail.medication_name, instructions: detail.instructions || undefined,
+    recurrence: { type: 'ONE_TIME', local_times: [time], start_date: date }, timezone: detail.timezone };
+}
+function toReportedAt(date: string, time: string) { return `${date}T${time}:00+07:00`; }
+
 const displayTime = (value: string) => {
   const [hourText, minute] = value.split(':');
   const hour = Number(hourText);
@@ -32,8 +47,9 @@ const displayTime = (value: string) => {
 };
 
 export default function MedicationLogScreen() {
-  const { scheduleId, profileId: requestedProfileId, view: requestedView, from: requestedFrom } = useLocalSearchParams<{ scheduleId?: string; profileId?: string; view?: string; from?: string }>();
+  const { scheduleId, occurrenceId, profileId: requestedProfileId, view: requestedView, from: requestedFrom } = useLocalSearchParams<{ scheduleId?: string; occurrenceId?: string; profileId?: string; view?: string; from?: string }>();
   const requestedScheduleId = typeof scheduleId === 'string' ? scheduleId : '';
+  const requestedOccurrenceId = typeof occurrenceId === 'string' ? occurrenceId : '';
   const { language } = useLanguage();
   const en = language === 'en';
   const user = useAuthStore((x) => x.currentUser);
@@ -45,6 +61,7 @@ export default function MedicationLogScreen() {
 
   const [selected, setSelected] = useState<MedicationSchedule | null>(null);
   const [receipts, setReceipts] = useState<MedicationReceipt[]>([]);
+  const [doseDetail, setDoseDetail] = useState<DoseOccurrenceDetail | null>(null);
   const [stage, setStage] = useState<Stage>('detail');
   const [doseDetailReturnToHistory, setDoseDetailReturnToHistory] = useState(false);
   const [historyReturnTo, setHistoryReturnTo] = useState<'source' | 'detail'>(
@@ -75,28 +92,28 @@ export default function MedicationLogScreen() {
         scheduleAllowed = permissions.medicationSchedules.read;
       }
       setCanRead(readAllowed); setCanWrite(writeAllowed); setCanEdit(editAllowed); setCanViewSchedule(scheduleAllowed);
-      if (!readAllowed) {
-        setSelected(null); setReceipts([]); setStage('denied');
+      if (!readAllowed) { setSelected(null); setDoseDetail(null); setReceipts([]); setStage('denied'); return; }
+
+      const today = await doseEventsApi.today(account);
+      const occurrence = requestedOccurrenceId
+        ? today.items.find((item) => item.occurrence_id === requestedOccurrenceId)
+        : requestedScheduleId ? today.items.find((item) => item.schedule_id === requestedScheduleId) : today.items[0];
+      if (!occurrence) {
+        setSelected(null); setDoseDetail(null); setReceipts([]); setStage('empty');
+        if (requestedOccurrenceId || requestedScheduleId) setError(en ? 'The selected medication dose could not be found in today’s schedule.' : 'Không tìm thấy lần dùng thuốc trong lịch hôm nay.');
         return;
       }
-      const [list, loadedReceipts] = await Promise.all([
-        medicationApi.list(account),
-        loadMedicationReceipts(account),
-      ]);
-      const requestedSchedule = requestedScheduleId
-        ? list.items.find((item) => item.schedule_id === requestedScheduleId) ?? null
-        : null;
-      const activeSchedule = requestedScheduleId ? requestedSchedule : (list.items.find((item) => item.status === 'ACTIVE') ?? null);
-      setSelected(activeSchedule);
-      setReceipts(loadedReceipts);
-      setStage(activeSchedule ? (requestedView === 'history' ? 'history' : 'detail') : 'empty');
-      if (requestedScheduleId && !requestedSchedule) setError(en ? 'The selected medication schedule could not be found.' : 'Không tìm thấy lịch thuốc được chọn.');
+      const detail = await doseEventsApi.detail(account, occurrence.occurrence_id);
+      setDoseDetail(detail);
+      setSelected(mapOccurrenceToSchedule(detail));
+      setReceipts([{ scheduleId: detail.schedule_id, date: today.date, events: [...detail.events].reverse().map(toHistoryEvent) }]);
+      setCanEdit(editAllowed && (detail.allowed_actions.includes('AMEND') || detail.allowed_actions.includes('UNCONFIRM')));
+      setCanWrite(writeAllowed && detail.allowed_actions.includes('CONFIRM_TAKEN'));
+      setStage(requestedView === 'history' ? 'history' : 'detail');
     } catch (cause) {
-      setError((cause as Error).message || (en ? 'Could not load medication schedules.' : 'Không tải được lịch thuốc.'));
-    } finally {
-      setLoading(false);
-    }
-  }, [account, en, isCaregiver, requestedScheduleId, requestedView]);
+      setError((cause as Error).message || (en ? 'Could not load medication dose.' : 'Không tải được lần dùng thuốc.'));
+    } finally { setLoading(false); }
+  }, [account, en, isCaregiver, requestedOccurrenceId, requestedScheduleId, requestedView]);
 
   useFocusEffect(useCallback(() => { void load(); }, [load]));
 
@@ -107,34 +124,64 @@ export default function MedicationLogScreen() {
   const events = receipt?.events ?? [];
   const latest: HistoryEvent | undefined = events[events.length - 1];
 
-  const saveReceipts = async (next: MedicationReceipt[]) => {
-    await saveMedicationReceipts(account, next);
-    setReceipts(next);
+  const refreshDoseDetail = async () => {
+    if (!doseDetail) return;
+    const detail = await doseEventsApi.detail(account, doseDetail.occurrence_id);
+    setDoseDetail(detail); setSelected(mapOccurrenceToSchedule(detail));
+    setReceipts([{ scheduleId: detail.schedule_id, date: getTodayInVietnam(), events: [...detail.events].reverse().map(toHistoryEvent) }]);
+    setCanWrite(detail.allowed_actions.includes('CONFIRM_TAKEN'));
+    setCanEdit(detail.allowed_actions.includes('AMEND') || detail.allowed_actions.includes('UNCONFIRM'));
   };
-
+  const resolveOperationIfNeeded = async (operationId: string, status: string) => {
+    if (status === 'PENDING') await doseEventsApi.operation(operationId);
+  };
   const saveConfirmation = async () => {
-    if (!selected) return;
-    if (!canWrite) { Alert.alert(en ? 'Permission required' : 'Chưa được cấp quyền', en ? 'You cannot enter a dose for this profile.' : 'Bạn chưa được cấp quyền ghi nhận thuốc hộ.'); return; }
+    if (!doseDetail || !canWrite) return;
+    setBusy(true); setError('');
+    try {
+      const result = await doseEventsApi.record(account, doseDetail.occurrence_id, {
+        type: 'CONFIRM_TAKEN', expected_version: doseDetail.version,
+        reported_taken_at: toReportedAt(getTodayInVietnam(), reportedAt),
+      });
+      await resolveOperationIfNeeded(result.operation_id, result.operation_status);
+      await refreshDoseDetail(); setShowConfirm(false); setStage('detail');
+    } catch (cause) { setError((cause as Error).message || (en ? 'Could not record this dose.' : 'Không thể ghi nhận lần dùng thuốc.')); }
+    finally { setBusy(false); }
+  };
+  const saveSkip = async () => {
+    if (!doseDetail || !doseDetail.allowed_actions.includes('SKIP')) return;
+    setBusy(true); setError('');
+    try {
+      const result = await doseEventsApi.record(account, doseDetail.occurrence_id, { type: 'SKIP', expected_version: doseDetail.version, note: en ? 'Skipped by user' : 'Người dùng bỏ qua lần dùng này' });
+      await resolveOperationIfNeeded(result.operation_id, result.operation_status); await refreshDoseDetail();
+    } catch (cause) { setError((cause as Error).message || (en ? 'Could not skip this dose.' : 'Không thể bỏ qua lần dùng thuốc.')); }
+    finally { setBusy(false); }
+  };
+  const openHistory = async () => {
+    if (!doseDetail) return;
     setBusy(true);
     try {
-      const today = getTodayInVietnam();
-      const event = createMedicationReceiptEvent({
-        id: `evt-${Date.now()}`,
-        type: 'confirmed',
-        time: reportedAt,
-        status: 'taken',
-        createdAt: new Date().toISOString(),
-        actor,
+      const history = await doseEventsApi.history(account);
+      const mapped = history.items.filter((event) => event.occurrence_id === doseDetail.occurrence_id).reverse().map(toHistoryEvent);
+      setReceipts([{ scheduleId: doseDetail.schedule_id, date: history.to, events: mapped }]);
+      setHistoryReturnTo('detail'); setDoseDetailReturnToHistory(false); setStage('history');
+    } catch (cause) { setError((cause as Error).message || (en ? 'Could not load dose history.' : 'Không tải được lịch sử dùng thuốc.')); }
+    finally { setBusy(false); }
+  };
+  const saveAmendment = async () => {
+    if (!doseDetail?.current_event) return;
+    setBusy(true); setError('');
+    try {
+      const type = proposedStatus === 'taken' ? 'AMEND' : 'UNCONFIRM';
+      const result = await doseEventsApi.record(account, doseDetail.occurrence_id, {
+        type, expected_version: doseDetail.version, target_event_id: doseDetail.current_event.event_id,
+        ...(type === 'AMEND' ? { reported_taken_at: toReportedAt(getTodayInVietnam(), proposedTime) } : {}),
+        note: reason.trim(),
       });
-      const next = appendMedicationReceiptEvent(receipts, selected.schedule_id, today, event);
-      await saveReceipts(next);
-      setShowConfirm(false);
-      setStage('detail');
-    } catch {
-      setError(en ? 'Could not save this entry on the device.' : 'Không lưu được ghi nhận trên thiết bị.');
-    } finally {
-      setBusy(false);
-    }
+      await resolveOperationIfNeeded(result.operation_id, result.operation_status);
+      await refreshDoseDetail(); setShowAmendReview(false); await openHistory();
+    } catch (cause) { setError((cause as Error).message || (en ? 'Could not amend this dose.' : 'Không thể hiệu chỉnh lần dùng thuốc.')); }
+    finally { setBusy(false); }
   };
 
   const openConfirmation = () => {
@@ -220,7 +267,9 @@ export default function MedicationLogScreen() {
         canWrite={canWrite} canEdit={canEdit} canViewSchedule={canViewSchedule}
         saveState={en ? 'Received by system' : 'Đã được hệ thống nhận'}
         onConfirm={openConfirmation}
-        onHistory={() => { setHistoryReturnTo('detail'); setDoseDetailReturnToHistory(false); setStage('history'); }}
+        onSkip={() => void saveSkip()}
+        canSkip={Boolean(doseDetail?.allowed_actions.includes('SKIP'))}
+        onHistory={() => { void openHistory(); }}
         onSchedule={() => router.push(`/medications?profileId=${account}`)}
       /> : null}
       {stage === 'history' && selected ? <MedicationHistoryScreen
