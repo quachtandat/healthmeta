@@ -18,6 +18,15 @@ const NO_PERMISSION: FamilyPermissions = {
   medicationSchedules: { read: false, write: false },
 };
 
+/** Matches localized permission labels against stored invitation scopes. */
+export function hasFamilyScope(scopes: readonly string[], ...terms: string[]): boolean {
+  const normalizedTerms = terms.map((term) => term.toLocaleLowerCase());
+  return scopes.some((scope) => {
+    const normalizedScope = scope.toLocaleLowerCase();
+    return normalizedTerms.some((term) => normalizedScope.includes(term));
+  });
+}
+
 /**
  * Resolves permissions from the stored invitation.
  * Missing or malformed invitation data always fails closed (no access).
@@ -32,18 +41,13 @@ export async function getFamilyPermissions(): Promise<FamilyPermissions> {
 
   if (!invite || invite.status !== 'active') return NO_PERMISSION;
 
-  const scopes = invite.scopes
-    .filter((scope): scope is string => typeof scope === 'string')
-    .map((scope) => scope.toLocaleLowerCase());
-  const hasScope = (...terms: string[]) =>
-    scopes.some((scope) => terms.some((term) => scope.includes(term)));
+  const scopes = invite.scopes.filter((scope): scope is string => typeof scope === 'string');
+  const canEnterOnBehalf = hasFamilyScope(scopes, 'nhập hộ', 'on your behalf');
+  const canAmend = hasFamilyScope(scopes, 'hiệu chỉnh', 'amend');
 
-  const canEnterOnBehalf = hasScope('nhập hộ', 'on your behalf');
-  const canAmend = hasScope('hiệu chỉnh', 'amend');
-
-  const healthRead = hasScope('dữ liệu sức khỏe', 'health records');
-  const medicationRead = hasScope('ghi nhận thuốc', 'medication records');
-  const scheduleRead = hasScope('lịch thuốc', 'medication schedules');
+  const healthRead = hasFamilyScope(scopes, 'dữ liệu sức khỏe', 'health records');
+  const medicationRead = hasFamilyScope(scopes, 'ghi nhận thuốc', 'medication records');
+  const scheduleRead = hasFamilyScope(scopes, 'lịch thuốc', 'medication schedules');
 
   return {
     healthRecords: {
