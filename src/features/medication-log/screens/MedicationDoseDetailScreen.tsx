@@ -4,10 +4,10 @@ import type { MedicationSchedule } from '../../medications/medicationApi';
 import { MedicationAction, MedicationCard, MedicationInfoRow } from '../components/MedicationScreenUI';
 
 type Entry = { time: string; status: 'taken' | 'not-taken'; actor: string };
-export function MedicationDoseDetailScreen({ schedule, latest, en, actor, profileName, saveState, canWrite, canEdit, canViewSchedule, onConfirm, onHistory, onSchedule }: {
+export function MedicationDoseDetailScreen({ schedule, latest, en, actor, profileName, saveState, canWrite, canEdit, canViewSchedule, canSkip, onConfirm, onSkip, onHistory, onSchedule }: {
   schedule: MedicationSchedule; latest?: Entry; en: boolean; actor: string; profileName: string; saveState: string;
-  canWrite: boolean; canEdit: boolean; canViewSchedule: boolean;
-  onConfirm: () => void; onHistory: () => void; onSchedule: () => void;
+  canWrite: boolean; canEdit: boolean; canViewSchedule: boolean; canSkip?: boolean;
+  onConfirm: () => void; onSkip?: () => void; onHistory: () => void; onSchedule: () => void;
 }) {
   const confirmed = latest?.status === 'taken';
   return <>
@@ -25,9 +25,9 @@ export function MedicationDoseDetailScreen({ schedule, latest, en, actor, profil
       <MedicationInfoRow label={en ? 'Recorded by' : 'Người ghi'} value={actor} />
       <MedicationInfoRow label={en ? 'Data status' : 'Lưu dữ liệu'} value={confirmed ? saveState : (en ? 'No entry yet' : 'Chưa có ghi nhận')} />
       <Text style={styles.notice}>{!canWrite && !confirmed ? (en ? 'You can view this record but do not have permission to enter a dose.' : 'Bạn có quyền xem; chưa được cấp quyền ghi nhận lần dùng.') : (en ? 'Not confirmed only means there is no valid self-report in the system.' : 'Chưa xác nhận chỉ có nghĩa chưa có bản tự báo hợp lệ trong hệ thống.')}</Text>
-      {!confirmed
-        ? (canWrite ? <MedicationAction label={en ? 'Record this dose' : 'Ghi nhận lần dùng'} onPress={onConfirm} /> : null)
-        : <MedicationAction secondary label={en ? (canEdit ? 'View history / amend' : 'View history') : (canEdit ? 'Xem lịch sử / Hiệu chỉnh' : 'Xem lịch sử')} onPress={onHistory} />}
+      {canWrite ? <MedicationAction label={en ? 'Record this dose' : 'Ghi nhận lần dùng'} onPress={onConfirm} /> : null}
+      {canSkip && onSkip ? <MedicationAction secondary label={en ? 'Skip this dose' : 'Bỏ qua lần dùng'} onPress={onSkip} /> : null}
+      {latest ? <MedicationAction secondary label={en ? (canEdit ? 'View history / amend' : 'View history') : (canEdit ? 'Xem lịch sử / Hiệu chỉnh' : 'Xem lịch sử')} onPress={onHistory} /> : null}
     </MedicationCard>
     {canViewSchedule ? <MedicationAction ghost label={en ? 'View source schedule' : 'Xem lịch nguồn'} onPress={onSchedule} /> : null}
   </>;
