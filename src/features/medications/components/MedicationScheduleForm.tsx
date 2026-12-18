@@ -38,7 +38,7 @@ const weekdays = [
 export function MedicationScheduleForm(props: Props) {
   const { selected, name, instructions, repeat, repeatOpen, days, time, startDate, endDate, saving } = props;
   return (
-    <View style={styles.card}>
+    <AppCard variant="soft">
       <Text style={styles.cardHeading}>{selected ? 'Điều chỉnh lịch đã có' : 'Thông tin thuốc'}</Text>
       <Text style={styles.formIntro}>Nhập thông tin bạn đang sử dụng. Lịch trong app giúp bạn theo dõi.</Text>
       <MedicationField label="Tên thuốc" value={name} onChangeText={props.onNameChange} placeholder="Ví dụ: Thuốc A" />
@@ -80,12 +80,6 @@ function formatDateForDisplay(value: string) {
 function parseDateInput(value: string) {
   const match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(value.trim());
   return match ? `${match[3]}-${match[1].padStart(2, '0')}-${match[2].padStart(2, '0')}` : value;
-}
-function formatTimeForDisplay(value: string) {
-  const match = /^(\d{2}):(\d{2})$/.exec(value);
-  if (!match) return value;
-  const hour = Number(match[1]);
-  return `${String(hour % 12 || 12).padStart(2, '0')}:${match[2]} ${hour >= 12 ? 'PM' : 'AM'}`;
 }
 function parseTimeInput(value: string) {
   const match = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(value.trim());
