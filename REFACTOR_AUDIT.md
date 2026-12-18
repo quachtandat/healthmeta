@@ -196,3 +196,35 @@ Added `services/reportLoadService.ts` and moved the route's asynchronous loading
 - Keeps React state updates, loading state, and localized error alerts in `health-reports.tsx`.
 
 The route now delegates permission resolution, first-visit sample initialization, and persisted report loading to the service. GitHub Actions validation for this pass is pending. No emulator, physical-device, prototype screenshot, or file/share runtime regression is claimed.
+
+## Cross-screen storage and business-logic pass – 2026-12-18
+
+### Changes applied
+
+- Added `features/health/services/healthEntryStorage.ts` to own health-entry and AI check-in draft persistence, normalization, prototype sample restoration, and shared-profile reads.
+- Updated `health.tsx` to delegate health-entry loading and persistence. The route still owns permission state, React state updates, validation alerts, and navigation.
+- Added `features/health/services/healthAnalytics.ts` for blood-pressure chart preparation and health check-in summary calculations. The route retains chart presentation and localized labels.
+- Added `features/medication-log/services/medicationReceiptStorage.ts` for dose receipt reads/writes. Both Medication Log and Home now reuse this storage contract.
+- Added `features/home/services/homeDashboardService.ts` to own schedule pagination, Vietnam-local date calculation, due-schedule filtering, and today's dose-status derivation. Home retains loading/error state and presentation.
+- Added `features/settings/services/textScaleStorage.ts`; Personal no longer accesses SecureStore directly for text-scale preferences.
+- Added `hasFamilyScope()` to the family permission service and reused it in the Family route, so localized scope matching has one implementation.
+- Removed the unused SecureStore import from `medications.tsx`.
+
+### Direct-storage audit
+
+The following main-app routes no longer import or call SecureStore directly, and no longer parse/serialize persisted JSON in the route:
+- `health.tsx`
+- `family.tsx`
+- `home.tsx`
+- `medication-log.tsx`
+- `medications.tsx`
+- `personal.tsx`
+
+Storage remains in feature services, where it belongs. Auth token storage, family invitation storage, and medication API idempotency storage remain in their existing service modules.
+
+### Validation
+
+- The Quality Check workflow passed on commit `8e312c24c022bfe1c8a9fbddc622fcf9161e7cee`, covering the cross-screen storage extraction and family scope reuse completed up to that commit.
+- The subsequent health analytics and Home dashboard service extraction are awaiting the latest TypeScript, Android bundle export, and native-config workflow checks.
+- No emulator, physical-device, or visual prototype regression test is claimed.
+
