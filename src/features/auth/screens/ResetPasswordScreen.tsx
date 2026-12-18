@@ -26,7 +26,7 @@ export function ResetPasswordScreen() {
       return;
     }
     if (!isStrongPassword(password)) {
-      showAppToast('Mật khẩu cần 8–72 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt.');
+      showAppToast('Mật khẩu cần 8–72 byte, gồm chữ hoa, chữ thường, số và ký tự đặc biệt.');
       return;
     }
     if (password !== confirmPassword) {
