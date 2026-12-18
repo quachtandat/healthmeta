@@ -43,7 +43,7 @@ export function HealthCheckInQuestionCard({
       </View>
       <AppCard variant="soft">
         <Text style={styles.questionTitle}>{question.title}</Text>
-        {questionIndex === 6 ? (
+        {question.key === 'severity' ? (
           <Text style={styles.muted}>{english ? 'A follow-up about the symptom you selected.' : 'Câu hỏi thêm theo biểu hiện bạn vừa chọn.'}</Text>
         ) : null}
         {question.inputType?.toUpperCase().includes('NUMBER') ? (
