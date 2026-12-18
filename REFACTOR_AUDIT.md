@@ -290,3 +290,58 @@ Removed the Family route's local alias dictionary and delegated bilingual scope 
 - The current storage-adapter and Family matcher follow-up is committed to `refactor/code-quality`; the new Quality Check run is pending/in progress and must pass before this follow-up is considered validated.
 - Device/emulator regression and visual prototype comparison remain outstanding.
 
+## Full source review – 2026-12-18
+
+### Review inventory and scope
+
+The branch contains **131 TypeScript/TSX source files**:
+- App routes/layouts: 25
+- Feature modules: 81
+- Shared components: 11
+- i18n: 1
+- Shared services: 2
+- Theme: 8
+- Utilities: 3
+
+Reviewed the source tree and the main runtime paths across routing, Auth, API client, token/session storage, Health, AI Reports, Home, Medication Schedules, Medication Log, Family, Settings, shared components, i18n, theme, app configuration, package scripts, README, and CI workflow. This is a static source review; it is not a substitute for device testing or a line-by-line review of every asset/prototype document.
+
+### Additional fixes made during the review
+
+- Centralized the remaining direct SecureStore access in report demo seeding, the medication mock repository, and language preference persistence through `src/utils/secureStorage.ts`.
+- Medication schedule date defaults now use the product's Vietnam timezone helper rather than the device's local timezone.
+- Family invitation review and connection-permission screens now reuse `hasFamilyScope()` instead of maintaining separate scope matchers.
+- Session-expiry and explicit auth cleanup now reset in-memory auth state even if local cleanup fails.
+- Pending medication operations are discarded by account ID when clearing an account, instead of deleting every account's queue on the device.
+- Health analytics now excludes `null` and missing answers before calculating averages; unanswered values are not treated as zero.
+- Signup and password reset now share one password validator that measures UTF-8 bytes consistently with the backend's 8–72-byte rule.
+- Removed a stale Medication Dose Detail date prop, an unused report-export import, an unused Medication Log mock-mode import, and an obsolete no-op idempotency cleanup call.
+
+### Findings still requiring product/engineering decisions
+
+**High priority**
+
+1. **Offline medication queue is not connected to write operations.** `pendingOperations.ts` defines enqueue/sync behavior and Personal displays a pending queue, but no medication create/update/stop path calls `enqueuePendingOperation()`. The `PENDING_SYNC` catch in the schedule screen and `PendingOperationQueuedError` therefore do not currently form a working offline-write flow. Either wire the complete queue/idempotency/retry/conflict path and test it, or remove the unsupported UI/scaffolding and documentation claim.
+2. **Google sign-in UI is inactive.** The Login screen's Google Pressable has no active `onPress`; its earlier implementation is commented out. A Google sign-in service and Auth Store social-login action exist, but the screen does not call them. Do not treat Google sign-in as implemented until the UI is wired and tested in a native development build.
+3. **Family permissions are currently device-side prototype state.** Invitation scopes and receipt history are stored locally. These checks are suitable for prototype presentation only; a production backend must independently authorize every shared-profile read/write and must not trust client-side permission flags.
+
+**Medium priority**
+
+4. Auth session restoration exists in both `authStore.checkSession()` and `sessionService.restoreSession()`; the latter appears to be a legacy duplicate. Keep one authoritative restoration flow or document why both are required.
+5. `authErrorMapper.ts` remains only a placeholder type. Error-to-message mapping is still implemented separately in several screens; consolidate only after agreeing on localized message ownership.
+6. Health, AI Reports, Family, and Medication Schedules remain relatively large route components. Their main domain logic has been extracted, but UI state transitions and rendering are still co-located. Further extraction should be incremental and backed by visual regression checks.
+7. The language provider supports Vietnamese and English, but several Auth and prototype screens still hard-code Vietnamese text. The language picker therefore does not translate every screen consistently.
+8. The mock medication repository is not connected to the live API path (the mock-mode flag is false). Decide whether it remains an intentional development fixture or should be removed.
+
+**Quality and release readiness**
+
+9. `package.json` has no test or lint script. CI currently checks TypeScript, Android bundle export, and Android native config only; it does not run unit tests, lint, dependency review, or UI regression.
+10. `npm ci` reported 11 dependency audit findings (6 moderate, 4 high, 1 critical). Run `npm audit` to inspect the affected dependency paths and apply reviewed, non-breaking upgrades; do not blindly use `npm audit fix --force`.
+11. README font documentation names Be Vietnam Pro and Inter, while the app root currently loads local Lato font files. Update the documentation or the implementation so they agree.
+12. No emulator/physical-device test or screenshot comparison against the approved prototype has been completed.
+
+### Validation
+
+- The previous code commit `b99f824d` passed TypeScript, Android bundle export, and Android native-config checks.
+- The follow-up removal of obsolete no-op/import code is committed after that validation; its own CI result must be checked before this audit pass is marked validated.
+- PR #14 remains Draft and has not been merged.
+
