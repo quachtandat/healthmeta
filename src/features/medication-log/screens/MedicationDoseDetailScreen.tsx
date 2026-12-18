@@ -6,8 +6,8 @@ import { MedicationAction, MedicationCard, MedicationInfoRow } from '../componen
 type Entry = { time: string; status: 'taken' | 'not-taken'; actor: string };
 export function MedicationDoseDetailScreen({ schedule, latest, en, actor, profileName, saveState, canWrite, canEdit, canViewSchedule, onConfirm, onHistory, onSchedule }: {
   schedule: MedicationSchedule; latest?: Entry; en: boolean; actor: string; profileName: string; saveState: string;
-  canWrite: boolean; canEdit: boolean; canViewSchedule: boolean;
-  onConfirm: () => void; onHistory: () => void; onSchedule: () => void;
+  canWrite: boolean; canEdit: boolean; canViewSchedule: boolean; canSkip?: boolean;
+  onConfirm: () => void; onSkip?: () => void; onHistory: () => void; onSchedule: () => void;
 }) {
   const confirmed = latest?.status === 'taken';
   return <>
