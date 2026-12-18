@@ -228,3 +228,12 @@ Storage remains in feature services, where it belongs. Auth token storage, famil
 - The subsequent health analytics and Home dashboard service extraction are awaiting the latest TypeScript, Android bundle export, and native-config workflow checks.
 - No emulator, physical-device, or visual prototype regression test is claimed.
 
+### Shared SecureStore adapter
+
+Added `src/utils/secureStorage.ts` as the common adapter for string and JSON values:
+- `readStoredValue`, `writeStoredValue`, and `deleteStoredValue` centralize the device storage API.
+- `readStoredJson` preserves the missing/empty fallback contract and continues to throw on malformed JSON.
+- `writeStoredJson` centralizes JSON serialization.
+
+Health entries/drafts, medication receipts, family invitations, text-scale preferences, and AI-report JSON helpers now reuse this adapter. Feature services continue to own their domain-specific keys, types, migration rules, and fallback behavior.
+
