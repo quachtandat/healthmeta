@@ -227,8 +227,8 @@ const goBack=()=>{if(mode==='list')router.back();else if(mode==='profile')setMod
         onToggle={() => setShowAllEntries(value => !value)}
         onSelect={(entry) => { setSelectedEntry(entry); setMode('detail'); }}
       />
-      <Pressable style={s.secondary} onPress={()=>setMode('chart')}><Text style={s.secondaryText}>{en?'View basic chart':'Xem biểu đồ cơ bản'}</Text></Pressable>
       <Pressable onPress={() => router.push({ pathname: '/health-reports', params: { profileId: account, proxy: proxyEntry ? '1' : '0' } } as never)}><ImageBackground source={require('../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={s.gradientImage} style={[s.gradientAction,{marginTop:10}]}><Text style={s.gradientActionText}>{en?'AI analysis & reports':'Phân tích & báo cáo AI'}</Text></ImageBackground></Pressable>
+      <Pressable style={s.secondary} onPress={()=>setMode('chart')}><Text style={s.secondaryText}>{en?'View basic chart':'Xem biểu đồ cơ bản'}</Text></Pressable>
     </>}
     {mode === 'choose' && <>
       <AppCard variant="soft">
