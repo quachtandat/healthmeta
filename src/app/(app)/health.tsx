@@ -265,11 +265,12 @@ export default function HealthScreen() {
     if(answer===undefined){Alert.alert(en?'Choose an answer':'Hãy chọn câu trả lời',en?'Select an answer or skip this question.':'Chọn câu trả lời hoặc bỏ qua câu hỏi.');return}
     if (apiProfileId && checkInSession && question) {
       const option = question.options?.find((item) => (item.code ?? item.numeric_value ?? item.label) === answer);
+      const numericQuestion = question.input_type.toUpperCase().includes('NUMBER')
+        || question.question_id === 'sleepHours' || question.question_id === 'activityMinutes';
       const result = await healthApi.answerCheckIn(apiProfileId, checkInSession.session_id, {
         question_id: question.question_id,
-        ...(answer !== null && option?.code ? { answer_code: option.code } : {}),
-        ...(answer !== null && typeof option?.numeric_value === 'number' ? { numeric_value: option.numeric_value } : {}),
-        ...(answer !== null && !option ? (typeof answer === 'number' ? { numeric_value: answer } : { answer_code: String(answer) }) : {}),
+        ...(answer !== null && numericQuestion ? { numeric_value: option?.numeric_value ?? Number(answer) } : {}),
+        ...(answer !== null && !numericQuestion ? { answer_code: option?.code ?? String(answer) } : {}),
         skipped: answer === null,
         expected_version: checkInSession.version,
         locale: en ? 'en' : 'vi',
@@ -361,7 +362,26 @@ const goBack=()=>{if(mode==='list')router.back();else if(mode==='profile')setMod
     setMode('detail');
     } catch (error) { Alert.alert(en ? 'Could not load record' : 'Không tải được chi tiết bản ghi', error instanceof Error ? error.message : ''); }
   };
-  const answerLabels=(entry:Pick<Entry,'answers'>)=>{if(!entry.answers)return null;return questions.filter(q=>entry.answers?.[q.key]!==undefined&&(q.key!=='severity'||entry.answers?.symptom&&entry.answers.symptom!=='none')).map(q=><View key={q.key} style={s.answerRow}><Text style={s.answerQuestion}>{q.title}</Text><Text style={s.answerText}>{answerLabel(q.key,entry.answers?.[q.key])}</Text></View>)};
+  const answerLabels=(entry:Pick<Entry,'answers'>)=>{
+    if(!entry.answers)return null;
+    const extraLabels:Record<string,string>={
+      symptomOnset:en?'When symptoms started':'Thời điểm bắt đầu biểu hiện',
+      symptomContext:en?'Symptom context':'Hoàn cảnh xuất hiện biểu hiện',
+      sleepDisruption:en?'Sleep disruption':'Ảnh hưởng đến giấc ngủ',
+      stressSource:en?'Main source of stress':'Nguồn gây căng thẳng',
+      hydrationNutrition:en?'Hydration and nutrition':'Nước uống và dinh dưỡng',
+      activityBarrier:en?'Activity barriers':'Trở ngại vận động',
+    };
+    return Object.entries(entry.answers)
+      .filter(([key,value])=>value!==undefined&&(key!=='severity'||Boolean(entry.answers?.symptom&&entry.answers.symptom!=='none')))
+      .map(([key,value])=>{
+        const question=questions.find((item)=>item.key===key);
+        return <View key={key} style={s.answerRow}>
+          <Text style={s.answerQuestion}>{question?.title ?? extraLabels[key] ?? key}</Text>
+          <Text style={s.answerText}>{answerLabel(key,value)}</Text>
+        </View>;
+      });
+  };
   const {
     chartFrom,
     chartTo,
