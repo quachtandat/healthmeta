@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  Linking, Modal, Pressable, ScrollView, StyleSheet, Switch, Text, View,
+  Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View,
 } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -19,7 +19,7 @@ export default function RemindersScreen() {
   const [view, setView] = useState<ReminderView>('settings');
   const [permissionInfoVisible, setPermissionInfoVisible] = useState(false);
   const [enabled, setEnabled] = useState(false);
-  const [permissionGranted, setPermissionGranted] = useState(false);
+  const [permissionGranted] = useState(false);
   const [scheduled, setScheduled] = useState(false);
   const [device, setDevice] = useState('iPhone của tôi');
   const [message, setMessage] = useState('');
@@ -76,7 +76,7 @@ export default function RemindersScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={[]}>
-      <AppScreenHeader variant="compact">
+      <AppScreenHeader variant="standard">
         <Pressable accessibilityRole="button" onPress={goBack} style={styles.backButton}>
           <LineIcon name="chevron" size={20} color={colors.brand} style={{ transform: [{ rotate: '180deg' }] }} />
         </Pressable>
@@ -91,14 +91,15 @@ export default function RemindersScreen() {
               <Text style={styles.cardTitle}>{en ? 'A gentle reminder to help you keep track' : 'Nhắc nhẹ để bạn dễ theo dõi'}</Text>
               <View style={styles.toggleRow}>
                 <Text style={styles.toggleLabel}>{en ? 'In-app reminder preference' : 'Tùy chọn nhắc trong app'}</Text>
-                <Switch
-                  value={enabled}
-                  onValueChange={toggleReminder}
-                  trackColor={{ false: '#DCE5DF', true: '#20BFA5' }}
-                  thumbColor="#FFFFFF"
-                  ios_backgroundColor="#DCE5DF"
-                  style={styles.switch}
-                />
+                <Pressable
+                  accessibilityRole="switch"
+                  accessibilityState={{ checked: enabled }}
+                  accessibilityLabel={en ? 'Turn medication reminders on or off' : 'Bật hoặc tắt nhắc thuốc'}
+                  onPress={() => toggleReminder(!enabled)}
+                  style={[styles.toggleTrack, enabled && styles.toggleTrackOn]}
+                >
+                  <View style={[styles.toggleKnob, enabled && styles.toggleKnobOn]} />
+                </Pressable>
               </View>
 
               <View style={styles.summary}>
@@ -227,7 +228,10 @@ const styles = StyleSheet.create({
   cardTitle: { color: '#334844', fontFamily: 'LatoBold', fontSize: 17, lineHeight: 22, marginBottom: 13 },
   toggleRow: { minHeight: 51, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginVertical: 12 },
   toggleLabel: { flex: 1, color: '#334844', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 18 },
-  switch: { transform: [{ scaleX: 0.94 }, { scaleY: 0.94 }] },
+  toggleTrack: { width: 45, height: 27, borderRadius: 20, padding: 3, justifyContent: 'center', backgroundColor: '#DCE5DF' },
+  toggleTrackOn: { backgroundColor: '#20BFA5' },
+  toggleKnob: { width: 21, height: 21, borderRadius: 11, backgroundColor: '#FFFFFF', shadowColor: '#000000', shadowOpacity: 0.08, shadowRadius: 4, shadowOffset: { width: 0, height: 2 } },
+  toggleKnobOn: { transform: [{ translateX: 18 }] },
   summary: { marginTop: 2, marginBottom: 8 },
   summaryRow: { minHeight: 38, flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: '#EFF3EF' },
   summaryLabel: { flex: 1, minWidth: 80, color: '#738781', fontFamily: 'LatoRegular', fontSize: 12, lineHeight: 17 },
