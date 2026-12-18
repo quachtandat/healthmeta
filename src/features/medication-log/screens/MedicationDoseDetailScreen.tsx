@@ -4,7 +4,7 @@ import type { MedicationSchedule } from '../../medications/medicationApi';
 import { MedicationAction, MedicationCard, MedicationInfoRow } from '../components/MedicationScreenUI';
 
 type Entry = { time: string; status: 'taken' | 'not-taken'; actor: string };
-export function MedicationDoseDetailScreen({ schedule, latest, en, actor, profileName, saveState, canWrite, canEdit, canViewSchedule, onConfirm, onHistory, onSchedule }: {
+export function MedicationDoseDetailScreen({ schedule, latest, en, actor, profileName, saveState, canWrite, canEdit, canViewSchedule, canSkip, onConfirm, onSkip, onHistory, onSchedule }: {
   schedule: MedicationSchedule; latest?: Entry; en: boolean; actor: string; profileName: string; saveState: string;
   canWrite: boolean; canEdit: boolean; canViewSchedule: boolean; canSkip?: boolean;
   onConfirm: () => void; onSkip?: () => void; onHistory: () => void; onSchedule: () => void;
