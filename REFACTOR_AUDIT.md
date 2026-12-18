@@ -237,3 +237,7 @@ Added `src/utils/secureStorage.ts` as the common adapter for string and JSON val
 
 Health entries/drafts, medication receipts, family invitations, text-scale preferences, and AI-report JSON helpers now reuse this adapter. Feature services continue to own their domain-specific keys, types, migration rules, and fallback behavior.
 
+### Health check-in question configuration
+
+Added `features/health/services/healthCheckIn.ts` to keep the bilingual question definitions and answer-value mapping outside the Health route. The route continues to own answer state, draft persistence, navigation, and localized interaction alerts.
+
