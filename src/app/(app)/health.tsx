@@ -275,7 +275,12 @@ export default function HealthScreen() {
     inputType: activeApiQuestion.input_type,
   } : questions[aiIndex];
   const activeOptionValues = activeApiQuestion
-    ? (activeApiQuestion.options ?? []).map((option) => option.code ?? option.numeric_value ?? option.label)
+    ? (activeApiQuestion.options ?? []).map((option) =>
+        activeApiQuestion.input_type.toUpperCase().includes('NUMBER')
+          || activeApiQuestion.question_id === 'sleepHours'
+          || activeApiQuestion.question_id === 'activityMinutes'
+          ? option.numeric_value ?? option.code ?? option.label
+          : option.code ?? option.numeric_value ?? option.label)
     : questionValues[aiIndex];
   const answerQuestion=(answer:number|string|null)=>{
     const key = activeApiQuestion?.question_id ?? questions[aiIndex].key;
@@ -296,11 +301,14 @@ export default function HealthScreen() {
     try {
     const question = activeApiQuestion;
     const answer = override===undefined ? answers[question?.question_id ?? questions[aiIndex].key] : override;
-    if(answer===undefined || (question?.input_type.toUpperCase().includes('NUMBER') && answer === '')){Alert.alert(en?'Enter an answer':'Hãy nhập câu trả lời',en?'Enter a number or skip this question.':'Nhập một con số hoặc bỏ qua câu hỏi.');return}
+    const numericQuestion = Boolean(question && (question.input_type.toUpperCase().includes('NUMBER')
+      || question.question_id === 'sleepHours' || question.question_id === 'activityMinutes'));
+    if(answer===undefined || (numericQuestion && answer !== null && (answer === '' || !Number.isFinite(Number(answer))))){
+      Alert.alert(en?'Enter an answer':'Hãy nhập câu trả lời',en?'Enter a valid number or skip this question.':'Nhập một con số hợp lệ hoặc bỏ qua câu hỏi.');return;
+    }
     if (apiProfileId && checkInSession && question) {
-      const option = question.options?.find((item) => (item.code ?? item.numeric_value ?? item.label) === answer);
-      const numericQuestion = question.input_type.toUpperCase().includes('NUMBER')
-        || question.question_id === 'sleepHours' || question.question_id === 'activityMinutes';
+      const option = question.options?.find((item) =>
+        (numericQuestion ? item.numeric_value ?? item.code ?? item.label : item.code ?? item.numeric_value ?? item.label) === answer);
       const result = await healthApi.answerCheckIn(apiProfileId, checkInSession.session_id, {
         question_id: question.question_id,
         ...(answer !== null && numericQuestion ? { numeric_value: option?.numeric_value ?? Number(answer) } : {}),
