@@ -251,9 +251,9 @@ export default function RemindersScreen() {
                   ? 'Notification permission allowed in this prototype.'
                   : 'Đã cho phép thông báo trong bản mẫu.');
               }}
-              style={styles.primaryButton}
+              style={[styles.primaryButton, styles.modalPrimaryButton]}
             >
-              <Text style={styles.primaryButtonText}>
+              <Text style={[styles.primaryButtonText, styles.modalPrimaryButtonText]}>
                 {en ? 'Allow in prototype' : 'Cho phép trong bản mẫu'}
               </Text>
             </Pressable>
@@ -311,6 +311,8 @@ const styles = StyleSheet.create({
   modalTag: { color: '#77A38D', fontFamily: 'LatoBold', fontSize: 10, letterSpacing: 1, marginBottom: 8, textTransform: 'uppercase' },
   modalTitle: { color: '#334844', fontFamily: 'LatoBold', fontSize: 21, lineHeight: 27, marginBottom: 10 },
   modalBody: { color: '#738781', fontFamily: 'LatoRegular', fontSize: 13, lineHeight: 20, marginBottom: 10 },
+  modalPrimaryButton: { minHeight: 48, backgroundColor: '#087B68' },
+  modalPrimaryButtonText: { fontSize: 16 },
   modalSecondaryButton: { minHeight: 46, borderRadius: 15, paddingHorizontal: 14, justifyContent: 'center', alignItems: 'center', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#DFE9E3', marginTop: 10 },
   modalSecondaryText: { color: '#526B61', fontFamily: 'LatoBold', fontSize: 13, textAlign: 'center' },
 });
