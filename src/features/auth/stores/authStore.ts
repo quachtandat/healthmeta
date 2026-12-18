@@ -168,8 +168,15 @@ const actions: AuthStoreActions = {
     }
   },
   async setSessionExpired() {
-    await clearAccountDataCache(); update({ ...initialState, authState: 'SESSION_EXPIRED' });
-    await dependencies.tokenStorage.clearSession();
+    try {
+      await clearAccountDataCache();
+    } finally {
+      try {
+        await dependencies.tokenStorage.clearSession();
+      } finally {
+        update({ ...initialState, authState: 'SESSION_EXPIRED' });
+      }
+    }
   },
   setCurrentUser(user) {
     update({ currentUser: user, authState: user ? 'AUTHENTICATED' : 'UNAUTHENTICATED',
@@ -177,8 +184,15 @@ const actions: AuthStoreActions = {
   },
   setAuthenticatedSession(token, user) { applyAuthenticated(token, user); },
   async clearAuthState() {
-    await clearAccountDataCache(); await dependencies.tokenStorage.clearSession();
-    update({ ...initialState, authState: 'UNAUTHENTICATED' });
+    try {
+      await clearAccountDataCache();
+    } finally {
+      try {
+        await dependencies.tokenStorage.clearSession();
+      } finally {
+        update({ ...initialState, authState: 'UNAUTHENTICATED' });
+      }
+    }
   },
   clearError() { update({ error: null }); },
 };
