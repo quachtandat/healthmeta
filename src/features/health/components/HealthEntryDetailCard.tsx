@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { ImageBackground, Pressable, StyleSheet, Text, View } from 'react-native';
 import { AppCard } from '../../../components/AppCard';
 import { colors } from '../../../theme';
 import type { HealthEntry } from '../services/healthEntryStorage';
@@ -25,7 +25,7 @@ export function HealthEntryDetailCard({ entry, english, formattedDate, answerLab
         <InfoRow label={english ? 'Record ID' : 'Mã bản ghi'} value={entry.id} />
         <InfoRow label={english ? 'Date and time' : 'Ngày và giờ'} value={`${formattedDate} · ${entry.time}`} />
         {answerLabels}
-        <ActionButton onPress={onViewAnalysis}>{english ? 'AI analysis & reports' : 'Phân tích & báo cáo AI'}</ActionButton>
+        <GradientActionButton onPress={onViewAnalysis}>{english ? 'AI analysis & reports' : 'Phân tích & báo cáo AI'}</GradientActionButton>
         <ActionButton secondary onPress={onBackToHistory}>{english ? 'Recent health entries' : 'Các ghi nhận gần đây'}</ActionButton>
       </AppCard>
     );
@@ -51,6 +51,16 @@ function InfoRow({ label, value }: { label: string; value: string }) {
   return <View style={styles.infoRow}><Text style={styles.label}>{label}</Text><Text style={styles.value}>{value}</Text></View>;
 }
 
+function GradientActionButton({ children, onPress }: { children: ReactNode; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} style={styles.gradientAction}>
+      <ImageBackground source={require('../../../assets/cta-gradient.png')} resizeMode="stretch" imageStyle={styles.gradientImage} style={styles.gradientBackground}>
+        <Text style={styles.gradientText}>{children}</Text>
+      </ImageBackground>
+    </Pressable>
+  );
+}
+
 function ActionButton({ children, onPress, secondary = false }: { children: ReactNode; onPress: () => void; secondary?: boolean }) {
   return <Pressable style={[styles.action, secondary && styles.secondary]} onPress={onPress}><Text style={[styles.actionText, secondary && styles.secondaryText]}>{children}</Text></Pressable>;
 }
@@ -66,6 +76,10 @@ const styles = StyleSheet.create({
   section: { color: colors.textPrimary, fontSize: 14, fontWeight: '700', marginTop: 14 },
   muted: { color: colors.textSecondary, fontSize: 13, marginTop: 6 },
   action: { marginTop: 12, padding: 12, borderRadius: 10, alignItems: 'center', backgroundColor: colors.brand },
+  gradientAction: { marginTop: 10, marginBottom: 0, borderRadius: 15, overflow: 'hidden' },
+  gradientBackground: { minHeight: 48, borderRadius: 15, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, overflow: 'hidden' },
+  gradientImage: { borderRadius: 15 },
+  gradientText: { color: '#254F3C', fontSize: 16, lineHeight: 23, fontWeight: '700' },
   actionText: { color: colors.onPrimary, fontSize: 14, fontWeight: '700' },
   secondary: { backgroundColor: colors.surfaceSoft },
   secondaryText: { color: colors.textPrimary },
