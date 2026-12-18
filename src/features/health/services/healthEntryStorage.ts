@@ -34,6 +34,12 @@ function createPrototypeAIRecords(actor: string): HealthEntry[] {
   }));
 }
 
+/** Reads persisted health entries without applying prototype sample initialization. */
+export async function readStoredHealthEntries(profileId: string): Promise<HealthEntry[]> {
+  const raw = await SecureStore.getItemAsync(healthEntriesStorageKey(profileId));
+  return raw ? (JSON.parse(raw) as HealthEntry[]) : [];
+}
+
 /**
  * Loads a profile's health entries and check-in draft.
  * Keeps the prototype's existing normalization, sample restoration and ordering.
