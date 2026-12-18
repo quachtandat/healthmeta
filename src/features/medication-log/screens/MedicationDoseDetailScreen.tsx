@@ -6,7 +6,7 @@ import { MedicationAction, MedicationCard, MedicationInfoRow } from '../componen
 type Entry = { time: string; status: 'taken' | 'not-taken'; actor: string };
 export function MedicationDoseDetailScreen({ schedule, latest, en, actor, profileName, saveState, canWrite, canEdit, canViewSchedule, onConfirm, onHistory, onSchedule }: {
   schedule: MedicationSchedule; latest?: Entry; en: boolean; actor: string; profileName: string; saveState: string;
-  canWrite: boolean; canEdit: boolean; canViewSchedule: boolean; canSkip?: boolean;
+  canWrite: boolean; canEdit: boolean; canViewSchedule: boolean; canSkip?: boolean; canSkip?: boolean;
   onConfirm: () => void; onSkip?: () => void; onHistory: () => void; onSchedule: () => void;
 }) {
   const confirmed = latest?.status === 'taken';
@@ -26,7 +26,7 @@ export function MedicationDoseDetailScreen({ schedule, latest, en, actor, profil
       <MedicationInfoRow label={en ? 'Data status' : 'Lưu dữ liệu'} value={confirmed ? saveState : (en ? 'No entry yet' : 'Chưa có ghi nhận')} />
       <Text style={styles.notice}>{!canWrite && !confirmed ? (en ? 'You can view this record but do not have permission to enter a dose.' : 'Bạn có quyền xem; chưa được cấp quyền ghi nhận lần dùng.') : (en ? 'Not confirmed only means there is no valid self-report in the system.' : 'Chưa xác nhận chỉ có nghĩa chưa có bản tự báo hợp lệ trong hệ thống.')}</Text>
       {!confirmed
-        ? (canWrite ? <MedicationAction label={en ? 'Record this dose' : 'Ghi nhận lần dùng'} onPress={onConfirm} /> : null)
+        ? <>{canWrite ? <MedicationAction label={en ? 'Record this dose' : 'Ghi nhận lần dùng'} onPress={onConfirm} /> : null}{canSkip && onSkip ? <MedicationAction secondary label={en ? 'Skip this dose' : 'Bỏ qua lần dùng'} onPress={onSkip} /> : null}</>
         : <MedicationAction secondary label={en ? (canEdit ? 'View history / amend' : 'View history') : (canEdit ? 'Xem lịch sử / Hiệu chỉnh' : 'Xem lịch sử')} onPress={onHistory} />}
     </MedicationCard>
     {canViewSchedule ? <MedicationAction ghost label={en ? 'View source schedule' : 'Xem lịch nguồn'} onPress={onSchedule} /> : null}
