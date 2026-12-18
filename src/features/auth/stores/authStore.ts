@@ -75,8 +75,10 @@ const actions: AuthStoreActions = {
     if (checkSessionPromise) return checkSessionPromise;
     update({ authState: 'CHECKING_SESSION', isLoading: true, error: null });
     checkSessionPromise = (async () => {
+      let accountId: string | undefined;
       try {
         const saved = await dependencies.tokenStorage.getToken();
+        accountId = saved?.userId;
         if (!saved) { update({ ...initialState, authState: 'UNAUTHENTICATED' }); return; }
         let token = saved;
         let user: AuthUser;
@@ -164,7 +166,7 @@ const actions: AuthStoreActions = {
     } catch {
       // Logout must still complete locally when the device is offline or the server is unavailable.
     } finally {
-      await clearAccountDataCache().catch(() => undefined);
+      await clearAccountDataCache(accountId).catch(() => undefined);
       try { await dependencies.tokenStorage.clearSession(); } catch { /* Clear in-memory state even if secure storage fails. */ }
       update({ ...initialState, authState: 'UNAUTHENTICATED' });
     }
@@ -187,7 +189,7 @@ const actions: AuthStoreActions = {
   setAuthenticatedSession(token, user) { applyAuthenticated(token, user); },
   async clearAuthState() {
     try {
-      await clearAccountDataCache();
+      await clearAccountDataCache(state.currentUser?.userId);
     } finally {
       try {
         await dependencies.tokenStorage.clearSession();
