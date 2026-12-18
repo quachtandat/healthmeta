@@ -12,6 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuthStore } from '../../features/auth/stores/authStore';
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { getFamilyInvite, saveFamilyInvite } from '../../features/family/services/familyInviteStorage';
+import { hasFamilyScope } from '../../features/family/services/familyPermissions';
 import { readStoredHealthEntries } from '../../features/health/services/healthEntryStorage';
 import type { FamilyInvite as Invite, FamilyScreenStep } from '../../features/family/types/familyTypes';
 import { FamilyConnectionsScreen } from '../../features/family/screens/FamilyConnectionsScreen';
@@ -82,8 +83,7 @@ export default function FamilyScreen() {
       'on your behalf': ['on your behalf', 'nhập hộ'],
       'nhập hộ': ['on your behalf', 'nhập hộ'],
     };
-    const terms = aliases[key] || [key];
-    return Boolean(invite?.scopes.some(scope => terms.some(term => scope.toLocaleLowerCase().includes(term))));
+    return hasFamilyScope(invite?.scopes ?? [], ...(aliases[key] || [key]));
   };
   const selectedScopes = () => [
     schedule && (en ? 'Medication schedules' : 'Lịch thuốc'),
