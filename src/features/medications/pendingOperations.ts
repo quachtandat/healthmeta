@@ -1,4 +1,4 @@
-import * as SecureStore from 'expo-secure-store';
+import { deleteStoredValue, readStoredValue, writeStoredJson } from '../../utils/secureStorage';
 import * as Network from 'expo-network';
 import { apiClient, ApiClientError } from '../../services/apiClient';
 
@@ -16,7 +16,7 @@ export type PendingOperation = {
 };
 
 async function readAll(): Promise<PendingOperation[]> {
-  const raw = await SecureStore.getItemAsync(STORAGE_KEY);
+  const raw = await readStoredValue(STORAGE_KEY);
   if (!raw) return [];
   try {
     const parsed = JSON.parse(raw) as PendingOperation[];
@@ -25,8 +25,8 @@ async function readAll(): Promise<PendingOperation[]> {
 }
 
 async function writeAll(items: PendingOperation[]) {
-  if (!items.length) { await SecureStore.deleteItemAsync(STORAGE_KEY); return; }
-  await SecureStore.setItemAsync(STORAGE_KEY, JSON.stringify(items));
+  if (!items.length) { await deleteStoredValue(STORAGE_KEY); return; }
+  await writeStoredJson(STORAGE_KEY, items);
 }
 
 export async function listPendingOperations(accountId: string) {
@@ -89,4 +89,4 @@ export async function discardPendingOperation(accountId: string, idempotencyKey:
   await writeAll(items.filter((item) => !(item.accountId === accountId && item.id === idempotencyKey)));
 }
 
-export async function clearAllPendingOperations() { await SecureStore.deleteItemAsync(STORAGE_KEY); }
+export async function clearAllPendingOperations() { await deleteStoredValue(STORAGE_KEY); }
