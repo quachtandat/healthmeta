@@ -15,7 +15,8 @@ export type BackendReportListItem = {
   completed_at?: string | null;
 };
 export type BackendReportDetail = BackendReportListItem & {
-  profile_id: string;
+  profile_id?: string;
+  locale?: 'vi' | 'en';
   operation_id?: string;
   snapshot?: unknown;
   sections?: Record<string, unknown>;
