@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import {
   ActivityIndicator, Alert, Modal, Pressable, ScrollView, StyleSheet,
-  Switch, Text, TextInput, View,
+  Switch, Text, View,
 } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -16,9 +16,6 @@ import { reminderApi, revokeCurrentDevice, type ReminderPreference } from '../..
 import { colors } from '../../theme';
 
 type ReminderView = 'settings' | 'devices' | 'result';
-const validTime = (value: string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
-const parseMinutes = (value: string) => Number(value.trim());
-
 export default function RemindersScreen() {
   const user = useAuthStore((state) => state.currentUser);
   const { language } = useLanguage();
