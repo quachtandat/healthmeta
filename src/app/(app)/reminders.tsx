@@ -9,7 +9,7 @@ import { useAuthStore } from '../../features/auth/stores/authStore';
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 import { ApiClientError } from '../../services/apiClient';
-import { reminderApi, type ReminderPreference } from '../../features/settings/api/reminderApi';
+import { reminderApi, revokeCurrentDevice, type ReminderPreference } from '../../features/settings/api/reminderApi';
 import { colors } from '../../theme';
 
 const validTime = (value: string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
@@ -83,6 +83,7 @@ export default function RemindersScreen() {
         expected_version: preference.version,
       });
       applyPreference(updated);
+      if (!enabled) await revokeCurrentDevice().catch(() => undefined);
       Alert.alert(en ? 'Saved' : 'Đã lưu', en ? 'Reminder preferences were saved to your account.' : 'Cài đặt nhắc nhở đã được lưu vào tài khoản.');
     } catch (cause) {
       if (cause instanceof ApiClientError && cause.code === 'VERSION_CONFLICT') {
