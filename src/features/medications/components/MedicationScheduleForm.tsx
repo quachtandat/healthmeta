@@ -1,7 +1,10 @@
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { AppCard } from '../../../components/AppCard';
+import { AppAction } from '../../../components/AppAction';
 import { colors } from '../../../theme';
 import { LineIcon } from '../../../components/LineIcon';
 import type { Recurrence } from '../medicationApi';
+import { formatTime12Hour } from '../../medication-log/utils/medicationTime';
 
 type RepeatType = Recurrence['type'];
 type Props = {
@@ -65,10 +68,8 @@ export function MedicationScheduleForm(props: Props) {
       <MedicationField label="Giờ nhắc" value={time} onChangeText={props.onTimeChange} kind="time" />
       <MedicationField label="Ngày bắt đầu" value={startDate} onChangeText={props.onStartDateChange} kind="date" />
       <MedicationField label="Ngày kết thúc (tùy chọn)" value={endDate} onChangeText={props.onEndDateChange} kind="date" />
-      <Pressable disabled={saving} onPress={props.onReview} style={[styles.reviewButton, saving && styles.disabled]}>
-        <Text style={styles.reviewText}>Xem lại lịch</Text>
-      </Pressable>
-    </View>
+      <AppAction label="Xem lại lịch" onPress={props.onReview} variant="primary" styleVariant="medication" disabled={saving} />
+    </AppCard>
   );
 }
 
@@ -96,7 +97,7 @@ function parseTimeInput(value: string) {
   return value;
 }
 function MedicationField({ label, value, onChangeText, placeholder, multiline, kind }: { label: string; value: string; onChangeText: (value: string) => void; placeholder?: string; multiline?: boolean; kind?: 'date' | 'time' }) {
-  const displayValue = kind === 'date' ? formatDateForDisplay(value) : kind === 'time' ? formatTimeForDisplay(value) : value;
+  const displayValue = kind === 'date' ? formatDateForDisplay(value) : kind === 'time' ? formatTime12Hour(value) : value;
   const displayPlaceholder = placeholder ?? (kind === 'date' ? 'MM/DD/YYYY' : kind === 'time' ? '08:00 AM' : undefined);
   return <View style={styles.field}>
     <Text style={styles.label}>{label}</Text>
@@ -114,7 +115,6 @@ function CalendarGlyph() {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: '#FFFFFF', borderRadius: 23, borderWidth: 1, borderColor: colors.borderCard, padding: 18, marginBottom: 14, shadowColor: colors.shadowColor, shadowOpacity: 0.05, shadowRadius: 18, elevation: 1 },
   cardHeading: { fontSize: 18, lineHeight: 25, color: colors.textHeading, fontFamily: 'LatoBold', marginBottom: 13 },
   formIntro: { fontSize: 14, lineHeight: 22, color: colors.textMuted, fontFamily: 'LatoRegular', marginBottom: 8 },
   field: { marginBottom: 16 },
@@ -143,7 +143,4 @@ const styles = StyleSheet.create({
   dayChipSelected: { backgroundColor: '#DEF1E3', borderColor: colors.brand },
   dayText: { fontSize: 13, lineHeight: 18, color: '#39594B', fontFamily: 'LatoRegular', textAlign: 'center' },
   dayTextSelected: { color: colors.brand, fontFamily: 'LatoBold' },
-  reviewButton: { width: '100%', minHeight: 48, borderRadius: 15, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 12, marginTop: 10 },
-  reviewText: { color: '#FFFFFF', fontFamily: 'LatoBold', fontSize: 16, lineHeight: 23, textAlign: 'center' },
-  disabled: { opacity: 0.48 },
 });
