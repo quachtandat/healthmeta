@@ -14,6 +14,7 @@ import { LanguagePicker } from '../../features/auth/components/AuthFlowLayout';
 import { LineIcon, type LineIconName } from '../../components/LineIcon';
 import { showAppToast } from '../../components/AppToast';
 import { loadTextScale, saveTextScale } from '../../features/settings/services/textScaleStorage';
+import { revokeCurrentDevice } from '../../features/settings/api/reminderApi';
 
 const green = '#087B68';
 const ink = '#29483E';
@@ -123,6 +124,7 @@ export default function PersonalScreen() {
   const completeLogout = async () => {
     setBusy(true); setError('');
     try {
+      await revokeCurrentDevice().catch(() => undefined);
       await authStore.logout();
       router.replace('/login');
     } catch (cause) { setError((cause as Error).message || t('pendingSyncFailed')); }
@@ -211,7 +213,7 @@ export default function PersonalScreen() {
         </AppCard>
 
         <AppCard variant="flat" style={styles.menuCard}>
-          <MenuRow icon="bell" title="Lời nhắc" subtitle="Thông báo và thiết bị" onPress={() => router.push('/medications' as Href)} scaleFont={scaleFont} />
+          <MenuRow icon="bell" title="Lời nhắc" subtitle="Thông báo và thiết bị" onPress={() => router.push('/reminders' as Href)} scaleFont={scaleFont} />
           <MenuRow icon="family" title="Gia đình và quyền" subtitle="Kết nối và ngừng chia sẻ" onPress={() => router.push('/family' as Href)} scaleFont={scaleFont} />
           <MenuRow icon="globe" title="Đồng bộ" subtitle="Thao tác đang chờ trên thiết bị" onPress={openSync} scaleFont={scaleFont} />
           <MenuRow icon="user" title="Dữ liệu và tài khoản" subtitle="Xuất dữ liệu / Yêu cầu xóa" onPress={() => showAppToast('Mục quản lý dữ liệu đang được hoàn thiện.')} scaleFont={scaleFont} />
